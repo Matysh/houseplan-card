@@ -857,10 +857,10 @@ index 58c54a0b597f2e1ef6a9c27fa3668fa614d7660a..bb92ccfc57261c13c1630031cf84a29f
        const body = new FormData();
        body.append('file', file, file.name);
 diff --git a/src/editors/space-dialog-draft.ts b/src/editors/space-dialog-draft.ts
-index 81cae1ef0688ed61457c985ecfeab2e6090240ca..e05fd9f6e016db5a8d19040938c29de0b91cd65f 100644
+index 81cae1ef0688ed61457c985ecfeab2e6090240ca..2c0d68c119a092f4aeebacc4295ec3ffabdb3b98 100644
 --- a/src/editors/space-dialog-draft.ts
 +++ b/src/editors/space-dialog-draft.ts
-@@ -1,30 +1,75 @@
+@@ -1,30 +1,79 @@
  /** Shared data projection: adding a room metric cannot diverge between the
   * editor, first-run onboarding and queued plan imports. These factories stay lazy. */
  import { DEFAULT_CUSTOM_FILL, DEFAULT_ROOM_COLOR, DEFAULT_ROOM_OPACITY,
@@ -907,6 +907,9 @@ index 81cae1ef0688ed61457c985ecfeab2e6090240ca..e05fd9f6e016db5a8d19040938c29de0
 +
 +export function spaceLightingDraft(settings?: Record<string, unknown>) {
 +  const north = northDegOf({}, settings);
++  const preset = settings?.constant_light_3d;
++  const constantLight3d: SpaceDialogState['constantLight3d'] =
++    preset === 'night' || preset === 'twilight' ? preset : 'day';
 +  const radius = Number(settings?.glow_radius_cm);
 +  const { glow_light, light_on, light_off, light_none } = fillColorsOf({}, settings);
 +  return {
@@ -915,6 +918,7 @@ index 81cae1ef0688ed61457c985ecfeab2e6090240ca..e05fd9f6e016db5a8d19040938c29de0
 +    sunRayOrigin: sunRayOriginOf(settings),
 +    moon: settings?.moon === true,
 +    timeLighting3d: settings?.time_lighting_3d !== false,
++    constantLight3d,
 +    glowRadiusCm: Number.isFinite(radius) && radius > 0 ? radius : 300,
 +    lightColors: { glow_light, light_on, light_off, light_none },
 +  };
@@ -942,7 +946,7 @@ index 81cae1ef0688ed61457c985ecfeab2e6090240ca..e05fd9f6e016db5a8d19040938c29de0
      tempMin: DEFAULT_TEMP_MIN, tempMax: DEFAULT_TEMP_MAX,
      tempMinInput: String(DEFAULT_TEMP_MIN), tempMaxInput: String(DEFAULT_TEMP_MAX),
      showLqiMode: 'inherit', cardFontScale: 1, cardNameScale: 1, cardLabelScale: 1, deviceBatteryMode: 'inherit',
-@@ -34,7 +79,7 @@ export function newSpaceDialogDraft(title: string): SpaceDialogState {
+@@ -34,7 +83,7 @@ export function newSpaceDialogDraft(title: string): SpaceDialogState {
  }
  
  export function savedSpaceDialogDraft(sp: SavedSpace, globalMode?: unknown, general?: unknown): SpaceDialogState {
@@ -951,7 +955,7 @@ index 81cae1ef0688ed61457c985ecfeab2e6090240ca..e05fd9f6e016db5a8d19040938c29de0
    const storedCustom = sp.settings?.custom_fill && typeof sp.settings.custom_fill === 'object'
      ? customFillOf(sp.settings.custom_fill) : null;
    return {
-@@ -44,17 +89,15 @@ export function savedSpaceDialogDraft(sp: SavedSpace, globalMode?: unknown, gene
+@@ -44,17 +93,15 @@ export function savedSpaceDialogDraft(sp: SavedSpace, globalMode?: unknown, gene
      hideDecor: disp.hideDecor, hideOpenings: disp.hideOpenings, roomColor: disp.color, roomOpacity: disp.opacity,
      nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d, lowerWalls3d: disp.lowerWalls3d,
      openingAccent3d: disp.openingAccent3d,
@@ -972,7 +976,7 @@ index 81cae1ef0688ed61457c985ecfeab2e6090240ca..e05fd9f6e016db5a8d19040938c29de0
      tempMin: disp.tempMin, tempMax: disp.tempMax, tempMinInput: String(disp.tempMin), tempMaxInput: String(disp.tempMax),
      showLqiMode: signalVisibilityModeOf(sp.settings), cardFontScale: disp.cardFontScale,
      cardNameScale: disp.cardNameScale, cardLabelScale: disp.cardLabelScale, deviceBatteryMode: spaceDeviceBatteryModeOf(sp.settings),
-@@ -67,6 +110,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, globalMode?: unknown, gene
+@@ -67,6 +114,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, globalMode?: unknown, gene
  /** Preserve unknown saved fields; both space writers materialise the same flags. */
  export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<string, unknown>, general?: unknown): Record<string, unknown> {
    const appearance = spaceDraftAppearanceOf(d,{settings:previous},general);
@@ -980,7 +984,7 @@ index 81cae1ef0688ed61457c985ecfeab2e6090240ca..e05fd9f6e016db5a8d19040938c29de0
    const settings: Record<string, unknown> & SignalSpaceSettings & { show_device_battery_mode?: unknown } = {
      ...previous,
      show_borders: d.showBorders,
-@@ -79,18 +123,20 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
+@@ -79,18 +127,20 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
        ...(previous?.opening_accent_3d as Record<string, unknown> | undefined),
        ...d.openingAccent3d,
      } } : {}),
@@ -1007,12 +1011,14 @@ index 81cae1ef0688ed61457c985ecfeab2e6090240ca..e05fd9f6e016db5a8d19040938c29de0
    if (d.wallSectionHeight !== undefined) settings.wall_section_height_cm = d.wallSectionHeight;
    else delete settings.wall_section_height_cm;
    if (d.roomLabelHeightCm !== undefined) settings.room_label_height_cm = d.roomLabelHeightCm;
-@@ -102,6 +148,8 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
+@@ -102,6 +152,10 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
    }
    if (d.lowerWalls3d) settings.lower_walls_3d = d.lowerWalls3d;
    else delete settings.lower_walls_3d;
 +  if (d.timeLighting3d === false) settings.time_lighting_3d = false;
 +  else delete settings.time_lighting_3d;
++  if (d.constantLight3d === 'night' || d.constantLight3d === 'twilight') settings.constant_light_3d = d.constantLight3d;
++  else delete settings.constant_light_3d;
    if (d.transparentWalls3d) settings.transparent_walls_3d = true;
    else delete settings.transparent_walls_3d;
    writeSpaceDeviceBatterySetting(settings, d.deviceBatteryMode);
@@ -1077,7 +1083,7 @@ index e76f727e70fdaecded882d44b76b637201244a51..8341ddbc701addd68f66302f0ac5e5f4
    return problems;
  }
 diff --git a/src/editors/space-form.ts b/src/editors/space-form.ts
-index c80480ee156f8b1980c8ca8e94f63574405aa8cd..9f7c3f2c69e30526b6cc2b75f1e3f866c4583606 100644
+index c80480ee156f8b1980c8ca8e94f63574405aa8cd..6d94bad36bcb6bbad16b7b518e6011ba447a9f2f 100644
 --- a/src/editors/space-form.ts
 +++ b/src/editors/space-form.ts
 @@ -10,19 +10,23 @@ import type { settingsNorth } from './settings-north';
@@ -1138,7 +1144,7 @@ index c80480ee156f8b1980c8ca8e94f63574405aa8cd..9f7c3f2c69e30526b6cc2b75f1e3f866
          ])});
  }
  
-@@ -481,46 +487,171 @@ function renderRoomCards(port: SpaceFormPort, d: SpaceDialogState, id: (n:string
+@@ -481,46 +487,178 @@ function renderRoomCards(port: SpaceFormPort, d: SpaceDialogState, id: (n:string
          ])});
  }
  
@@ -1268,6 +1274,13 @@ index c80480ee156f8b1980c8ca8e94f63574405aa8cd..9f7c3f2c69e30526b6cc2b75f1e3f866
 +        value:d.timeLighting3d ? 'realistic' : 'constant',
 +        options:[{value:'constant',label:st('space.light_constant')},{value:'realistic',label:st('space.light_realistic')}],
 +        onChange:v => update({timeLighting3d:v === 'realistic'})})}),
++      !d.timeLighting3d && field({label:st('space.constant_light_3d'),
++        control:selectControl<SpaceDialogState['constantLight3d']>({
++          name:id('constant-light-3d'),value:d.constantLight3d,ariaLabel:st('space.constant_light_3d'),
++          options:[{value:'day',label:st('space.constant_light_3d.day')},
++            {value:'night',label:st('space.constant_light_3d.night')},
++            {value:'twilight',label:st('space.constant_light_3d.twilight')}],
++          onChange:constantLight3d => update({constantLight3d})})}),
 +      toggleRow({id:id('sun-rays'),title:st('space.aperture_light'),icon:'mdi:weather-sunny',
 +        checked:d.sunRays,onChange:v => update({sunRays:v})}),
 +      field({label:t('space.north'),htmlFor:id('north-deg'),help:port.help('gs.north.help'),
@@ -1348,7 +1361,7 @@ index c80480ee156f8b1980c8ca8e94f63574405aa8cd..9f7c3f2c69e30526b6cc2b75f1e3f866
  }
  
  async function toggleBackgroundPicker(port: SpaceFormPort, slot: BackgroundSlot): Promise<void> {
-@@ -564,10 +695,10 @@ function renderBackgroundPicker(port: SpaceFormPort, draft: SpaceDialogState, sl
+@@ -564,10 +702,10 @@ function renderBackgroundPicker(port: SpaceFormPort, draft: SpaceDialogState, sl
        @click=${() => {
          const current = host._spaceDialog;
          if (!current || current.busy || current.backgroundPicker !== picker) return;
@@ -1361,7 +1374,7 @@ index c80480ee156f8b1980c8ca8e94f63574405aa8cd..9f7c3f2c69e30526b6cc2b75f1e3f866
        }}>
        <img class="hpf-file-thumbnail" src=${host._display(asset.url)} alt="" loading="lazy" decoding="async" />
        <span>${asset.name}</span>
-@@ -575,29 +706,28 @@ function renderBackgroundPicker(port: SpaceFormPort, draft: SpaceDialogState, sl
+@@ -575,29 +713,28 @@ function renderBackgroundPicker(port: SpaceFormPort, draft: SpaceDialogState, sl
    </div>`;
  }
  
@@ -1407,7 +1420,7 @@ index c80480ee156f8b1980c8ca8e94f63574405aa8cd..9f7c3f2c69e30526b6cc2b75f1e3f866
            <button type="button" class="btn ghost" data-hp="action" data-action="background-image-pick"
              data-value=${slot} aria-label=${`${label}: ${action}`} ?disabled=${draft.busy}
              @click=${(event: Event) => ((event.currentTarget as HTMLElement).nextElementSibling as HTMLInputElement).click()}>${action}</button>
-@@ -606,33 +736,37 @@ function renderBackgroundImages(port: SpaceFormPort, draft: SpaceDialogState, id
+@@ -606,33 +743,37 @@ function renderBackgroundImages(port: SpaceFormPort, draft: SpaceDialogState, id
                const input = event.currentTarget as HTMLInputElement;
                const next = input.files?.[0];
                input.value = '';
@@ -1457,7 +1470,7 @@ index c80480ee156f8b1980c8ca8e94f63574405aa8cd..9f7c3f2c69e30526b6cc2b75f1e3f866
  
  /** Onboarding keeps its original unsectioned layout. */
 diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
-index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048690204c5 100644
+index bb904abf146966538e96fe3e88faf79aa151d56f..46f18280980cd1170bf6ed2fd4b45092290710fb 100644
 --- a/src/houseplan-card.ts
 +++ b/src/houseplan-card.ts
 @@ -4012,10 +4012,8 @@ export class HouseplanCard extends LitElement {
@@ -1550,7 +1563,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
    private _sunSpace(): any {
      const sd = this._spaceDialog;
      const saved = this._curSpaceCfg?.settings || {};
-@@ -14114,18 +14099,20 @@ export class HouseplanCard extends LitElement {
+@@ -14114,18 +14099,21 @@ export class HouseplanCard extends LitElement {
      return {
        ...saved,
        north_deg: sd.northDeg ?? undefined,
@@ -1560,6 +1573,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
 +      moon: sd.moon, sun_ray_origin: sd.sunRayOrigin, glow_radius_cm: sd.glowRadiusCm,
 +      fill_colors: sd.lightColors,
 +      time_lighting_3d: sd.timeLighting3d,
++      constant_light_3d: sd.constantLight3d,
      };
    }
  
@@ -1575,7 +1589,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
    }
  
    /** Current four-phase environment. Editors stay static; #101 supplies viewWeight. */
-@@ -14137,7 +14124,7 @@ export class HouseplanCard extends LitElement {
+@@ -14137,7 +14125,7 @@ export class HouseplanCard extends LitElement {
  
    /** #718 K1/K5: the moon's phase without an environment (static background, moon on, View). */
    private _moonSkyState(): DayCycleState | null {
@@ -1584,17 +1598,29 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
        Math.max(this._modeTransitionVisual?.viewWeight ?? 0, this._mode === 'view' ? 1 : 0), this._renderPlanHass);
    }
  
-@@ -14158,7 +14145,8 @@ export class HouseplanCard extends LitElement {
+@@ -14154,11 +14142,12 @@ export class HouseplanCard extends LitElement {
+     this.requestUpdate();
+   };
+ 
+-  /** Arm a 30 s timer only for the browser-clock fallback while visible. */
++  /** While visible, keep the clock fallback and moving lunar light up to date. */
    private _syncDayCycleClock(): void {
      const [state, key] = this._environmentClock();
      this._dayCycleClockKey = key;
 -    const needsTimer = state?.source === 'clock'
 +    const needsTimer = (state?.source === 'clock' || (state && state.phase !== 'day'
-+      && this._renderProjection === 'iso' && this._sunSpace().time_lighting_3d !== false))
++      && this._renderProjection === 'iso' && this._needsSkyClock()))
        && this.ownerDocument.visibilityState !== 'hidden' && this.isConnected;
      if (needsTimer && !this._dayCycleTimer) {
        this._dayCycleTimer = window.setInterval(this._dayCycleTick, 30_000);
-@@ -14171,7 +14159,13 @@ export class HouseplanCard extends LitElement {
+@@ -14168,10 +14157,20 @@ export class HouseplanCard extends LitElement {
+     }
+   }
+ 
++  private _needsSkyClock(): boolean {
++    return this._sunSpace().time_lighting_3d !== false || (this._effSunRays() && this._effNorth() !== null);
++  }
++
    private _environmentClock(now: Date | number = new Date()): [DayCycleState | null, string] {
      const base = dayCycleClock(this._dayCycleState(now), this._moonSkyState());
      if ((this._modeTransitionVisual?.viewWeight ?? (this._mode === 'view' ? 1 : 0)) <= 0) return base;
@@ -1603,13 +1629,13 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
 +    if (this._renderProjection !== 'iso') return clock;
 +    // A static canvas still has a day cycle. The Moon also moves between HA updates.
 +    const sky = clock[0] ?? resolveDayCycle(this._renderPlanHass, now);
-+    const minute = this._sunSpace().time_lighting_3d !== false && (sky.phase !== 'day' || sky.source === 'clock')
++    const minute = this._needsSkyClock() && (sky.phase !== 'day' || sky.source === 'clock')
 +      && now instanceof Date ? Math.floor(now.getTime() / 60000) : '';
 +    return [sky, clock[1] + '|' + sky.phase + '|' + minute];
    }
  
    private _dayCycleVisibility(signal: PageVisibilitySignal): void {
-@@ -14184,10 +14178,10 @@ export class HouseplanCard extends LitElement {
+@@ -14184,10 +14183,10 @@ export class HouseplanCard extends LitElement {
    }
  
    private _effSunRays(): boolean {
@@ -1622,7 +1648,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
  
    /**
     * Window light wedges (docs/SUN.md): view/kiosk only. Geometry recomputes
-@@ -14240,6 +14234,7 @@ export class HouseplanCard extends LitElement {
+@@ -14240,6 +14239,7 @@ export class HouseplanCard extends LitElement {
  
    private _renderSunRays(space: SpaceModel, capture3d?: {
      physical: { wallHeight?: number; openings: readonly import('./iso-openings').IsoOpeningBasis[] };
@@ -1630,7 +1656,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
      accept: (beams: readonly import('./iso-sun').IsoSunLight[]) => void;
    }): TemplateResult {
      const empty = svg`` as unknown as TemplateResult;
-@@ -14254,7 +14249,7 @@ export class HouseplanCard extends LitElement {
+@@ -14254,7 +14254,7 @@ export class HouseplanCard extends LitElement {
        return empty;
      }
      const north = this._effNorth();
@@ -1639,7 +1665,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
      if (!sun || sun.elevation <= 0) { this._sunFadeReset(); return empty; }
      const alpha = rayPeakAlpha();
      // The ONE thing that fades (owner 2026-08-03): the 3° threshold. Above it
-@@ -14408,71 +14403,14 @@ export class HouseplanCard extends LitElement {
+@@ -14408,71 +14408,14 @@ export class HouseplanCard extends LitElement {
      this._sunOut = false;
    }
  
@@ -1715,7 +1741,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
    }
  
    // ================= GENERAL SETTINGS =================
-@@ -14493,12 +14431,12 @@ export class HouseplanCard extends LitElement {
+@@ -14493,12 +14436,12 @@ export class HouseplanCard extends LitElement {
    }
  
    /** #731: a warm revive is an opening too (#718 K7) — its own status, asked once the lazy runtime is here. */
@@ -1730,7 +1756,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
    }
  
    private _openSupportDialog = (): void => {
-@@ -14682,9 +14620,9 @@ export class HouseplanCard extends LitElement {
+@@ -14682,9 +14625,9 @@ export class HouseplanCard extends LitElement {
      return this._editorRuntimeOrThrow()._saveSettingsDialog();
    }
  
@@ -1742,7 +1768,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
      return Number.isFinite(v) && v > 0 ? v : 300;
    }
  
-@@ -14818,12 +14756,43 @@ export class HouseplanCard extends LitElement {
+@@ -14818,12 +14761,43 @@ export class HouseplanCard extends LitElement {
      return value;
    }
  
@@ -1786,7 +1812,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
      const colors = this._fillColors;
      const defaultR = this._glowRadiusCm * CANONICAL_VIEW_BASIS.sceneUnitsPerCm;
      const polys = space.rooms
-@@ -14873,18 +14842,15 @@ export class HouseplanCard extends LitElement {
+@@ -14873,18 +14847,15 @@ export class HouseplanCard extends LitElement {
        const transition = capture
          ? settledGlowSource(this._glowRuntimeState, this._glowRuntimeHost, key, !!candidate.appearance)
          : this._glowTransition(key, !!candidate.appearance);
@@ -1811,7 +1837,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
          this._floorCacheBuilds.glowClip++;
          // The entire light model, in two lines: what can this lamp see, and
          // where is there floor to light. Doorways, gates and dashed zero walls are
-@@ -14892,7 +14858,7 @@ export class HouseplanCard extends LitElement {
+@@ -14892,7 +14863,7 @@ export class HouseplanCard extends LitElement {
          // notion of a "spill", a "sector", a "tunnel" or an "open zone" — and
          // a wall corner two rooms away casts its shadow for exactly the same
          // reason a column does.
@@ -1820,7 +1846,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
            spaceId: space.id,
            source: pos,
            radius: reach,
-@@ -14903,7 +14869,17 @@ export class HouseplanCard extends LitElement {
+@@ -14903,7 +14874,17 @@ export class HouseplanCard extends LitElement {
            ),
          });
          writeGlowClip(this._glowRuntimeState, clipKey, geometry);
@@ -1838,7 +1864,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
        spots.push({
          key,
          sourceEid: candidate.sourceEid,
-@@ -14918,6 +14894,10 @@ export class HouseplanCard extends LitElement {
+@@ -14918,6 +14899,10 @@ export class HouseplanCard extends LitElement {
          r: candidate.radius,
        });
      }
@@ -1849,7 +1875,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
      pruneGlowSources(
        this._glowRuntimeState, this._glowRuntimeHost, space.id, seenSourceKeys,
      );
-@@ -15243,15 +15223,15 @@ export class HouseplanCard extends LitElement {
+@@ -15243,15 +15228,15 @@ export class HouseplanCard extends LitElement {
      let media: BackgroundMedia | undefined;
      let separateSun = false;
      if (liveBackground && weight > 0) {
@@ -1868,19 +1894,21 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
    }
    private _floorStageHeight(): string {
      if (this._containerOwnedHeight) return 'auto';
-@@ -15663,7 +15643,10 @@ export class HouseplanCard extends LitElement {
+@@ -15663,7 +15648,12 @@ export class HouseplanCard extends LitElement {
      const stockIds = new Set(stockShapes.map(shape => shape.id));
      const roomHover = this._roomHoverPaths(space);
      let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
 -    if (isoScene) this._renderSunRays(space, { physical: isoScene.physical, accept: beams => { sun3d = beams; } });
++    const skySettings = isoScene ? this._sunSpace() : undefined;
 +    const sky3d = isoScene && isoRuntime ? isoRuntime.planSky(this._renderPlanHass, this.hass?.config,
-+      this._settings?.summary_panel?.weather, new Date(), this._sunSpace().time_lighting_3d !== false) : undefined;
++      this._settings?.summary_panel?.weather, new Date(), skySettings.time_lighting_3d !== false,
++      skySettings.constant_light_3d) : undefined;
 +    const windowSource = sky3d?.source;
 +    if (isoScene) this._renderSunRays(space, { physical: isoScene.physical, source: windowSource, accept: beams => { sun3d = beams; } });
      // Eager pattern for the flat wall layer (#689).
      const hatchStep = wallHatchSceneStep(CANONICAL_VIEW_BASIS.canonicalToScene);
      const stripe = 2 * (hatchStep / HATCH_BASE_STEP_UNITS);
-@@ -15776,6 +15759,7 @@ export class HouseplanCard extends LitElement {
+@@ -15776,6 +15766,7 @@ export class HouseplanCard extends LitElement {
            return [[...placement.floorAnchor, font * (1 + Math.min(32, [...room.name].length) * .57), font * 1.6, opacity * .16]];
          }) : [],
          world: {
@@ -1888,7 +1916,7 @@ index bb904abf146966538e96fe3e88faf79aa151d56f..9deacab1f9c422c7b7f19edc3d7ee048
            physical: isoScene.physical, display: disp, visualScale: scale,
            paper: this._isoFirstFrame.paperColor,
            contrastColors: this._planContrastColors,
-@@ -15798,13 +15782,14 @@ export class HouseplanCard extends LitElement {
+@@ -15798,13 +15789,14 @@ export class HouseplanCard extends LitElement {
              ribbon: !!ribbon, levels: ribbon?.levels, automaticRibbon: ribbon?.automatic,
              height: ribbon?.height ?? lampHeights.get(source.key) ?? sectionHeight,
            } as import('./plan-3d-light-field').Plan3dLight)),
@@ -2252,10 +2280,10 @@ index 4d62a6380929c9174060f8e0084af2cfd85743fe..c0884e7ca6d15d0f06acd3209a1eb710
    "space.north": "Север на плане",
    "space.north.help": "Переопределяет общий север для этого пространства; угол отсчитывается по часовой стрелке от верхней вертикали плана и используется оконными лучами.",
 diff --git a/src/i18n/settings/de.json b/src/i18n/settings/de.json
-index 3bf43fc7b7800da299b8fa3084d01d4f7abde5b8..8824d4ab1145e111d0e2ee651d383221fea92043 100644
+index 3bf43fc7b7800da299b8fa3084d01d4f7abde5b8..605ed4f08f1bef22eba4bbbdec10f28cb750a713 100644
 --- a/src/i18n/settings/de.json
 +++ b/src/i18n/settings/de.json
-@@ -77,6 +77,30 @@
+@@ -77,6 +77,34 @@
    "space.lower_walls_3d.nearest": "Außen- und Innenwände",
    "space.lower_walls_3d.help": "Wenn die Kamera anhält, werden die ausgewählten Wände auf 15 cm abgesenkt. Im Modus „Außen- und Innenwände“ gilt dies nur für Wände, die die Sicht versperren. In der Draufsicht haben alle Wände wieder ihre ursprüngliche Höhe.",
    "space.lower_walls_3d.help.aria": "Hilfe: Wände im Vordergrund ausblenden",
@@ -2275,18 +2303,22 @@ index 3bf43fc7b7800da299b8fa3084d01d4f7abde5b8..8824d4ab1145e111d0e2ee651d383221
 +  "space.aperture_light": "Licht durch Fenster und transparente Türen",
 +  "space.ray_origin_2d": "Strahlenursprung in 2D",
 +  "space.need_north": "Norden festlegen, um Lichtstrahlen durch Fenster und Türen zu sehen.",
-+  "space.no_sun": "Keine sun.sun-Daten. Sonnenstrahlen in 2D und im realistischen 3D-Modus benötigen den Sonnenstand.",
++  "space.no_sun": "Keine Daten von sun.sun. Sonnenstrahlen in 2D und 3D benötigen den Sonnenstand.",
 +  "space.moon_separate": "Betrifft nur die Darstellung des Mondes. Das Mondlicht hängt vom 3D-Beleuchtungsmodus ab.",
 +  "space.light_palette": "Raumfarben nach Lichtzustand",
 +  "space.time_lighting_3d": "Beleuchtung und Fensterlicht in 3D",
 +  "space.light_constant": "Konstant",
 +  "space.light_realistic": "Realistisch",
-+  "space.time_lighting_3d.help": "Konstant hält Tageslicht und Strahlrichtung unabhängig von Zeit und Wetter fest.\n\nRealistisch passt Helligkeit und Farbton an Sonnenstand, Mondstand, Mondphase und Wetter an. Die Strahlen folgen Sonne oder Mond.\n\nHintergrund, Lampen und LED-Streifen bleiben unabhängig.",
++  "space.constant_light_3d": "Umgebungslicht",
++  "space.constant_light_3d.day": "Tageslicht",
++  "space.constant_light_3d.night": "Nacht",
++  "space.constant_light_3d.twilight": "Dämmerung",
++  "space.time_lighting_3d.help": "Konstant behält das gewählte Umgebungslicht bei. Das Wetter beeinflusst den Lichteinfall durch Fenster und transparente Türen nicht.\n\nRealistisch berücksichtigt den Sonnen- und Mondstand, die Mondphase und das Wetter. Die Wetterquelle wird in den Einstellungen der Übersicht gewählt.\n\nIn beiden Modi folgen die Strahlen der Sonne und dem Mond. Hintergrund, Lampen und LED-Streifen werden separat eingestellt.",
 +  "space.time_lighting_3d.help.aria": "Hilfe zu Beleuchtung und Fensterlicht",
    "space.transparent_walls_3d": "Transparente Wände in 3D erlauben",
    "space.transparent_walls_3d.help": "In 3D gilt die gewählte Deckkraft der Farben für Seitenflächen und obere Schnittflächen. Ohne diese Option liegen beide Farben auf einem deckend weißen Untergrund.",
    "space.wall_fill.help.aria": "Hilfe: Wandfüllfarbe",
-@@ -274,11 +298,10 @@
+@@ -274,11 +302,10 @@
    "gs.optimize_missing_space_positions": "Archivpositionen gelöschter Bereiche: {n} von {total} verschoben. Keine sichtbaren Planobjekte.",
    "gs.optimize_vacuum_action": "Staubsauger „{name}“: Segmentverknüpfungen unter Geräteeditor → Staubsauger → Karten prüfen. Dieser Bericht entfernt sie nicht und ändert keine Kalibrierung.",
    "dialog.section": "Einstellungsbereich",
@@ -2300,7 +2332,7 @@ index 3bf43fc7b7800da299b8fa3084d01d4f7abde5b8..8824d4ab1145e111d0e2ee651d383221
    "gs.default_light": "Standardlichtfarbe",
    "gs.north_description": "Norden richtet Fensterstrahlen korrekt aus.",
    "gs.sun_rays_override": "Aktiviert. Ein Bereich kann dies überschreiben.",
-@@ -293,7 +316,7 @@
+@@ -293,7 +320,7 @@
    "gs.space_overrides": "Bereiche mit eigenen Werten: {names}. Änderungen der globalen Einstellung wirken dort nicht.",
    "gs.scope": "Einstellungen für die gesamte Installation",
    "gs.sun_rays_override_off": "Deaktiviert. Ein Bereich kann dies überschreiben.",
@@ -2309,7 +2341,7 @@ index 3bf43fc7b7800da299b8fa3084d01d4f7abde5b8..8824d4ab1145e111d0e2ee651d383221
    "gs.section_zigbee": "Zigbee-Diagnose",
    "gs.glow_radius_hint": "Für Geräte ohne eigenen Leuchtradius",
    "gs.north_angle_hint": "0° zeigt im Plan nach oben, 90° nach rechts. Winkel im Uhrzeigersinn.",
-@@ -321,7 +344,7 @@
+@@ -321,7 +348,7 @@
    "space.fill_temp": "Nach Temperatur",
    "space.battery_off": "Nicht anzeigen",
    "space.virtual_dashed": "Gestrichelt (lichtdurchlässig)",
@@ -2318,7 +2350,7 @@ index 3bf43fc7b7800da299b8fa3084d01d4f7abde5b8..8824d4ab1145e111d0e2ee651d383221
    "space.borders_openings_hint": "Ausschalten, wenn Grenzen und Öffnungen bereits im Planbild eingezeichnet sind.",
    "space.metrics_size": "Messwertgröße",
    "space.open_general": "Allgemeine Einstellungen öffnen",
-@@ -344,8 +367,13 @@
+@@ -344,8 +371,13 @@
    "space.background_label": "Hintergrund um den Plan",
    "space.background_image_mode": "Hintergrundbilder",
    "space.background_image_off": "Kein Bild",
@@ -2335,10 +2367,10 @@ index 3bf43fc7b7800da299b8fa3084d01d4f7abde5b8..8824d4ab1145e111d0e2ee651d383221
    "space.background_image_day": "Tag",
    "space.background_image_dusk": "Abenddämmerung",
 diff --git a/src/i18n/settings/en.json b/src/i18n/settings/en.json
-index 9c2ae2daa9cee4ec6b2b5f523f6fcb91d7549098..4d20a2612a8fe4495eeab398c8c9eff4dec5e4aa 100644
+index 9c2ae2daa9cee4ec6b2b5f523f6fcb91d7549098..d4d8a6593514f1634725e670dd89a9dcfe0669b2 100644
 --- a/src/i18n/settings/en.json
 +++ b/src/i18n/settings/en.json
-@@ -85,6 +85,30 @@
+@@ -85,6 +85,34 @@
    "space.lower_walls_3d.nearest": "Exterior and interior",
    "space.lower_walls_3d.help": "When the camera stops, selected foreground walls lower to 15 cm. Exterior and interior mode lowers only walls that block the view. Looking straight down restores all wall heights.",
    "space.lower_walls_3d.help.aria": "Help: hide foreground walls",
@@ -2358,18 +2390,22 @@ index 9c2ae2daa9cee4ec6b2b5f523f6fcb91d7549098..4d20a2612a8fe4495eeab398c8c9eff4
 +  "space.aperture_light": "Light through windows and transparent doors",
 +  "space.ray_origin_2d": "Ray origin in 2D",
 +  "space.need_north": "Set north on the plan to see rays through windows and doors.",
-+  "space.no_sun": "No sun.sun data. Solar rays in 2D and realistic 3D require the Sun’s position.",
++  "space.no_sun": "No sun.sun data. Solar rays in 2D and 3D require the position of the Sun.",
 +  "space.moon_separate": "Only shows the Moon. Moonlight depends on the 3D lighting mode.",
 +  "space.light_palette": "Room colours by light state",
 +  "space.time_lighting_3d": "Lighting and window light in 3D",
 +  "space.light_constant": "Constant",
 +  "space.light_realistic": "Realistic",
-+  "space.time_lighting_3d.help": "Constant keeps daylight and window rays fixed regardless of time or weather.\n\nRealistic adjusts brightness and tint with the altitude of the Sun and Moon, lunar phase and weather. Rays follow the Sun or Moon.\n\nThe background, lamps and LED strips are independent.",
++  "space.constant_light_3d": "Ambient light",
++  "space.constant_light_3d.day": "Daylight",
++  "space.constant_light_3d.night": "Night",
++  "space.constant_light_3d.twilight": "Twilight",
++  "space.time_lighting_3d.help": "Constant keeps the selected ambient light at all times. Weather does not affect light through windows and transparent doors.\n\nRealistic lighting follows the elevation of the Sun and Moon, the lunar phase and the weather. Choose the weather source in the summary panel settings.\n\nIn both modes, rays follow the Sun and Moon. The background, lamps and LED strips are configured separately.",
 +  "space.time_lighting_3d.help.aria": "Help with lighting and window light",
    "space.transparent_walls_3d": "Allow transparent walls in 3D",
    "space.transparent_walls_3d.help": "Applies the selected colour opacity to wall sides and top cuts in 3D. With this option off, both colours are painted over an opaque white base.",
    "space.wall_fill.help.aria": "Help: wall fill colour",
-@@ -282,11 +306,10 @@
+@@ -282,11 +310,10 @@
    "gs.optimize_missing_space_positions": "Archived positions in deleted spaces: {n} of {total} shifted. These are not visible plan objects.",
    "gs.optimize_vacuum_action": "Vacuum “{name}”: check segment links in Device editor → vacuum → Maps. This report does not remove them or change calibration.",
    "dialog.section": "Settings section",
@@ -2383,7 +2419,7 @@ index 9c2ae2daa9cee4ec6b2b5f523f6fcb91d7549098..4d20a2612a8fe4495eeab398c8c9eff4
    "gs.default_light": "Default light colour",
    "gs.north_description": "North helps position rays from windows correctly.",
    "gs.sun_rays_override": "Enabled. A space can override this.",
-@@ -301,7 +324,7 @@
+@@ -301,7 +328,7 @@
    "gs.space_overrides": "Spaces with their own values: {names}. Changing the global setting will not affect them.",
    "gs.scope": "Settings for the whole installation",
    "gs.sun_rays_override_off": "Disabled. A space can override this.",
@@ -2392,7 +2428,7 @@ index 9c2ae2daa9cee4ec6b2b5f523f6fcb91d7549098..4d20a2612a8fe4495eeab398c8c9eff4
    "gs.section_zigbee": "Zigbee diagnostics",
    "gs.glow_radius_hint": "For devices without their own glow radius",
    "gs.north_angle_hint": "0° points up the plan, 90° to the right. Angles run clockwise.",
-@@ -329,7 +352,7 @@
+@@ -329,7 +356,7 @@
    "space.fill_temp": "By temperature",
    "space.battery_off": "Do not show",
    "space.virtual_dashed": "Dashed (let light through)",
@@ -2401,7 +2437,7 @@ index 9c2ae2daa9cee4ec6b2b5f523f6fcb91d7549098..4d20a2612a8fe4495eeab398c8c9eff4
    "space.borders_openings_hint": "Turn off if boundaries and openings are already drawn in the plan image.",
    "space.metrics_size": "Reading size",
    "space.open_general": "Open general settings",
-@@ -352,8 +375,13 @@
+@@ -352,8 +379,13 @@
    "space.background_label": "Background around the plan",
    "space.background_image_mode": "Background images",
    "space.background_image_off": "No image",
@@ -2418,10 +2454,10 @@ index 9c2ae2daa9cee4ec6b2b5f523f6fcb91d7549098..4d20a2612a8fe4495eeab398c8c9eff4
    "space.background_image_day": "Day",
    "space.background_image_dusk": "Dusk",
 diff --git a/src/i18n/settings/es.json b/src/i18n/settings/es.json
-index 1338b631d79f09dbe71bee14965f9c87afe662d0..4908ea5b32abda8149df47ce0856e0a28ee2aba1 100644
+index 1338b631d79f09dbe71bee14965f9c87afe662d0..6d647436aedb36ae387aed950f5be761ebf4759a 100644
 --- a/src/i18n/settings/es.json
 +++ b/src/i18n/settings/es.json
-@@ -85,6 +85,30 @@
+@@ -85,6 +85,34 @@
    "space.lower_walls_3d.nearest": "Exteriores e interiores",
    "space.lower_walls_3d.help": "Cuando la cámara se detiene, las paredes elegidas en primer plano bajan a 15 cm. El modo «Exteriores e interiores» baja solo las paredes que tapan la vista. Al mirar desde arriba, todas recuperan su altura.",
    "space.lower_walls_3d.help.aria": "Ayuda: ocultar paredes en primer plano",
@@ -2441,18 +2477,22 @@ index 1338b631d79f09dbe71bee14965f9c87afe662d0..4908ea5b32abda8149df47ce0856e0a2
 +  "space.aperture_light": "Luz a través de ventanas y puertas transparentes",
 +  "space.ray_origin_2d": "Origen de los rayos en 2D",
 +  "space.need_north": "Indica el norte para ver los rayos a través de ventanas y puertas.",
-+  "space.no_sun": "Sin datos de sun.sun. Los rayos solares en 2D y en 3D realista requieren la posición del Sol.",
++  "space.no_sun": "Faltan datos de sun.sun. Los rayos solares en 2D y 3D requieren la posición del Sol.",
 +  "space.moon_separate": "Solo muestra la Luna. La luz lunar depende del modo de iluminación en 3D.",
 +  "space.light_palette": "Colores de las habitaciones según el estado de la luz",
 +  "space.time_lighting_3d": "Iluminación y luz de las ventanas en 3D",
 +  "space.light_constant": "Constante",
 +  "space.light_realistic": "Realista",
-+  "space.time_lighting_3d.help": "Constante mantiene fijas la luz diurna y la dirección de los rayos a cualquier hora y con cualquier tiempo.\n\nRealista ajusta el brillo y el tono según la altura del Sol y la Luna, la fase lunar y el tiempo. Los rayos siguen al Sol o a la Luna.\n\nEl fondo, las lámparas y las tiras LED se ajustan por separado.",
++  "space.constant_light_3d": "Luz ambiental",
++  "space.constant_light_3d.day": "Diurna",
++  "space.constant_light_3d.night": "Nocturna",
++  "space.constant_light_3d.twilight": "Crepuscular",
++  "space.time_lighting_3d.help": "Constante mantiene la luz ambiental elegida a cualquier hora. El tiempo no afecta a la luz que entra por ventanas y puertas transparentes.\n\nRealista ajusta la iluminación según la altura del Sol y la Luna, la fase lunar y el tiempo. Elige la fuente meteorológica en los ajustes del panel de resumen.\n\nEn ambos modos los rayos siguen al Sol y a la Luna. El fondo, las lámparas y las tiras LED se configuran por separado.",
 +  "space.time_lighting_3d.help.aria": "Ayuda sobre iluminación y luz de las ventanas",
    "space.transparent_walls_3d": "Permitir paredes transparentes en 3D",
    "space.transparent_walls_3d.help": "Aplica la opacidad del color elegido a los laterales y cortes superiores de las paredes en 3D. Si se desactiva, ambos colores se pintan sobre una base blanca opaca.",
    "space.wall_fill.help.aria": "Ayuda: relleno de paredes",
-@@ -282,11 +306,10 @@
+@@ -282,11 +310,10 @@
    "gs.optimize_missing_space_positions": "Posiciones archivadas en espacios eliminados: {n} de {total} desplazadas. No son objetos visibles del plano.",
    "gs.optimize_vacuum_action": "Robot aspirador «{name}»: revisa los vínculos de segmentos en Editor de dispositivos → robot aspirador → Mapas. Este informe no los elimina ni cambia la calibración.",
    "dialog.section": "Sección de ajustes",
@@ -2466,7 +2506,7 @@ index 1338b631d79f09dbe71bee14965f9c87afe662d0..4908ea5b32abda8149df47ce0856e0a2
    "gs.default_light": "Color de luz predeterminado",
    "gs.north_description": "El norte orienta bien los rayos de las ventanas.",
    "gs.sun_rays_override": "Activada. Un espacio puede cambiarlo.",
-@@ -301,7 +324,7 @@
+@@ -301,7 +328,7 @@
    "gs.space_overrides": "Espacios con valores propios: {names}. Cambiar el ajuste global no les afectará.",
    "gs.scope": "Ajustes de toda la instalación",
    "gs.sun_rays_override_off": "Desactivada. Un espacio puede cambiarlo.",
@@ -2475,7 +2515,7 @@ index 1338b631d79f09dbe71bee14965f9c87afe662d0..4908ea5b32abda8149df47ce0856e0a2
    "gs.section_zigbee": "Diagnóstico Zigbee",
    "gs.glow_radius_hint": "Para dispositivos sin radio de halo propio",
    "gs.north_angle_hint": "0° apunta hacia arriba en el plano y 90° a la derecha. Los ángulos van en sentido horario.",
-@@ -329,7 +352,7 @@
+@@ -329,7 +356,7 @@
    "space.fill_temp": "Por temperatura",
    "space.battery_off": "No mostrar",
    "space.virtual_dashed": "Discontinuas (dejan pasar la luz)",
@@ -2484,7 +2524,7 @@ index 1338b631d79f09dbe71bee14965f9c87afe662d0..4908ea5b32abda8149df47ce0856e0a2
    "space.borders_openings_hint": "Desactívalo si los contornos y las aberturas ya están dibujados en la imagen del plano.",
    "space.metrics_size": "Tamaño de lecturas",
    "space.open_general": "Abrir ajustes generales",
-@@ -352,8 +375,13 @@
+@@ -352,8 +379,13 @@
    "space.background_label": "Fondo alrededor del plano",
    "space.background_image_mode": "Imágenes de fondo",
    "space.background_image_off": "Sin imagen",
@@ -2501,10 +2541,10 @@ index 1338b631d79f09dbe71bee14965f9c87afe662d0..4908ea5b32abda8149df47ce0856e0a2
    "space.background_image_day": "Día",
    "space.background_image_dusk": "Atardecer",
 diff --git a/src/i18n/settings/fr.json b/src/i18n/settings/fr.json
-index ccdece42ca76491015d9b537c1c3e5e835e59324..d59692993d314ef5d8e8b105236a41d3edd586ae 100644
+index ccdece42ca76491015d9b537c1c3e5e835e59324..d61b24f9bc1033a1ed2207458cd25929840e5a4b 100644
 --- a/src/i18n/settings/fr.json
 +++ b/src/i18n/settings/fr.json
-@@ -77,6 +77,30 @@
+@@ -77,6 +77,34 @@
    "space.lower_walls_3d.nearest": "Murs extérieurs et intérieurs",
    "space.lower_walls_3d.help": "Lorsque la caméra s’arrête, les murs sélectionnés au premier plan sont abaissés à 15 cm. Le mode « Murs extérieurs et intérieurs » abaisse uniquement les murs qui gênent la vue. La vue de dessus rétablit la hauteur de tous les murs.",
    "space.lower_walls_3d.help.aria": "Aide : masquer les murs au premier plan",
@@ -2524,18 +2564,22 @@ index ccdece42ca76491015d9b537c1c3e5e835e59324..d59692993d314ef5d8e8b105236a41d3
 +  "space.aperture_light": "Lumière par les fenêtres et les portes transparentes",
 +  "space.ray_origin_2d": "Origine des rayons en 2D",
 +  "space.need_north": "Indiquez le nord pour voir les rayons par les fenêtres et les portes.",
-+  "space.no_sun": "Données sun.sun indisponibles. Les rayons en 2D et en 3D réaliste nécessitent la position du Soleil.",
++  "space.no_sun": "Données sun.sun indisponibles. Les rayons solaires en 2D et 3D nécessitent la position du Soleil.",
 +  "space.moon_separate": "Seul l’affichage de la Lune est concerné. Le clair de lune dépend de l’éclairage 3D.",
 +  "space.light_palette": "Couleurs des pièces selon l’état des lumières",
 +  "space.time_lighting_3d": "Éclairage et lumière des fenêtres en 3D",
 +  "space.light_constant": "Constant",
 +  "space.light_realistic": "Réaliste",
-+  "space.time_lighting_3d.help": "Constant garde la lumière du jour et la direction des rayons fixes, quelle que soit la météo ou l’heure.\n\nRéaliste adapte l’intensité et la teinte à la hauteur du Soleil et de la Lune, à la phase lunaire et à la météo. Les rayons suivent le Soleil ou la Lune.\n\nLe fond, les lampes et les rubans LED restent indépendants.",
++  "space.constant_light_3d": "Éclairage ambiant",
++  "space.constant_light_3d.day": "Jour",
++  "space.constant_light_3d.night": "Nuit",
++  "space.constant_light_3d.twilight": "Crépuscule",
++  "space.time_lighting_3d.help": "Le mode constant conserve la lumière ambiante choisie à toute heure. La météo n’influence pas la lumière qui traverse les fenêtres et les portes transparentes.\n\nLe mode réaliste tient compte de la hauteur du Soleil et de la Lune, de la phase lunaire et de la météo. La source météo se choisit dans les réglages du panneau récapitulatif.\n\nDans les deux modes, les rayons suivent le Soleil et la Lune. Le fond, les lampes et les rubans LED se règlent séparément.",
 +  "space.time_lighting_3d.help.aria": "Aide sur l’éclairage et la lumière des fenêtres",
    "space.transparent_walls_3d": "Autoriser les murs transparents en 3D",
    "space.transparent_walls_3d.help": "En 3D, l’opacité des couleurs choisies s’applique aux faces latérales et à la coupe supérieure. Lorsque l’option est désactivée, les deux couleurs sont appliquées sur un fond blanc opaque.",
    "space.wall_fill.help.aria": "Aide : remplissage des murs",
-@@ -274,11 +298,10 @@
+@@ -274,11 +302,10 @@
    "gs.optimize_missing_space_positions": "Positions archivées d’espaces supprimés : {n} sur {total} déplacées. Ce ne sont pas des objets visibles du plan.",
    "gs.optimize_vacuum_action": "Aspirateur « {name} » : vérifiez les liens des segments dans Éditeur d’appareils → aspirateur → Cartes. Ce rapport ne les supprime pas et ne modifie pas l’étalonnage.",
    "dialog.section": "Section des paramètres",
@@ -2549,7 +2593,7 @@ index ccdece42ca76491015d9b537c1c3e5e835e59324..d59692993d314ef5d8e8b105236a41d3
    "gs.default_light": "Couleur de lumière par défaut",
    "gs.north_description": "Le nord permet de placer les rayons des fenêtres.",
    "gs.sun_rays_override": "Activé. Un espace peut remplacer ce réglage.",
-@@ -293,7 +316,7 @@
+@@ -293,7 +320,7 @@
    "gs.space_overrides": "Espaces avec leurs propres valeurs : {names}. Les modifications générales ne les affectent pas.",
    "gs.scope": "Réglages de toute l’installation",
    "gs.sun_rays_override_off": "Désactivé. Un espace peut remplacer ce réglage.",
@@ -2558,7 +2602,7 @@ index ccdece42ca76491015d9b537c1c3e5e835e59324..d59692993d314ef5d8e8b105236a41d3
    "gs.section_zigbee": "Diagnostic Zigbee",
    "gs.glow_radius_hint": "Pour les appareils sans rayon lumineux propre",
    "gs.north_angle_hint": "0° pointe vers le haut du plan, 90° vers la droite. Angles dans le sens horaire.",
-@@ -321,7 +344,7 @@
+@@ -321,7 +348,7 @@
    "space.fill_temp": "Selon la température",
    "space.battery_off": "Ne pas afficher",
    "space.virtual_dashed": "Pointillés (laissent passer la lumière)",
@@ -2567,7 +2611,7 @@ index ccdece42ca76491015d9b537c1c3e5e835e59324..d59692993d314ef5d8e8b105236a41d3
    "space.borders_openings_hint": "Désactivez si les limites et ouvertures sont déjà dessinées sur le plan.",
    "space.metrics_size": "Taille des mesures",
    "space.open_general": "Ouvrir les réglages généraux",
-@@ -344,8 +367,13 @@
+@@ -344,8 +371,13 @@
    "space.background_label": "Fond autour du plan",
    "space.background_image_mode": "Images d’arrière-plan",
    "space.background_image_off": "Aucune image",
@@ -2584,10 +2628,10 @@ index ccdece42ca76491015d9b537c1c3e5e835e59324..d59692993d314ef5d8e8b105236a41d3
    "space.background_image_day": "Jour",
    "space.background_image_dusk": "Crépuscule",
 diff --git a/src/i18n/settings/nl.json b/src/i18n/settings/nl.json
-index d1c9593c1c1e030f33f95d617a7797df37e45d97..19dd9e9fb5aeeed48dc18245420b801d30ef29a4 100644
+index d1c9593c1c1e030f33f95d617a7797df37e45d97..415d6900dbb34fb53b04272bb19cfb5a56f1857b 100644
 --- a/src/i18n/settings/nl.json
 +++ b/src/i18n/settings/nl.json
-@@ -85,6 +85,30 @@
+@@ -85,6 +85,34 @@
    "space.lower_walls_3d.nearest": "Buiten- en binnenmuren",
    "space.lower_walls_3d.help": "Als de camera stopt, zakken de gekozen muren op de voorgrond tot 15 cm. In de modus “Buiten- en binnenmuren” zakken alleen muren die het zicht blokkeren. Als je recht naar beneden kijkt, krijgen alle muren hun hoogte terug.",
    "space.lower_walls_3d.help.aria": "Hulp: muren op de voorgrond verbergen",
@@ -2607,18 +2651,22 @@ index d1c9593c1c1e030f33f95d617a7797df37e45d97..19dd9e9fb5aeeed48dc18245420b801d
 +  "space.aperture_light": "Licht door ramen en doorzichtige deuren",
 +  "space.ray_origin_2d": "Begin van lichtstralen in 2D",
 +  "space.need_north": "Stel het noorden in voor lichtstralen door ramen en deuren.",
-+  "space.no_sun": "Geen sun.sun-gegevens. Zonnestralen in 2D en realistisch 3D vereisen de zonnestand.",
++  "space.no_sun": "Geen gegevens van sun.sun. Voor zonnestralen in 2D en 3D is de positie van de zon nodig.",
 +  "space.moon_separate": "Alleen de weergave van de maan. Maanlicht hangt af van de 3D-verlichting.",
 +  "space.light_palette": "Kamerkleuren per lichtstatus",
 +  "space.time_lighting_3d": "Verlichting en licht door ramen in 3D",
 +  "space.light_constant": "Constant",
 +  "space.light_realistic": "Realistisch",
-+  "space.time_lighting_3d.help": "Constant houdt daglicht en de richting van de stralen gelijk, ongeacht tijd en weer.\n\nRealistisch past de helderheid en tint aan de hoogte van de zon en de maan, de maanfase en het weer aan. De stralen volgen de zon of de maan.\n\nAchtergrond, lampen en ledstrips zijn onafhankelijk.",
++  "space.constant_light_3d": "Omgevingslicht",
++  "space.constant_light_3d.day": "Daglicht",
++  "space.constant_light_3d.night": "Nacht",
++  "space.constant_light_3d.twilight": "Schemering",
++  "space.time_lighting_3d.help": "Constant houdt het gekozen omgevingslicht de hele dag gelijk. Het weer heeft geen invloed op licht door ramen en transparante deuren.\n\nRealistisch volgt de hoogte van de zon en de maan, de maanfase en het weer. Kies de weerbron in de instellingen van het overzichtspaneel.\n\nIn beide standen volgen de stralen de zon en de maan. Achtergrond, lampen en ledstrips worden apart ingesteld.",
 +  "space.time_lighting_3d.help.aria": "Hulp bij verlichting en raamlicht",
    "space.transparent_walls_3d": "Doorzichtige muren in 3D toestaan",
    "space.transparent_walls_3d.help": "Past de dekking van de gekozen kleur in 3D toe op de zijkanten en bovenkanten van muren. Als dit uit staat, liggen beide kleuren op een ondoorzichtige witte basis.",
    "space.wall_fill.help.aria": "Hulp: vulkleur van muren",
-@@ -282,11 +306,10 @@
+@@ -282,11 +310,10 @@
    "gs.optimize_missing_space_positions": "Gearchiveerde posities op verwijderde verdiepingen: {n} van {total} verschoven. Dit zijn geen zichtbare objecten op de plattegrond.",
    "gs.optimize_vacuum_action": "Robotstofzuiger “{name}”: controleer de segmentkoppelingen in Apparateneditor → Stofzuiger → Kaarten. Dit rapport verwijdert ze niet en wijzigt de kalibratie niet.",
    "dialog.section": "Onderdeel van instellingen",
@@ -2632,7 +2680,7 @@ index d1c9593c1c1e030f33f95d617a7797df37e45d97..19dd9e9fb5aeeed48dc18245420b801d
    "gs.default_light": "Standaard lichtkleur",
    "gs.north_description": "Het noorden bepaalt de richting van zonnestralen door ramen.",
    "gs.sun_rays_override": "Ingeschakeld. Een verdieping kan hiervan afwijken.",
-@@ -301,7 +324,7 @@
+@@ -301,7 +328,7 @@
    "gs.space_overrides": "Verdiepingen met eigen waarden: {names}. Een wijziging van de algemene instelling heeft daar geen invloed op.",
    "gs.scope": "Instellingen voor de hele installatie",
    "gs.sun_rays_override_off": "Uitgeschakeld. Een verdieping kan hiervan afwijken.",
@@ -2641,7 +2689,7 @@ index d1c9593c1c1e030f33f95d617a7797df37e45d97..19dd9e9fb5aeeed48dc18245420b801d
    "gs.section_zigbee": "Zigbee-diagnose",
    "gs.glow_radius_hint": "Voor apparaten zonder eigen gloedstraal",
    "gs.north_angle_hint": "0° wijst op de plattegrond omhoog, 90° naar rechts. Hoeken lopen met de klok mee.",
-@@ -329,7 +352,7 @@
+@@ -329,7 +356,7 @@
    "space.fill_temp": "Op temperatuur",
    "space.battery_off": "Niet tonen",
    "space.virtual_dashed": "Gestreept (laat licht door)",
@@ -2650,7 +2698,7 @@ index d1c9593c1c1e030f33f95d617a7797df37e45d97..19dd9e9fb5aeeed48dc18245420b801d
    "space.borders_openings_hint": "Zet uit als grenzen en openingen al op de plattegrondafbeelding staan.",
    "space.metrics_size": "Grootte meetwaarden",
    "space.open_general": "Algemene instellingen openen",
-@@ -352,8 +375,13 @@
+@@ -352,8 +379,13 @@
    "space.background_label": "Achtergrond rond plattegrond",
    "space.background_image_mode": "Achtergrondafbeeldingen",
    "space.background_image_off": "Geen afbeelding",
@@ -2667,10 +2715,10 @@ index d1c9593c1c1e030f33f95d617a7797df37e45d97..19dd9e9fb5aeeed48dc18245420b801d
    "space.background_image_day": "Dag",
    "space.background_image_dusk": "Schemering",
 diff --git a/src/i18n/settings/ru.json b/src/i18n/settings/ru.json
-index 7b8ecead914687f83679df4ded6f5d6726572d4e..812307b436b08a15f3853064d1648a76f04f55fa 100644
+index 7b8ecead914687f83679df4ded6f5d6726572d4e..bd0089587c11c6d5231c0340ba5c6005800d1df3 100644
 --- a/src/i18n/settings/ru.json
 +++ b/src/i18n/settings/ru.json
-@@ -85,6 +85,30 @@
+@@ -85,6 +85,34 @@
    "space.lower_walls_3d.nearest": "Наружные и внутренние",
    "space.lower_walls_3d.help": "Когда камера остановится, выбранные стены переднего плана опустятся до 15 см. В режиме «Наружные и внутренние» опускаются только стены, которые закрывают обзор. При взгляде сверху все стены вернутся к заданной высоте.",
    "space.lower_walls_3d.help.aria": "Подсказка: скрытие стен переднего плана",
@@ -2690,18 +2738,22 @@ index 7b8ecead914687f83679df4ded6f5d6726572d4e..812307b436b08a15f3853064d1648a76
 +  "space.aperture_light": "Свет из окон и прозрачных дверей",
 +  "space.ray_origin_2d": "Начало лучей в 2D",
 +  "space.need_north": "Укажите север на плане, чтобы появились лучи из окон и дверей.",
-+  "space.no_sun": "Нет данных sun.sun. Для солнечных лучей в 2D и реалистичном режиме 3D нужны данные о положении Солнца.",
++  "space.no_sun": "Нет данных sun.sun. Для солнечных лучей в 2D и 3D нужны данные о положении Солнца.",
 +  "space.moon_separate": "Этот переключатель управляет только изображением Луны. Лунный свет зависит от режима освещения в 3D.",
 +  "space.light_palette": "Цвета заливки по состоянию света",
 +  "space.time_lighting_3d": "Освещение и свет из окон в 3D",
 +  "space.light_constant": "Постоянное",
 +  "space.light_realistic": "Реалистичное",
-+  "space.time_lighting_3d.help": "Постоянное — дневное освещение и неизменное направление лучей из окон при любой погоде и в любое время суток.\n\nРеалистичное — яркость и оттенок света зависят от высоты Солнца и Луны, фазы Луны и погоды. Лучи следуют за светилом. Источник погоды выбирается в настройках сводной панели.\n\nФон, лампы и LED-ленты настраиваются отдельно.",
++  "space.constant_light_3d": "Общее освещение",
++  "space.constant_light_3d.day": "Дневное",
++  "space.constant_light_3d.night": "Ночное",
++  "space.constant_light_3d.twilight": "Сумеречное",
++  "space.time_lighting_3d.help": "Постоянное — общее освещение остаётся выбранным в любое время суток. Погода не влияет на свет из окон и прозрачных дверей.\n\nРеалистичное — освещение меняется с высотой Солнца и Луны, фазой Луны и погодой. Источник погоды выбирается в настройках сводной панели.\n\nВ обоих режимах лучи следуют за Солнцем и Луной. Фон, лампы и LED-ленты настраиваются отдельно.",
 +  "space.time_lighting_3d.help.aria": "Подсказка про освещение и свет из окон",
    "space.transparent_walls_3d": "Стены могут быть прозрачными в 3D",
    "space.transparent_walls_3d.help": "В 3D разрешает прозрачность боковых граней и верхнего среза стен, заданную в их цветах. Когда опция выключена, оба цвета накладываются на непрозрачную белую основу.",
    "space.wall_fill.help.aria": "Подсказка: цвет заливки стен",
-@@ -171,7 +195,7 @@
+@@ -171,7 +199,7 @@
    "space.plan_kept": "Загруженное изображение сохранено. Переключитесь обратно, чтобы снова использовать его.",
    "space.layer_decor": "Декоративный слой",
    "space.fill_lqi_hint": "По среднему LQI комнаты: слабый — 40 и ниже, сильный — 180 и выше. Цвета и прозрачность — из общей палитры.",
@@ -2710,7 +2762,7 @@ index 7b8ecead914687f83679df4ded6f5d6726572d4e..812307b436b08a15f3853064d1648a76
    "space.temp_range": "Комфортная температура",
    "space.north_general": "Как в общих настройках · {v}",
    "space.north_custom": "Своё направление",
-@@ -282,11 +306,10 @@
+@@ -282,11 +310,10 @@
    "gs.optimize_missing_space_positions": "Архивные позиции удалённых пространств: сдвиг {n} из {total}. Это не видимые объекты плана.",
    "gs.optimize_vacuum_action": "Пылесос «{name}»: проверьте связи сегментов в «Редактор устройств → пылесос → Карты». Отчёт их не удаляет и не меняет калибровку.",
    "dialog.section": "Раздел настроек",
@@ -2724,7 +2776,7 @@ index 7b8ecead914687f83679df4ded6f5d6726572d4e..812307b436b08a15f3853064d1648a76
    "gs.default_light": "Цвет света по умолчанию",
    "gs.north_description": "Направление на север помогает правильно показать лучи из окон.",
    "gs.sun_rays_override": "Включено. Пространство может переопределить.",
-@@ -301,13 +324,13 @@
+@@ -301,13 +328,13 @@
    "gs.space_overrides": "Собственные значения пространств: {names}. Изменение общей настройки на них не повлияет.",
    "gs.scope": "Настройки всей установки",
    "gs.sun_rays_override_off": "Выключено. Пространство может переопределить.",
@@ -2741,7 +2793,7 @@ index 7b8ecead914687f83679df4ded6f5d6726572d4e..812307b436b08a15f3853064d1648a76
    "gs.default_light_help.aria": "Подсказка: цвет света по умолчанию",
    "gs.light_intensity": "Интенсивность свечения",
    "gs.daynight_source": "Фон вокруг плана меняется по положению Солнца из Home Assistant. Сам план сохраняет свои цвета.",
-@@ -329,7 +352,7 @@
+@@ -329,7 +356,7 @@
    "space.fill_temp": "По температуре",
    "space.battery_off": "Не показывать",
    "space.virtual_dashed": "Пунктирные (пропускают свет)",
@@ -2750,7 +2802,7 @@ index 7b8ecead914687f83679df4ded6f5d6726572d4e..812307b436b08a15f3853064d1648a76
    "space.borders_openings_hint": "Отключите, если границы и проёмы уже нарисованы на изображении плана.",
    "space.metrics_size": "Размер показателей",
    "space.open_general": "Открыть общие настройки",
-@@ -352,8 +375,13 @@
+@@ -352,8 +379,13 @@
    "space.background_label": "Фон вокруг плана",
    "space.background_image_mode": "Изображения фона",
    "space.background_image_off": "Без изображения",
@@ -2767,10 +2819,10 @@ index 7b8ecead914687f83679df4ded6f5d6726572d4e..812307b436b08a15f3853064d1648a76
    "space.background_image_day": "День",
    "space.background_image_dusk": "Закат",
 diff --git a/src/i18n/settings/tr.json b/src/i18n/settings/tr.json
-index c7a7d78e736fa41877a09d17d6b1d20757fd4f80..896f74ce8e13a3f0e35499ad1ef8efdde9ebf3b3 100644
+index c7a7d78e736fa41877a09d17d6b1d20757fd4f80..43228a91fc8d97936450c939e463e021cbe083fd 100644
 --- a/src/i18n/settings/tr.json
 +++ b/src/i18n/settings/tr.json
-@@ -85,6 +85,30 @@
+@@ -85,6 +85,34 @@
    "space.lower_walls_3d.nearest": "Dış ve iç duvarlar",
    "space.lower_walls_3d.help": "Kamera durduğunda seçilen öndeki duvarlar 15 cm’ye alçalır. “Dış ve iç duvarlar” seçeneği yalnızca görüşü kapatan duvarları alçaltır. Tam yukarıdan bakınca tüm duvarlar eski yüksekliğine döner.",
    "space.lower_walls_3d.help.aria": "Yardım: öndeki duvarları gizleme",
@@ -2790,18 +2842,22 @@ index c7a7d78e736fa41877a09d17d6b1d20757fd4f80..896f74ce8e13a3f0e35499ad1ef8efdd
 +  "space.aperture_light": "Pencerelerden ve şeffaf kapılardan gelen ışık",
 +  "space.ray_origin_2d": "2D ışın başlangıcı",
 +  "space.need_north": "Pencerelerden ve kapılardan gelen ışınları görmek için kuzeyi ayarlayın.",
-+  "space.no_sun": "sun.sun verileri yok. 2D ve gerçekçi 3D güneş ışınları için Güneş konumu gerekir.",
++  "space.no_sun": "sun.sun verileri yok. 2D ve 3D güneş ışınları için Güneş konumu gerekir.",
 +  "space.moon_separate": "Sadece Ay görüntüsünü etkiler. Ay ışığı 3D aydınlatma moduna bağlıdır.",
 +  "space.light_palette": "Işık durumuna göre oda renkleri",
 +  "space.time_lighting_3d": "3D aydınlatma ve pencere ışığı",
 +  "space.light_constant": "Sabit",
 +  "space.light_realistic": "Gerçekçi",
-+  "space.time_lighting_3d.help": "Sabit, gün ışığını ve ışınların yönünü saatten ve hava koşullarından bağımsız olarak korur.\n\nGerçekçi, parlaklığı ve tonu Güneş ve Ay’ın yüksekliğine, Ay’ın evresine ve hava durumuna göre ayarlar. Işınlar Güneş’i veya Ay’ı izler.\n\nArka plan, lambalar ve LED şeritler ayrı ayarlanır.",
++  "space.constant_light_3d": "Ortam ışığı",
++  "space.constant_light_3d.day": "Gündüz",
++  "space.constant_light_3d.night": "Gece",
++  "space.constant_light_3d.twilight": "Alacakaranlık",
++  "space.time_lighting_3d.help": "Sabit mod seçilen ortam ışığını gün boyunca korur. Hava durumu, pencere ve şeffaf kapılardan giren ışığı etkilemez.\n\nGerçekçi mod Güneş ve Ay’ın yüksekliğine, Ay’ın evresine ve hava durumuna göre aydınlatmayı değiştirir. Hava durumu kaynağını özet paneli ayarlarından seçin.\n\nHer iki modda da ışınlar Güneş ve Ay’ı izler. Arka plan, lambalar ve LED şeritler ayrı ayarlanır.",
 +  "space.time_lighting_3d.help.aria": "Aydınlatma ve pencere ışığı yardımı",
    "space.transparent_walls_3d": "3D’de saydam duvarlara izin ver",
    "space.transparent_walls_3d.help": "Seçilen renk opaklığını 3D’de duvarların yanlarına ve üst kesitlerine uygular. Kapalıyken iki renk de opak beyaz bir zemin üzerine uygulanır.",
    "space.wall_fill.help.aria": "Yardım: duvar dolgu rengi",
-@@ -282,11 +306,10 @@
+@@ -282,11 +310,10 @@
    "gs.optimize_missing_space_positions": "Silinen mekânlardaki arşiv konumları: {n} / {total} kaydırıldı. Bunlar planda görünen nesneler değildir.",
    "gs.optimize_vacuum_action": "“{name}” süpürgesi: bölüm bağlantılarını Cihaz düzenleyicisi → süpürge → Haritalar altında kontrol edin. Bu rapor onları kaldırmaz ve kalibrasyonu değiştirmez.",
    "dialog.section": "Ayar bölümü",
@@ -2815,7 +2871,7 @@ index c7a7d78e736fa41877a09d17d6b1d20757fd4f80..896f74ce8e13a3f0e35499ad1ef8efdd
    "gs.default_light": "Varsayılan ışık rengi",
    "gs.north_description": "Kuzey, pencere ışınlarının yönünü belirler.",
    "gs.sun_rays_override": "Açık. Mekân ayarlarında değiştirilebilir.",
-@@ -301,7 +324,7 @@
+@@ -301,7 +328,7 @@
    "gs.space_overrides": "Kendi değerini kullanan mekânlar: {names}. Genel ayarı değiştirmek bunları etkilemez.",
    "gs.scope": "Tüm kurulumun ayarları",
    "gs.sun_rays_override_off": "Kapalı. Mekân ayarlarında değiştirilebilir.",
@@ -2824,7 +2880,7 @@ index c7a7d78e736fa41877a09d17d6b1d20757fd4f80..896f74ce8e13a3f0e35499ad1ef8efdd
    "gs.section_zigbee": "Zigbee tanılama",
    "gs.glow_radius_hint": "Kendi ışıma yarıçapı olmayan cihazlar için",
    "gs.north_angle_hint": "0° planın yukarısını, 90° sağını gösterir. Açılar saat yönünde artar.",
-@@ -329,7 +352,7 @@
+@@ -329,7 +356,7 @@
    "space.fill_temp": "Sıcaklığa göre",
    "space.battery_off": "Gösterme",
    "space.virtual_dashed": "Kesik (ışığı geçirir)",
@@ -2833,7 +2889,7 @@ index c7a7d78e736fa41877a09d17d6b1d20757fd4f80..896f74ce8e13a3f0e35499ad1ef8efdd
    "space.borders_openings_hint": "Sınırlar ve açıklıklar plan görselinde zaten çiziliyse kapatın.",
    "space.metrics_size": "Gösterge boyutu",
    "space.open_general": "Genel ayarları aç",
-@@ -352,8 +375,13 @@
+@@ -352,8 +379,13 @@
    "space.background_label": "Planın çevresindeki arka plan",
    "space.background_image_mode": "Arka plan görselleri",
    "space.background_image_off": "Görsel yok",
@@ -3623,7 +3679,7 @@ index 7a2ec5ce2684f265d6676f9929ba2dfc2344f1e2..0508a39cfd17eb810b2917749ed89529
    }
  
 diff --git a/src/space-dialog.ts b/src/space-dialog.ts
-index 53226adc4627502bb9ef9ea487ea9ac302d48705..5381422097eb160afabf19315ff9539ff15d8f34 100644
+index 53226adc4627502bb9ef9ea487ea9ac302d48705..a599435638e16cc34aac70ffc7e19d7b60d63e39 100644
 --- a/src/space-dialog.ts
 +++ b/src/space-dialog.ts
 @@ -1,4 +1,4 @@
@@ -3641,15 +3697,16 @@ index 53226adc4627502bb9ef9ea487ea9ac302d48705..5381422097eb160afabf19315ff9539f
  
  export type SpacePlanSource = 'file' | 'draw';
  
-@@ -47,6 +47,7 @@ export interface SpaceDialogState {
+@@ -47,6 +47,8 @@ export interface SpaceDialogState {
    wallFill: FillColorEntry;
    lowerWalls3d?: SpaceDisplay['lowerWalls3d'];
    transparentWalls3d: boolean;
 +  timeLighting3d: boolean;
++  constantLight3d: import('./plan-3d-sky').ConstantLight3d;
    wallSectionHeight?: number;
    wallSectionHeightInput?: string;
    wallSectionHeightInvalid?: boolean;
-@@ -58,14 +59,26 @@ export interface SpaceDialogState {
+@@ -58,14 +60,26 @@ export interface SpaceDialogState {
    openingDefaultsInput?: Partial<Record<OpeningHeightDefaultKey, { text: string; badInput: boolean }>>;
    openingAccent3d?: FillColorEntry;
    bgColor: string | null;
@@ -3727,7 +3784,7 @@ index b7da452a4e64af66f4824ebd52a1a5fcd03ea6e2..7abd05d65080571393c5845cd1735718
          <g transform=${rotation ? turnMatrix(rotation) : nothing}>
          ${wallUnion ? svg`<defs>
 diff --git a/src/structural-space-record.ts b/src/structural-space-record.ts
-index b977e5d77d34c50a971987c0d55a5854cbe0c93f..28b53f50bca8f4e727c1826ef9524ed32586a2bc 100644
+index b977e5d77d34c50a971987c0d55a5854cbe0c93f..117990f9a2fd6fd52c70a943367ca1d6896e63fb 100644
 --- a/src/structural-space-record.ts
 +++ b/src/structural-space-record.ts
 @@ -10,11 +10,11 @@ export function structuralSpaceRecord(record: unknown, ...nonStructural: readonl
@@ -3735,8 +3792,9 @@ index b977e5d77d34c50a971987c0d55a5854cbe0c93f..28b53f50bca8f4e727c1826ef9524ed3
  // light consumers' own demand keys. Unknown compatible settings stay physical.
  const DISPLAY_SETTINGS = new Set([
 -  'bg_mode', 'bg_color', 'room_color', 'room_opacity', 'name_color', 'wall_fill', 'transparent_walls_3d', 'lower_walls_3d',
+-  'show_names', 'show_borders', 'hide_decor', 'hide_openings', 'fill_mode', 'custom_fill',
 +  'bg_mode', 'bg_color', 'room_color', 'room_opacity', 'name_color', 'wall_fill', 'transparent_walls_3d', 'lower_walls_3d', 'time_lighting_3d',
-   'show_names', 'show_borders', 'hide_decor', 'hide_openings', 'fill_mode', 'custom_fill',
++  'constant_light_3d', 'show_names', 'show_borders', 'hide_decor', 'hide_openings', 'fill_mode', 'custom_fill',
    'glow_enabled', 'temp_min', 'temp_max', 'card_name_scale', 'card_label_scale',
    'label_temp', 'label_hum', 'label_co2', 'label_lqi', 'label_light',
 -  'north_deg', 'sun_rays', 'sun_transparent', 'sun_ray_origin',
@@ -3931,7 +3989,7 @@ index c46dda6fdad68db9d48b05254dd3ccd943358ad6..6b6f30bffd8abcc5053c89cd1da1d815
    return{card,calls,moon};
  }
 diff --git a/test/space-background.test.mjs b/test/space-background.test.mjs
-index 1335d84d26f711aab2227f091648171cd88d794a..6209141da57c244273521c6d0eaccc2966e04b7e 100644
+index 1335d84d26f711aab2227f091648171cd88d794a..a4b8b782f9f170893ad4c51dc4aa1a22f42405c9 100644
 --- a/test/space-background.test.mjs
 +++ b/test/space-background.test.mjs
 @@ -1,12 +1,12 @@
@@ -3949,7 +4007,7 @@ index 1335d84d26f711aab2227f091648171cd88d794a..6209141da57c244273521c6d0eaccc29
  
  test('#1745 each light phase selects its own slot; single and off do not depend on phases', () => {
    for (const phase of ['day', 'dusk', 'night', 'dawn']) {
-@@ -49,11 +49,97 @@ test('#1745 save writes retained digest references, never its local draft File',
+@@ -49,11 +49,116 @@ test('#1745 save writes retained digest references, never its local draft File',
    const previous = { unrelated: 42, background_images: { mode: 'phases', ...slots } };
    const draft = savedSpaceDialogDraft({ ...ordinary, settings: previous });
    const file = new File(['#abc'], 'pick.svg', { type: 'image/svg+xml', lastModified: 1 });
@@ -4028,6 +4086,25 @@ index 1335d84d26f711aab2227f091648171cd88d794a..6209141da57c244273521c6d0eaccc29
 +  }
 +});
 +
++test('#2036 ambient presets survive saving, lighting copy and mode switches, and reset independently', () => {
++  const floor = settings => savedSpaceDialogDraft({ id:'lab', title:'Lab', settings });
++  const initial = floor({ time_lighting_3d:false });
++  assert.equal(initial.constantLight3d, 'day');
++  assert.equal(floor({constant_light_3d:'invalid'}).constantLight3d, 'day');
++  for (const preset of ['night', 'twilight']) {
++    const changed = { ...initial, constantLight3d:preset };
++    assert.notEqual(spaceDialogDraftKey(initial), spaceDialogDraftKey(changed));
++    const saved = spaceDialogSettings(changed);
++    const copy = copySpaceLighting(newSpaceDialogDraft('Other'), saved);
++    assert.equal(copy.constantLight3d, preset);
++    assert.equal(copy.timeLighting3d, false);
++    assert.equal(floor(spaceDialogSettings({...copy,timeLighting3d:true})).constantLight3d, preset);
++    assert.equal(copySpaceBackground(copy).constantLight3d, preset);
++    assert.equal(copySpaceLighting(copy).constantLight3d, 'day');
++    assert.equal(spaceDialogSettings(initial, saved).constant_light_3d, undefined);
++  }
++});
++
 +test('Section resets are independent, keep room colours and clear pending uploads or invalid input', () => {
 +  const original = savedSpaceDialogDraft({ id: 'floor', title: 'Floor', settings: {
 +    bg_mode: 'static', bg_color: '#123456', background_images: { mode: 'phases', night: slots.night },
@@ -4050,10 +4127,52 @@ index 1335d84d26f711aab2227f091648171cd88d794a..6209141da57c244273521c6d0eaccc29
 +  assert.deepEqual(bg.lightColors, original.lightColors);
  });
 diff --git a/test/sun.test.mjs b/test/sun.test.mjs
-index 5ce3261be131d0a906f3cb4068d0e324d0e733ed..4d36a9547e696f4135ec35eb5329fcb8d1dbb6de 100644
+index 5ce3261be131d0a906f3cb4068d0e324d0e733ed..4dc9f069b17622b937de7ce2e986ee8bfcf8976b 100644
 --- a/test/sun.test.mjs
 +++ b/test/sun.test.mjs
-@@ -661,12 +661,14 @@ test('northDegOf: space override wins, strict int 0–359, null = inert', () =>
+@@ -1,5 +1,6 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { planSky } from '../test-build/plan-3d-sky.js';
+ import {
+   norm360, planSunAngle, sunDirOnPlan, dayPhase,
+   isExteriorWall, windowWallInfo, windowLit,
+@@ -17,6 +18,34 @@ import {
+ 
+ const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
+ 
++test('#2036 constant ambient keeps live solar and lunar directions without weather attenuation', () => {
++  const sample = (preset, azimuth, elevation, weather = 'sunny', realistic = false) => planSky(
++    { states: { 'sun.sun': { attributes: { azimuth, elevation } },
++      'weather.home': { state: weather, attributes: {} } } },
++    { uiLabMoon: { azimuth, altitude: 34, fraction: 1 } }, { entity_id: 'weather.home' },
++    new Date('2026-12-28T07:00:00Z'), realistic, preset);
++  const values = {};
++  for (const preset of ['day', 'night', 'twilight']) {
++    const first = sample(preset, 95, 13);
++    const second = sample(preset, 253, 41);
++    const moon = sample(preset, 270, -18);
++    assert.deepEqual(first.ambient, second.ambient);
++    assert.deepEqual(first.ambient, moon.ambient);
++    assert.deepEqual([first.source.azimuth, first.source.elevation], [95, 13]);
++    assert.deepEqual([second.source.azimuth, second.source.elevation], [253, 41]);
++    assert.deepEqual([moon.source.lunar, moon.source.azimuth, moon.source.elevation], [1, 270, 34]);
++    assert.equal(sample(preset, 70, -18).source.azimuth, 70);
++    assert.deepEqual(second, sample(preset, 253, 41, 'fog'));
++    assert.deepEqual(moon, sample(preset, 270, -18, 'cloudy'));
++    assert.deepEqual(second.source, sample('day', 253, 41, 'sunny', true).source);
++    values[preset] = first.ambient.reduce((a,b) => a+b, 0);
++  }
++  assert.ok(values.day > values.twilight && values.twilight > values.night);
++  assert.notDeepEqual(sample('day', 95, 41, 'sunny', true).source, sample('day', 95, 41, 'fog', true).source);
++  assert.deepEqual(sample('night', 95, 41, 'sunny', true), sample('day', 95, 41, 'sunny', true));
++  assert.equal(planSky({ states: {} }, {}, undefined, new Date(2026, 11, 28, 12), false).source, undefined);
++});
++
+ // ---- the test house: two rooms sharing the x=500 wall, windows on all four
+ // outer walls plus one on the shared (interior) wall --------------------
+ const ROOMS = [
+@@ -661,12 +690,14 @@ test('northDegOf: space override wins, strict int 0–359, null = inert', () =>
    assert.equal(northDegOf({ north_deg: 45 }, { north_deg: 999 }), 45);
  });
  
@@ -4073,16 +4192,17 @@ index 5ce3261be131d0a906f3cb4068d0e324d0e733ed..4d36a9547e696f4135ec35eb5329fcb8
  test('sunRaysOn: default OFF, per-space tri-state inherit', () => {
 diff --git a/src/plan-3d-sky.ts b/src/plan-3d-sky.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..10e8fc295545dcf904a53d96fbe2e20a7b8dcf28
+index 0000000000000000000000000000000000000000..39c5a08aa6b0dc332fd6d69ce70b8a2f68ac6674
 --- /dev/null
 +++ b/src/plan-3d-sky.ts
-@@ -0,0 +1,103 @@
+@@ -0,0 +1,114 @@
 +import { RAY_ELEVATION_MIN, sunStateOf } from './sun';
 +import { moonSample, MOON_ELEVATION_MIN, MOON_MIN_ILLUMINATION } from './moon';
 +import { weatherSource, type WeatherConfig } from './summary-weather';
 +import type { SummaryHass } from './summary-panel-host';
 +
 +export type SkyRGB = [number, number, number];
++export type ConstantLight3d = 'day' | 'night' | 'twilight';
 +export interface WindowSource {
 +  azimuth: number; elevation: number; color: SkyRGB; intensity: number; haze: number; fog?: number; lunar?: number;
 +}
@@ -4143,17 +4263,28 @@ index 0000000000000000000000000000000000000000..10e8fc295545dcf904a53d96fbe2e20a
 +  };
 +}
 +
-+const steady = { ambient: [1, 1, 1] as SkyRGB, source: daylight({ azimuth: 154, elevation: 41 }, 0, 0) };
-+export function planSky(hass: SummaryHass, config: unknown, weather?: WeatherConfig, now = new Date(), realistic = true):
-+    { ambient: SkyRGB; source?: WindowSource } {
-+  if (!realistic) return steady;
-+  const sun = sunStateOf(hass);
-+  const elevation = sun?.elevation ?? clockElevation(now);
-+  const { cloud, fog, daylightClouds } = atmosphereOf(hass, weather);
++function ambientAt(elevation: number, moonLift = 0): SkyRGB {
 +  const warmth = warmthOf(height(elevation));
 +  const day: SkyRGB = [1 - .24 * warmth, 1 - .417 * warmth, 1 - .545 * warmth];
 +  const twilight = smooth(-18, -5, elevation) * (1 - smooth(-5, 5, elevation));
-+  const night: SkyRGB = [.108 + .043 * twilight, .161 + .06 * twilight, .26 + .1 * twilight];
++  const night: SkyRGB = [.108 + .043 * twilight + .105 * moonLift,
++    .161 + .06 * twilight + .142 * moonLift, .26 + .1 * twilight + .25 * moonLift];
++  return mix(night, day, smooth(-10, 10, elevation));
++}
++
++// Sample the same sky without pinning a directional light to a fixed azimuth.
++const fixedAmbient: Record<ConstantLight3d, SkyRGB> = {
++  day: [1, 1, 1],
++  night: ambientAt(-18),
++  twilight: ambientAt(0),
++};
++export function planSky(hass: SummaryHass, config: unknown, weather?: WeatherConfig, now = new Date(),
++    realistic = true, preset: ConstantLight3d = 'day'):
++    { ambient: SkyRGB; source?: WindowSource } {
++  const sun = sunStateOf(hass);
++  const elevation = sun?.elevation ?? clockElevation(now);
++  const { cloud, fog, daylightClouds } = realistic ? atmosphereOf(hass, weather) : { cloud: 0, fog: 0 };
++  let moonLift = 0;
 +  let source: WindowSource | undefined;
 +  if (sun && elevation > RAY_ELEVATION_MIN) {
 +    source = daylight(sun, cloud, fog, daylightClouds);
@@ -4163,10 +4294,7 @@ index 0000000000000000000000000000000000000000..10e8fc295545dcf904a53d96fbe2e20a
 +    if (moon && moon.altitude > 0) {
 +      const sine = height(moon.altitude);
 +      const moonlight = moon.fraction ** 1.65 * (1 - cloud) ** 1.65 * (1 - smooth(-9, RAY_ELEVATION_MIN, elevation));
-+      const lift = moonlight * sine ** .7;
-+      night[0] += .105 * lift;
-+      night[1] += .142 * lift;
-+      night[2] += .25 * lift;
++      moonLift = moonlight * sine ** .7;
 +      if (moon.altitude > MOON_ELEVATION_MIN && moon.fraction >= MOON_MIN_ILLUMINATION && moonlight > 0) {
 +        const low = warmthOf(sine);
 +        source = {
@@ -4178,5 +4306,7 @@ index 0000000000000000000000000000000000000000..10e8fc295545dcf904a53d96fbe2e20a
 +      }
 +    }
 +  }
-+  return { ambient: mix(night, day, smooth(-10, 10, elevation)), source };
++  const ambient = realistic ? ambientAt(elevation, moonLift)
++    : fixedAmbient[preset === 'night' || preset === 'twilight' ? preset : 'day'];
++  return { ambient, source };
 +}
