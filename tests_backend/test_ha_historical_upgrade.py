@@ -277,7 +277,11 @@ async def test_current_home_never_reaches_a_historical_decoder(
     seed(hass, hass_storage, home.CURRENT)
     writes = spy_writes(monkeypatch)
     entry = await start(hass)
-    assert entry.state is ConfigEntryState.LOADED and writes == []
+    config, _layout = await stored(entry)
+    assert entry.state is ConfigEntryState.LOADED
+    assert all(s["settings"]["plan_lighting_version"] == 1 for s in config["config"]["spaces"])
+    assert writes.count("houseplan.config") == 1
+    assert "houseplan.pair_intent" not in writes or writes.count("houseplan.pair_intent") == 1
     call, http = await client_for(hass, hass_ws_client, hass_client)
     view = await call("config/get")
     view["config"]["markers"][0]["name"] = "Renamed lamp"
@@ -319,10 +323,15 @@ async def test_a_kept_old_value_does_not_rewrite_the_plan_on_every_start(hass, h
     seed(hass, hass_storage, home.CURRENT)
     hass_storage[STORE_KEYS[0]]["data"]["config"]["spaces"][0]["decor"][0]["width"] = 10_000
     before = deepcopy([hass_storage[key]["data"] for key in STORE_KEYS])
-    writes = spy_writes(monkeypatch)
     entry = await start(hass)
+    first = await stored(entry)
+    assert first[0]["config"]["spaces"][0]["decor"] == before[0]["config"]["spaces"][0]["decor"]
+    assert first[0]["rev"] == before[0]["rev"] + 1 and first[1]["rev"] == before[1]["rev"]
+    assert first[1]["layout"] == before[1]["layout"]
+    assert first[1]["lighting_migration_backup"]["store"].startswith("houseplan.plan_graph_source.")
+    writes = spy_writes(monkeypatch)
     assert await hass.config_entries.async_reload(entry.entry_id)
-    assert (writes, list(await stored(entry))) == ([], before)
+    assert (writes, await stored(entry)) == ([], first)
 
 
 @pytest.mark.parametrize("undo", [False, True])

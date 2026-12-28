@@ -38,6 +38,13 @@ from .input_policy import charge_work
 from .led_strips import LED_STRIPS_SCHEMA as LED_STRIPS_SCHEMA
 from .led_strips import config_led_strip_links as config_led_strip_links
 from .led_strips import preserve_led_strips as preserve_led_strips
+from .lighting_settings import (
+    LIGHTING_VERSION,
+    MOVED_COLORS,
+    constant_light,
+    lighting_migrated,
+    lighting_settings_version,
+)
 from .marker_alerts import valid_marker_alerts as valid_marker_alerts
 from .marker_height import marker_height_number, validate_marker_height_representations
 from .opening_features import OPENING_FEATURES_SCHEMA as OPENING_FEATURES_SCHEMA
@@ -54,7 +61,6 @@ from .plan_format import has_historical_fields as has_historical_fields
 from .room_appearance import (
     materialize_space_appearance as materialize_space_appearance,
 )
-from .lighting_settings import LIGHTING_VERSION, MOVED_COLORS, constant_light, lighting_migrated, lighting_settings_version
 from .room_appearance import preserve_space_appearance as preserve_space_appearance
 from .scene_heights import (
     FURNITURE_ELEVATION_CM,

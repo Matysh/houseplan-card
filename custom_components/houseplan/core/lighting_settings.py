@@ -107,9 +107,9 @@ def prepare_lighting_write(candidate: dict, previous: dict | None, capability: o
         for name, fallback in MOVED_SCALARS.items():
             if name in general and general[name] != fallback:
                 raise vol.Invalid("Reload House Plan before changing lighting or background settings")
-        for name, fallback in MOVED_COLORS.items():
+        for name, fallback_color in MOVED_COLORS.items():
             colors = _object(general.get("fill_colors"))
-            if name in colors and colors[name] != fallback:
+            if name in colors and colors[name] != fallback_color:
                 raise vol.Invalid("Reload House Plan before changing the lighting palette")
     projected = []
     for space in incoming:

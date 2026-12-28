@@ -1,39 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { generalProblems } from '../test-build/editors/general-form-state.js';
 import { markerProblems } from '../test-build/editors/marker-form-state.js';
 import { spaceDialogProblems } from '../test-build/editors/space-form-state.js';
 import { roomProblems } from '../test-build/editors/room-form-state.js';
 
 const fields = (problems) => problems.map(({ field, message }) => [field, message]);
 
-const generalDraft = (glowRadiusInput, northDegInput = '') => ({
-  glowRadiusInput,
-  northDegInput,
-});
-
-test('#614 generalProblems validates required glow text without reviving the typed value', () => {
-  const glowError = [['gs-glow-radius', 'gs.error_glow_radius']];
-  assert.deepEqual(fields(generalProblems(generalDraft(''))), glowError);
-  assert.deepEqual(fields(generalProblems(generalDraft('   '))), glowError);
-  assert.deepEqual(fields(generalProblems(generalDraft('glow'))), glowError);
-  assert.deepEqual(fields(generalProblems(generalDraft('0'))), glowError);
-  assert.deepEqual(fields(generalProblems(generalDraft('-0'))), glowError);
-  assert.deepEqual(fields(generalProblems(generalDraft('-1'))), glowError);
-  assert.deepEqual(fields(generalProblems(generalDraft('0,01'))), []);
-  assert.deepEqual(fields(generalProblems(generalDraft('25'))), []);
-});
-
-test('#614 generalProblems keeps north optional but enforces integer compass bounds', () => {
-  const northError = [['gs-north', 'gs.error_north']];
-  for (const raw of ['', '   ', '0', '359']) {
-    assert.deepEqual(fields(generalProblems(generalDraft('25', raw))), [], raw);
-  }
-  for (const raw of ['north', '12,5', '-1', '360']) {
-    assert.deepEqual(fields(generalProblems(generalDraft('25', raw))), northError, raw);
-  }
-});
 
 const baseSpace = (patch = {}) => ({
   title: 'Ground floor',
@@ -52,6 +25,16 @@ const baseSpace = (patch = {}) => ({
 
 const spaceFields = (patch = {}, imperial = false) =>
   fields(spaceDialogProblems(baseSpace(patch), 'space', imperial));
+
+test('#614 local glow radius validates raw text, using the active unit', () => {
+  const glowError = [['space-glow-radius', 'gs.error_glow_radius']];
+  for (const raw of ['', '  ', 'glow', '0', '-0', '-1', '0.001'])
+    assert.deepEqual(spaceFields({glowRadiusCm:450, glowRadiusInput:raw}), glowError, raw);
+  for (const raw of ['0,1', '4.5', '25'])
+    assert.deepEqual(spaceFields({glowRadiusCm:450, glowRadiusInput:raw}), [], raw);
+  assert.deepEqual(spaceFields({glowRadiusCm:450, glowRadiusInput:'0.01'}, true), glowError);
+  assert.deepEqual(spaceFields({glowRadiusCm:450, glowRadiusInput:'0.33'}, true), []);
+});
 
 test('#1843 space settings never validate a hidden calibration field', () => {
   assert.deepEqual(spaceFields({ cellCmInput: 'invalid', cellCm: Math.PI }), []);
@@ -82,7 +65,7 @@ test('#614 spaceDialogProblems validates custom north only and keeps exact bound
   for (const raw of ['0', '359']) {
     assert.deepEqual(spaceFields({ northDeg: 0, northDegInput: raw }), [], raw);
   }
-  assert.deepEqual(spaceFields({ northDeg: null, northDegInput: 'not used' }), []);
+  assert.deepEqual(spaceFields({ northDeg: null, northDegInput: 'not used' }), northError);
 });
 
 const baseMarker = (patch = {}) => ({
@@ -126,11 +109,11 @@ test('#614 markerProblems exposes virtual name, Run target and badge source inli
 // #631 AC2: каждый код ошибки четырёх форм и пустой список — юнитом. Порядок
 // ошибок — порядок полей формы: «Review N fields» ведёт к первому сверху.
 
-test('#631 generalProblems: empty list for a valid draft, glow before north when both fail', () => {
-  assert.deepEqual(fields(generalProblems(generalDraft('25', '90'))), []);
-  assert.deepEqual(fields(generalProblems(generalDraft('', '400'))), [
-    ['gs-glow-radius', 'gs.error_glow_radius'],
-    ['gs-north', 'gs.error_north'],
+test('#631 space lighting reports north before invalid glow radius and accepts optional north', () => {
+  assert.deepEqual(spaceFields({northDeg:null, northDegInput:'', glowRadiusInput:'25'}), []);
+  assert.deepEqual(spaceFields({northDeg:0, northDegInput:'400', glowRadiusInput:''}), [
+    ['space-north-deg', 'space.error_north'],
+    ['space-glow-radius', 'gs.error_glow_radius'],
   ]);
 });
 

@@ -192,9 +192,11 @@ test('#631 space dialog: every transient key is ignored, a real setting makes it
   assert.equal(spaceDialogDirty(host, base), false);
   assert.equal(spaceDialogDirty(host, spaceDraft({ fillMode: 'temp', title: 'Ground floor' })), true);
   assert.equal(spaceDialogDirty(host, spaceDraft({ title: 'First floor' })), true);
+  assert.equal(spaceDialogDirty(host, spaceDraft({ glowRadiusCm: 450 })), true);
+  assert.equal(spaceDialogDirty(host, spaceDraft({ northDeg: 90 })), true);
   const transient = {
     busy: true, pickSaved: true, saved: [{ name: 'a.png' }], savedBusy: true, savedAspect: 1.5,
-    tempMinInput: '', tempMaxInput: 'x', northDegInput: '12',
+    tempMinInput: '', tempMaxInput: 'x', northDegInput: '12', glowRadiusInput: '4.5',
     displayTouched: true, titleErrorRevealed: true, deleteBlockers: ['r1'], copy: { busy: true },
   };
   for (const [k, v] of Object.entries(transient)) {
@@ -225,20 +227,17 @@ test('#631 space dialog: a picked plan file is compared by name, not by its byte
 });
 
 const generalDraft = (patch = {}) => ({
-  glowRadius: 25, glowRadiusInput: '25', northDeg: null, northDegInput: '', fillColors: {},
+  volumetricView: true, colors: {},
   busy: false, ...patch,
 });
 
-test('#631 general settings: busy and raw inputs are transient, stored values are not', () => {
+test('#631 general settings: busy is transient, stored values are not', () => {
   const host = {};
   const base = generalDraft();
   rememberGeneralBaseline(host, base);
   assert.equal(generalDirty(host, base), false);
-  for (const [k, v] of Object.entries({ busy: true, glowRadiusInput: '30', northDegInput: '90' })) {
-    assert.equal(generalDirty(host, generalDraft({ [k]: v })), false, k);
-  }
-  assert.equal(generalDirty(host, generalDraft({ glowRadius: 30 })), true);
-  assert.equal(generalDirty(host, generalDraft({ northDeg: 90 })), true);
+  assert.equal(generalDirty(host, generalDraft({ busy: true })), false);
+  assert.equal(generalDirty(host, generalDraft({ volumetricView: false })), true);
   assert.equal(generalDraftKey(generalDraft({ busy: true })), generalDraftKey(base));
   forgetGeneralBaseline(host);
   assert.equal(generalDirty(host, base), true);

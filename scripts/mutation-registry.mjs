@@ -6358,8 +6358,8 @@ const MUTANT_DEFINITIONS = [
       + 'a full Lit render; the production smoke owns this card/runtime wiring (#451)',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '          && !this._summary?.observeHassComposition()) return;',
-      replace: '          && false && !this._summary?.observeHassComposition()) return;',
+      find: '          && !this._summary?.observeHassComposition() && !skyChanged) return;',
+      replace: '          && false && !this._summary?.observeHassComposition() && !skyChanged) return;',
     }],
   },
   {
@@ -6836,7 +6836,7 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'settings-help-party1-placement-removed',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
-      + '&& node --test --test-name-pattern="issue 86 Party 1" test/i18n.test.mjs',
+      + '&& node --test --test-name-pattern="issue 86 and #2036 keep canonical contextual help" test/i18n.test.mjs',
     because: 'the critical-settings help inventory must fail when one agreed trigger disappears (#86)',
     patches: [{
       file: 'src/editors/marker-dialog.ts',
@@ -10943,11 +10943,11 @@ const MUTANT_DEFINITIONS = [
     id: 'sun-ray-origin-save-forced-inner',
     guard: 'node demo/smoke_sun.mjs',
     because: 'селектор без сохранения — ложная функция; браузерный round-trip обязан '
-      + 'увидеть outer после Save и при повторном открытии общих настроек (#577)',
+      + 'увидеть outer после Save и при повторном открытии освещения пространства (#577)',
     patches: [{
-      file: 'src/houseplan-editor-runtime.ts',
-      find: '      settings.sun_ray_origin = d.sunRayOrigin;',
-      replace: "      settings.sun_ray_origin = 'inner'; // mutant: discard the selected face",
+      file: 'src/editors/space-dialog-draft.ts',
+      find: '    sun_ray_origin: d.sunRayOrigin, moon: d.moon, glow_radius_cm: d.glowRadiusCm,',
+      replace: "    sun_ray_origin: 'inner', moon: d.moon, glow_radius_cm: d.glowRadiusCm,",
     }],
   },
   {
@@ -15688,8 +15688,8 @@ const MUTANT_DEFINITIONS = [
       + 'HA entity is added, removed or renamed (#493 AC3)',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '          && !this._summary?.observeHassComposition()) return;',
-      replace: '          ) return; // mutant: the open picker never sees unplaced hot-adds',
+      find: '          && !this._summary?.observeHassComposition() && !skyChanged) return;',
+      replace: '          && !skyChanged) return; // mutant: the open picker never sees unplaced hot-adds',
     }],
   },
   {
@@ -16668,10 +16668,10 @@ const MUTANT_DEFINITIONS = [
     }, {
       // Оба сообщения о состоянии — один контракт (К5), поэтому и мутант один:
       // спрятать под «?» можно каждое, и «поймано» обязано означать оба.
-      // #600: сообщение — callout набора; спрятать его в title так же легко.
-      file: 'src/editors/general-settings-dialog.ts',
-      find: "            ? callout({ kind: 'warning', role: 'status', text: t('gs.sun_missing') })",
-      replace: "            ? html`<span title=${t('gs.sun_missing')}></span>`",
+      // Отсутствие sun.sun теперь показывается в настройках освещения этажа.
+      file: 'src/editors/space-form.ts',
+      find: "        ? callout({kind:'warning',role:'status',text:st('space.no_sun')}) : nothing,",
+      replace: "        ? html`<span title=${st('space.no_sun')}></span>` : nothing,",
     }],
   },
   {
@@ -16762,8 +16762,8 @@ const MUTANT_DEFINITIONS = [
       + 'без dirty футер снова врёт о том, есть ли что сохранять',
     patches: [{
       file: 'src/editors/general-settings-dialog.ts',
-      find: '  const canSave = dirty && problems.length === 0 && !d.busy;',
-      replace: '  const canSave = problems.length === 0 && !d.busy;',
+      find: '  const canSave = dirty && !d.busy;',
+      replace: '  const canSave = !d.busy;',
     }],
   },
   {
@@ -16825,13 +16825,13 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'general-north-clear-writes-zero',
-    guard: 'node demo/smoke_general_settings_form.mjs',
+    guard: 'node demo/smoke_settings_dialog_cards.mjs',
     because: '#948: пустое поле возвращает север в «не задан» (null), а не в 0°: ноль — '
       + 'это направление, и лучи через окна с ним считаются, а с null — нет',
     patches: [{
-      file: 'src/editors/general-settings-dialog.ts',
-      find: "trimmed === '' ? { northDeg: null }",
-      replace: "trimmed === '' ? { northDeg: 0 }",
+      file: 'src/editors/space-form.ts',
+      find: "!raw.trim() ? {northDeg:null}",
+      replace: "!raw.trim() ? {northDeg:0}",
     }],
   },
   {
@@ -16841,9 +16841,9 @@ const MUTANT_DEFINITIONS = [
     because: '#614 AC1: an empty required numeric draft must stay visible and block Save; '
       + 'validating the last typed number silently restores the pre-fix hidden-value fallback',
     patches: [{
-      file: 'src/editors/general-form-state.ts',
-      find: '  const glow = strictNumber(d.glowRadiusInput);',
-      replace: '  const glow = d.glowRadius;',
+      file: 'src/editors/space-form-state.ts',
+      find: '    const radius = strictNumber(d.glowRadiusInput);',
+      replace: '    const radius = d.glowRadiusCm / (imperial ? 30.48 : 100);',
     }],
   },
   {

@@ -1353,8 +1353,8 @@ test('issue 86 help goldens render browser zoom 200% in both themes', () => {
   for (const scenario of zoom) {
     assert.equal(scenario.deviceScaleFactor, 2);
     assert.deepEqual(scenario.viewport, { width: 390, height: 900 });
-    assert.equal(scenario.dialog, 'general-help');
-    assert.equal(scenario.openHelp, 'gs.bg_mode.help');
+    assert.equal(scenario.dialog, 'space-help');
+    assert.equal(scenario.openHelp, 'gs.glow_radius.help');
     assert.equal(scenario.capture, 'page');
   }
 });
@@ -1408,13 +1408,11 @@ test('#718 AC8 static-background moon scenes: the chosen colour, the sky layer, 
     assert.equal(space.settings.bg_color, color);
   }
   // The harness checks the parent by background and waits for the status line
-  // in both General settings frames before the screenshot.
+  // when opening the General settings palette before the screenshot.
   const harness = readFileSync(new URL('../demo/golden/harness.mjs', import.meta.url), 'utf8');
   assert.match(harness, /scenario\.bgMode === 'daynight'\s+\? card\.renderRoot\.querySelector\('\.hp-day-cycle-env'\)\s+: card\.renderRoot\.querySelector\('\.hp-moon-sky'\)/);
-  for (const dialog of ['general-color', 'general-help']) {
-    const branch = harness.slice(harness.indexOf(`scenario.dialog === '${dialog}'`));
-    assert.match(branch.slice(0, 200), /await moonStatusSettled\(card\);/, dialog);
-  }
+  const generalPalette = harness.slice(harness.indexOf("scenario.dialog === 'general-color'"));
+  assert.match(generalPalette.slice(0, 200), /await moonStatusSettled\(card\);/);
   assert.match(harness, /hp-dialog \[data-moon-status\]/);
   assert.match(harness, /innerWidth <= 390/);
 });

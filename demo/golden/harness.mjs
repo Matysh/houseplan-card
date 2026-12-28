@@ -2729,7 +2729,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       await moonStatusSettled(card);
       const dialog = card.renderRoot.querySelector('hp-dialog');
       const picker = [...(dialog?.querySelectorAll('hp-color-opacity') || [])]
-        .find((item) => item.label === card._t('gs.light_on'));
+        .find((item) => item.dataset.field === 'gs-fill-temp_cold');
       const pane = picker?.closest('[data-settings-section]');
       const section = pane?.dataset.settingsSection;
       if (section) {
@@ -2746,10 +2746,9 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       await frame();
       trigger.click();
       await picker.updateComplete;
-    } else if (scenario.dialog === 'general-help') {
-      card._openSettingsDialog();
+    } else if (scenario.dialog === 'space-help') {
+      card._openSpaceDialog('edit', scenario.space);
       await card.updateComplete;
-      await moonStatusSettled(card);
       const dialog = card.renderRoot.querySelector('hp-dialog');
       const help = dialog?.querySelector(`hp-help[data-help-key="${scenario.openHelp}"]`);
       const pane = help?.closest('[data-settings-section]');
@@ -2764,7 +2763,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       await help?.updateComplete;
       const trigger = help?.renderRoot?.querySelector('.trigger');
       if (!dialog || !trigger)
-        throw new Error(`golden general-settings help trigger missing: ${scenario.openHelp}`);
+        throw new Error(`golden space-settings help trigger missing: ${scenario.openHelp}`);
       trigger.scrollIntoView({ block: 'center', inline: 'nearest' });
       await frame();
       trigger.click();
@@ -2780,7 +2779,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
         && rect.right <= viewport.width + 1 && rect.bottom <= viewport.height + 1;
       if (trigger.getAttribute('aria-expanded') !== 'true' || !inside(triggerRect)
           || !inside(surfaceRect) || dialog.scrollWidth > dialog.clientWidth + 1)
-        throw new Error(`golden general-settings help is clipped: ${scenario.openHelp}`);
+        throw new Error(`golden space-settings help is clipped: ${scenario.openHelp}`);
     } else if (scenario.dialog === 'support') {
       card._haIntegrationVersion = cardVersion;
       card._haSupportApi = 1;

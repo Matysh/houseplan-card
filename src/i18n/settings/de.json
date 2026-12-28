@@ -227,7 +227,7 @@
   "gs.moon_status_day_clock": "Jetzt: nicht sichtbar (Tag laut Uhr, 08:00–18:00: Home Assistant liefert keine sun.sun-Daten).",
   "gs.moon_status_low": "Jetzt: nicht sichtbar (der Mond steht in {alt}° Höhe; er erscheint ab 3° über dem Horizont).",
   "gs.moon_status_new": "Jetzt: nicht sichtbar (Neumond, {pct} % beleuchtet; sichtbar ab 3 %).",
-  "gs.error_glow_radius": "Geben Sie einen Radius größer als null ein.",
+  "gs.error_glow_radius": "Geben Sie einen Radius von 0,1 bis 100 Metern ein (etwa 0,33 bis 328 Fuß).",
   "gs.error_north": "Geben Sie eine ganze Zahl zwischen 0° und 359° ein.",
   "gs.opacity_of": "Deckkraft: {name}",
   "room.fill_mode_label": "Füllmodus",

@@ -169,14 +169,14 @@ const res = await page.evaluate(async () => {
   return out;
 });
 
-// 13) the general-settings dialog: a REAL drag on the compass dial sets degrees
+// 13) the space lighting dialog: a REAL drag on the compass dial sets degrees
 await page.evaluate(async () => {
   const c = window.__card;
-  c._openSettingsDialog();
+  c._openSpaceDialog('edit', 'f1');
   c.requestUpdate();
   await c.updateComplete;
   await window.__hpTest.settled();
-  c.shadowRoot.querySelector('[data-section-target="sun"]').click(); await c.updateComplete;
+  c.shadowRoot.querySelector('[data-section-target="lighting"]').click(); await c.updateComplete;
   c.shadowRoot.querySelector('.hpf-north-dial').scrollIntoView({ block: 'center' });
 });
 const box = await page.evaluate(() => {
@@ -191,45 +191,39 @@ await page.mouse.up();
 const dlg = await page.evaluate(async () => {
   const c = window.__card;
   const sr = c.shadowRoot;
-  // #600 §5.1: источник лучей — сегмент (радиогруппа `gs-sun-ray-origin`),
-  // а не `<select>`; лучи — строка-тумблер набора; север — поле `#gs-north`.
   const originRadios = () => [...sr.querySelectorAll('hp-dialog input[type="radio"][name="gs-sun-ray-origin"]')];
-  const originValue = () => originRadios().find(r=>r.checked)?.getAttribute('aria-label');
-  const pick = labelKey => originRadios().find(r=>r.getAttribute('aria-label')===c._t(labelKey));
+  const originValue = () => originRadios().find(r=>r.checked)?.value;
+  const pick = value => originRadios().find(r=>r.value===value).click();
+  const rays = () => sr.querySelector('hp-dialog #space-sun-rays');
+  const currentSettings = () => c._serverCfg.spaces.find(s=>s.id==='f1').settings;
   const out = {
-    compassDragSets180: c._settingsDialog?.northDeg === 180,
-    dialogHasBgSegment: sr.querySelectorAll('hp-dialog select[name="gs-bg-mode"] option').length === 2,
-    dialogHasRaysToggle: !!sr.querySelector('hp-dialog #gs-sun-rays'),
+    compassDragSets180: c._spaceDialog?.northDeg === 180,
+    dialogHasRaysToggle: !!rays(),
     dialogHasOriginSegment: originRadios().length === 2,
-    originDefaultsInner: originValue() === c._t('gs.sun_ray_origin.inner') && c._settingsDialog?.sunRayOrigin === 'inner',
-    originAvailableWhenRaysOff: false,
+    originDefaultsInner: originValue() === 'inner' && c._spaceDialog?.sunRayOrigin === 'inner',
     dialogHasNoWeatherList: sr.querySelectorAll('#hp-weather-list option').length === 0,
-    dialogNumberMatches: sr.querySelector('hp-dialog #gs-north')?.value === '180',
+    dialogNumberMatches: sr.querySelector('hp-dialog #space-north-deg')?.value === '180',
   };
-  c._settingsDialog = { ...c._settingsDialog, northDeg: 0, sunRays: false };
-  await c.updateComplete;
-  out.originAvailableWhenRaysOff = originRadios().every((r) => !r.disabled);
-  c._settingsDialog = { ...c._settingsDialog, sunRays: true };
-  await c.updateComplete;
-  const cacheBefore = c._sunRaysCache;
-  pick('gs.sun_ray_origin.outer').click();
-  await c.updateComplete;
-  out.originPendingRekeysGeometry = c._settingsDialog?.sunRayOrigin === 'outer'
-    && c._sunRaysCache !== cacheBefore;
-  await c._saveSettingsDialog();
-  await c.updateComplete;
-  out.originSavedOuter = c._serverCfg.settings.sun_ray_origin === 'outer';
-
-  c._openSettingsDialog();
-  c.requestUpdate();
-  await c.updateComplete;
-  out.originRoundTripsToDialog = originValue() === c._t('gs.sun_ray_origin.outer')
-    && c._settingsDialog?.sunRayOrigin === 'outer';
-  pick('gs.sun_ray_origin.inner').click();
-  await c.updateComplete;
-  await c._saveSettingsDialog();
-  await c.updateComplete;
-  out.originSavedInner = c._serverCfg.settings.sun_ray_origin === 'inner';
+  rays().click(); await c.updateComplete;
+  out.originHiddenWhenRaysOff = originRadios().length === 0;
+  rays().click(); await c.updateComplete;
+  const north = sr.querySelector('#space-north-deg');
+  north.value = '0'; north.dispatchEvent(new Event('input',{bubbles:true})); await c.updateComplete;
+  pick('outer'); await c.updateComplete;
+  out.originStaysInDraftUntilSave = c._spaceDialog?.sunRayOrigin === 'outer'
+    && currentSettings().sun_ray_origin !== 'outer';
+  await c._saveSpaceDialog(); await c.updateComplete;
+  out.originSavedOuter = currentSettings().sun_ray_origin === 'outer';
+  c._openSpaceDialog('edit', 'f1'); await c.updateComplete;
+  sr.querySelector('[data-section-target="lighting"]').click(); await c.updateComplete;
+  out.originRoundTripsToDialog = originValue() === 'outer' && c._spaceDialog?.sunRayOrigin === 'outer';
+  pick('inner'); await c.updateComplete;
+  await c._saveSpaceDialog(); await c.updateComplete;
+  out.originSavedInner = currentSettings().sun_ray_origin === 'inner';
+  c._openSpaceDialog('edit','f1'); await c.updateComplete;
+  sr.querySelector('[data-section-target="background"]').click(); await c.updateComplete;
+  out.dialogHasIndependentBackground = sr.querySelectorAll('hp-dialog select[name="space-bg-mode"] option').length === 4;
+  c._spaceDialog = null; await c.updateComplete;
   return out;
 });
 Object.assign(res, dlg);
@@ -342,7 +336,7 @@ check('b701_baseline_mid_600', Math.abs(base.midY - 600) < 1, true);
 // hide behind these geometry assertions.
 await page.evaluate(async () => {
   const c = window.__card;
-  c._serverCfg.settings.sun_ray_origin = 'outer';
+  c._serverCfg.spaces.find(s=>s.id==='f1').settings.sun_ray_origin = 'outer';
   c.hass = { ...c.hass, states: { ...c.hass.states, 'sun.sun': {
     entity_id: 'sun.sun', state: 'above_horizon', attributes: { azimuth: 60, elevation: 5 },
   } } };
@@ -368,7 +362,7 @@ check('outer_real_wall_dom_polys_are_complete', outer.domPolyCount >= 2, true);
 check('outer_real_wall_dom_points_are_finite', outer.domPointsFinite, true);
 await page.evaluate(async () => {
   const c = window.__card;
-  c._serverCfg.settings.sun_ray_origin = 'inner';
+  c._serverCfg.spaces.find(s=>s.id==='f1').settings.sun_ray_origin = 'inner';
   c.hass = { ...c.hass, states: { ...c.hass.states, 'sun.sun': {
     entity_id: 'sun.sun', state: 'above_horizon', attributes: { azimuth: 90, elevation: 5 },
   } } };

@@ -40,20 +40,20 @@ test('#945 battery inheritance is live, local all overrides global off, inherit 
   assert.equal(deviceBatteryModeOf({show_device_battery:false},settings),'off');
 });
 
-test('#945 active legacy background is explicit own static; inherit save clears colour and keeps unknown fields', () => {
+test('#945 active legacy background is explicit own static; switching to automatic clears inactive colour and keeps unknown fields', () => {
   const old = {id:'s',title:'S',settings:{bg_color:'#112233',future:{keep:true},glow_enabled:false}};
   const before = structuredClone(old);
   const draft = savedSpaceDialogDraft(old,'static');
   assert.equal(draft.bgMode,'static');
   assert.equal(draft.glowEnabled,false,'legacy appearance stays until Save');
-  assert.equal(savedSpaceDialogDraft(old,'daynight').bgMode,null,'inactive colour does not override follow-sun');
+  assert.equal(savedSpaceDialogDraft(old,'daynight').bgMode,'daynight','inactive colour does not override follow-sun');
   assert.deepEqual(old,before,'opening or cancelling does not write');
   const own = spaceDialogSettings(draft,old.settings);
   assert.equal(own.bg_mode,'static'); assert.equal(own.bg_color,'#112233');
-  assert.equal(own.glow_enabled,true,'ordinary Save retires the removed prohibition');
-  draft.bgMode = null; draft.bgColor = null; draft.deviceBatteryMode = 'inherit';
+  assert.equal(own.glow_enabled,false,'saving a different setting preserves explicit no-glow');
+  draft.bgMode = 'daynight'; draft.bgColor = null; draft.deviceBatteryMode = 'inherit';
   const inherited = JSON.parse(JSON.stringify(spaceDialogSettings(draft,old.settings)));
-  assert.equal('bg_color' in inherited,false); assert.equal('bg_mode' in inherited,false);
+  assert.equal('bg_color' in inherited,false); assert.equal(inherited.bg_mode,'daynight'); assert.equal(inherited.plan_lighting_version,1);
   assert.equal('show_device_battery_mode' in inherited,false);
   assert.deepEqual(inherited.future,{keep:true});
 });

@@ -235,7 +235,7 @@
   "gs.moon_status_day_clock": "Now: not shown (daytime by the clock, 08:00–18:00: Home Assistant has no sun.sun data).",
   "gs.moon_status_low": "Now: not shown (the moon is at {alt}°; it shows from 3° above the horizon).",
   "gs.moon_status_new": "Now: not shown (new moon, {pct}% lit; it shows from 3%).",
-  "gs.error_glow_radius": "Enter a radius greater than zero.",
+  "gs.error_glow_radius": "Enter a radius from 0.1 to 100 metres (about 0.33 to 328 feet).",
   "gs.error_north": "Enter a whole number between 0° and 359°.",
   "gs.opacity_of": "{name} opacity",
   "room.fill_mode_label": "Fill mode",

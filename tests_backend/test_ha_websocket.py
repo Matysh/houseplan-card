@@ -23,6 +23,7 @@ from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 from custom_components.houseplan.room_appearance import normalize_room_appearance
 from custom_components.houseplan.graph_write import normalize_graph_config
 from custom_components.houseplan.core.historical.scale_migration import normalize_pair
+from custom_components.houseplan.core.lighting_settings import materialize_plan_lighting
 from custom_components.houseplan.graph_node_write import move_graph_node_space
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.plan_graph_exact import decode_point, encode_point, read_source_point
@@ -127,7 +128,7 @@ async def test_issue_931_plan_opacity_ws_store_reload_and_legacy_absence(
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     from custom_components.houseplan.core.historical.scale_migration import normalize_pair
-    assert (await client.receive_json())["result"]["config"] == normalize_pair(first["config"], {})[0]
+    assert (await client.receive_json())["result"]["config"] == materialize_plan_lighting(normalize_pair(first["config"], {})[0])
 
 
 @pytest.mark.parametrize(("group_id", "admin_only", "allowed"), [
@@ -316,8 +317,8 @@ async def test_issue_803_node_protocol_apply_undo_redo_conflict_and_acl(
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     reloaded = (await client.receive_json())["result"]
     from custom_components.houseplan.core.historical.scale_migration import normalize_pair
-    assert reloaded["config"] == normalize_pair(after, {})[0]
-    assert reloaded["rev"] == redo["result"]["rev"]
+    assert reloaded["config"] == materialize_plan_lighting(normalize_pair(after, {})[0])
+    assert reloaded["rev"] == redo["result"]["rev"] + 1
 
 
 async def test_issue_803_second_host_identity_gate_rejects_foreign_rehost(

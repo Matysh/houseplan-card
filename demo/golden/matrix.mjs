@@ -1491,12 +1491,12 @@ export const GOLDEN_SCENARIOS = Object.freeze([
   // (780 physical px). Keep both themes reviewed because help placement and
   // contrast are part of the visual contract, not just a DOM assertion.
   { id: 'settings-help-zoom-200-en-light', fixture: 'visual', space: 'golden-geometry',
-    dialog: 'general-help', openHelp: 'gs.bg_mode.help', deviceScaleFactor: 2,
-    helpTextRegion: { key: 'gs.bg_mode.help', minPixels: 30 },
+    dialog: 'space-help', openHelp: 'gs.glow_radius.help', deviceScaleFactor: 2,
+    helpTextRegion: { key: 'gs.glow_radius.help', minPixels: 30 },
     language: 'en', theme: 'light', viewport: { width: 390, height: 900 }, ...page },
   { id: 'settings-help-zoom-200-ru-dark', fixture: 'visual', space: 'golden-geometry',
-    dialog: 'general-help', openHelp: 'gs.bg_mode.help', deviceScaleFactor: 2,
-    helpTextRegion: { key: 'gs.bg_mode.help', minPixels: 30 },
+    dialog: 'space-help', openHelp: 'gs.glow_radius.help', deviceScaleFactor: 2,
+    helpTextRegion: { key: 'gs.glow_radius.help', minPixels: 30 },
     language: 'ru', theme: 'dark', viewport: { width: 390, height: 900 }, ...page },
   // #43 AC14: the support dialog owns reviewed desktop, phone and tablet
   // states.  The six scenes deliberately cover both themes while keeping the

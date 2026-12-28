@@ -127,7 +127,8 @@ export function spaceDialogProblems(
   }
   if (d.glowRadiusInput !== undefined) {
     const radius = strictNumber(d.glowRadiusInput);
-    if (radius === null || !Number.isFinite(radius * 100) || Math.round(radius * (imperial ? 30.48 : 100)) < 1)
+    const radiusCm = radius === null ? NaN : Math.round(radius * (imperial ? 30.48 : 100));
+    if (!Number.isFinite(radiusCm) || radiusCm < 10 || radiusCm > 10000)
       problems.push({ field: `${idPrefix}-glow-radius`, message: 'gs.error_glow_radius' });
   }
   return problems;

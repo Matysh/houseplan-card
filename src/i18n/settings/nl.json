@@ -235,7 +235,7 @@
   "gs.moon_status_day_clock": "Nu: niet zichtbaar (volgens de klok is het dag, 08:00–18:00: Home Assistant heeft geen gegevens van sun.sun).",
   "gs.moon_status_low": "Nu: niet zichtbaar (de maan staat op {alt}°; hij verschijnt vanaf 3° boven de horizon).",
   "gs.moon_status_new": "Nu: niet zichtbaar (nieuwe maan, {pct}% verlicht; hij verschijnt vanaf 3%).",
-  "gs.error_glow_radius": "Voer een straal in die groter is dan nul.",
+  "gs.error_glow_radius": "Voer een straal van 0,1 tot 100 meter in (ongeveer 0,33 tot 328 voet).",
   "gs.error_north": "Voer een geheel getal in tussen 0° en 359°.",
   "gs.opacity_of": "Dekking van {name}",
   "room.fill_mode_label": "Vulmodus",

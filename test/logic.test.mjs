@@ -597,7 +597,7 @@ test('fillColorsOf: defaults, merge, malformed entries dropped', () => {
   assert.equal(d.light_on.c, '#ffd45c');
   assert.equal(d.wall_fill.c, '#ffffff');
   assert.equal(d.wall_fill.a, 1);
-  const o = fillColorsOf({ fill_colors: { light_on: { c: '#ff0000', a: 0.5 }, temp_hot: { c: 'javascript:x', a: 9 }, wall_fill: { c: '#abcdef', a: 0.4 } } });
+  const o = fillColorsOf({ fill_colors: { temp_hot: { c: 'javascript:x', a: 9 }, wall_fill: { c: '#abcdef', a: 0.4 } } }, { fill_colors: { light_on: { c: '#ff0000', a: 0.5 } } });
   assert.equal(o.light_on.c, '#ff0000');
   assert.equal(o.light_on.a, 0.5);
   assert.equal(o.temp_hot.c, '#ffd45c'); // malformed hex → default
@@ -694,21 +694,19 @@ test('spaceDisplayOf: legacy true inherits, false remains a local off (#876)', (
 test('roomFillStyle light_none: alpha 0 keeps no-fill; a custom color fills lightless rooms', () => {
   const def = fillColorsOf({});
   assert.equal(roomFillStyle('light', null, 'none', null, 20, 25, def), null); // default: unchanged
-  const c = fillColorsOf({ fill_colors: { light_none: { c: '#123456', a: 0.2 } } });
+  const c = fillColorsOf({}, { fill_colors: { light_none: { c: '#123456', a: 0.2 } } });
   assert.deepEqual(roomFillStyle('light', null, 'none', null, 20, 25, c), { c: '#123456', a: 0.2 });
 });
 
 test('resolveEffectiveRoomFill preserves the existing palette contract for room shapes and tunnels', () => {
   const colors = fillColorsOf({ fill_colors: {
-    light_on: { c: '#111111', a: 0.11 },
-    light_off: { c: '#222222', a: 0.22 },
     temp_cold: { c: '#333333', a: 0.33 },
     temp_ok: { c: '#444444', a: 0.44 },
     temp_hot: { c: '#555555', a: 0.55 },
     lqi_low: { c: '#000000', a: 0.1 },
     lqi_high: { c: '#ffffff', a: 0.3 },
     glow_base: { c: '#666666', a: 0.66 },
-  } });
+  } }, { fill_colors: { light_on: { c: '#111111', a: 0.11 }, light_off: { c: '#222222', a: 0.22 } } });
   const cases = [
     ['none', null, 'none', null, null],
     ['lqi', 110, 'none', null, { color: '#808080', opacity: 0.2, mode: 'lqi' }],

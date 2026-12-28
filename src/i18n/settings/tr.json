@@ -235,7 +235,7 @@
   "gs.moon_status_day_clock": "Şimdi: gösterilmiyor (saate göre gündüz, 08:00–18:00: Home Assistant’ta sun.sun verisi yok).",
   "gs.moon_status_low": "Şimdi: gösterilmiyor (Ay {alt}° yükseklikte; ufkun 3° üzerinden itibaren görünür).",
   "gs.moon_status_new": "Şimdi: gösterilmiyor (yeni ay, %{pct} aydınlık; %3’ten itibaren görünür).",
-  "gs.error_glow_radius": "Sıfırdan büyük bir yarıçap girin.",
+  "gs.error_glow_radius": "0,1 ile 100 metre arasında (yaklaşık 0,33 ile 328 fit) bir yarıçap girin.",
   "gs.error_north": "0° ile 359° arasında bir tam sayı girin.",
   "gs.opacity_of": "Opaklık: {name}",
   "room.fill_mode_label": "Dolgu modu",

@@ -41,6 +41,27 @@ const out = await page.evaluate(async () => {
   bg.dispatchEvent(new Event('change',{bubbles:true})); await c.updateComplete;
   o.bgSelectWritesItsOwnKey = c._spaceDialog.bgMode !== before && c._spaceDialog.northDeg === north;
   sr().querySelector('[data-section-target="lighting"]').click(); await c.updateComplete;
+  const spaceInput = (id, value) => {
+    const field = sr().querySelector(`hp-dialog #space-${id}`);
+    field.value = value; field.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  const save = () => sr().querySelector('hp-dialog[data-kind="space"] [data-hp="dialog-confirm"]');
+  const light = () => c._spaceDialog;
+  spaceInput('glow-radius','4.5'); await c.updateComplete;
+  o.glowRadiusWrites = light().glowRadiusCm === 450;
+  spaceInput('glow-radius',''); await c.updateComplete;
+  o.invalidGlowKeepsOldValueButBlocksSave = light().glowRadiusCm === 450 && light().glowRadiusInput === '' && save().disabled;
+  spaceInput('glow-radius','4.5'); await c.updateComplete;
+  spaceInput('north-deg','400'); await c.updateComplete;
+  o.invalidNorthBlocksSave = light().northDegInput === '400' && save().disabled;
+  spaceInput('north-deg','45'); await c.updateComplete;
+  o.northWritesWithoutReset = light().northDeg === 45;
+  spaceInput('north-deg',''); await c.updateComplete;
+  o.emptyNorthStaysUnset = light().northDeg === null && light().northDegInput === '';
+  const glow = light().lightColors.glow_light;
+  sr().querySelector('[data-field="space-glow-color"]').dispatchEvent(new CustomEvent('hp-color-opacity-change',
+    {detail:{color:glow.c,opacity:.4},bubbles:true,composed:true})); await c.updateComplete;
+  o.glowPlateOpacityWritesOwnKey = light().lightColors.glow_light.a === .4 && light().lightColors.glow_light.c === glow.c;
   c._spaceDialog = { ...c._spaceDialog, sunRays: true, northDeg: 0 };
   // The missing-sun status stays visible rather than becoming help text.
   const states = { ...c.hass.states };

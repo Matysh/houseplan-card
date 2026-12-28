@@ -112,13 +112,13 @@ test('#659 settings handlers preserve dirty, discard, inversion and field owners
     'const canSave = canSaveSpaceDialog(d, dirty, problems.length > 0);',
     'if (!dirty || d.busy) { close(); return; }',
     'checked:!d.hideDecor, onChange:v => set(port,{...d,hideDecor:!v})',
+    "? callout({kind:'warning',role:'status',text:st('space.no_sun')})",
+    "!raw.trim() ? {northDeg:null}",
   );
   contains('src/editors/general-settings-dialog.ts',
-    "? callout({ kind: 'warning', role: 'status', text: t('gs.sun_missing') })",
     "title: st('gs.section_fills'),",
-    'const canSave = dirty && problems.length === 0 && !d.busy;',
+    'const canSave = dirty && !d.busy;',
     'this._setFillColor(key, { c: e.detail.color, a: e.detail.opacity });',
-    "trimmed === '' ? { northDeg: null }",
   );
   contains('src/hp-zigbee-topology-settings.ts',
     'return this._renderEmbedded();');

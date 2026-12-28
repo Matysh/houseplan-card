@@ -158,11 +158,13 @@ def expect_settings(config: dict, layout: dict, tag: str) -> None:
     assert ("strip_light" in markers) == (release >= (1, 80))
     assert layout["rl_kitchen"]["k"] == 1.2
     settings = config["settings"]
-    assert settings["glow_radius_cm"] == 300 and settings["known_devices"] == ["synthetic-lamp"]
+    assert "glow_radius_cm" not in settings and settings["known_devices"] == ["synthetic-lamp"]
     assert settings["fill_colors"] == {"temp_hot": {"c": "#ff0000", "a": .5}}
     assert "weather_entity" not in settings  # retired: it never drew anything
-    ground, _upper = config["spaces"]
+    ground, upper = config["spaces"]
     local = ground["settings"]
+    assert all(floor["settings"]["plan_lighting_version"] == 1 for floor in (ground, upper))
+    assert local["glow_radius_cm"] == upper["settings"]["glow_radius_cm"] == 300
     assert local["room_color"] == "#336699" and local["room_opacity"] == .4 and local["show_names"] is True
     rooms = {room["id"]: room for room in ground["rooms"]}
     assert rooms["living"]["area"] == "synthetic_living"
@@ -174,7 +176,8 @@ def expect_settings(config: dict, layout: dict, tag: str) -> None:
         assert all("host" not in item for item in ground["openings"])
         return
     assert (local["fill_mode"], local["glow_enabled"]) == ("none", True)
-    assert local["north_deg"] == 45 and settings["north_deg"] == 25 and settings["bg_color"] == "#0a0b0c"
+    assert local["north_deg"] == 45 and upper["settings"]["north_deg"] == 25 and local["bg_color"] == "#0a0b0c"
+    assert "north_deg" not in settings and "bg_color" not in settings
     walls = {item["id"]: item["cm"] for item in ground["wall_segments"]}
     assert {item["id"]: walls[item["host"]["id"]] for item in ground["openings"]} == {"door": 12, "window": 40}
     vacuum = markers["robot"]["vacuum"]

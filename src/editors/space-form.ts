@@ -615,7 +615,7 @@ function renderLighting(port: SpaceFormPort, d: SpaceDialogState, id:(n:string) 
           wide:true,min:0,step:0.1,invalid:!!radiusProblem,unit:host._imperial ? t('gs.unit_ft') : t('gs.unit_m'),
           onInput:raw => {
             const n = Math.round((strictNumber(raw) ?? 0) * cm);
-            update({glowRadiusInput:raw,...(Number.isFinite(n) && n > 0 ? {glowRadiusCm:n} : {})});
+            update({glowRadiusInput:raw,...(Number.isFinite(n) && n >= 10 && n <= 10000 ? {glowRadiusCm:n} : {})});
           }})}),
     ]),
     group(st('space.moon_display'),[

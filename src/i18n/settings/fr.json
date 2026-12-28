@@ -227,7 +227,7 @@
   "gs.moon_status_day_clock": "Maintenant : non affichée (jour selon l’horloge, 08:00–18:00 : Home Assistant n’a pas de données sun.sun).",
   "gs.moon_status_low": "Maintenant : non affichée (la lune est à {alt}° ; elle apparaît à partir de 3° au-dessus de l’horizon).",
   "gs.moon_status_new": "Maintenant : non affichée (nouvelle lune, éclairée à {pct} % ; visible à partir de 3 %).",
-  "gs.error_glow_radius": "Saisissez un rayon supérieur à zéro.",
+  "gs.error_glow_radius": "Saisissez un rayon de 0,1 à 100 mètres (environ 0,33 à 328 pieds).",
   "gs.error_north": "Saisissez un nombre entier entre 0° et 359°.",
   "gs.opacity_of": "Opacité : {name}",
   "room.fill_mode_label": "Mode de remplissage",

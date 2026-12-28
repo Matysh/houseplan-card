@@ -39,12 +39,12 @@ const out = await page.evaluate(async () => {
     && batteryField?.closest('.hpf-card')?.dataset.card === 'display'
     && batteryField.querySelectorAll('option').length === 3 && !batteryField.querySelector('.hpf-hint');
   // #1113 adds the approved External screens section before maintenance.
-  // --- AC1: seven cards; legacy controls and assertions stay unchanged. ----
-  o.sevenCardsInOrder = JSON.stringify(qa('.hpf-card').map((card) => card.dataset.card))
-    === JSON.stringify(['display', 'plan', 'fills', 'sun', 'zigbee', 'external-screens', 'data']);
+  // --- AC1: six cards; legacy controls and assertions stay unchanged. ----
+  o.sixCardsInOrder = JSON.stringify(qa('.hpf-card').map((card) => card.dataset.card))
+    === JSON.stringify(['display', 'plan', 'fills', 'zigbee', 'external-screens', 'data']);
   o.noLegacyMarkup = qa('.rhint, .srcrow, .dispsection, fieldset, .gsrow, .colorrow, .helpfieldlabel, select.areasel').length === 0;
-  o.namedSelects = JSON.stringify(qa('select[name]').map(el => el.name).sort()) === JSON.stringify(['gs-bg-mode','gs-device-battery','gs-show-lqi']) && qa('select[name]').every(el => el.getAttribute('aria-label'))
-    && qa('input[type="radio"][name="gs-sun-ray-origin"]').length === 2;
+  o.namedSelects = JSON.stringify(qa('select[name]').map(el => el.name).sort()) === JSON.stringify(['gs-device-battery','gs-show-lqi']) && qa('select[name]').every(el => el.getAttribute('aria-label'))
+    && qa('input[type="radio"][name="gs-sun-ray-origin"]').length === 0;
   // Дефект 1 из #600: у карточки Zigbee один заголовок — свой, а компонент
   // внутри в режиме embedded заголовок не рисует.
   const zigbee = q('.hpf-card[data-card="zigbee"]');
@@ -54,15 +54,8 @@ const out = await page.evaluate(async () => {
     && !!topo?.hasAttribute('embedded') && !topo.shadowRoot.querySelector('.section')
     && !!topo.shadowRoot.querySelector('.hpf-toggle input[type="checkbox"]')
     && !!topo.shadowRoot.querySelector('.hpf-toggle hp-help[instant]');
-  o.colorTilesCount = qa('.hpf-colortile').length === 8; // 8 заливок; свет вынесен в отдельную плашку
-  o.appearancePlatesMovedToSpaces = !q('.hpf-card[data-card="plan"] .hpf-colorrow .hpf-colorfield')
-    && JSON.stringify(qa('.hpf-card[data-card="plan"] .hpf-colorfield hp-color-opacity').map(p=>p.dataset.field)) === JSON.stringify(['gs-bg-color']);
-  q('[data-section-target="sun"]').click(); await upd();
-  o.compassIs148 = (() => { const b = q('.hpf-north-dial')?.getBoundingClientRect(); return !!b && Math.round(b.width) === 148 && Math.round(b.height) === 148; })();
-  q('[data-section-target="display"]').click(); await upd();
-  o.sunMissingIsACallout = !c.hass.states['sun.sun']
-    ? !!qa('.hpf-callout').find((n) => n.textContent.trim() === c._t('gs.sun_missing'))
-    : true;
+  o.colorTilesCount = qa('.hpf-colortile').length === 5;
+  o.appearancePlatesMovedToSpaces = !q('.hpf-card[data-card="plan"] .hpf-colorfield') && !q('.hpf-north-dial');
 
   // --- AC9 ----------------------------------------------------------------
   const toggles = qa('.hpf-settings-pane:not([hidden]) .hpf-toggle > input[type="checkbox"]');
@@ -78,40 +71,13 @@ const out = await page.evaluate(async () => {
   o.cleanAgainWhenReverted = saveBtn().disabled === true;
 
   // --- К1: плитки, плашки, поля -------------------------------------------
-  const lightsOnTile = qa('.hpf-card[data-card="fills"] .hpf-colortile')[0];
-  lightsOnTile.querySelector('hp-color-opacity').dispatchEvent(new CustomEvent('hp-color-opacity-change', {detail:{color:d0.colors.light_on.c,opacity:.33},bubbles:true,composed:true})); await upd();
-  o.tileOpacityWritesOwnKey = Math.abs(c._settingsDialog.colors.light_on.a - 0.33) < 1e-9
-    && c._settingsDialog.colors.light_on.c === d0.colors.light_on.c
-    && c._settingsDialog.colors.light_off.a === d0.colors.light_off.a;
-  o.tileHexPrinted = lightsOnTile.querySelector('.hpf-hex').textContent === d0.colors.light_on.c.toUpperCase();
-  q('[data-field="gs-glow-color"]').dispatchEvent(new CustomEvent('hp-color-opacity-change', {detail:{color:d0.colors.glow_light.c,opacity:.4},bubbles:true,composed:true})); await upd();
-  o.glowPlateOpacityWritesOwnKey = Math.abs(c._settingsDialog.colors.glow_light.a - 0.4) < 1e-9
-    && c._settingsDialog.colors.glow_light.c === d0.colors.glow_light.c;
+  const temperatureTile = qa('.hpf-card[data-card="fills"] .hpf-colortile')[0];
+  temperatureTile.querySelector('hp-color-opacity').dispatchEvent(new CustomEvent('hp-color-opacity-change', {detail:{color:d0.colors.temp_cold.c,opacity:.33},bubbles:true,composed:true})); await upd();
+  o.tileOpacityWritesOwnKey = Math.abs(c._settingsDialog.colors.temp_cold.a - 0.33) < 1e-9
+    && c._settingsDialog.colors.temp_cold.c === d0.colors.temp_cold.c
+    && c._settingsDialog.colors.temp_ok.a === d0.colors.temp_ok.a;
+  o.tileHexPrinted = temperatureTile.querySelector('.hpf-hex').textContent === d0.colors.temp_cold.c.toUpperCase();
   o.movedWallFillDraftPreserved = JSON.stringify(c._settingsDialog.colors.wall_fill) === JSON.stringify(d0.colors.wall_fill);
-  input(q('#gs-glow-radius'), '4.5'); await upd();
-  o.glowRadiusWrites = c._settingsDialog.glowRadius === 4.5;
-  input(q('#gs-glow-radius'), ''); await upd();
-  o.invalidGlowKeepsRawAndBlocksOldValue = c._settingsDialog.glowRadius === 4.5
-    && c._settingsDialog.glowRadiusInput === '' && q('#gs-glow-radius').value === ''
-    && saveBtn().disabled === true && q('#gs-glow-radius').getAttribute('aria-invalid') === 'true';
-  input(q('#gs-glow-radius'), '4.5'); await upd();
-  const northBeforeInvalid = c._settingsDialog.northDeg;
-  input(q('#gs-north'), '400'); await upd();
-  o.northOutOfRangeBlocksSave = c._settingsDialog.northDeg === northBeforeInvalid
-    && c._settingsDialog.northDegInput === '400' && q('#gs-north').value === '400' && saveBtn().disabled === true
-    && q('#gs-north').getAttribute('aria-invalid') === 'true' && !!q('.hpf-status .hpf-link');
-  input(q('#gs-north'), '45'); await upd();
-  o.northWritesWithoutReset = c._settingsDialog.northDeg === 45
-    && q('.hpf-north-dial g').getAttribute('transform') === 'rotate(45 74 74)'
-    && !qa('.hpf-card[data-card="sun"] .hpf-link').some(el => el.textContent === c._t('gs.north_clear'));
-  input(q('#gs-north'), ''); await upd();
-  o.emptyNorthStaysUnset = c._settingsDialog.northDeg === null && c._settingsDialog.northDegInput === '';
-  const origin = q(`input[name="gs-sun-ray-origin"][value="${d0.sunRayOrigin === 'inner' ? 'outer' : 'inner'}"]`);
-  origin.click(); await upd();
-  o.originPreviewWrites = c._settingsDialog.sunRayOrigin !== d0.sunRayOrigin && c._settingsDialog.sunRays === d0.sunRays;
-  const bg = q('select[name="gs-bg-mode"]'); bg.value='daynight'; bg.dispatchEvent(new Event('change',{bubbles:true})); await upd();
-  o.bgSelectWritesAndHidesColor = c._settingsDialog.bgMode === 'daynight' && !q('.hpf-card[data-card="plan"] .hpf-field .hpf-colorfield');
-  o.fourBackgroundPreviews = qa('.hpf-background-grid figure').length === 4;
   o.noSeparateOpacityInputs = !q('.hpf-colorfield input') && !q('.hpf-colortile-meta input');
   o.noNativeColorInputs = qa('input[type="color"]').length === 0;
 

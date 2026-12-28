@@ -508,7 +508,7 @@ class PlanCommands:
         # wire message does not accept a proposal or a dry-run flag.
         try:
             with command_preparation(STRICT_INPUT_POLICY):
-                return await self.config_set({"expected_rev": proposal["config_rev"], "coordinate_api": 1, LIGHTING_API: 1},
+                return await self.config_set({"expected_rev": proposal["config_rev"], "coordinate_api": 1},
                                              floor_edit=proposal, preview=preview)
         except InputLimit as error:
             raise CommandError(error.code) from error
@@ -571,7 +571,9 @@ class PlanCommands:
                 guard_workstation_write(candidate, previous, message.get("furniture_workstation_api"))
                 guard_model_assets_write(candidate, previous, message.get("model_assets_api"))
                 guard_coordinate_write(candidate, previous, message.get("coordinate_api"))
-                candidate = prepare_lighting_write(candidate, previous, message.get(LIGHTING_API))
+                # Agent proposals are geometry-only and verified against the exact saved floor.
+                if floor_edit is None:
+                    candidate = prepare_lighting_write(candidate, previous, message.get(LIGHTING_API))
             except vol.Invalid as error:
                 raise CommandError(getattr(error, "code", "invalid_format"), str(error)) from error
             entity_ids = changed_summary_entity_ids(candidate, previous)

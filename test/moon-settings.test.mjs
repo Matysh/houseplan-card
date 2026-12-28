@@ -1,61 +1,35 @@
-// #661 AC10: the moon switch in General settings — «Sun and Moon» section,
-// reset to on, save writes `true` or removes the key; its strings exist in all
-// four dictionaries. #718: the status line under it (AC14, K7); #731: a warm
-// revive of the dialog is an opening of its own. The dialog is a lazy Lit
-// module (its layout is read as a source contract); reading and writing the
-// key and the status of an opening are executed.
 import test from 'node:test';
 import { UI_LANGUAGES } from '../scripts/i18n-languages.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {
-  generalDirty, generalDraftKey, moonDraftOf, rememberGeneralBaseline, writeMoonSetting,
-} from '../test-build/editors/general-form-state.js';
+import { copySpaceLighting, newSpaceDialogDraft, spaceDialogSettings } from '../test-build/editors/space-dialog-draft.js';
+import { spaceDialogDirty, spaceDialogDraftKey, rememberSpaceDialogBaseline } from '../test-build/editors/space-form-state.js';
+import { lightingSpaceOf } from '../test-build/space-lighting-settings.js';
 import { restoreWarmDialogBaseline, warmDialogBaseline } from '../test-build/editors/dialog-baseline.js';
 import { moonStatusOf, openMoonStatus } from '../test-build/editors/moon-status.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const json = (path) => JSON.parse(read(path));
 
-test('#661 AC10: the switch sits in the «Sun and Moon» card under «Sunlight through windows»', () => {
-  const dialog = read('src/editors/general-settings-dialog.ts');
-  const sun = dialog.slice(dialog.indexOf("id: 'sun',"), dialog.indexOf("id: 'data',"));
-  assert.match(sun, /title: st\('gs\.section_light'\)/);
-  const rays = sun.indexOf("id: 'gs-sun-rays'");
-  const moon = sun.indexOf("id: 'gs-moon'");
-  assert.ok(rays > 0 && moon > rays, 'moon row follows the sun-rays row');
-  const row = sun.slice(moon, sun.indexOf('})}', moon));
-  assert.match(row, /icon: 'mdi:moon-waning-crescent'/);
-  assert.match(row, /title: st\('gs\.moon'\),/);
-  // #948: the actual moon status is permanently visible below the switch.
-  assert.match(sun, /data-moon-status=\$\{moonStatus\.reason\}/);
-  assert.doesNotMatch(row, /aria-live/);
-  assert.match(row, /checked: d\.moon, onChange: \(v\) => set\(\{ moon: v \}\)/);
-  const reset = dialog.slice(dialog.indexOf("${t('gs.reset')}") - 600, dialog.indexOf("${t('gs.reset')}"));
-  assert.match(reset, /moon: true/, 'reset to defaults switches the moon on (new installations)');
+test('#661 and #2036: the lunar lighting toggle is owned by the current space', () => {
+  const dialog = read('src/editors/space-form.ts');
+  assert.match(dialog, /id:'lighting'/);
+  assert.match(dialog, /id\('moon'\)/);
+  assert.match(dialog, /data-moon-status=\$\{moonStatus\.reason\}/);
+  const draft = newSpaceDialogDraft('Ground');
+  assert.equal(draft.moon, true);
+  assert.equal(copySpaceLighting({...draft, moon:false}).moon, true);
+  assert.equal(spaceDialogSettings({...draft, moon:false}).moon, false, 'an explicit local off survives saving');
+  assert.equal(spaceDialogSettings(draft).moon, true);
+  assert.equal(lightingSpaceOf({moon:false}, {moon:true}).moon, false);
+  assert.equal(lightingSpaceOf({}, {moon:true}).moon, true);
+  assert.equal(lightingSpaceOf({plan_lighting_version:1}, {moon:true}).moon, undefined);
 });
 
-test('#661 AC10: opening reads only an explicit true; saving writes true or removes the key', () => {
-  assert.equal(moonDraftOf({ moon: true }), true);
-  for (const settings of [undefined, null, {}, { moon: false }, { moon: 'true' }, { moon: 1 }]) {
-    assert.equal(moonDraftOf(settings), false, JSON.stringify(settings));
-  }
-  const on = { bg_mode: 'daynight' };
-  writeMoonSetting(on, true);
-  assert.deepEqual(on, { bg_mode: 'daynight', moon: true });
-  const off = { bg_mode: 'daynight', moon: true };
-  writeMoonSetting(off, false);
-  assert.deepEqual(off, { bg_mode: 'daynight' });
-  assert.equal('moon' in off, false, 'false is stored as absence');
-});
-
-test('#661 AC10: strings in every dictionary, section renamed', () => {
-  const group = { en: 'Light, Sun and Moon', ru: 'Свет, Солнце и Луна', de: 'Licht, Sonne und Mond', fr: 'Lumière, Soleil et Lune',
-    nl: 'Licht, zon en maan', es: 'Luz, Sol y Luna', tr: 'Işık, Güneş ve Ay' };
+test('#661: the settings title and lunar toggle remain translated', () => {
   for (const lang of UI_LANGUAGES) {
-    assert.equal(json(`src/i18n/settings/${lang}.json`)['gs.section_light'], group[lang], lang);
     const settings = json(`src/i18n/settings/${lang}.json`);
-    for (const key of ['gs.moon', 'gs.moon_hint']) {
+    for (const key of ['space.section_lighting', 'gs.moon', 'gs.moon_hint']) {
       assert.ok(typeof settings[key] === 'string' && settings[key].trim(), `${lang} ${key}`);
     }
   }
@@ -119,7 +93,7 @@ function dialogHost(hass) {
   return {
     hass,
     updates: 0,
-    _settingsDialog: { moon: true, bgMode: 'static', busy: false, glowRadiusInput: '3', northDegInput: '' },
+    _spaceDialog: { ...newSpaceDialogDraft('Ground'), bgMode: 'static' },
     requestUpdate() { this.updates++; },
   };
 }
@@ -133,16 +107,16 @@ const settle = () => new Promise((done) => setTimeout(done, 300));
 test('#718 K7: one snapshot per opening, outside the draft; a closed opening’s result is dropped', async () => {
   const at = new Date('2026-10-21T18:00:00Z');
   const host = dialogHost(hassWith(NIGHT));
-  const draftKey = generalDraftKey(host._settingsDialog);
+  const draftKey = spaceDialogDraftKey(host._spaceDialog);
   // First opening: the chunk is not here yet, and the dialog closes before it arrives.
   openMoonStatus(host, at);
   assert.equal(moonStatusOf(host), undefined, 'no line while the chunk loads');
-  host._settingsDialog = null;
+  host._spaceDialog = null;
   await settle();
   assert.equal(moonStatusOf(host), undefined, 'the closed opening’s result is dropped');
   assert.equal(host.updates, 0);
   // Second opening after the sun rose: its own snapshot, at once (the chunk is here now).
-  host._settingsDialog = dialogHost()._settingsDialog;
+  host._spaceDialog = dialogHost()._spaceDialog;
   host.hass = hassWith({ azimuth: 180, elevation: 40, rising: false });
   openMoonStatus(host, at);
   assert.deepEqual(moonStatusOf(host), { reason: 'day_sun', sun: 40 });
@@ -151,9 +125,9 @@ test('#718 K7: one snapshot per opening, outside the draft; a closed opening’s
   host.hass = hassWith(NIGHT);
   assert.deepEqual(moonStatusOf(host), { reason: 'day_sun', sun: 40 });
   // The line is not part of the draft: its key is unchanged, the dialog is not dirty.
-  assert.equal(generalDraftKey(host._settingsDialog), draftKey);
+  assert.equal(spaceDialogDraftKey(host._spaceDialog), draftKey);
   // Night and the switch off in the draft: the status is still what «on» would show.
-  host._settingsDialog = { ...host._settingsDialog, moon: false };
+  host._spaceDialog = { ...host._spaceDialog, moon: false };
   openMoonStatus(host, at);
   assert.deepEqual(moonStatusOf(host), { reason: 'shown', alt: 24, pct: 79 });
   // No sun.sun: the clock decides — midday is day by the clock.
@@ -166,28 +140,28 @@ test('#731 AC2: a warm revive is a new opening — its own snapshot, nothing car
   const at = new Date('2026-10-21T18:00:00Z');
   // The instance Lovelace replaced: opened at night, judged, its draft clean.
   const dead = dialogHost(hassWith(NIGHT));
-  rememberGeneralBaseline(dead, dead._settingsDialog);
+  rememberSpaceDialogBaseline(dead, dead._spaceDialog);
   openMoonStatus(dead, at);
   await settle();
   assert.deepEqual(moonStatusOf(dead), { reason: 'shown', alt: 24, pct: 79 });
   // Its successor, as `_warmReviveDialog` hands the dialog over — the draft
   // copied, the baseline restored — after the sun has risen.
   const live = dialogHost(hassWith({ azimuth: 180, elevation: 40, rising: false }));
-  live._settingsDialog = { ...dead._settingsDialog, busy: false };
-  restoreWarmDialogBaseline(live, 'settings', warmDialogBaseline(dead, 'settings'));
+  live._spaceDialog = { ...dead._spaceDialog, busy: false };
+  restoreWarmDialogBaseline(live, 'space', warmDialogBaseline(dead, 'space'));
   assert.equal(moonStatusOf(live), undefined, 'the dead opening’s result is not carried over');
-  const key = generalDraftKey(live._settingsDialog);
-  assert.equal(generalDirty(live, live._settingsDialog), false);
+  const key = spaceDialogDraftKey(live._spaceDialog);
+  assert.equal(spaceDialogDirty(live, live._spaceDialog), false);
   // The revive's own opening (the runtime's `_openMoonStatus`): the snapshot of now.
   openMoonStatus(live, at);
   assert.deepEqual(moonStatusOf(live), { reason: 'day_sun', sun: 40 });
   assert.equal(live.updates, 1);
-  assert.equal(generalDraftKey(live._settingsDialog), key, 'the line stays outside the draft');
-  assert.equal(generalDirty(live, live._settingsDialog), false, 'the line does not make it dirty');
+  assert.equal(spaceDialogDraftKey(live._spaceDialog), key, 'the line stays outside the draft');
+  assert.equal(spaceDialogDirty(live, live._spaceDialog), false, 'the line does not make it dirty');
   // A dirty draft travels the same way: the line does not clean it either.
-  live._settingsDialog = { ...live._settingsDialog, moon: false };
+  live._spaceDialog = { ...live._spaceDialog, moon: false };
   openMoonStatus(live, at);
-  assert.equal(generalDirty(live, live._settingsDialog), true);
+  assert.equal(spaceDialogDirty(live, live._spaceDialog), true);
   // The same element re-attached: its earlier opening is replaced, not reused.
   live.hass = hassWith(NIGHT);
   openMoonStatus(live, at);
