@@ -599,6 +599,7 @@
   "merge.header": "Odaları birleştir",
   "merge.hint": "Birleşen odada tek ad ve tek alan kalır. Diğer alan serbest kalır; cihazları, başka bir oda o alanı alana kadar plandan kalkar.",
   "merge.keep": "Korunacak",
+  "merge.keep_floor": "Zemin kaplamaları farklı. Birleştirilen oda, seçtiğiniz odanın zemin kaplamasını korur.",
   "merge.no_area": "alan yok",
   "merge.remove_openings": "Aşağıdaki açıklıklar ortak duvarla birlikte kaldırılacak.",
   "merge.plan_changed": "Plan değişti. Birleştirmeden önce odaları yeniden seçin.",

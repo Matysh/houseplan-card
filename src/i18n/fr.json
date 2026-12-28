@@ -599,6 +599,7 @@
   "merge.header": "Fusionner les pièces",
   "merge.hint": "La pièce fusionnée conserve un nom et une zone. L’autre zone est libérée — ses appareils quittent le plan jusqu’à ce qu’une autre pièce la récupère.",
   "merge.keep": "Conserver",
+  "merge.keep_floor": "Les sols ont des revêtements différents. La pièce fusionnée conservera le revêtement de la pièce choisie.",
   "merge.no_area": "aucune zone",
   "merge.remove_openings": "Les ouvertures suivantes seront supprimées avec le mur commun.",
   "merge.plan_changed": "Le plan a changé. Sélectionnez de nouveau les pièces avant de les fusionner.",

@@ -13,6 +13,7 @@ import {
 } from './plan-exact';
 import { mergeCollinearPartitions, spaceMergeGeometry } from './wall-merge';
 import { canonicalizeLatticeCoordinate } from './coordinate-canonicalization';
+import { samePropsThrough } from './wall-finish-binding';
 import { graphSeamCrossedByOpening } from './graph-seam-opening';
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
@@ -195,7 +196,7 @@ export function optimizeGraphTargets(
   const supportedSeam = (id: string) => graph.dependencies.some(d =>
     d.node !== id && d.refs.some(r => r.from === id || r.to === id));
   const canCollapse = (a: GraphEdge, b: GraphEdge, node: string) => (
-    a.kind === b.kind && a.cm === b.cm && same(a.props || {}, b.props || {})
+    a.kind === b.kind && a.cm === b.cm && samePropsThrough(a, b, node)
     && graph.edges.filter(e => e.from === node || e.to === node).length === 2
     && !supportedSeam(node)
     && !graphSeamCrossedByOpening(node,[a,b],graphIndex(graph),space.openings||[]));

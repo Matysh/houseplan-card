@@ -599,6 +599,7 @@
   "merge.header": "Räume zusammenführen",
   "merge.hint": "Der zusammengeführte Raum behält einen Namen und eine Fläche. Die andere Fläche wird freigegeben — ihre Geräte verlassen den Plan, bis ein anderer Raum sie beansprucht.",
   "merge.keep": "Behalten",
+  "merge.keep_floor": "Die Böden haben unterschiedliche Oberflächen. Der zusammengeführte Raum behält den Boden des gewählten Raums.",
   "merge.no_area": "keine Fläche",
   "merge.remove_openings": "Die folgenden Öffnungen werden mit der gemeinsamen Wand entfernt.",
   "merge.plan_changed": "Der Plan wurde geändert. Wählen Sie die Räume vor dem Zusammenführen erneut aus.",

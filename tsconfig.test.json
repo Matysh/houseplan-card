@@ -18,7 +18,7 @@
     "src/marker-alert-config.ts", "src/marker-alert-runtime.ts", "src/marker-alert-source.ts", "src/marker-alert-view-runtime.ts",
 
     "src/panel-route-kiosk.ts",
-    "src/editors/properties/*.ts",
+    "src/editors/properties/*.ts", "src/finishes/*.ts",
     "src/houseplan-card.ts", "src/editor-chain-exit.ts", "src/editors/draft-close.ts", "src/view-runtime-boundary.ts", "src/view-runtimes.ts",
     "src/canvas-surface-gestures.ts", "src/wall-thickness-dialog-gesture.ts",
     "src/color.ts", "src/styles.ts", "src/styles/*.styles.ts", "src/logic.ts", "src/i18n.ts", "src/i18n/registry.ts", "src/i18n/language-runtime.ts", "src/i18n/namespace-language.ts", "src/i18n/settings.ts", "src/i18n/support.ts", "src/i18n/topology.ts", "src/i18n/tools.ts", "src/i18n/led.ts", "src/glow-blend.ts", "src/grid-scale.ts", "src/device-visual.ts", "src/device-pulse.ts", "src/device-presentation.ts", "src/device-marker-geometry.ts",

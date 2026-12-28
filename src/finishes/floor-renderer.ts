@@ -1,0 +1,182 @@
+import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Group, Mesh, MeshStandardMaterial,
+  RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Material } from 'three';
+import type { Plan3dLightField } from '../plan-3d-light-field';
+import type { SurfaceFinish } from '../surface-finish';
+import { canSetGloss, resolveFinish } from './catalog';
+import { finishTileUv, fittedImageRect, imageBudgetScale } from './projection';
+import { drawFinishTile } from './texture';
+
+export interface FinishImageSource {
+  id: string;
+  url: string;
+  width: number;
+  height: number;
+}
+
+export interface RoomFinishInput {
+  id: string;
+  geometry: unknown;
+  finish: SurfaceFinish;
+  image?: FinishImageSource;
+}
+
+interface DrawnFloor {
+  input: RoomFinishInput;
+  key: string;
+  mesh: Mesh<BufferGeometry, Material>;
+}
+
+const FLOOR_OFFSET = { polygonOffset: true, polygonOffsetUnits: 32 } as const;
+
+export class RoomFinishLayer {
+  readonly group = new Group();
+  readonly covered = new Set<string>();
+  private readonly floors = new Map<string, DrawnFloor>();
+  private readonly textures = new Map<string, CanvasTexture>();
+  private readonly images = new Map<string, { url: string; decoded?: HTMLImageElement }>();
+  private inputs: readonly RoomFinishInput[] = [];
+  private scale = 1;
+
+  constructor(private readonly document: Document, private readonly light: Plan3dLightField,
+    private readonly unitsPerCm: number, private readonly makeMesh: (geometry: unknown) => BufferGeometry,
+    private readonly changed: () => void) {}
+
+  update(inputs: readonly RoomFinishInput[]): void {
+    this.inputs = inputs;
+    const wantedImages = new Map(inputs.flatMap(({ image }) => image ? [[image.id, image] as const] : []));
+    this.scale = imageBudgetScale([...wantedImages.values()]);
+    for (const id of this.images.keys()) {
+      if (!wantedImages.has(id)) this.images.delete(id);
+    }
+    for (const [id, source] of wantedImages) {
+      const current = this.images.get(id);
+      if (current?.decoded || current?.url === source.url) continue;
+      const image = this.document.createElement('img');
+      const pending: { url: string; decoded?: HTMLImageElement } = { url: source.url };
+      this.images.set(id, pending);
+      image.src = source.url;
+      void image.decode().then(() => {
+        if (this.images.get(id) !== pending) return;
+        pending.decoded = image;
+        this.paint();
+        this.changed();
+      }, () => {});
+    }
+    this.paint();
+  }
+
+  private paint(): void {
+    const liveTextures = new Set<string>();
+    const liveRooms = new Set<string>();
+    this.covered.clear();
+    for (const input of this.inputs) {
+      const finish = resolveFinish(input.finish);
+      if (!finish) continue;
+      const image = input.image && this.images.get(input.image.id)?.decoded;
+      if (finish.material === 'image' && !image) continue;
+      liveRooms.add(input.id);
+      this.covered.add(input.id);
+      this.addFloor(input, finish, image, liveTextures);
+    }
+    for (const [id, floor] of this.floors) {
+      if (liveRooms.has(id)) continue;
+      this.remove(floor);
+      this.floors.delete(id);
+    }
+    for (const [key, texture] of this.textures) {
+      if (liveTextures.has(key)) continue;
+      texture.dispose();
+      this.textures.delete(key);
+    }
+  }
+
+  private addFloor(input: RoomFinishInput, finish: NonNullable<ReturnType<typeof resolveFinish>>,
+    image: HTMLImageElement | undefined, liveTextures: Set<string>): void {
+    const signature = JSON.stringify([finish, input.image?.id, this.scale]);
+    const old = this.floors.get(input.id);
+    if (old && old.input.geometry === input.geometry && old.key === signature) {
+      const texture = old.mesh.material.userData.finishTextureKey;
+      if (typeof texture === 'string') liveTextures.add(texture);
+      return;
+    }
+    if (old) this.remove(old);
+    const geometry = this.makeMesh(input.geometry);
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const spanX = box.max.x - box.min.x, spanZ = box.max.z - box.min.z;
+    if (!Number.isFinite(spanX) || !Number.isFinite(spanZ) || !(spanX > 0) || !(spanZ > 0)) {
+      geometry.dispose();
+      this.floors.delete(input.id);
+      return;
+    }
+    const fit = finish.image?.fit ?? 'tile';
+    const planar = !!image && fit !== 'tile';
+    const textureKey = finish.material === 'paint' ? undefined : JSON.stringify([
+      finish.material, finish.color, finish.variant, finish.layout, finish.joint, finish.cell_cm,
+      input.image?.id, this.scale, ...(planar ? [fit, spanX / spanZ] : []),
+    ]);
+    let map = textureKey && this.textures.get(textureKey);
+    if (textureKey && !map) {
+      let canvas;
+      const side = image ? Math.max(1, Math.floor(Math.max(image.naturalWidth, image.naturalHeight) * this.scale)) : 256;
+      if (image && fit !== 'tile') {
+        canvas = this.document.createElement('canvas');
+        const ratio = spanX / spanZ;
+        canvas.width = Math.max(1, Math.round(side * Math.min(1, ratio)));
+        canvas.height = Math.max(1, Math.round(side * Math.min(1, 1 / ratio)));
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = finish.color;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(image, ...fittedImageRect([canvas.width, canvas.height], [image.naturalWidth, image.naturalHeight], fit));
+        }
+      } else {
+        canvas = drawFinishTile(this.document, finish, image, side);
+      }
+      map = new CanvasTexture(canvas);
+      map.colorSpace = SRGBColorSpace;
+      map.wrapS = map.wrapT = planar ? ClampToEdgeWrapping : RepeatWrapping;
+      this.textures.set(textureKey, map);
+    }
+    if (textureKey) liveTextures.add(textureKey);
+    const position = geometry.getAttribute('position');
+    const uv = new Float32Array(position.count * 2);
+    for (let index = 0; index < position.count; index++) {
+      const x = position.getX(index), z = position.getZ(index);
+      const point = planar ? [(x - box.min.x) / spanX, 1 - (z - box.min.z) / spanZ]
+        : finishTileUv(x / this.unitsPerCm, z / this.unitsPerCm, finish);
+      uv.set(point, index * 2);
+    }
+    geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+    const parameters = { color: map ? '#ffffff' : finish.color, map: map || null, transparent: true,
+      depthWrite: false, ...FLOOR_OFFSET };
+    const physical = canSetGloss(finish) && (finish.gloss !== 'matte' || finish.material === 'metal');
+    let material: Material;
+    if (physical) {
+      const model = new MeshStandardMaterial({ ...parameters, roughness: finish.gloss === 'gloss' ? .26 : .56,
+        metalness: finish.material === 'metal' ? .7 : 0 });
+      const lit = this.light.modelMaterial(model);
+      model.dispose();
+      lit.vertexColors = false;
+      material = lit;
+    } else {
+      material = this.light.material(parameters, false, true);
+    }
+    material.userData.finishTextureKey = textureKey;
+    const mesh = new Mesh(geometry, material);
+    mesh.renderOrder = -2.5;
+    mesh.userData.plan3dPick = { occludes: false };
+    this.group.add(mesh);
+    this.floors.set(input.id, { input, key: signature, mesh });
+  }
+
+  private remove(floor: DrawnFloor): void {
+    this.group.remove(floor.mesh);
+    floor.mesh.geometry.dispose();
+    floor.mesh.material.dispose();
+  }
+
+  dispose(): void {
+    this.update([]);
+  }
+}

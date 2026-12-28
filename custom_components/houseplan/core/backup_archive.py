@@ -39,6 +39,7 @@ from .input_policy import (
     finite_json_float,
 )
 from .model_assets import MAX_MODEL_BYTES
+from .surface_finish import surface_finish_image_refs
 from .validation import MAX_FILE_BYTES as MAX_FILE_BYTES
 from .validation import MAX_PLAN_BYTES as MAX_PLAN_BYTES
 from .validation import PLAN_EXTENSIONS as PLAN_EXTENSIONS
@@ -171,6 +172,8 @@ def image_refs(config: dict[str, Any]) -> list[ImageRef]:
                                      "asset_id", shape, "asset_id", asset_name))
         for ref in background_image_refs(space):
             refs.append(ImageRef("decor_asset", "space", sid, ref.field, ref.images, ref.slot, name))
+        for surface in surface_finish_image_refs(space):
+            refs.append(ImageRef("decor_asset", "space", sid, surface.field, surface.image, "asset_id", name))
     for marker in config.get("markers") or []:
         for index, item in enumerate(marker.get("pdfs") or []):
             url = item.get("url") if isinstance(item, dict) else None

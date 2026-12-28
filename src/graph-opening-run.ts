@@ -128,7 +128,7 @@ export function annotateGraphOpeningRuns<T extends Record<string, any>>(
   const edges = graph.edges.filter(edge => edge.kind === kind && edge.cm > 0);
   const signatures = new Map(edges.map(edge => {
     // A height step does not narrow an existing 2D opening or retire its host run.
-    const { height_cm: _height, ...planProperties } = edge.props || {};
+    const { height_cm: _height, finish: _finish, ...planProperties } = edge.props || {};
     return [edge.id, canonical(planProperties)];
   }));
   const incident = new Map<string, GraphEdge[]>();

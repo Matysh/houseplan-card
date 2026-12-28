@@ -599,6 +599,7 @@
   "merge.header": "Kamers samenvoegen",
   "merge.hint": "De samengevoegde kamer behoudt één naam en één ruimte. De andere ruimte komt vrij — de apparaten daarvan verdwijnen van de plattegrond tot een andere kamer die ruimte gebruikt.",
   "merge.keep": "Behouden",
+  "merge.keep_floor": "De vloeren hebben verschillende afwerkingen. De samengevoegde kamer behoudt de vloerafwerking van de gekozen kamer.",
   "merge.no_area": "geen ruimte",
   "merge.remove_openings": "De volgende openingen worden samen met de gedeelde muur verwijderd.",
   "merge.plan_changed": "De plattegrond is gewijzigd. Selecteer de kamers opnieuw voordat je ze samenvoegt.",

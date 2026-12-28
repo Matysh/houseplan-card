@@ -25,6 +25,7 @@ from .plan_graph_exact import parse_decimal as parse_decimal
 from .plan_graph_exact import point_at as point_at
 from .plan_graph_exact import project_parameter as project_parameter
 from .plan_graph_exact import to_numbers as to_numbers
+from .wall_finish_binding import split_wall_finish
 from .wall_node_merge import _contacts as _contacts
 from .wall_node_merge import _on as _on
 from .wall_node_move import NodeMoveError as NodeMoveError
@@ -95,6 +96,7 @@ def attach_graph_node_space(space, intent):
     graph["dependencies"] = dependencies
     first = next(e for e in graph["edges"] if edge_key(e) == edge_key(host))
     second = {**copy.deepcopy(first), "id": attach["new_edge_id"], "from": source}
+    split_wall_finish(first, second)
     first["to"] = source
     graph["edges"].append(second)
     for room in graph["rooms"]:

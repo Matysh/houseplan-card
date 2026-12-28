@@ -253,3 +253,39 @@ async def test_edit_refuses_layout_conflict_and_revoked_opt_in(hass, installed):
         "error": "agent_floor_disabled",
     }
     assert (await browser.post(_PREVIEW, data=draft)).status == 403
+
+
+def test_agent_reverses_the_named_painted_wall_and_keeps_adjacent_wall_editable(sketch):
+    config = config_for(sketch)
+    space = config["spaces"][0]
+    graph = copy.deepcopy(space["plan_graph"])
+    opening_hosts = {(item["host"]["kind"], item["host"]["id"]) for item in space["openings"]}
+    edge, neighbour = [row for row in graph["edges"] if (row["kind"], row["id"]) not in opening_hosts][:2]
+    copper = {"material": "metal", "color": "#b57755"}
+    white = {"material": "paint", "color": "#ffffff"}
+    edge["props"] = {**edge.get("props", {}), "finish": {"left": copper, "end": white}}
+    config["spaces"][0] = project_graph_space(space, graph)["space"]
+    source = floor_edit_source({"config": config}, {}, space["id"])
+    assert next(row for row in source["walls"] if row["id"] == edge["id"])["finished"] is True
+
+    rooms = [{"id": cycle["room"], "boundary": [
+        {**step, "reverse": not step["reverse"]} if step["id"] == edge["id"]
+        and step["kind"] == edge["kind"] else step
+        for step in cycle["edges"]
+    ]} for cycle in graph["rooms"]]
+    result = build_floor_edit(config, {}, proposal(source, {
+        "walls": {"set": [
+            {"id": edge["id"], "kind": edge["kind"], "from": edge["to"], "to": edge["from"]},
+            {"id": neighbour["id"], "kind": neighbour["kind"], "thickness_cm": 12},
+        ]},
+        "rooms": {"set": rooms},
+    }))
+    by_id = {row["id"]: row for row in result["spaces"][0]["plan_graph"]["edges"]}
+    assert by_id[edge["id"]]["props"]["finish"] == {"right": copper, "start": white}
+    assert by_id[neighbour["id"]]["cm"] == 12
+
+    with pytest.raises(FloorEditError) as caught:
+        build_floor_edit(config, {}, proposal(source, {
+            "walls": {"remove": [{"id": edge["id"], "kind": edge["kind"]}]},
+        }))
+    assert caught.value.code == "agent_edit_finished_surface"

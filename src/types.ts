@@ -2,8 +2,10 @@
 
 import type { HaBindingStatus } from './ha-binding-status';
 import type { PlanGraph, ExactRational } from './plan-graph';
+import type { OpeningFinish, SurfaceFinish, WallFinish } from './surface-finish';
 
 export interface RoomCfg {
+  finish?: { floor: SurfaceFinish };
   /** Deprecated pre-v9 room links used only by legacy compatibility readers. */
   open_to?: string[] | null;
   /** Room-level settings (tier 3 of 4: global > space > ROOM > device). */
@@ -52,6 +54,7 @@ export interface WallEntry {
 
 /** Canonical v8 contour-wall atom. `cm: 0` is a thin contour, not masonry. */
 export interface WallSegmentEntry {
+  finish?: WallFinish;
   id: string;
   a: number[];
   b: number[];
@@ -67,6 +70,7 @@ export type ZeroWallStyle = (typeof ZERO_WALL_STYLES)[number];
 
 /** A single independent physical wall which never owns or splits a room. */
 export interface PartitionCfg {
+  finish?: WallFinish;
   id: string;
   a: number[];
   b: number[];
@@ -76,8 +80,8 @@ export interface PartitionCfg {
 
 /** A physical column. `cm` is the outer side/diameter. */
 export type WallColumnCfg =
-  | { id: string; shape: 'square'; center: number[]; cm: number; angle?: number }
-  | { id: string; shape: 'circle'; center: number[]; cm: number };
+  | { id: string; shape: 'square'; center: number[]; cm: number; angle?: number; finish?: SurfaceFinish }
+  | { id: string; shape: 'circle'; center: number[]; cm: number; finish?: SurfaceFinish };
 
 export interface SpaceModel {
   id: string;
@@ -353,6 +357,7 @@ export type OpeningFeatures = WindowOpeningFeatures | MotionOpeningFeatures;
 export type SwingDoorPosition = 'auto' | 'negative' | 'positive' | 'center';
 
 export interface OpeningCfg {
+  finish?: OpeningFinish;
   height_cm?: number;
   sill_height_cm?: number;
   id: string;

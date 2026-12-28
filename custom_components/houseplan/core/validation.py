@@ -73,6 +73,13 @@ from .scene_heights import (
     normalize_opening_heights,
     preserve_scene_heights,
 )
+from .surface_finish import (
+    OPENING_FINISH_SCHEMA,
+    ROOM_FINISH_SCHEMA,
+    WALL_FINISH_SCHEMA,
+    validate_finish,
+    validate_graph_finishes,
+)
 from .vacuum_routes import validate_marker_routes as validate_marker_routes
 
 # ---------- limits and extension sets ----------
@@ -1709,6 +1716,7 @@ ROOM_SCHEMA = vol.All(
     vol.Schema(
         {
             vol.Required("id"): _TEXT,
+            vol.Optional("finish"): ROOM_FINISH_SCHEMA,
             vol.Required("name"): _TEXT,
             vol.Optional("area"): _TEXT_OR_NONE,
             vol.Optional("open_to"): vol.All([_TEXT], vol.Length(max=MAX_OPEN_TO)),
@@ -2057,6 +2065,7 @@ WALL_SEGMENT_SCHEMA = vol.All(
             vol.Required("a"): POINT,
             vol.Required("b"): POINT,
             vol.Required("cm"): vol.All(_finite, vol.Range(min=0, max=100)),
+            vol.Optional("finish"): WALL_FINISH_SCHEMA,
             vol.Optional("height_cm"): WALL_SECTION_HEIGHT_CM,
         },
         extra=vol.ALLOW_EXTRA,
@@ -2106,6 +2115,7 @@ PARTITION_SCHEMA = vol.All(
             vol.Required("a"): POINT,
             vol.Required("b"): POINT,
             vol.Required("cm"): vol.All(_finite, vol.Range(min=0, max=100)),
+            vol.Optional("finish"): WALL_FINISH_SCHEMA,
             vol.Optional("height_cm"): WALL_SECTION_HEIGHT_CM,
         },
         extra=vol.ALLOW_EXTRA,
@@ -2126,6 +2136,7 @@ WALL_COLUMN_SCHEMA = vol.All(
     vol.Schema(
         {
             vol.Required("id"): vol.All(str, vol.Length(min=1, max=64)),
+            vol.Optional("finish"): validate_finish,
             vol.Required("shape"): vol.In(["square", "circle"]),
             vol.Required("center"): POINT,
             # Outer side for a square, outer diameter for a circle.
@@ -2329,6 +2340,7 @@ _ROOF_WINDOW_SCHEMA = vol.Schema(_ROOF_WINDOW_FIELDS)
 SPACE_SCHEMA = vol.All(vol.Schema(
     {
         vol.Required("id"): vol.All(str, vol.Match(SPACE_ID_RE.pattern)),
+        vol.Optional("plan_graph"): vol.All(dict, validate_graph_finishes),
         vol.Required("title"): str,
         # Physical grid scale. It feeds every px/cell -> centimetres migration,
         # so NaN/Infinity or an absurd value must not be allowed to manufacture
@@ -2395,6 +2407,7 @@ SPACE_SCHEMA = vol.All(vol.Schema(
                     vol.Optional("swing_position"): SWING_POSITION_SCHEMA,
                     vol.Optional("flip_h"): bool,
                     vol.Optional("flip_v"): bool,
+                    vol.Optional("finish"): OPENING_FINISH_SCHEMA,
                     vol.Optional("opening_features"): OPENING_FEATURES_SCHEMA,
                     vol.Optional("host"): OPENING_HOST_SCHEMA,
                 },

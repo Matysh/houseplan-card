@@ -1,3 +1,5 @@
+import type { FinishImageSource, RoomFinishLayer } from './finishes/floor-renderer';
+import type { SurfaceFinish } from './surface-finish';
 import { ForegroundCut } from './plan-3d-cutaway';
 import { RoofWindowWorld } from './roof-window-world';
 import { LabModelWorld } from './lab-models';
@@ -68,6 +70,9 @@ export interface Plan3dRoom {
   geometry: unknown;
   color: string;
   opacity: number;
+  finish?: SurfaceFinish;
+  finishImage?: FinishImageSource;
+  custom?: boolean;
 }
 
 export interface Plan3dImage {
@@ -595,6 +600,10 @@ export class Plan3dWorld {
   private readonly markerGlass = new Group();
   private readonly glassMeshes = new Map<string, { key: string; meshes: Mesh[] }>();
   private readonly rooms = new Group();
+  private floorFinishes?: RoomFinishLayer;
+  private floorFinishLoading = false;
+  private floorFinishRooms: readonly Plan3dRoom[] = [];
+  private floorFinishDisposed = false;
   private readonly exposedFloor = new Group();
   private readonly stairRimBacking = new Group();
   private stairRimBackingKey: readonly unknown[] = [];
@@ -1335,9 +1344,36 @@ export class Plan3dWorld {
     }
   }
 
+  private updateRoomFinishes(rooms: readonly Plan3dRoom[]): void {
+    this.floorFinishRooms = rooms;
+    const inputs = rooms.flatMap(({ id, geometry, finish, finishImage }) =>
+      finish ? [{ id, geometry, finish, image: finishImage }] : []);
+    if (this.floorFinishes) {
+      this.floorFinishes.update(inputs);
+      return;
+    }
+    if (!inputs.length || this.floorFinishLoading) return;
+    this.floorFinishLoading = true;
+    void import('./finishes/floor-renderer').then(({ RoomFinishLayer }) => {
+      if (this.floorFinishDisposed) return;
+      this.floorFinishes = new RoomFinishLayer(this.document, this.light, CANONICAL_VIEW_BASIS.sceneUnitsPerCm,
+        geometry => planFaceMesh(polygons(geometry).map(polygon => horizontal(polygon, 0))), () => {
+          this.updateRooms(this.floorFinishRooms);
+          this.changed?.();
+        });
+      this.scene.add(this.floorFinishes.group);
+      this.updateRoomFinishes(this.floorFinishRooms);
+      this.updateRooms(this.floorFinishRooms);
+      this.changed?.();
+    }, () => {
+      this.floorFinishLoading = false;
+    });
+  }
+
   private updateRooms(rooms: readonly Plan3dRoom[]): void {
     const live = new Set<string>();
-    for (const { id, geometry, color, opacity } of rooms) {
+    for (const { id, geometry, color, opacity: stateOpacity, custom } of rooms) {
+      const opacity = custom && this.floorFinishes?.covered.has(id) ? 0 : stateOpacity;
       const previous = this.roomMeshes.get(id);
       live.add(id);
       if (previous && previous.geometry === geometry) {
@@ -1931,6 +1967,7 @@ export class Plan3dWorld {
     this.updateWallBase(input.wallBase, display);
     const rooms = contrastColors ? [] : outlines.length
       ? input.rooms.map(room => ({ ...room, geometry: this.wells.cut(room.geometry) })) : input.rooms;
+    this.updateRoomFinishes(rooms);
     this.updateRooms(rooms);
     this.updateRibbons(input.ribbons ?? [], sectionHeight);
     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
@@ -2113,6 +2150,9 @@ export class Plan3dWorld {
     this.replace(this.furniture, []);
     this.replace(this.stairs, []);
     this.updateRibbons([], 0);
+    this.floorFinishDisposed = true;
+    this.floorFinishRooms = [];
+    this.floorFinishes?.dispose();
     this.updateRooms([]);
     this.updateBackdrop(undefined);
     this.updateFloorInk(undefined);

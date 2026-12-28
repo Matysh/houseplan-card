@@ -12,6 +12,7 @@ export interface WallNodeWriteHost extends PlanHostProvider {
   _configWriteGuard?: () => () => boolean;
   readonly _serverCfg: ServerConfig | null;
   readonly _cfgRev: number;
+  readonly _haSurfaceFinishApi?: number | null;
   readonly _adoption: ConfigAdoption;
   _writeChain: Promise<void>;
   _saveConfigDebounced: { (): void; pending(): boolean; flush(): void };
@@ -102,6 +103,7 @@ export async function writeWallNode(
     const response = await sendHouseplanWrite<{ config: ServerConfig; rev: number }>(writeHass, {
       type: history.kind === 'delete' ? 'houseplan/wall/node_delete' : 'houseplan/wall/node_move', space_id: history.beforeSpace.id,
       expected_rev: revision, intent: history.intent, direction: history.direction,
+      ...(host._haSurfaceFinishApi === 1 ? { surface_finish_api: 1 } : {}),
       ...(history.direction === 'undo' ? { before_space: history.beforeSpace } : {}),
     }, { isCurrent: () => authorityCurrent() && (!guard || guard.accept()),
       canDispatch: () => nodeBasisHolds(host, basis) && (!guard || guard.send()) });

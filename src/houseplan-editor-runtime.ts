@@ -1,3 +1,4 @@
+import { jsonValueEqual } from './json-value-equal';
 import { hasCoarseEditorPointer, touchEditorHints } from './editor-touch-hints';
 import { EditorInteraction, type EditorTarget } from './editor-interaction';
 import { EditorTargets } from './editor-targets';
@@ -7798,6 +7799,8 @@ public _applyWallFaceBatch(): void {
     const newRooms: Array<{ room: any; decision: WallFaceDecision }> = [];
     accepted.forEach((decision, index) => {
       const areaName = decision.area ? this.host.planHost.environment.registry.areas[decision.area]?.name : '';
+      const splitId = decision.candidate.split?.roomId;
+      const finish = splitId ? sp.rooms.find((room: RoomCfg) => room.id === splitId)?.finish : undefined;
       const room = {
         id: `r${seed}-${index}`,
         name: decision.name || areaName || this.host._t('room.default_name'),
@@ -7806,6 +7809,7 @@ public _applyWallFaceBatch(): void {
           [point[0] / NORM_W, point[1] / this.host._spaceH]),
         ...(roomLineage[index].some(Boolean) ? { wall_ids: roomLineage[index] } : {}),
         ...(decision.settings ? { settings: JSON.parse(JSON.stringify(decision.settings)) } : {}),
+        ...(finish ? { finish: structuredClone(finish) } : {}),
       };
       sp.rooms.push(room);
       newRooms.push({ room, decision });
@@ -7990,6 +7994,7 @@ public _commitRoom(): void {
       : null;
     const wallsBeforeSplit = wasSplit && Array.isArray(sp.walls) ? sp.walls : null;
     let verts: number[][];
+    let inheritedFinish: RoomCfg["finish"];
     if (this.host._pendingSplit) {
       // apply the cut now: the bigger part keeps the original room, this dialog names the rest
       const main = sp.rooms.find((r: any) => r.id === this.host._pendingSplit!.roomId);
@@ -8003,6 +8008,7 @@ public _commitRoom(): void {
       }
       main.poly = this.host._pendingSplit.mainPoly.map((p) => [p[0] / NORM_W, p[1] / H]);
       delete main.x; delete main.y; delete main.w; delete main.h;
+      inheritedFinish = main.finish;
       verts = this.host._pendingSplit.newPoly;
     } else {
       if (!this.host._contourClosed) return;
@@ -8015,6 +8021,7 @@ public _commitRoom(): void {
       area: this.host._areaSel || null,
       poly: verts.map((p) => [p[0] / NORM_W, p[1] / H]),
       ...(this._roomSettingsFromDialog() ? { settings: this._roomSettingsFromDialog() } : {}),
+      ...(inheritedFinish ? { finish: structuredClone(inheritedFinish) } : {}),
     };
     sp.rooms.push(newRoom);
     // A Split rewrites the parent outline and adds a child, so a span that used
@@ -13212,6 +13219,9 @@ public _renderSpaceDialog(): TemplateResult { return renderSpaceSettingsDialog.c
 public _renderMergeDialog(): TemplateResult {
     const d = this.host._mergeDialog!;
     const rooms = this.host._spaceModel()?.rooms || [];
+    const floorA = rooms.find(room => room.id === d.aId)?.finish?.floor;
+    const floorB = rooms.find(room => room.id === d.bId)?.finish?.floor;
+    const differentFloors = !jsonValueEqual(floorA ?? null, floorB ?? null);
     const opt = (id: string, key: 'a' | 'b') => {
       const r = rooms.find((x) => x.id === id);
       const area = r?.area ? this.host.planHost.environment.registry.areas[r.area]?.name : null;
@@ -13225,6 +13235,7 @@ public _renderMergeDialog(): TemplateResult {
       @hp-close=${() => (this.host._mergeDialog = null)}>
         <div class="body">
           <p class="muted">${this.host._t('merge.hint')}</p>
+          ${differentFloors ? html`<p>${this.host._t('merge.keep_floor')}</p>` : nothing}
           <label>${this.host._t('merge.keep')}</label>
           ${opt(d.aId, 'a')}
           ${opt(d.bId, 'b')}

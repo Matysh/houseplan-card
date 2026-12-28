@@ -81,6 +81,11 @@ from .scene_heights import (
 )
 from .space_copy import is_saved_space_copy
 from .space_delete import _space_delete_target
+from .surface_finish import (
+    SURFACE_FINISH_API,
+    SurfaceFinishClientOutdated,
+    guard_surface_finish_write,
+)
 from .validation import (
     CONFIG_SCHEMA,
     LAYOUT_SCHEMA,
@@ -123,7 +128,7 @@ PLAN_APIS = {"wall_node_move_api": 1, "wall_node_merge_api": 1, "wall_node_attac
              "scene_heights_api": SCENE_HEIGHTS_API, "opening_height_defaults_api": OPENING_HEIGHT_DEFAULTS_API,
              "opening_span_height_api": OPENING_SPAN_HEIGHT_API, "wall_segment_height_api": 1,
              "decor_assets_api": DECOR_ASSETS_API_VERSION, "furniture_workstation_api": 1, "furniture_tv_mount_api": 1,
-             "model_assets_api": MODEL_ASSETS_API, "coordinate_api": 1, LIGHTING_API: 1}
+             "model_assets_api": MODEL_ASSETS_API, "coordinate_api": 1, LIGHTING_API: 1, SURFACE_FINISH_API: 1}
 
 
 _ROOM_LABEL_FIELDS = frozenset({"x", "y", "s", "k"})
@@ -443,6 +448,7 @@ class PlanCommands:
                     prepared = prepare_node_delete(previous, message["space_id"], message["intent"],
                                                    direction, message.get("before_space"))
                     candidate = prepared.candidate
+                    guard_surface_finish_write(candidate, previous, message.get(SURFACE_FINISH_API))
                     validate_wall_model_transition(candidate, previous)
                     candidate = CONFIG_SCHEMA(candidate)
                     validate_opening_passages(candidate, previous)
@@ -455,6 +461,7 @@ class PlanCommands:
                     trusted = transaction.cache.schema_clean_rev == rev
                     candidate = node_move_candidate(previous, message["space_id"], message["intent"],
                                                     direction, message.get("before_space"), trusted_current=trusted)
+                    guard_surface_finish_write(candidate, previous, message.get(SURFACE_FINISH_API))
                     scope = (ordinary_write_scope(candidate, previous) if trusted
                              else OrdinaryWriteScope(set(), set(), "stored document not stamped"))
                     touched = None if scope.full else scope.touched_spaces
@@ -471,6 +478,8 @@ class PlanCommands:
 
             try:
                 candidate, counts = await self.cpu.run(validate_node)
+            except SurfaceFinishClientOutdated as error:
+                raise CommandError(error.code, str(error)) from error
             except (NodeDeleteError, NodeMoveError, GraphError, JunctionLimitError,
                     WallModelClientOutdatedError, OpeningPassageError,
                     PartitionOpeningHostError, PartitionOpeningJambMarginError) as error:
@@ -590,6 +599,8 @@ class PlanCommands:
                 def normalize(source):
                     nonlocal touched
                     source = prepare_graph_candidate(source, previous, message.get("graph_change"), schema_will_validate=True)
+                    if floor_edit is None:
+                        guard_surface_finish_write(source, previous, message.get(SURFACE_FINISH_API))
                     scope = (ordinary_write_scope(source, previous) if scoped
                              else OrdinaryWriteScope(set(), set(), "stored document not stamped"))
                     touched = None if scope.full else set(scope.touched_spaces)
@@ -623,6 +634,8 @@ class PlanCommands:
 
             try:
                 candidate, counts = await self.cpu.run(validate_config)
+            except SurfaceFinishClientOutdated as error:
+                raise CommandError(error.code, str(error)) from error
             except (DuplicateMarkerIdError, JunctionLimitError, MarkerControlError, OpeningPassageError,
                     PartitionOpeningHostError, PartitionOpeningJambMarginError, WallModelClientOutdatedError,
                     RadarValidationError, GraphError) as error:
@@ -877,6 +890,7 @@ class PlanCommands:
                 def normalize(candidate):
                     validate_opening_passages(candidate, previous)
                     candidate = prepare_graph_candidate(candidate, previous, message.get("graph_change"), force=True)
+                    guard_surface_finish_write(candidate, previous, message.get(SURFACE_FINISH_API))
                     validate_wall_model_transition(candidate, previous)
                     return CONFIG_SCHEMA(candidate)
 
@@ -904,6 +918,8 @@ class PlanCommands:
 
             try:
                 candidate, layout, counts = await self.cpu.run(validate_optimize)
+            except SurfaceFinishClientOutdated as error:
+                raise CommandError(error.code, str(error)) from error
             except (DuplicateMarkerIdError, JunctionLimitError, MarkerControlError, OpeningPassageError,
                     PartitionOpeningHostError, PartitionOpeningJambMarginError, WallModelClientOutdatedError,
                     WallSegmentMigrationError, RadarValidationError, GraphError) as error:

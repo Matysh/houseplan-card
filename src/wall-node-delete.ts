@@ -6,6 +6,7 @@ import { compareCodePoints } from './codepoint-order';
 import { polygonArea, roomsOverlap, polyIsSimple } from './logic';
 import { sameNodePoint, structuralNodeWalls, structuralWallNodes,
   type NodeMoveSpace, type NodePoint, type NodeWall } from './wall-node-move';
+import { samePropsThrough } from './wall-finish-binding';
 import { wallKey } from './wall-thickness';
 import { applyGraphOperation, projectGraphSpace, PlanGraphError } from './plan-graph';
 
@@ -33,7 +34,7 @@ const signedArea = (poly: number[][]): number => poly.reduce((a, p, i) => a + cr
 const ordered = (v: unknown): unknown => Array.isArray(v) ? v.map(ordered) : v && typeof v === 'object'
   ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => compareCodePoints(a, b)).map(([k, value]) => [k, ordered(value)])) : v;
 const attrs = (wall: object): string => JSON.stringify(ordered(Object.fromEntries(
-  Object.entries(wall).filter(([k]) => !['id', 'a', 'b'].includes(k)))));
+  Object.entries(wall).filter(([k]) => !['id', 'a', 'b', 'finish'].includes(k)))));
 
 /** All finite contacts, including collinear end contacts; positive overlap is separate. */
 function contacts(a: Pick<NodeWall, 'a' | 'b'>, b: Pick<NodeWall, 'a' | 'b'>): NodePoint[] {
@@ -78,6 +79,11 @@ export function applyNodeDelete(source: NodeMoveSpace, intent: NodeDeleteIntent)
   const collection = keep.kind === 'wall' ? source.wall_segments || [] : source.partitions || [];
   const first = collection.find(w => w.id === keep.id), second = collection.find(w => w.id === drop.id);
   if (!first || !second || attrs(first) !== attrs(second)) return fail();
+  // Butt faces and drawing direction do not make two sections different.
+  const edge = (w: typeof keep, entry: typeof first) => ({ kind: w.kind, id: w.id, cm: entry.cm,
+    from: sameNodePoint(w.a, node.point) ? 'n' : 'x', to: sameNodePoint(w.b, node.point) ? 'n' : 'x',
+    props: { finish: (entry as { finish?: unknown }).finish } });
+  if (!samePropsThrough(edge(keep, first), edge(drop, second), 'n')) return fail();
   const outer = incident.map(w => sameNodePoint(w.a, node.point) ? w.b : w.a);
   if (distance(outer[0], outer[1]) <= EPS) return fail();
   // A/C must really be the next structural neighbours: do not erase a crossing

@@ -102,7 +102,7 @@ def transport_opening_orientations(before: dict, after: dict, rotations: dict[st
                     and (features["version"] == 1 or source.get("type") == "window" and features["version"] == 2))
         swing_position = source.get("swing_position") if source.get("type") == "door" else None
         manual_side = swing_position in ("negative", "positive")
-        if not extended and not manual_side:
+        if not extended and not manual_side and not source.get("finish"):
             continue
         if extended and source.get("type") == "window" and not isinstance(features.get("leaves"), list):
             continue
@@ -116,6 +116,11 @@ def transport_opening_orientations(before: dict, after: dict, rotations: dict[st
             transformed = reparameterize_opening_features(source, intended)
             opening["angle"] = transformed["angle"]
             opening["opening_features"] = transformed["opening_features"]
+        finish = source.get("finish")
+        if finish:
+            reverse = math.cos(math.radians(opening["angle"] - intended)) < 0
+            keys = {"leaf_a": "leaf_b", "leaf_b": "leaf_a"} if reverse else {}
+            opening["finish"] = {keys.get(key, key): value for key, value in finish.items()}
         if manual_side:
             if math.cos(math.radians(opening["angle"] - intended)) < 0:
                 swing_position = "positive" if swing_position == "negative" else "negative"

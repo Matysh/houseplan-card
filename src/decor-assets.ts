@@ -17,7 +17,8 @@ export interface DecorAsset {
   bytes: number;
   url: string;
   modelPlacement?: { widthCm: number; depthCm: number; heightCm: number };
-  used_by?: ({ space_id: string; decor_id: string } | { space_id: string; background_slot: typeof BACKGROUND_SLOTS[number] })[];
+  used_by?: ({ space_id: string; decor_id: string } | { space_id: string; background_slot: typeof BACKGROUND_SLOTS[number] }
+    | { space_id: string; surface_finish_field: string })[];
 }
 
 export type DecorImageProjection = readonly [

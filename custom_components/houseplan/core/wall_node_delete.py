@@ -15,6 +15,7 @@ from .coordinate_units import plan_length_from_cm
 from .opening_orientation import (
     transport_opening_orientations as transport_opening_orientations,
 )
+from .wall_finish_binding import joined_wall_finish, same_finish_through, set_finish
 from .wall_segment_model import WALL_SEGMENT_MODEL_VERSION as WALL_SEGMENT_MODEL_VERSION
 from .wall_segment_model import _wall_key as _wall_key
 from .wall_segment_model import commit_wall_segment_model as commit_wall_segment_model
@@ -149,9 +150,14 @@ def _deletion(source, intent):
         raise NodeDeleteError()
     collection = "wall_segments" if keep["kind"] == "wall" else "partitions"
     originals = [next(w for w in source.get(collection, []) if w["id"] == old["id"]) for old in (keep, drop)]
-    attrs = [{k: v for k, v in w.items() if k not in {"id", "a", "b"}} for w in originals]
+    attrs = [{k: v for k, v in w.items() if k not in {"id", "a", "b", "finish"}} for w in originals]
     if not _equal(*attrs):
         raise NodeDeleteError()
+    first, second = (row.get("finish", {}) for row in originals)
+    starts_at_seam = graph._same(keep["a"], p)
+    reverse = starts_at_seam == graph._same(drop["a"], p)
+    if not same_finish_through(first, second, reverse=reverse):
+        raise NodeDeleteError("finish_conflict")
     outer = [w["b"] if graph._same(w["a"], p) else w["a"] for w in (keep, drop)]
     if graph._length(*outer) <= EPS or any(
             not any(graph._same(n, end) for end in (p, *outer)) and any(graph._on(n, w) for w in incident)
@@ -159,6 +165,7 @@ def _deletion(source, intent):
         raise NodeDeleteError()
     merged = {**copy.deepcopy(originals[0]), "a": copy.deepcopy(outer[1] if graph._same(keep["a"], p) else outer[0]),
               "b": copy.deepcopy(outer[1] if graph._same(keep["b"], p) else outer[0])}
+    set_finish(merged, joined_wall_finish(first, second, starts_at_seam=starts_at_seam, reverse=reverse))
     refs = {graph._ref(w) for w in incident}
     for wall in walls:
         if graph._ref(wall) in refs:

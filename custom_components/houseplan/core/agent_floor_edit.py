@@ -19,6 +19,7 @@ from .input_policy import (
     has_input_scope,
     input_scope,
 )
+from .opening_orientation import opening_axis_rotation, transport_opening_orientations
 from .plan_graph import (
     MODEL_VERSION,
     apply_graph_patch,
@@ -37,6 +38,7 @@ from .plan_graph_exact import (
     encode_rational,
     parse_decimal,
 )
+from .wall_finish_binding import reverse_wall_finish, set_finish
 
 EDIT_FORMAT = "houseplan-floor-edit"
 EDIT_VERSION = 1
@@ -133,14 +135,14 @@ def floor_edit_source(config_data: dict, layout_data: dict, space_id: str) -> di
         nodes = [{"id": name, "x_cm": float(point.x * CM_PER_PLAN_UNIT), "y_cm": float(point.y * CM_PER_PLAN_UNIT)}
                  for name, point in index.points.items()]
         walls = [{"id": edge["id"], "kind": edge["kind"], "from": edge["from"], "to": edge["to"],
-                  "thickness_cm": edge["cm"]} for edge in index.edges.values()]
+                  "thickness_cm": edge["cm"], "finished": bool(edge.get("props", {}).get("finish"))} for edge in index.edges.values()]
         rooms = [{"id": room["id"], "name": room["name"], "boundary": index.rooms[room["id"]],
-                  "linked": bool(room.get("area"))} for room in space.get("rooms", [])]
+                  "linked": bool(room.get("area")), "finished": bool(room.get("finish"))} for room in space.get("rooms", [])]
         openings = []
         for opening in space.get("openings", []):
             host = opening.get("host")
             row = {"id": opening["id"], "type": opening["type"], "width_cm": CM_PER_PLAN_UNIT * opening["length"],
-                   "linked": _opening_linked(opening)}
+                   "linked": _opening_linked(opening), "finished": bool(opening.get("finish"))}
             if host:
                 key = edge_key(host)
                 row.update(wall={"kind": key[0], "id": key[1]}, offset_cm=CM_PER_PLAN_UNIT * _span(index, key) * host["t"])
@@ -210,6 +212,9 @@ def _wall(row: dict, previous: dict | None) -> dict:
         if not 0 <= cm <= 100:
             raise FloorEditError("invalid_thickness", row["id"])
         out["cm"] = float(cm)
+    finish = previous and previous.get("props", {}).get("finish")
+    if previous and finish and (out["from"], out["to"]) == (previous["to"], previous["from"]):
+        out["props"] = {**out["props"], "finish": reverse_wall_finish(finish)}
     return out
 
 
@@ -276,8 +281,13 @@ def _opening(row: dict, old: dict | None, index, changed_keys: set) -> dict:
     edge = index.edges[host]
     a, b = index.points[edge["from"]], index.points[edge["to"]]
     angle = (math.degrees(math.atan2(float(b.y - a.y), float(b.x - a.x))) + 90) % 180 - 90
-    return {**(old or {}), "id": identity, "type": kind, "x": 0.0, "y": 0.0, "angle": angle,
-            "length": width, "host": {"kind": host[0], "id": host[1], "t": float(ratio), "tq": encode_rational(ratio)}}
+    opening = {**(old or {}), "id": identity, "type": kind, "x": 0.0, "y": 0.0, "angle": angle,
+               "length": width, "host": {"kind": host[0], "id": host[1], "t": float(ratio), "tq": encode_rational(ratio)}}
+    if old and old.get("finish") and old["type"] != kind:
+        parts = {"window": ("frame", "sill", "reveal"), "door": ("frame", "leaf_a", "leaf_b", "reveal"),
+                 "passage": ("reveal",)}[kind]
+        set_finish(opening, {part: old["finish"][part] for part in parts if part in old["finish"]})
+    return opening
 
 
 def build_floor_edit(config: dict, layout: dict, proposal: dict) -> dict:
@@ -300,6 +310,13 @@ def _build(config: dict, layout: dict, proposal: dict) -> dict:
     rooms, removed_rooms = _edits(changes, "rooms", rooms_meta)
     opens_meta = {row["id"]: row for row in space.get("openings", [])}
     openings, removed_openings = _edits(changes, "openings", opens_meta)
+    for key in removed_walls:
+        if before.edges[key].get("props", {}).get("finish"):
+            raise FloorEditError("agent_edit_finished_surface", key[1])
+    for records, removed in ((rooms_meta, removed_rooms), (opens_meta, removed_openings)):
+        for identity in removed:
+            if records[identity].get("finish"):
+                raise FloorEditError("agent_edit_finished_surface", identity)
     protected_nodes = set(before.dependencies) | {ref[side] for dependency in graph["dependencies"]
         for ref in dependency["refs"] for side in ("from", "to")}
     pending_nodes = [_node(row, before.nodes.get(identity)) for identity, row in nodes.items()]
@@ -376,6 +393,24 @@ def _build(config: dict, layout: dict, proposal: dict) -> dict:
         opens_meta[identity] = _opening(row, opens_meta.get(identity), after, changed_keys)
     projected = project_graph_space({**space, "rooms": list(rooms_meta.values()),
                                      "openings": list(opens_meta.values())}, graph)["space"]
+    rotations = {}
+    for opening in projected.get("openings", []):
+        old = next((row for row in space.get("openings", []) if row["id"] == opening["id"]), None)
+        if not old or not old.get("finish") or not old.get("host") or not opening.get("host"):
+            continue
+        previous_wall = before.edges[edge_key(old["host"])]
+        next_wall = after.edges[edge_key(opening["host"])]
+        a, b = before.points[previous_wall["from"]], before.points[previous_wall["to"]]
+        c, d = after.points[next_wall["from"]], after.points[next_wall["to"]]
+        # Swapping the names of the two ends of the same line does not rotate a
+        # physical door. For a true turn, compare the authored axes.
+        rotations[opening["id"]] = 0 if (a, b) == (d, c) else opening_axis_rotation(
+            (float(a.x), float(a.y)), (float(b.x), float(b.y)),
+            (float(c.x), float(c.y)), (float(d.x), float(d.y)),
+        )
+    if rotations:
+        previous_openings = [row for row in space.get("openings", []) if row["id"] in rotations]
+        transport_opening_orientations({**space, "openings": previous_openings}, projected, rotations)
     def cycle_points(index, cycle):
         return [index.points[index.edges[edge_key(row)]["to" if row["reverse"] else "from"]] for row in cycle]
 
@@ -384,6 +419,27 @@ def _build(config: dict, layout: dict, proposal: dict) -> dict:
                         for a, b in zip(poly, poly[1:] + poly[:1], strict=True))]
 
     cycles = {identity: cycle_points(after, cycle) for identity, cycle in after.rooms.items()}
+    new_rooms = after.rooms.keys() - before.rooms.keys()
+    if new_rooms:
+        for record in space.get("rooms", []):
+            rid = record["id"]
+            if record.get("finish") and cycles.get(rid) != cycle_points(before, before.rooms[rid]):
+                raise FloorEditError("agent_edit_finished_surface", rid)
+    new_walls = after.edges.keys() - before.edges.keys()
+    if new_walls:
+        for key in changed_keys & before.edges.keys():
+            original = before.edges[key]
+            if not original.get("props", {}).get("finish"):
+                continue
+            a, b, _ = _geometry(before, original)
+            first, second = sorted((a.x, b.x) if a.x != b.x else (a.y, b.y))
+            for peer in new_walls:
+                c, d, _ = _geometry(after, after.edges[peer])
+                if cross(a, b, c) or cross(a, b, d):
+                    continue
+                left, right = sorted((c.x, d.x) if a.x != b.x else (c.y, d.y))
+                if max(first, left) < min(second, right):
+                    raise FloorEditError("agent_edit_finished_surface", key[1])
     for identity, points in cycles.items():
         if identity in before.rooms and cycle_points(before, before.rooms[identity]) == points:
             continue

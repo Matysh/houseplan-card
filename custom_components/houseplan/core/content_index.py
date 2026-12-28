@@ -25,6 +25,7 @@ from .constants import (
 )
 from .decor_assets import MIME_BY_EXT, background_image_refs
 from .plans import plan_basename
+from .surface_finish import surface_finish_image_refs
 from .validation import sanitize_filename, sanitize_marker_id
 
 
@@ -91,6 +92,7 @@ def content_references(config: dict) -> set[ContentRef]:
                 kind = "model3d_asset" if shape.get("kind") == "model3d" else "decor_asset"
                 references.add(ContentRef(kind, asset))
         references.update(ContentRef("decor_asset", ref.asset_id) for ref in background_image_refs(space))
+        references.update(ContentRef("decor_asset", ref.asset_id) for ref in surface_finish_image_refs(space))
     for marker in config.get("markers") or []:
         for attachment in marker.get("pdfs") or []:
             url = attachment.get("url") if isinstance(attachment, dict) else None

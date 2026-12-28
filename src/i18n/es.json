@@ -599,6 +599,7 @@
   "merge.header": "Combinar habitaciones",
   "merge.hint": "La habitación combinada conserva un nombre y un área. La otra área queda libre: sus dispositivos salen del plano hasta que otra habitación la use.",
   "merge.keep": "Conservar",
+  "merge.keep_floor": "Los suelos tienen acabados distintos. La habitación unida conservará el acabado de la habitación elegida.",
   "merge.no_area": "sin área",
   "merge.remove_openings": "Las siguientes aberturas se quitarán con la pared compartida.",
   "merge.plan_changed": "El plano ha cambiado. Vuelve a seleccionar las habitaciones antes de combinarlas.",

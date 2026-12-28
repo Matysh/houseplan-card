@@ -116,6 +116,27 @@ try {
       return [[102, 100], [98, 100], [124, 100], [165, 100], [122, 135]]
         .map(([x, y]) => pixel(canvas, x, y));
     }
+    const paintedFloor = await (async () => {
+      const room = { id: 'painted', color: '#0000ff', opacity: .8, custom: true,
+        geometry: [[[[-95, -95], [0, -95], [0, 95], [-95, 95]]]],
+        finish: { material: 'paint', color: '#de3020', gloss: 'matte' } };
+      async function frame(rooms, contrastColors) {
+        world.present({ ...input, lights: [], rooms, contrastColors });
+        if (rooms.some(row => row.finish) && !contrastColors) {
+          for (let frame = 0; frame < 60 && !world.floorFinishes?.covered.has(room.id); frame++)
+            await new Promise(resolve => requestAnimationFrame(resolve));
+          if (!world.floorFinishes?.covered.has(room.id)) throw new Error('The finish did not reach the 3D world');
+        }
+        await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
+        return [pixel(canvas, 70, 100), pixel(canvas, 130, 100)];
+      }
+      const plain = await frame([]);
+      const finish = await frame([room]);
+      const state = await frame([{ ...room, custom: false }]);
+      const forced = await frame([room], { ink: '#eeeeee', paper: '#101010' });
+      const reset = await frame([]);
+      return { plain, finish, state, forced, reset };
+    })();
     const visible = ['M 0 -100 H 100 V 100 H 0 Z'];
     const lamp = { points: [[8, 0]], height: 8, radius: 25, color: '#ff0000', intensity: 1, visible };
     const led = { ribbon: true, points: [[15, 20], [15, 50]], height: 2, radius: 10, color: '#00ff00', intensity: 1, visible };
@@ -950,7 +971,7 @@ try {
     const deadline = performance.now() + 6500;
     while (cards.some(card => !card.failures()) && performance.now() < deadline)
       await new Promise(resolve => requestAnimationFrame(resolve));
-    return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, ledReceivers, fallbackBelowFloor, fallbackAboveFloor, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
+    return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paintedFloor, paperHeight, windowJamb, transparentIntersection, largeRadius, ledReceivers, fallbackBelowFloor, fallbackAboveFloor, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
       invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, floorLayers, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, furnitureOcclusion, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, settingSun, disabledSun, retainedLamp, configuredRibbon,
@@ -1060,6 +1081,12 @@ try {
     center: Array(9).fill(512), edge: Array(10).fill(256), pages: [256,512,512,512],
   }, 'fragmented old pages cannot starve the centered caps after a zoom step');
   assert.equal(evidence.steppedAtlas.reused, true, 'unchanged frames retain the reconciled pages');
+  const { plain, finish, state, forced, reset } = evidence.paintedFloor;
+  assert.ok(finish[0][0] > finish[0][2] * 2, 'the left floor uses its finish');
+  assert.deepEqual(finish[1], plain[1], 'a finish leaves the adjacent floor alone');
+  assert.ok(state[0][2] > finish[0][2], 'the state fill appears above the finish');
+  assert.ok(forced[0][0] === forced[0][2], 'forced colors do not show the finish');
+  assert.deepEqual(reset, plain, 'removing the finish restores the original floor');
   assert.deepEqual(evidence.roomColor.room, evidence.roomColor.base, 'room tint and floor have the same continuous grain');
   const { room: swatch, panned, rescaled, contrast, plaster, cut } = evidence.roomColor;
   assert.deepEqual(contrast, Array(60).fill([160, 120, 50, 255]), 'system paper remains flat');

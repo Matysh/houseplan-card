@@ -21,6 +21,7 @@ from .plan_graph_exact import read_authored_point as read_authored_point
 from .plan_graph_exact import read_source_point as read_source_point
 from .plan_graph_exact import squared_distance as squared_distance
 from .plan_graph_exact import to_numbers as to_numbers
+from .wall_finish_binding import joined_wall_finish, set_finish
 
 
 def node_identity(space, intent):
@@ -209,6 +210,13 @@ def delete_graph_node_space(space, intent):
     if any(identity in {ref["from"], ref["to"]} for d in graph["dependencies"] if d["node"] != identity for ref in d["refs"]):
         raise NodeDeleteError("dependent_support")
     outer = removed["to"] if removed["from"] == identity else removed["from"]
+    if "finish" in kept.get("props", {}) or "finish" in removed.get("props", {}):
+        starts_at_seam = kept["from"] == identity
+        props = kept.setdefault("props", {})
+        set_finish(props, joined_wall_finish(props.get("finish", {}), removed.get("props", {}).get("finish", {}),
+                                              starts_at_seam=starts_at_seam, reverse=starts_at_seam == (removed["from"] == identity)))
+        if not props:
+            kept.pop("props")
     kept["from" if kept["from"] == identity else "to"] = outer
     graph["edges"] = [e for e in graph["edges"] if edge_key(e) != drop_key]
     for room in graph["rooms"]:

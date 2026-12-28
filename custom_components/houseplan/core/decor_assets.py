@@ -542,6 +542,7 @@ def background_image_refs(space: dict[str, Any]) -> Iterator[BackgroundImageRef]
 
 def asset_refs(config: dict[str, Any] | None) -> dict[str, list[dict[str, str]]]:
     """Return server-authoritative references grouped by asset id."""
+    from .surface_finish import surface_finish_image_refs
     out: dict[str, list[dict[str, str]]] = {}
     for space in (config or {}).get("spaces") or []:
         if not isinstance(space, dict):
@@ -557,6 +558,8 @@ def asset_refs(config: dict[str, Any] | None) -> dict[str, list[dict[str, str]]]
                 })
         for ref in background_image_refs(space):
             out.setdefault(ref.asset_id, []).append({"space_id": sid, "background_slot": ref.slot})
+        for finish_ref in surface_finish_image_refs(space):
+            out.setdefault(finish_ref.asset_id, []).append({"space_id": sid, "surface_finish_field": finish_ref.field})
     return out
 
 

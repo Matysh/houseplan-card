@@ -1,5 +1,6 @@
 /** One named Select contraction. No coordinate-based graph reconstruction or writer. */
 import { planLengthFromCm } from './physical-coordinates';
+import { samePropsThrough } from './wall-finish-binding';
 import { applyGraphOperation, edgeKey, graphIndex, prepareGraph, projectGraphSpace,
   type GraphEdge, type PlanGraph } from './plan-graph';
 import * as Q from './plan-exact';
@@ -181,7 +182,7 @@ export function applyNodeMerge(plan: NodeMovePlan, targetId: string, axis: strin
       const [a, b] = incident, p = index.points.get(targetId)!;
       const left = index.points.get(a.from === targetId ? a.to : a.from)!, right = index.points.get(b.from === targetId ? b.to : b.from)!;
       const owners = (e: GraphEdge) => (index.owners.get(edgeKey(e)) || []).slice().sort(compareCodePoints);
-      const keep = a.kind === b.kind && a.cm === b.cm && jsonValueEqual(a.props || null, b.props || null)
+      const keep = a.kind === b.kind && a.cm === b.cm && samePropsThrough(a, b, targetId)
         && jsonValueEqual(owners(a), owners(b)) && !Q.pointEq(left, right) && !Q.orientation(left, p, right).n
         && Q.cmp(Q.projectParameter(p, left, right), Q.ZERO) > 0 && Q.cmp(Q.projectParameter(p, left, right), Q.ONE) < 0
         && !result!.graph.dependencies.some(d => d.node !== targetId && d.refs.some(r => r.from === targetId || r.to === targetId))

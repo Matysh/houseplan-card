@@ -15,7 +15,7 @@ from .plan_graph_exact import squared_distance as squared_distance
 
 def _plan_properties(edge):
     # Height affects the vertical opening on its anchor, not its 2D host run.
-    properties = {key: value for key, value in edge.get("props", {}).items() if key != "height_cm"}
+    properties = {key: value for key, value in edge.get("props", {}).items() if key not in {"height_cm", "finish"}}
     return json.dumps(properties, sort_keys=True, separators=(",", ":"))
 
 

@@ -599,6 +599,7 @@
   "merge.header": "Merge rooms",
   "merge.hint": "The merged room keeps one name and one area. The other area is released — its devices leave the plan until another room claims it.",
   "merge.keep": "Keep",
+  "merge.keep_floor": "The floors have different finishes. The merged room will keep the finish of the room you choose.",
   "merge.no_area": "no area",
   "merge.remove_openings": "The following openings will be removed with the shared wall.",
   "merge.plan_changed": "The plan changed. Select the rooms again before merging.",

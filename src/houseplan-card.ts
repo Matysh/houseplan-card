@@ -1,3 +1,4 @@
+import { finishAssetIds } from './surface-finish';
 import { firstPlan, firstPlanStyles, loadFirstPlanExample } from './first-plan';
 import { SnapPreference, snapOptions } from './snap-step';
 import { RENDER_UNITS_PER_CM, renderLengthToCm, renderLengthFromCm, renderAreaToM2 } from './physical-coordinates';
@@ -3989,6 +3990,7 @@ export class HouseplanCard extends LitElement {
   private _haModelAssetsApi: number | null = null;
   private _haCoordinateApi: number | null = null;
   private _haPlanLightingApi: number | null = null;
+  private _haSurfaceFinishApi: number | null = null;
   private _haSummaryPanelApi: number | null = null;
   private _haExternalScreensApi: number | null = null;
   private _haExternalScreensEventsApi: number | null = null;
@@ -7183,7 +7185,7 @@ export class HouseplanCard extends LitElement {
       this._decorAssets = new Map();
       return;
     }
-    const resolved = await resolveDecorAssets(this.planHost, decorAssetIds(cfg), this._cfgRev);
+    const resolved = await resolveDecorAssets(this.planHost, [...new Set([...decorAssetIds(cfg), ...finishAssetIds(cfg)])], this._cfgRev);
     if (token !== this._decorAssetSyncToken) return;
     this._decorAssets = resolved;
     this._resign();
@@ -11880,6 +11882,7 @@ export class HouseplanCard extends LitElement {
         ...(this._haModelAssetsApi === 1 ? { model_assets_api: 1 } : {}),
         ...(this._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
         ...(this._haPlanLightingApi === 1 ? { plan_lighting_api: 1 } : {}),
+        ...(this._haSurfaceFinishApi === 1 ? { surface_finish_api: 1 } : {}),
         ...(this._haFurnitureWorkstationApi ? { furniture_workstation_api: this._haFurnitureWorkstationApi } : {}),
         ...(graph_change ? {graph_change} : {}),
         ...(contactLayout?{contact_layout:contactLayout}:{}),
@@ -15720,7 +15723,8 @@ export class HouseplanCard extends LitElement {
       const roomFloorPaint = this._roomFloorPaintFor(space, true);
       const rooms3d = (fills: typeof roomFills) => space.rooms.flatMap((room, index) => {
         const color = fills.byRoom.get(room);
-        if (!color) return [];
+        const finish = room.finish?.floor;
+        if (!color && !finish) return [];
         const id = room.id || '#' + index;
         let geometry: unknown = roomFloorPaint.get(id)?.geometry;
         if (!geometry) {
@@ -15729,9 +15733,15 @@ export class HouseplanCard extends LitElement {
           const floor = this._cleanFloor(room, polygon, space);
           geometry = floor.geom ?? [[floor.floor]];
         }
+        const custom = roomFillModeOf(disp.fill, room) === 'custom';
+        const asset = finish?.image && this._decorAssets.get(finish.image.asset_id);
+        const imageUrl = asset && this._display(asset.url);
+        const finishImage = asset && imageUrl ? {
+          id: asset.asset_id, url: imageUrl, width: asset.width, height: asset.height,
+        } : undefined;
         return [{ id, geometry,
-          color: architecturalFloorTone(color.color, disp.wallFill.c, roomFillModeOf(disp.fill, room) === 'custom'),
-          opacity: color.opacity }];
+          color: color ? architecturalFloorTone(color.color, disp.wallFill.c, custom) : disp.wallFill.c,
+          opacity: color?.opacity ?? 0, ...(finish && { finish, finishImage, custom }) }];
       });
       const lightRooms = currentWallLights.length ? space.rooms.flatMap(room => {
         const poly = roomPoly(room);

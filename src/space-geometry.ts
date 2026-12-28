@@ -131,6 +131,7 @@ export function spaceModels(cfg: ServerConfig | null): SpaceModel[] {
       // full card leaves transparent (HP-1454-07)
       open_to: r.open_to || undefined,
       settings: r.settings || undefined,
+      ...(r.finish ? { finish: r.finish } : {}),
       x: r.x != null ? r.x * NORM_W : undefined,
       y: r.y != null ? r.y * H : undefined,
       w: r.w != null ? r.w * NORM_W : undefined,
@@ -161,6 +162,7 @@ export function spaceModels(cfg: ServerConfig | null): SpaceModel[] {
         b: [p.b[0] * NORM_W, p.b[1] * H],
         cm: Number(p.cm),
         ...(p.height_cm === undefined ? {} : { height_cm: p.height_cm }),
+        ...(p.finish ? { finish: p.finish } : {}),
       })),
       wall_columns: (s.wall_columns || []).map((c: any) => ({
         id: c.id,
@@ -168,6 +170,7 @@ export function spaceModels(cfg: ServerConfig | null): SpaceModel[] {
         center: [c.center[0] * NORM_W, c.center[1] * H],
         cm: Number(c.cm),
         ...(c.shape === 'circle' ? {} : { angle: canonicalColumnAngle(c.angle) }),
+        ...(c.finish ? { finish: c.finish } : {}),
       })),
       stairs: stairList(s.stairs),
       // #780: the stored strips as they are (normalised units) — scaling,

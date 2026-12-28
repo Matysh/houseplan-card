@@ -66,6 +66,7 @@ from .ports import PortableIdentity
 from .ports import PortableRuntime as PortableRuntime
 from .room_appearance import normalize_room_appearance as normalize_room_appearance
 from .scene_heights import opening_height_fields
+from .surface_finish import space_has_surface_finish, surface_finish_image_refs
 from .validation import CONFIG_SCHEMA as CONFIG_SCHEMA
 from .validation import LAYOUT_SCHEMA as LAYOUT_SCHEMA
 from .validation import MAX_CONFIG_BYTES as MAX_CONFIG_BYTES
@@ -95,10 +96,13 @@ FORMAT = "houseplan-export"
 
 # Full/space JSON version required by each furniture-link capability.
 FURNITURE_EXPORT_VERSIONS = (0, 4, 5)
+SURFACE_FINISH_EXPORT_VERSION = 6
 
 
 def _portable_version(config: dict[str, Any], *, plain: int) -> int:
     """The JSON version a reader needs for this plan; `plain` when it uses no newer feature."""
+    if any(space_has_surface_finish(space) for space in config.get("spaces") or []):
+        return SURFACE_FINISH_EXPORT_VERSION
     return FURNITURE_EXPORT_VERSIONS[required_workstation_api(config)] or (EXPORT_VERSION if any(
         "opening_features" in opening for space in config.get("spaces") or []
         for opening in space.get("openings") or []
@@ -201,7 +205,7 @@ _SPACE_DISPLAY_FIELDS = (
     "plan_lighting_version", "time_lighting_3d", "constant_light_3d",
     "moon", "sun_ray_origin", "glow_radius_cm", "fill_colors",
 )
-_ROOM_PLAN_FIELDS = ("id", "name", "open_to", "x", "y", "w", "h", "poly", "wall_ids")
+_ROOM_PLAN_FIELDS = ("finish", "id", "name", "open_to", "x", "y", "w", "h", "poly", "wall_ids")
 _ROOM_DISPLAY_FIELDS = (
     "fill_mode", "custom_fill", "glow", "temp_min", "temp_max", "name_scale", "label_scale", "name_color", "sun_transparent",
 )
@@ -402,9 +406,9 @@ def _project_plan_only_space(space: dict[str, Any]) -> dict[str, Any]:
     ]
     collections: tuple[tuple[str, tuple[str, ...]], ...] = (
         ("walls", ("key", "cm", "a", "b")),
-        ("wall_segments", ("id", "a", "b", "cm", "height_cm")),
-        ("partitions", ("id", "a", "b", "cm", "height_cm")),
-        ("wall_columns", ("id", "shape", "center", "cm", "angle")),
+        ("wall_segments", ("id", "a", "b", "cm", "height_cm", "finish")),
+        ("partitions", ("id", "a", "b", "cm", "height_cm", "finish")),
+        ("wall_columns", ("id", "shape", "center", "cm", "angle", "finish")),
         ("open_spans", ("a", "b")),
         ("roof_windows", ("id", "room_id", "x", "y", "width", "height", "angle", "appearance", "light")),
     )
@@ -421,7 +425,7 @@ def _project_plan_only_space(space: dict[str, Any]) -> dict[str, Any]:
         # arbitrary future/private edge properties just like the carriers.
         graph = _json_copy(space["plan_graph"])
         for edge in graph["edges"]:
-            props = _pick_fields(edge.pop("props", {}), ("height_cm",))
+            props = _pick_fields(edge.pop("props", {}), ("height_cm", "finish"))
             if props:
                 edge["props"] = props
         projected["plan_graph"] = graph
@@ -429,7 +433,7 @@ def _project_plan_only_space(space: dict[str, Any]) -> dict[str, Any]:
         projected["openings"] = [
             clear_opening_bindings(_pick_fields(
                 opening,
-                ("id", "type", "x", "y", "angle", "length")
+                ("id", "type", "x", "y", "angle", "length", "finish")
                 + (() if opening.get("type") == "passage" else ("flip_h", "flip_v"))
                 + (("light_transparent", "swing_position") if opening.get("type") == "door" else ())
                 + (("opening_features",) if "opening_features" in opening else ())
@@ -610,6 +614,8 @@ def content_manifest(config: dict[str, Any], config_root: Path | None = None, *,
             add_asset(asset_kind, "decor", f"{space.get('id', '')}:{shape.get('id', '')}", "asset_id", aid)
         for ref in background_image_refs(space):
             add_asset("decor_asset", "space", str(space.get("id", "")), ref.field, ref.asset_id)
+        for finish_ref in surface_finish_image_refs(space):
+            add_asset("decor_asset", "space", str(space.get("id", "")), finish_ref.field, finish_ref.asset_id)
     return out
 
 
@@ -871,7 +877,7 @@ def parse_document(
             document["_agent_floor"] = True
     if not isinstance(document, dict) or document.get("format") != FORMAT:
         raise ImportFailure("invalid_format", "Not a House Plan export")
-    if type(document.get("export_version")) is not int or document["export_version"] not in (1, 2, EXPORT_VERSION, *FURNITURE_EXPORT_VERSIONS[1:]):
+    if type(document.get("export_version")) is not int or document["export_version"] not in (1, 2, EXPORT_VERSION, *FURNITURE_EXPORT_VERSIONS[1:], SURFACE_FINISH_EXPORT_VERSION):
         raise ImportFailure("unsupported_export_version", "Unsupported export version")
     if document.get("kind") not in ("full", "space"):
         raise ImportFailure("invalid_format", "Export kind must be full or space")
@@ -897,6 +903,10 @@ def parse_document(
         furniture_version = FURNITURE_EXPORT_VERSIONS[required_workstation_api(config_candidate)]
         if document["export_version"] < furniture_version:
             raise ImportFailure("unsupported_export_version", "The export version does not support these furniture links")
+        if document["export_version"] < SURFACE_FINISH_EXPORT_VERSION and any(
+            space_has_surface_finish(space) for space in config_candidate.get("spaces") or [] if isinstance(space, dict)
+        ):
+            raise ImportFailure("unsupported_export_version", "This export version does not support surface finishes")
         workstations = merge_workstation_reports(workstation_repairs, repair_workstations(config_candidate))
         for space in config_candidate.get("spaces", []):
             if not isinstance(space, dict):

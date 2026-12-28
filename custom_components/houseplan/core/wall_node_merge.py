@@ -25,6 +25,7 @@ from .plan_graph_exact import point_at as point_at
 from .plan_graph_exact import project_parameter as project_parameter
 from .plan_graph_exact import squared_distance as squared_distance
 from .plan_graph_exact import to_numbers as to_numbers
+from .wall_finish_binding import graph_wall_continues
 from .wall_node_move import NodeMoveError as NodeMoveError
 from .wall_node_move import _classify as _classify
 from .wall_node_move import _dot as _dot
@@ -226,7 +227,7 @@ def merge_graph_node_space(space, intent):
             half = parse_decimal(opening["length"]) / 2
             protected |= squared_distance(center, point) < half * half
         protected |= any(e is not a and e is not b and _on(point, index.points[e["from"]], index.points[e["to"]]) for e in graph["edges"])
-        compact = (a["kind"] == b["kind"] and a["cm"] == b["cm"] and a.get("props") == b.get("props")
+        compact = (a["kind"] == b["kind"] and a["cm"] == b["cm"] and graph_wall_continues(a, b, target)
                    and owners(a) == owners(b) and left != right and not cross(left, point, right)
                    and 0 < project_parameter(point, left, right) < 1 and not protected)
         if compact:

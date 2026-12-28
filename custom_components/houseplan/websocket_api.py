@@ -1284,6 +1284,7 @@ def _readable_entity_ids(
         vol.Optional("opening_features_api"): object,
         vol.Optional("furniture_workstation_api"): object,
         vol.Optional("plan_lighting_api"): object,
+        vol.Optional("surface_finish_api"): object,
         vol.Optional("scene_heights_api"): object,
         vol.Optional("model_assets_api"): object,
         vol.Optional("coordinate_api"): object,
@@ -1300,6 +1301,7 @@ async def ws_config_set(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
 @structural_websocket_command(
     {
         vol.Required("type"): "houseplan/wall/node_move",
+        vol.Optional("surface_finish_api"): object,
         vol.Required("space_id"): str,
         vol.Required("expected_rev"): int,
         vol.Required("intent"): dict,
@@ -1318,6 +1320,7 @@ async def ws_wall_node_move(hass: HomeAssistant, connection, msg: dict[str, Any]
 @structural_websocket_command(
     {
         vol.Required("type"): "houseplan/wall/node_delete",
+        vol.Optional("surface_finish_api"): object,
         vol.Required("space_id"): str,
         vol.Required("expected_rev"): int,
         vol.Required("intent"): dict,
@@ -1415,6 +1418,7 @@ async def ws_space_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) 
         vol.Optional("opening_features_api"): object,
         vol.Optional("furniture_workstation_api"): object,
         vol.Optional("plan_lighting_api"): object,
+        vol.Optional("surface_finish_api"): object,
         vol.Optional("scene_heights_api"): object,
         vol.Optional("model_assets_api"): object,
         vol.Optional("coordinate_api"): object,

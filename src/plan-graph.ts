@@ -6,6 +6,7 @@ import { resolveOpenCuts, sanitizeOpenSpans } from './open-spans';
 import { storedWallContact } from './stored-wall-contact';
 import { compareCodePoints } from './codepoint-order';
 import { jsonValueEqual } from './json-value-equal';
+import { collapseFinish, mergeFinish, splitFinish, withFinish } from './wall-finish-binding';
 import { LATTICE_NOISE_STEPS } from './canvas-constants';
 import {
   type Exact, type ExactPoint, type ExactRational, type GraphPoint,
@@ -421,7 +422,7 @@ export function applyGraphOperation(before: PlanGraph, operation: GraphOperation
     if (node && !pointEq(decodePoint(node.p), point)) fail('split-point');
     if (!node) addNode({ id: nodeId, p: encodePoint(point) });
     const oldTo = edge.to, next = { ...clone(edge), id: newEdgeId, from: nodeId };
-    addEdge(next); edge.to = nodeId;
+    splitFinish(edge, addEdge(next)); edge.to = nodeId;
     const ranges: EdgeRange[] = [
       { ref: targetRef(edge), sourceInterval: [encodeRational(ZERO), encodeRational(t)], reverse: false },
       { ref: targetRef(next), sourceInterval: [encodeRational(t), encodeRational(ONE)], reverse: false },
@@ -538,10 +539,12 @@ export function applyGraphOperation(before: PlanGraph, operation: GraphOperation
           if(pointEq(a,c)&&pointEq(b,d))reverse=false;
           else if(pointEq(a,d)&&pointEq(b,c))reverse=true;
           else fail('convert-geometry');
+          const merged=mergeFinish(target.props,source.props,reverse);
+          if(merged.conflicts.length)fail('finish-conflict',merged.conflicts.join(','));
           for(const[k,value]of Object.entries(source.props||{}))
-            if(k in (target.props||{})&&!jsonValueEqual(target.props![k],value))fail('props-conflict',k);
-          const props={...(source.props||{}),...(target.props||{})};
-          if(Object.keys(props).length)target.props=props;
+            if(k!=='finish'&&k in (target.props||{})&&!jsonValueEqual(target.props![k],value))fail('props-conflict',k);
+          const props=withFinish({...(source.props||{}),...(target.props||{})},merged.finish);
+          if(props)target.props=props;
           if(op.cm!==undefined)target.cm=op.cm;
           graph.edges=graph.edges.filter(e=>e!==source);
         }else{
@@ -574,6 +577,7 @@ export function applyGraphOperation(before: PlanGraph, operation: GraphOperation
         if(affectedDependencies.some(d=>!op.retireDependencies?.includes(d.node)))fail('dependency-support');
         if (graph.edges.some(e => e !== keep && e !== remove && [e.from, e.to].includes(p.id))) fail('collapse-degree');
         const oldKeep = clone(keep), oldRemove = clone(remove);
+        collapseFinish(keep, remove, p.id);
         if (keep.from === p.id) keep.from = right; else keep.to = right;
         for (const room of graph.rooms) {
           room.edges = room.edges.filter(r => edgeKey(r) !== edgeKey(remove));

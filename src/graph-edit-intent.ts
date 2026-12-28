@@ -11,6 +11,7 @@ import { compareCodePoints } from './codepoint-order';
 import { contentFingerprint } from './visual-continuity';
 import { assertFiniteColumnInputs } from './column-input';
 import { graphSeamCrossedByOpening } from './graph-seam-opening';
+import { samePropsThrough, settleClonedFaces } from './wall-finish-binding';
 import type { GraphWallRecordProof } from './wall-record-preservation';
 type WallHeightEdit = { edge: GraphEdgeRef; cm: number | undefined };
 export type GraphEditIntent =
@@ -1017,7 +1018,7 @@ function compactEditSeams(graph:PlanGraph,seeds:ReadonlySet<string>,openings:rea
       // Retain the explicitly edited carrier before applying a stable tie-break.
       const [a,b]=incident.slice().sort((a,b)=>Number(named.has(edgeKey(b)))-Number(named.has(edgeKey(a)))
         ||codepoint(edgeKey(a),edgeKey(b)));
-      if(a.kind!==b.kind||a.cm!==b.cm||!jsonValueEqual(a.props||null,b.props||null))continue;
+      if(a.kind!==b.kind||a.cm!==b.cm||!samePropsThrough(a,b,node))continue;
       if(current.dependencies.some(d=>d.node!==node&&d.refs.some(r=>r.from===node||r.to===node)))continue;
       const owners=(edge:GraphEdge)=>(index.owners.get(edgeKey(edge))||[]).slice().sort(codepoint);
       if(!jsonValueEqual(owners(a),owners(b)))continue;
@@ -1166,6 +1167,12 @@ function commitGraphEditStep<T extends Record<string,any>>(beforeNormalizedSpace
     }
   }
   if(intent.kind==='metadata')result.graph=mergeEdgeMetadata(result.graph,before,draft);
+  if(intent.kind==='resize'){
+    const live=new Set(result.graph.edges.map(edgeKey)),pieces:Record<string,string[]>=Object.create(null);
+    for(const edge of graph.edges){const key=edgeKey(edge);
+      pieces[key]=[...new Set([key,...(result.mapping.edges[key]||[]).map(r=>edgeKey(r.ref)),...(plan.variants.get(key)||[]).map(edgeKey)])].filter(k=>live.has(k));}
+    result.graph=settleClonedFaces(graph,result.graph,pieces);
+  }
   const operations=plan.operations.slice(),mapping=result.mapping;
   openingTargets(before,draft,intent,sourceBefore,result.graph,plan.variants,mapping,operations);
   const metadata=new Map<string,any>((before.rooms||[]).map((r:any)=>[r.id,r]));

@@ -38,6 +38,7 @@ from .input_policy import checkpoint
 from .pair_admission import admit_pair
 from .plan_format import ObsoletePlanFormat, require_supported_plan_format
 from .plan_graph import project_graph_space
+from .surface_finish import SURFACE_FINISH_API, space_has_surface_finish
 from .validation import (
     CONFIG_SCHEMA,
     LAYOUT_SCHEMA,
@@ -177,6 +178,8 @@ def export_document(identity, config_data, layout_data, card_version="", build=N
     stamp = datetime.now(UTC)
     required_api = dict(REQUIRED_API)
     required_api[LIGHTING_TRANSFER_API] = 1
+    if any(space_has_surface_finish(space) for space in config.get("spaces") or []):
+        required_api[SURFACE_FINISH_API] = 1
     furniture_api = required_workstation_api(config)
     if furniture_api:
         required_api["furniture_workstation_api"] = furniture_api
@@ -210,9 +213,10 @@ def parse_document(raw, *, workstation_repairs=None):
     if (not isinstance(required, dict) or "house_transfer_api" not in required
             or any(type(value) is not int for value in required.values())):
         raise fail()
-    if (set(required) - {"house_transfer_api", "furniture_workstation_api", LIGHTING_TRANSFER_API}
+    if (set(required) - {"house_transfer_api", "furniture_workstation_api", LIGHTING_TRANSFER_API, SURFACE_FINISH_API}
             or required["house_transfer_api"] != 1
             or required.get(LIGHTING_TRANSFER_API, 1) != 1
+            or required.get(SURFACE_FINISH_API, 1) != 1
             or required.get("furniture_workstation_api", 1) not in (1, 2)):
         raise fail("unsupported-transfer")
     if document.get("transfer") != {"plan_only": True} or type(document["transfer"].get("plan_only")) is not bool:
@@ -247,6 +251,8 @@ def parse_document(raw, *, workstation_repairs=None):
     except ValueError as error:
         raise fail("invalid_config") from error
     if required_workstation_api(incoming) > required.get("furniture_workstation_api", 0):
+        raise fail("unsupported-transfer")
+    if any(space_has_surface_finish(space) for space in incoming.get("spaces") or [] if isinstance(space, dict)) and SURFACE_FINISH_API not in required:
         raise fail("unsupported-transfer")
     repaired = repair_workstations(incoming)
     config, layout = _privacy(incoming, payload["layout"])
