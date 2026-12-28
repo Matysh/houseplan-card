@@ -261,6 +261,7 @@ async def test_issue_803_node_protocol_apply_undo_redo_conflict_and_acl(
     assert snapshot["wall_node_move_api"] == 1
     assert snapshot["vacuum_dock_restart_api"] == 1
     before = snapshot["config"]["spaces"][0]
+    assert before["settings"]["plan_lighting_version"] == 1
     events = []
     unsubscribe = hass.bus.async_listen("houseplan_config_updated", lambda event: events.append(event.data))
     operation = _node_intent(before, [0, 0], [.25, 0], "partition:h")
@@ -316,9 +317,9 @@ async def test_issue_803_node_protocol_apply_undo_redo_conflict_and_acl(
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     reloaded = (await client.receive_json())["result"]
-    from custom_components.houseplan.core.historical.scale_migration import normalize_pair
-    assert reloaded["config"] == materialize_plan_lighting(normalize_pair(after, {})[0])
-    assert reloaded["rev"] == redo["result"]["rev"] + 1
+    assert reloaded["config"] == normalize_pair(after, {})[0]
+    # The first client save already materialized lighting; reload is not a write.
+    assert reloaded["rev"] == redo["result"]["rev"]
 
 
 async def test_issue_803_second_host_identity_gate_rejects_foreign_rehost(

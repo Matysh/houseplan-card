@@ -22,7 +22,7 @@ and only receives light from the source's facing side. Room Glow settings
 still gate the receiving wall.
 
 In WebGL the saved Glow radius controls **relative power** (#1814). Lamps
-inherit the general radius (300 cm by default). Strips start at 30 cm.
+inherit the radius from the space’s Lighting settings (300 cm by default). Strips start at 30 cm.
 A device override takes precedence for either. For R in centimetres,
 `P = 2R / (R + 300)`. Values of 30, 100, 300 and 600 cm give 0.18, 0.50,
 1 and 1.33 times the reference output. These are relative values, independent

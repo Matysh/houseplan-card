@@ -3,9 +3,11 @@
 ## Current 3D and settings location (#2036)
 
 The compass, ray toggle, 2D ray origin and Moon overlay are in **Lighting**
-in space settings; its **Background** section is independent. See [LIGHT](LIGHT.md#natural-light-and-space-settings-2036)
-for weather, Moon rays and ambient presets in 3D. The historic general-field
-instructions below are retained for diagnosing older documents, not for current UI.
+in space settings; its **Background** section is independent. See
+[LIGHT](LIGHT.md#natural-light-and-space-settings-2036) for weather, Moon
+rays and ambient presets in 3D. Legacy installations and archives are
+adapted at their entry boundaries; the current UI does not edit shared
+lighting preferences.
 
 ## Per-leaf shade masks (#1024)
 
@@ -25,15 +27,10 @@ hinges and unrelated HA updates are not optical invalidations.
 
 North, sun-ray and room transparency changes remain solar-consumer inputs and do not invalidate wall/contact physics merely by changing the common config epoch. Existing disabled-layer guards continue to prevent solar work; active lighting and hidden sources of a shown effect remain dependencies. Hidden document/route transitions retire visual work and reveal consumes the latest accepted inputs.
 
-
-Status: window rays approved 2026-08-03 and shipped in v1.56.0; the
-four-phase background was replaced by the owner-approved #146 contract in
-2026-08. The current background contract below supersedes the retained legacy
-notes explicitly marked as historical.
-Scope decisions final: the compass lives in the GENERAL settings with a
-per-space override, the feature is silent until `north_deg` is set
-anywhere, wedges ship for the FULL card only in v1, and mutual shading
-of the building's wings is explicitly NOT computed.
+Window rays shipped in v1.56.0; the four-phase background was later
+reworked in #146. The old shared settings and full-card-only scope describe
+that release, not today's 2D and static views. For their current behaviour,
+see the rendering sections below.
 
 ## Principle
 
@@ -76,23 +73,20 @@ soft wedges from exterior windows. Neither creates entities nor calls services.
 ## Compass — `settings.north_deg`
 
 - Integer 0–359, degrees clockwise from "up on the canvas" to true
-  north. Lives in the GENERAL settings (⚙) as a circular dial: drag
-  the «N» arrow around the ring, 1° steps, 15° with Shift held; a
-  plain number input sits next to it for accessibility and precision.
-- The arrow is literal: point N toward the place where true north lies on the
-  drawing. It is not an instruction to enter how far the plan was rotated in
-  the opposite direction.
-- Per-space override in the space settings (empty = inherit), the same
-  pattern as `show_lqi` / `fill_mode`.
-- While `north_deg` is null at BOTH levels window rays are inert and the
-  settings dialogs show a hint. The four-phase background remains active.
-- Backend validation: integer in 0–359 at both levels.
+  north. Open **Space settings → Lighting** for the compass, degree input
+  and slider.
+- Point the compass N where true north lies on the drawing. This is not
+  the angle through which the drawing was rotated in the opposite direction.
+- With no north set for the space, directional window rays remain off and
+  Lighting shows a hint. The four-phase background remains active.
+- Backend validation accepts integers in 0–359. Pre-migration spaces may
+  still inherit a legacy shared value through the old-format adapter.
 
 ## Current four-phase background — `settings.bg_mode: 'static' | 'daynight'`
 
-The public setting remains a two-value selector. `static` uses `bg_color`.
-`daynight` paints a decorative environment behind the unchanged plan:
-`dawn`, `day`, `dusk`, or `night`.
+**Space settings → Background** offers a static colour (`static`, with
+`bg_color`), automatic sky (`daynight`), a single image or four images.
+The decorative sky uses `dawn`, `day`, `dusk`, or `night` phases.
 
 - A valid real sample is atomic: finite `sun.sun` azimuth and elevation plus a
   boolean `rising`. Elevation `<= -6°` is night, `>= +6°` is day, and the band
@@ -139,14 +133,11 @@ The public setting remains a two-value selector. `static` uses `bg_color`.
   never changes. Applies to view/kiosk/editors and the static space card alike
   (`demo/smoke_bg_color.mjs`).
 
-New installations materialize global `daynight`; every manually or
-Floors/Areas-created space materializes its own `daynight`. The storage v1.2
-migration materializes a missing/invalid legacy global token as `static`, so an
-upgrade cannot change an existing plan's appearance. Full and per-space
-export/import likewise materialize compatibility modes; a per-space export
-carries its effective mode and a legacy space import without one becomes
-`static` before merge. Runtime's last-resort missing-token fallback remains
-`static`.
+New spaces default to automatic sky independently. The older v1.2
+conversion treated a missing legacy mode as `static`; #2036 keeps that
+resolved behaviour when migrating an existing space or importing an old
+archive. A current export carries the space's independent mode. The
+read adapter's last resort for an unknown legacy mode remains `static`.
 
 The exact palette, positioning formulas, migration matrix, lifecycle, and
 acceptance criteria are in `docs/specs/146-four-phase-sun-background.md`.
@@ -189,7 +180,7 @@ of #1348; only exterior glass doors act as solar windows.
 
 ### Ordinary window rules
 
-Boolean, global + per-space (null = inherit), default OFF.
+Per-space Boolean, off by default. Existing legacy preferences are resolved on migration.
 
 For every opening of type «window» sitting on an EXTERIOR wall — a
 wall stretch with no other room on its outer side, decided by probing
@@ -208,13 +199,12 @@ when BOTH hold:
   perpendicular depth (`len · cos`, see «Dissolving») would be thinner
   than the wall it came through.
 
-The wedge is a PARALLELOGRAM. General settings uses two directly selectable,
-labelled window previews (#955), without a duplicate dropdown. The existing
-global `settings.sun_ray_origin` enum selects its full source span:
-`inner` starts at the two room-side corners (the default
-and the exact pre-#577 behaviour), while `outer` starts at the two exterior
-corners. Missing or unknown values resolve to `inner`; this setting has no
-per-space override. The selected span is extruded by the same
+The wedge is a PARALLELOGRAM. **Space settings → Lighting → Ray origin in 2D**
+offers two labelled previews (#955), without a duplicate dropdown. The space’s
+`settings.sun_ray_origin` selects its full source span: `inner` starts at the
+room-side corners (the default, and the original behaviour before #577);
+`outer` starts at the exterior corners. Missing or unknown values resolve
+to `inner`. The selected span is extruded by the same
 length along the direction AWAY from the sun (light falls inward), so
 its far edge is parallel to the wall, clipped by the receiving room's
 **inner contour** when wall thickness is set (`inset` of the polygon by
@@ -445,14 +435,14 @@ window. Witness: `demo/smoke_iso_sun.mjs`.
 
 ## Moon — `settings.moon` (#661, any background since #718)
 
-At dawn, dusk and night, with any background, the moon in its current phase
-stands in the top-left corner of the scene: a thin crescent, a half, a full
-disc. General settings › Sun and Moon › «Moon over the plan at dusk and night»
-switches it for the whole installation; there is no per-space moon switch.
+At dawn, dusk and night the moon in its current phase stands in the top-left
+corner of the scene. The **Moon** switch in **Space settings → Lighting**
+controls the image over any background. It does not control directional
+moonlight in WebGL 3D.
 
 **When it is shown** — all at once, otherwise there is no moon:
 
-- `settings.moon === true` (global; absent, `false` or anything else is off);
+- `settings.moon === true` (effective per-space value; new spaces default to on);
 - the day-cycle phase is `dawn`, `dusk` or `night`: `resolveDayCycle(hass,
   now)`, whatever the background — with a valid `sun.sun` (`dayCycleSunOf`:
   finite azimuth and elevation, boolean `rising`) day is elevation ≥ 6°
@@ -542,9 +532,9 @@ editor: no phase, no ticker.
 
 **Weight.** Astronomy, art (≈ 9 KB gzip), template, the static-background
 layer and the status function are one lazy chunk, `moon-runtime-*`, loaded
-when the moon is switched on on a View surface and it is not daytime — with any
-background — and when General settings open (for the status line, by day and
-with the moon off too). One load per page through the gate's loader
+when the moon image is used on a View surface and it is not daytime, with any
+background. The **Lighting** section in space settings also requests it for the
+status line, even by day or with the Moon image off. One load per page through the gate's loader
 (`withMoon`): a chunk of another build is never installed, a failed load is
 retried at most every 30 s, and every caller meanwhile waits for the same load.
 The initial View graph carries only the gate (`src/moon-gate.ts`); the editor
@@ -554,16 +544,16 @@ the moon graph with the initial or the editor graph). One element, no CSS
 filter and no `will-change`: the composited layer count does not change, with
 either background (`demo/smoke_daycycle_layer_budget.mjs`).
 
-**Status line (#718 K7).** Under the switch in General settings a second
+**Status line (#718 K7).** Under the switch in **Space settings → Lighting** a second
 caption line, inside `aria-describedby`, no `aria-live`, anchored
 `data-moon-status="shown|no_home|day_sun|day_clock|low|new"`: «Now: shown (24°
 above the horizon, 79% lit).» or «Now: not shown (reason).», the first reason
 that holds — no home coordinates; day (by `sun.sun` with its elevation, or by
 the clock); the moon below 3°; under 3 % lit. It is judged once per opening on
 a snapshot taken when the dialog opens (`now`, `hass.config`, `sun.sun`), as
-if the switch were on — the moon no longer depends on the background, so one
-status serves the installation; the switch, «Reset» and the background segment
-do not change it. `moonStatus` in `src/moon.ts` decides «shown» with the same
+if the image switch were on. The switch, Reset and changes to the draft
+background do not change this astronomical result. `moonStatus` in
+`src/moon.ts` decides «shown» with the same
 `moonShownAt` as the element (AC10 checks the equivalence every hour of a
 month), rounds to whole numbers and keeps a hidden reason's number below its
 threshold (2.6° reads «2°»). The status lives beside the draft, never in it:
@@ -592,18 +582,17 @@ clock or time zone may differ.
 - A wrong tablet clock gives a wrong phase and moment — the same class as the
   background's clock fallback.
 
-## Weather independence and legacy `weather_entity`
+## Weather, flat wedges and 3D lighting
 
-Weather never changes the window rays. Once the feature, compass,
-geometry and solar elevation allow a wedge, it is painted at full
-strength regardless of any `weather.*` state. This keeps the plan a
-stable geometric visualisation instead of making sunlight disappear
-because of a provider-specific weather classification.
+Weather does not change window wedges in 2D or Static. The **Automatic
+sky** background is also independent of the 3D lighting preset. In WebGL,
+**Realistic** lighting uses the weather source configured for the summary
+panel, whether or not its weather widget is shown. With a **Constant**
+preset the ambient light is fixed and window rays follow the real Sun/Moon
+as if the sky were clear. See [LIGHT](LIGHT.md#natural-light-and-space-settings-2036).
 
-`settings.weather_entity` was used by older versions. It is no longer
-shown or read by the frontend. Backend validation continues to accept
-the old string/null field so existing stored configs remain loadable;
-saving General settings removes it.
+The old standalone `settings.weather_entity` is only a compatibility field
+for loading older plans. It is not the weather source for current 3D lighting.
 
 ## Edge cases and limits
 
@@ -638,7 +627,7 @@ saving General settings removes it.
   status, the lazy chunk with the element, the static-background layer and the
   ticker, the initial-graph gate with the page-wide loader, the generated art
   (`node scripts/generate-moon-assets.mjs` from `assets/moon/houseplan-1.0.0`);
-  `src/editors/moon-status.ts` — the General settings line. Unit-tested in
+  `src/editors/moon-status.ts` — the space Lighting status line. Unit-tested in
   `test/moon.test.mjs` and `test/moon-settings.test.mjs`, end-to-end in
   `demo/smoke_moon.mjs`, `demo/smoke_moon_static.mjs` and
   `demo/smoke_moon_status.mjs`.
@@ -646,9 +635,9 @@ saving General settings removes it.
   lifecycle, and both settings dialogs (compass dial included).
 - `src/space-render.ts` / `src/space-card.ts` — static-card environment and
   visible-only clock lifecycle.
-- `custom_components/houseplan/validation.py` — the three active sun
-  settings plus the accepted legacy global weather field; tests in
-  `tests_backend/test_validation.py`.
+- `custom_components/houseplan/core/lighting_settings.py` — per-space
+  defaults and compatibility, with startup migration in the store.
+  Schema and compatibility tests are in `tests_backend/`.
 - `demo/smoke_sun.mjs` — end-to-end behaviour against the demo rig.
 - `demo/smoke_sun_soft.mjs` — the −30 % reach and the "dissolves along
   the ray only" contract: the gradient axis is the wall normal and is

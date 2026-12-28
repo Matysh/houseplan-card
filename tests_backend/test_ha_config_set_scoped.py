@@ -380,13 +380,19 @@ async def test_issue_1096_ordinary_write_judges_touched_floors_only(hass, hass_w
     source = house()
     everything = _all_floors(source)  # (3 schema spaces, zero legacy lattice loops, 3 junction spaces)
 
-    async def write(mutate, *, expect=None, success=True):
+    async def write(mutate, *, expect=None, success=True, lighting_api=None):
         """One ordinary write of the stored document with `mutate` applied."""
         stored = await _stored(client)
         candidate = copy.deepcopy(stored["config"])
         mutate(candidate)
         counters.reset()
-        answer = await _write(client, candidate, stored["rev"])
+        if lighting_api is None:
+            answer = await _write(client, candidate, stored["rev"])
+        else:
+            await client.send_json_auto_id({"type": "houseplan/config/set", "config": candidate,
+                                            "expected_rev": stored["rev"], "coordinate_api": 1,
+                                            "plan_lighting_api": lighting_api})
+            answer = await client.receive_json()
         assert answer["success"] is success, answer
         if expect is not None:
             assert counters.floors() == expect, (counters.floors(), expect)
@@ -409,8 +415,18 @@ async def test_issue_1096_ordinary_write_judges_touched_floors_only(hass, hass_w
     stored = (await _stored(client))["config"]
     assert rt.junction_baseline == (rt.schema_clean_rev, junction_limits.validate_junction_limits(stored, None))
 
-    # Global inputs of per-space steps: the whole document again.
-    await write(lambda c: c["settings"].update(bg_mode="daynight"), expect=everything)
+    # A first write from a client without lighting capability already creates
+    # marked spaces. The new client can change one background without a restart
+    # or validation of unrelated floors; an old global change is still refused.
+    assert all(floor["settings"]["plan_lighting_version"] == 1 for floor in stored["spaces"])
+    stale_background = await write(lambda c: c["settings"].update(bg_mode="daynight"), expect=(0, 0, 0),
+                                   success=False)
+    assert "Reload House Plan" in stale_background["error"]["message"]
+    next_bg = "static" if stored["spaces"][1]["settings"]["bg_mode"] == "daynight" else "daynight"
+    await write(lambda c: c["spaces"][1]["settings"].update(bg_mode=next_bg), expect=(1, 0, 1), lighting_api=1)
+    saved_floors = (await _stored(client))["config"]["spaces"]
+    assert saved_floors[1]["settings"]["bg_mode"] == next_bg
+    assert (saved_floors[0], saved_floors[2]) == (stored["spaces"][0], stored["spaces"][2])
     # A client that does not send model_version (hydrated by the transition
     # guard) differs from the stored document: every floor, at least once.
     await write(lambda c: c.pop("model_version"), success=False)

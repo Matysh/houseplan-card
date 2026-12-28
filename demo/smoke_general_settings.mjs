@@ -11,19 +11,15 @@ const res = await page.evaluate(async () => {
   c._openNextImport();
   out.floorImportUsesDaynight = c._spaceDialog?.bgMode === 'daynight';
   c._spaceDialog = null;
-  // 1) диалог общих настроек: инвентарь строк и групп (обновлён фичей «Солнце»)
+  // #598: every General card owns its labelled controls, including the shared palettes.
   c._openSettingsDialog(); await window.__hpTest.settled();
-  // #1037: wall fill is now in Space settings, not a General colour row.
-  // Radius and background remain here. The old `.gsrow`
-  // считал всё подряд, теперь каждая поверхность считается своим классом.
-  const optimizeAction = [...sr().querySelectorAll('hp-dialog [data-card="data"] .hpf-actions button')]
-    .find((button) => button.textContent.trim() === c._t('gs.align_all'));
-  out.rows = sr().querySelectorAll('hp-dialog .hpf-colortile').length
-    + sr().querySelectorAll('hp-dialog .hpf-colorrow').length
-    + (sr().querySelector('hp-dialog #gs-glow-radius') ? 1 : 0)
-    + (sr().querySelector('hp-dialog select[name="gs-bg-mode"]') ? 1 : 0)
-    + (sr().querySelector('hp-dialog input[type="radio"][name="gs-sun-ray-origin"]') ? 1 : 0)
-    + (optimizeAction ? 1 : 0);
+  const dlg = () => sr().querySelector('hp-dialog[data-kind="settings"]');
+  const q = selector => dlg()?.querySelector(selector);
+  const qa = selector => [...(dlg()?.querySelectorAll(selector) || [])];
+  out.optimizeInMaintenance = qa('[data-card="data"] .hpf-actions button')
+    .some(button => button.textContent.trim() === c._t('gs.align_all'));
+  out.paletteInsideFillsCard = qa('[data-card="fills"] .hpf-colortile').length === 5;
+  out.spaceSettingsAbsentFromGeneral = !q('#gs-glow-radius, select[name="gs-bg-mode"], [name="gs-sun-ray-origin"]');
   // #598: форма собрана в карточки; #600: подзаголовки внутри — `.hpf-sub h4`.
   out.cards = [...sr().querySelectorAll('hp-dialog .hpf-card > .hpf-head h3')]
     .map((l) => l.textContent.trim());
@@ -31,14 +27,8 @@ const res = await page.evaluate(async () => {
   // Каждая карточка обязана быть непустой: пустая — это забытый перенос поля.
   out.everyCardHasContent = [...sr().querySelectorAll('hp-dialog .hpf-card')]
     .every((card) => card.querySelector('.hpf-body > *'));
-  const glowRadius = sr().querySelector('hp-dialog #gs-glow-radius');
-  const glowCard = [...sr().querySelectorAll('hp-dialog .hpf-card')]
-    .find((card) => card.querySelector('.hpf-head h3')?.textContent.trim() === 'Light, Sun and Moon');
-  // Радиус свечения обязан лежать ВНУТРИ карточки свечения, а не просто раньше
-  // следующего заголовка: карточка — настоящая граница, подпись ею не была.
-  out.glowRadiusInsideGlowGroup = !!glowRadius && !!glowCard && glowCard.contains(glowRadius);
-  // Сообщение о состоянии остаётся абзацем на виду, а не уезжает под «?» (#598 К5).
-  out.sunMissingStaysVisible = !sr().querySelector('hp-dialog hp-help[data-help-key="gs.sun_missing.help"]');
+  out.paletteCardHasItsOwnHeading = q('[data-card="fills"] > .hpf-head h3')
+    ?.textContent.trim() === 'Temperature and Zigbee fills';
   // Explanations stay in immediate help. v10 keeps one visible scope caption.
   out.movedHintsHaveHelp = !sr().querySelector('hp-dialog hp-help[data-help-key="gs.backup_group.help"]')
     && ['gs-room-tooltip','gs-radar-live','gs-volumetric-view'].every(id => {
@@ -55,16 +45,22 @@ const res = await page.evaluate(async () => {
   // survive as a duplicate at the bottom of General Settings.
   out.aboutMovedOut = !sr().querySelector('hp-dialog .aboutver')
     && sr().querySelectorAll('hp-dialog a.aboutlink').length === 0;
-  // 2) сменить цвет light_on и сохранить
-  c._setFillColor('light_on', { c: '#ff00ff', a: 0.5 });
+  // Save the shared temperature palette through the form, then render a floor using it.
+  for (const tile of qa('[data-card="fills"] .hpf-colortile').slice(0, 3)) {
+    tile.querySelector('hp-color-opacity').dispatchEvent(new CustomEvent('hp-color-opacity-change', {
+      detail: {color:'#ff00ff', opacity:0.5}, bubbles:true, composed:true,
+    }));
+  }
+  await window.__hpTest.settled();
   await c._saveSettingsDialog(); await window.__hpTest.settled();
-  out.saved = c._serverCfg.settings.fill_colors?.light_on;
-  // 3) заливка light использует кастомный цвет
-  c._serverCfg = { ...c._serverCfg, spaces: c._serverCfg.spaces.map((s) => s.id !== 'f1' ? s : ({ ...s,
-    settings: { ...(s.settings||{}), show_borders: true, fill_mode: 'light' } })) };
-  c.requestUpdate(); await window.__hpTest.settled();
-  const styledRooms = [...sr().querySelectorAll('.room.styled')];
-  out.customFillUsed = styledRooms.some((room) => (
+  out.saved = c._serverCfg.settings.fill_colors?.temp_ok;
+  await window.__hpTest.setServerConfig(cfg => {
+    const settings = cfg.spaces.find(space => space.id === 'f1').settings;
+    settings.fill_mode = 'temp';
+    settings.show_borders = true;
+    return cfg;
+  });
+  out.customFillUsed = [...sr().querySelectorAll('.room.styled')].some(room => (
     room.style.getPropertyValue('--room-fill').trim() === '#ff00ff'
     && Math.abs(Number(room.style.getPropertyValue('--room-fill-op')) - 0.5) < 1e-9
   ));
@@ -91,21 +87,21 @@ const res = await page.evaluate(async () => {
   out.spaceLqiOverridesCardDefault = sr().querySelectorAll('.dev .lqi').length > 0;
   return out;
 });
-// значения зафиксированы прогоном на v1.43.1 и сверены с кодом (audit T1)
 checkAll(res, {
-  "rows": 13, // #1037 moves one wall-fill row into Space; other controls remain
-               // + «Оптимизировать планы» по действию, а не удалённому #605 классу alignall
-  "cards": ["Information on the plan", "Appearance and background", "Room fills", "Light, Sun and Moon", "Zigbee diagnostics", "External screens", "Backups and maintenance"],
-  "groups": ["Lights", "Temperature", "Zigbee signal"],
+  "cards": ["Display", "Temperature and Zigbee fills", "Zigbee diagnostics", "External screens", "Backups and maintenance"],
+  "groups": ["Temperature", "Zigbee signal"],
+  "optimizeInMaintenance": true,
+  "paletteInsideFillsCard": true,
+  "spaceSettingsAbsentFromGeneral": true,
   "everyCardHasContent": true,
-  "glowRadiusInsideGlowGroup": true,
+  "paletteCardHasItsOwnHeading": true,
   "legacyTrueDoesNotOverrideCardDefault": true,
   "spaceLqiOverridesCardDefault": true,
-  "sunMissingStaysVisible": true,
   "movedHintsHaveHelp": true,
   "noMovedHintParagraphs": true,
   "aboutMovedOut": true,
   "saved": {"c": "#ff00ff", "a": 0.5},
+  "customFillUsed": true,
   "newSpaceUsesDaynight": true,
   "floorImportUsesDaynight": true,
   "lqiBefore": 7,

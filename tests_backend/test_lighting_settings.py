@@ -53,6 +53,26 @@ def test_missing_archive_values_differ_from_defaults_for_new_space():
         assert settings["glow_radius_cm"] == 300 and settings["constant_light_3d"] == "day"
 
 
+def test_first_floor_written_by_an_older_client_is_immediately_editable():
+    preferences = {"bg_mode": "static", "bg_color": "#112233", "north_deg": 0, "moon": False,
+                   "fill_colors": {"glow_light": {"c": "#ffeeaa", "a": .6},
+                                   "temp_ok": {"c": "#224455", "a": .4}}}
+    empty = {"settings": preferences, "spaces": []}
+    first = {**empty, "spaces": [{"id": "floor", "title": "First floor", "settings": {"sun_rays": True}}]}
+    assert prepare_lighting_write(empty, None, None) is empty
+    saved = prepare_lighting_write(first, empty, None)
+    surface = saved["spaces"][0]["settings"]
+    assert surface["plan_lighting_version"] == 1
+    assert (surface["bg_mode"], surface["bg_color"], surface["north_deg"]) == ("static", "#112233", 0)
+    assert surface["moon"] is False and surface["sun_rays"] is True
+    assert surface["fill_colors"]["glow_light"] == preferences["fill_colors"]["glow_light"]
+    assert saved["settings"] == {"fill_colors": {"temp_ok": {"c": "#224455", "a": .4}}}
+    modern = {**saved, "spaces": [{**saved["spaces"][0], "title": "Renamed",
+                                  "settings": {**surface, "constant_light_3d": "twilight"}}]}
+    assert prepare_lighting_write(modern, saved, 1) == modern
+    assert first["settings"] == preferences and "plan_lighting_version" not in first["spaces"][0]["settings"]
+
+
 def test_legacy_update_never_restores_cleared_override_and_modern_save_does_not_inherit():
     previous = {"spaces": [{"id": "floor", "settings": {"plan_lighting_version": 1, "bg_mode": "daynight"}}]}
     stale = {"spaces": [{"id": "floor", "title": "New title"}],

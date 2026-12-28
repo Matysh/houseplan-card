@@ -415,7 +415,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;Changes remain a draft until the settings dialog that contains it is saved.
 
-&emsp;&emsp;This is the same control everywhere: decor and custom fills, the global light/temperature/LQI/Glow/wall palettes, global and per-space backgrounds, room colour, marker Glow and the device activity ripple. Settings that already have opacity show it in the picker; colour-only settings do not acquire one. **Default** and **Inherited** background actions remain beside the colour sample and do not save the displayed fallback unless a colour is changed.
+&emsp;&emsp;The same picker is used for decor and custom fills, shared temperature and Zigbee palettes, space backgrounds and colours, room colours, marker Glow and the device activity ripple. Only settings that support opacity show that control. A static space background can be reset to the theme colour without saving that colour as a custom value.
 
 ### Shared panel and card header
 
@@ -522,7 +522,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Contextual setting help
 
-&emsp;&emsp;A circled question mark beside a complex setting opens a short explanation without changing the value. It works with mouse, keyboard and tap, closes on `Escape` before the settings dialog and does not add another scrollbar. Help is available for global and local background, north, room fill, global and per-marker Glow radius, zero-thickness wall style, light-source role and links, binding, icon, marker display and size.
+&emsp;&emsp;A circled question mark beside a complex setting opens a short explanation without changing the value. It works with mouse, keyboard and tap, closes on `Escape` before the settings dialog and does not add another scrollbar. Help is available for space background, north, room fill, space and per-marker Glow radius, zero-thickness wall style, light-source role and links, binding, icon, marker display and size.
 
 &emsp;&emsp;The header eye has its own **Show hidden devices** explanation. The zero-thickness help also states that dashed lines pass Glow and sunlight, while solid lines block them.
 
@@ -590,7 +590,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;Room dimensions are physical measurements. Older spaces are converted automatically, preserving the size and position of objects. Changing the units does not resize anything.
 
-&emsp;&emsp;Room cards are positioned and scaled on the plan. View renders only enabled metrics. Plan temporarily shows a caption for positioning even when names are off; returning to View hides it without losing its position. The former space Glow switch is absent. An old saved Off remains effective until the space is normally saved; that save enables Glow.
+&emsp;&emsp;Room cards are positioned and scaled on the plan. View renders only enabled metrics. Plan temporarily shows a caption for positioning even when names are off; returning to View hides it without losing its position. The former space Glow switch is absent. If an older plan has Glow switched off, editing other space settings keeps it off.
 
 &emsp;&emsp;A device can still use **Never**.
 
@@ -956,7 +956,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;At a closed opaque door, artificial light fills the source-side tunnel up to the light barrier and stops there. Swing and sliding doors use the same rule in room walls and partitions, from either side. An exterior closed door lights only its bounded pocket, never the outdoors. Partial opening and **Passes light** retain their existing behavior.
 
-&emsp;&emsp;The opening cuts the full masonry depth and keeps visible jambs. A swing door uses **Position in the opening**. The automatic setting places the leaf at the face it opens towards. Windows and swing gates keep their centred symbols. Internal light passes through a door, gate or passage along the tunnel and is clipped by its reveals. A sun ray starts at the inner or outer window-tunnel corners according to General settings (inner is the default).
+&emsp;&emsp;The opening cuts the full masonry depth and keeps visible jambs. A swing door uses **Position in the opening**. The automatic setting places the leaf at the face it opens towards. Windows and swing gates keep their centred symbols. Internal light passes through a door, gate or passage along the tunnel and is clipped by its reveals. A sun ray starts at the inner or outer window-tunnel corners as selected under **Space settings → Lighting → Ray origin in 2D** (inner is the default).
 
 &emsp;&emsp;Solar access comes from exterior windows or windows exposed by an exterior-connected chain of rooms marked **Lets sunlight through**; an isolated interior window or independent-wall window has no sun ray.
 
@@ -1967,7 +1967,7 @@ cycle: 30
 |---|---|---|
 | Background around the plan | Space settings → Background | Upload a PNG, JPEG, WebP or safe SVG up to 10 MiB per file, or choose **Already uploaded** to reuse an image. Animated WebP and declarative SVG animation play in 2D and 3D. The image stays centred and fills the window during zoom. It fades in once ready on first load and appears immediately from the browser session cache on return. |
 | Backdrop image | Space settings → Plan; align it in Background editor | Does not create architectural walls or rooms by itself. |
-| Room fill | Space Room appearance; room Fill override; General colour palettes | Does not control the background or the device’s actual state. |
+| Room fill | Space Room appearance; room Fill override; General temperature and Zigbee palettes | Does not control the background or the device’s actual state. |
 
 ![The background and 3D view are configured separately from room fills.](images/guide-v2.0.0/en/appearance.png)
 
@@ -2056,7 +2056,7 @@ cycle: 30
 
 &emsp;&emsp;An off/unavailable source draws no pool.
 
-&emsp;&emsp;Walls block by their true thickness; partitions and columns block too. Doors, gates and passages transmit light through their tunnels. Dashed zero walls are transparent; solid zero walls are zero-area barriers. Overlap is additive where the browser supports SVG blending. Colour priority is live RGB, then colour temperature, then the configured general light colour; brightness has a 15% visual floor.
+&emsp;&emsp;Walls block by their true thickness; partitions and columns block too. Doors, gates and passages transmit light through their tunnels. Dashed zero walls are transparent; solid zero walls are zero-area barriers. Overlap is additive where the browser supports SVG blending. Colour priority is live RGB, then colour temperature, then the lamp colour configured under **Space settings → Lighting**; brightness has a 15% visual floor.
 
 &emsp;&emsp;Overlapping Glow pools add brightness and colour where browser SVG blending is supported; otherwise House Plan uses a safe normal blend without changing the saved setting.
 

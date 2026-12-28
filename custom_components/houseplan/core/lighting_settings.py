@@ -116,9 +116,13 @@ def prepare_lighting_write(candidate: dict, previous: dict | None, capability: o
             raise vol.Invalid("House Plan could not back up lighting settings. Check available disk space, "
                               "restart Home Assistant, then reload House Plan before saving.")
         return candidate
-    if not modern and not migrated:
-        return candidate  # pre-capability client writing the very first plan
     general = _object(candidate.get("settings"))
+    if not modern and not before:
+        # New spaces need no migration snapshot; keep settings entered before the first floor.
+        if not incoming:
+            return candidate
+        projected = [materialize_space_lighting(space, general, new=True) for space in incoming]
+        return {**candidate, "spaces": projected, "settings": _without_moved_global(general)}
     if not modern:
         for name, fallback in MOVED_SCALARS.items():
             if name in general and general[name] != fallback:
