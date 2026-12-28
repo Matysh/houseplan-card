@@ -10,6 +10,8 @@
   "markup.shift_45": "Shift — шаг 45°",
   "mode.plan_short": "План",
   "mode.devices_short": "Устройства",
+  "mode.paint": "Покраска",
+  "mode.paint_tip": "Настроить материалы и цвета поверхностей в 3D",
   "mode.decor_short": "Подложка",
   "panel.sidebar_menu": "Боковое меню",
   "device.power_off": "Выключено",

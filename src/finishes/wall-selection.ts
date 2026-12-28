@@ -8,11 +8,10 @@ export interface WallSideTarget { edge: EdgeRef; side: WallSide }
 const opposite = (side: WallSide): WallSide => side === 'left' ? 'right' : 'left';
 
 /** A continuous face is a straight, same-thickness run with one owner on the selected side. */
-export function straightWall(graph: PlanGraph, selected: WallSideTarget): WallSideTarget[] {
+export function straightWall(graph: PlanGraph, selected: WallSideTarget, rooms = faceRooms(graph)): WallSideTarget[] {
   const index = graphIndex(graph);
   const edge = index.edges.get(edgeKey(selected.edge));
   if (!edge) return [];
-  const rooms = faceRooms(graph);
   const owner = rooms.get(edgeKey(edge))?.[selected.side];
   const vector = (segment: GraphEdge) =>
     pointSub(index.points.get(segment.to)!, index.points.get(segment.from)!);

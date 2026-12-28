@@ -386,8 +386,9 @@ export class LabModelWorld {
   }
 
   present(shapes: readonly DecorModel3d[], width: number, depth: number, unit: number,
-    assets: ReadonlyMap<string, LoadedModelAsset> = new Map(), revision: number | string = 0, contrastInk?: string) {
-    const key = JSON.stringify([revision, shapes, width, depth, unit, contrastInk]);
+    assets: ReadonlyMap<string, LoadedModelAsset> = new Map(), revision: number | string = 0, contrastInk?: string,
+    individualPick = false) {
+    const key = JSON.stringify([revision, shapes, width, depth, unit, contrastInk, individualPick]);
     if (key === this.key) return;
     const sources = new Set(shapes.flatMap(shape => {
       const asset = assets.get(shape.asset_id);
@@ -408,7 +409,7 @@ export class LabModelWorld {
       const ambientMaterials: ModelMaterial[] = [];
       const parts: {part: Mesh; original: Material}[] = [];
       const spiral = stock?.spiral;
-      let eligible = !!stock && !spiral && !!this.physical && contrastInk === undefined && separated.has(sh.id);
+      let eligible = !individualPick && !!stock && !spiral && !!this.physical && contrastInk === undefined && separated.has(sh.id);
       // Handrails extend above the landing. Fit the rise to the last tread,
       // not the bounding box of the complete GLB.
       let rise = s[1], treadCount = 0;
@@ -439,6 +440,7 @@ export class LabModelWorld {
         if (eligible && (!object.visible || object.renderOrder || object.layers.mask !== 1)) eligible = false;
         if (!(object instanceof Mesh)) return;
         if (spiral) object.userData.plan3dPick = { id: sh.id };
+        if (individualPick) object.userData.paintPick = { kind: 'object', id: sh.id };
         // Only the flight starts a rise below the room. Finish the central
         // post just above the landing so its cap is whole at every angle.
         if (spiral === 'down' && object.material.name === 'furn.body')
@@ -465,7 +467,7 @@ export class LabModelWorld {
           }
           if (spiral === 'down') result.userData.hpSpiralDepth = sh.height_cm * unit;
           if (result instanceof MeshStandardMaterial && !this.retry)
-            this.retry = () => this.present(shapes, width, depth, unit, assets, revision, contrastInk);
+            this.retry = () => this.present(shapes, width, depth, unit, assets, revision, contrastInk, individualPick);
           if (stock && contrastInk === undefined) {
             const slot = stock.finishes?.find(finish => finish.key === material.name);
             const modified = slot && (sh.material_colors?.[slot.key] || sh.material_patterns?.[slot.key] || sh.material_modes?.[slot.key]);
@@ -492,7 +494,7 @@ export class LabModelWorld {
           });
         object.material = Array.isArray(source) ? display : display[0];
         const [paint] = display;
-        if (stock && !spiral && lit && contrastInk === undefined && !Array.isArray(source)) {
+        if (!individualPick && stock && !spiral && lit && contrastInk === undefined && !Array.isArray(source)) {
           const mesh = object as StockMesh;
           const key = physicalBatchKey(paint, paint.map ? (separated.has(sh.id) ? texturedBatchKey(mesh, paint) : undefined)
             : !paint.transparent && !paint.alphaMap && !paint.alphaTest ? paint.side : undefined);

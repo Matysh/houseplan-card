@@ -42,6 +42,10 @@ export const propertiesStyles = unsafeCSS(css`
   @container hp-compact-properties (max-height: 220px) {
     .hp-properties[data-compact] .hp-prop-scroll { flex:none; overflow:visible; }
   }
+  ha-card[data-hp-paint-compact] { --hp-paint-tray-height: clamp(180px, 42dvh, 360px); }
+  ha-card[data-hp-paint-compact] > .hp-properties[data-hp='paint-panel'] {
+    position: relative; inset: auto; margin: 0; width: 100%; height: var(--hp-paint-tray-height); max-height: none;
+  }
   /* A tool group temporarily takes the same slot. Preserve the mounted draft. */
   ha-card:has(.editor-secondary-host.open) > .hp-properties[data-compact] { display:none; }
   .hp-properties[data-compact] .hp-prop-head { padding: 8px 12px; }

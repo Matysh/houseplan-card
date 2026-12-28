@@ -79,10 +79,37 @@ const decor = svg`
     <path d="M80 143q0-22-17-24 0 14 17 20m0 4q0-21 19-25-3 17-19 21m0-7q-10-17 1-27 10 13-1 27"/>
   </g>`;
 
-const scenes = { plan, devices, decor };
+// Fresh paint on the wall, a roller, a paint can and a fan of swatches.
+const paint = svg`
+  <g transform="matrix(1 -.5 0 1 35 88.5)">
+    <path d="M0 0h89v31H48v28H0z" fill="var(--primary-color)" fill-opacity=".29" stroke="none"/>
+    <path d="M48 59V31h41" stroke="var(--primary-color)" stroke-width="1.85"/>
+    <g fill="var(--hp-sketch-paper)">
+      <path d="M92 30h7v17L71 53v12" fill="none" stroke-width="2"/>
+      <rect x="47" y="22" width="46" height="16" rx="4" stroke="var(--primary-color)" stroke-width="2"/>
+      <path d="M51 23v14m37-14v14M67 64h8v24a4 4 0 0 1-8 0z"/>
+      <path d="M71 83v3"/>
+    </g>
+  </g>
+  <g fill="var(--hp-sketch-paper)" transform="translate(-6 3)">
+    <path d="M129 124v36a25 11 0 0 0 50 0v-36"/>
+    <ellipse cx="154" cy="124" rx="25" ry="11"/>
+    <ellipse cx="154" cy="124" rx="20" ry="7.5" fill="var(--primary-color)" fill-opacity=".32" stroke="var(--primary-color)"/>
+    <path d="M129 134a25 20 0 0 0 50 0" fill="none"/>
+    <path d="M147 135v8a3 3 0 0 0 6 0v-8m3 0v4" stroke="var(--primary-color)" stroke-width="2"/>
+    <g transform="matrix(1 .5 -1 .5 253 135)">
+      <g transform="rotate(-52 10 54)"><rect width="20" height="64" rx="2"/><path d="M0 17h20M0 34h20"/></g>
+      <g transform="rotate(-26 10 54)"><rect width="20" height="64" rx="2"/><path d="M0 17h20M0 34h20"/></g>
+      <rect width="20" height="64" rx="2"/>
+      <path d="M0 0h20v17H0z" fill="var(--primary-color)" fill-opacity=".38" stroke="var(--primary-color)"/>
+      <path d="M0 34h20M0 48h20"/><circle cx="10" cy="56" r="2.5"/>
+    </g>
+  </g>`;
+
+const scenes = { plan, devices, decor, paint };
 
 /** Purely decorative: hidden from assistive technology and transparent to the pointer. */
-export function emptySketch(mode: HouseplanMode): TemplateResult | typeof nothing {
+export function emptySketch(mode: HouseplanMode | 'paint'): TemplateResult | typeof nothing {
   if (mode === 'view') return nothing;
   return html`<div class="hp-prop-sketch" aria-hidden="true" data-editor=${mode}>
     <svg focusable="false" viewBox="0 0 320 268" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">

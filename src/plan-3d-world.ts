@@ -144,6 +144,7 @@ export interface Plan3dArchitectureFinish {
 
 export interface Plan3dWorldInput {
   architectureFinish?: Plan3dArchitectureFinish;
+  paintPick?: boolean;
   sky?: import('./plan-3d-sky').SkyRGB;
   cameraCut?: SpaceDisplay['lowerWalls3d'];
   physical: IsoRenderScene['physical'];
@@ -624,6 +625,7 @@ export class Plan3dWorld {
   };
   private architectureFinishReady?: Promise<void>;
   private finishInput?: Plan3dWorldInput;
+  private paintPick = false;
   private finishImageReady: readonly Promise<void>[] = [];
   private floorFinishLoading = false;
   private floorFinishRooms: readonly Plan3dRoom[] = [];
@@ -1017,10 +1019,25 @@ export class Plan3dWorld {
     }, !!paint.shadeSides);
   }
 
+  paintPickMeshes(): Mesh[] {
+    if (!this.paintPick) return [];
+    const meshes: Mesh[] = [];
+    for (const group of [this.structure, this.openings, this.gateLifts, this.stairs, this.furniture, this.labModels.group]) {
+      group.traverseVisible(object => {
+        if (object instanceof Mesh && (object.userData.paintPick ?? object.userData.plan3dPick?.id)) meshes.push(object);
+      });
+    }
+    return meshes;
+  }
+
   private openingMeshes(surfaces: readonly (IsoOpeningSurface & { id?: string })[], palette: Record<string, string>,
     top: Paint, side: Paint, panel?: Pick<IsoOpeningPanel, 'id' | 'finishPose'>): Mesh[] {
-    const batches = new Map<string, { paint: Paint; faces: Face[] }>();
+    const batches = new Map<string, { paint: Paint; faces: Face[]; id?: string }>();
     const translucent: Mesh[] = [];
+    const mark = (mesh: Mesh, id: string | undefined) => {
+      if (id) mesh.userData.paintPick = { kind: 'opening', id };
+      return mesh;
+    };
     const translucentMasonry = top.opacity < 1 || side.opacity < 1;
     const coatings = this.architecturalFinishes;
     const panelFinish = panel && coatings?.openings?.get(panel.id);
@@ -1037,12 +1054,13 @@ export class Plan3dWorld {
       const paint = useFacing ? { ...color, front: true } : color;
       const points = surface.points.map(({ point: [x, y], z }): Plan3dVertex => [x, y, z]);
       const face: Face = [useFacing && surface.masonrySide === 'reverse' ? points.reverse() : points];
+      const id = this.paintPick ? panel?.id ?? surface.id : undefined;
       const finish = panel ? panelFinish : surface.id && coatings?.openings?.get(surface.id);
       if (finish && coatings) {
         const projection = coatings.classes.openingFinishProjection(surface, face, finish, panel?.finishPose);
         const mesh = projection && this.paintedMesh(projection, paint);
         if (mesh) {
-          coated.push(mesh);
+          coated.push(mark(mesh, id));
           continue;
         }
       }
@@ -1053,16 +1071,17 @@ export class Plan3dWorld {
           const mesh=this.mesh(planFaceMesh([face]), [paint]);
           mesh.userData.hpLightTransparent = surface.material === 'glass-side' || surface.material === 'glass-top'
             || surface.material === 'glass-over-fabric' || surface.material === 'light-window';
-          translucent.push(mesh);
+          translucent.push(mark(mesh, id));
         }
         continue;
       }
-      const key = JSON.stringify(paint);
+      const key = JSON.stringify(id ? [id, paint] : paint);
       let batch = batches.get(key);
-      if (!batch) batches.set(key, batch = { paint, faces: [] });
+      if (!batch) batches.set(key, batch = { paint, faces: [], id });
       batch.faces.push(face);
     }
-    return [...batches.values()].map(({ paint, faces }) => this.mesh(planFaceMesh(faces), [paint])).concat(translucent, coated);
+    return [...batches.values()].map(({ paint, faces, id }) =>
+      mark(this.mesh(planFaceMesh(faces), [paint]), id)).concat(translucent, coated);
   }
 
   private wallMeshes(walls: readonly Polygon[], shell: ReturnType<typeof plan3dWallShell>, height: number,
@@ -2042,6 +2061,7 @@ export class Plan3dWorld {
     const { physical, display, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
     const basis = CANONICAL_VIEW_BASIS;
     const sectionHeight = physical.wallHeight ?? sceneWallSectionHeight(basis);
+    this.paintPick = input.paintPick === true;
     this.updateArchitectureFinishes(input, sectionHeight);
     this.roofWindows.present(input.roofWindows ?? [], sectionHeight, display.color);
     const paper = contrastColors?.paper ?? input.paper;
@@ -2066,7 +2086,7 @@ export class Plan3dWorld {
       return { ...shape, stock: { ...(shape as StockFurnitureModel).stock, spiralFloor: tread } };
     });
     this.labModels.present(placements, decorWidth, decorHeight, RENDER_UNITS_PER_CM,
-      input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
+      input.modelAssets, input.modelAssetRevision, contrastColors?.ink, this.paintPick);
     if (this.labModels.shadowKey !== previousModels) this.registerModels();
     this.updateBackdrop(input.backdrop);
     this.updateFloorInk(input.floorInk);
@@ -2093,7 +2113,7 @@ export class Plan3dWorld {
     const mode = foregroundCutMode(physical, input.cameraCut);
     const styleKey = [mode, authoredScale, top.color, side.color, top.opacity, side.opacity, display.hideOpenings,
       display.openingAccent3d?.c, display.openingAccent3d?.a];
-    const structureKey = [physical, this.wells, paper, !!contrastColors, this.architecturalFinishes?.key, ...styleKey];
+    const structureKey = [physical, this.wells, paper, !!contrastColors, this.paintPick, this.architecturalFinishes?.key, ...styleKey];
     const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
     this.updateStairs(input.stairs ?? [], authoredScale, contrastColors ? [] : input.rooms, floor, side);
     if (!same(this.structureKey, structureKey)) {
@@ -2116,11 +2136,16 @@ export class Plan3dWorld {
         && (!display.hideOpenings || surface.material === 'wall-top'
           || surface.material === 'wall-side' || surface.material === 'reveal')));
       const isDoorFrame=(s:typeof surfaces[number])=>mode && s.type==='door' && s.kind==='door-frame';
+      const masonry = this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 }, lowWallHeights);
       const meshes = [
         this.mesh(planFaceMesh(base.map(polygon => horizontal(polygon, 0))), [floor]),
-        ...this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 }, lowWallHeights),
+        ...masonry,
         ...this.openingMeshes(mode?surfaces.filter(s=>!isDoorFrame(s)):surfaces, palette, top, side),
       ];
+      if (this.paintPick) {
+        meshes[0].userData.paintPick = { kind: 'floor' };
+        for (const mesh of masonry) mesh.userData.paintPick = { kind: 'wall' };
+      }
       // The floor receives light; it cannot occlude an above-floor source.
       meshes[0].userData.hpLightTransparent = true;
       // Preserve floor-before-walls order even if switching opacity replaces its material.
@@ -2166,11 +2191,11 @@ export class Plan3dWorld {
       const cut=this.cut;
       const shown=display.hideOpenings ? [] : staticPanels;
       const panelsFor = (items: readonly IsoOpeningPanel[]) => {
-        if (!this.architecturalFinishes?.openings?.size)
+        if (!this.paintPick && !this.architecturalFinishes?.openings?.size)
           return this.openingMeshes(items.flatMap(panel => panel.surfaces), palette, top, side);
         const plain: IsoOpeningSurface[] = [], coated: Mesh[] = [];
         for (const panel of items) {
-          if (this.architecturalFinishes.openings.has(panel.id))
+          if (this.paintPick || this.architecturalFinishes?.openings?.has(panel.id))
             coated.push(...this.openingMeshes(panel.surfaces, palette, top, side, panel));
           else plain.push(...panel.surfaces);
         }
@@ -2195,7 +2220,11 @@ export class Plan3dWorld {
       ...furniture.flatMap(item => [item.record, item.cabinet, item.liftCm, item.color, item.opacity,
         item.fallback?.parts, furnitureParts(item.shape.symbol), item.shape.workstation ? furnitureParts('computer') : null])];
     if (!same(this.furnitureKey, furnitureKey)) {
-      this.replace(this.furniture, furniture.flatMap(item => this.furnitureMeshes(item, decorWidth, decorHeight, visualScale)));
+      this.replace(this.furniture, furniture.flatMap(item => {
+        const meshes = this.furnitureMeshes(item, decorWidth, decorHeight, visualScale);
+        for (const mesh of meshes) mesh.userData.paintPick = { kind: 'object', id: item.record.id };
+        return meshes;
+      }));
       this.furnitureKey = furnitureKey;
     }
     this.prepareGateLifts(display.hideOpenings ? [] : panels, palette, top, side, time, animateGates);

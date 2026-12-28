@@ -10,6 +10,8 @@
   "markup.shift_45": "Shift — 45° steps",
   "mode.plan_short": "Plan",
   "mode.devices_short": "Devices",
+  "mode.paint": "Paint",
+  "mode.paint_tip": "Choose materials and colors for 3D surfaces",
   "mode.decor_short": "Background",
   "panel.sidebar_menu": "Toggle sidebar",
   "device.power_off": "Off",

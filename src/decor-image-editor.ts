@@ -199,7 +199,7 @@ export class DecorImageEditor<Snapshot> {
     await this.upload(file, file.name, replaceSelection);
   }
 
-  public async upload(file: Blob, name: string, replaceSelection: boolean): Promise<void> {
+  public async upload(file: Blob, name: string, replaceSelection: boolean, galleryOnly = false): Promise<DecorAsset | undefined> {
     if (!this.host.planHost.capabilities.decorAssets) return;
     const showToast = captureToast(this.host);
     const current = captureWriteAuthority(this.host);
@@ -230,12 +230,14 @@ export class DecorImageEditor<Snapshot> {
       ];
       if (replaceSelection && this.host._decorShapeDialog?.kind === 'image') {
         this.host._decorShapeDialog = { ...this.host._decorShapeDialog, assetId: asset.asset_id };
-      } else {
+      } else if (!galleryOnly) {
         this.host._decorImagePalette = asset;
       }
       this.host.requestUpdate();
+      return asset;
     } catch (error) {
       if (!current()) return;
+      if (galleryOnly) throw error;
       showToast(this.host._t('decor.image_upload_failed', {
         err: this.host._errText(error),
       }), 'decor.image_upload_failed');

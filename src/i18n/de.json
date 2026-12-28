@@ -10,6 +10,8 @@
   "markup.shift_45": "Shift — 45°-Schritte",
   "mode.plan_short": "Plan",
   "mode.devices_short": "Geräte",
+  "mode.paint": "Oberflächen",
+  "mode.paint_tip": "Materialien und Farben von 3D-Oberflächen bearbeiten",
   "mode.decor_short": "Hintergrund",
   "panel.sidebar_menu": "Seitenleiste umschalten",
   "device.power_off": "Aus",

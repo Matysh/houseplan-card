@@ -10,6 +10,8 @@
   "markup.shift_45": "Mayús — pasos de 45°",
   "mode.plan_short": "Plano",
   "mode.devices_short": "Dispositivos",
+  "mode.paint": "Acabados",
+  "mode.paint_tip": "Elegir materiales y colores para las superficies 3D",
   "mode.decor_short": "Fondo",
   "panel.sidebar_menu": "Mostrar u ocultar la barra lateral",
   "device.power_off": "Apagado",

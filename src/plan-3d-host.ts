@@ -1,4 +1,5 @@
-import { Box3, Frustum, Matrix4, Mesh, Raycaster, Vector3, type Camera, type Object3D, type Scene } from 'three';
+import type { PaintWorldHit } from './finishes/picking';
+import { Box3, Frustum, Matrix4, Mesh, Raycaster, Vector2, Vector3, type Camera, type Object3D, type Scene } from 'three';
 import { plan3dCamera, plan3dFloorFrustum, plan3dPaintBounds, plan3dPointAtHeight } from './plan-3d-camera';
 import { Plan3dFreeCamera, type FreeCameraState, type Plan3dNavigation } from './plan-3d-free-camera';
 import { orbitCoastStep, orbitReleaseVelocity, type OrbitSample } from './plan-3d-inertia';
@@ -978,6 +979,30 @@ export class Plan3dHost {
     const id = this.viewport.pick(x, y);
     this.lastExactPick = { frame, x, y, id };
     return id;
+  }
+
+  paintPick(clientX: number, clientY: number): PaintWorldHit | undefined {
+    if (!this.canvas.hasAttribute('data-hp-plan-3d-ready')) return;
+    const box = this.canvas.getBoundingClientRect();
+    const x = (clientX - box.left) / box.width, y = (clientY - box.top) / box.height;
+    const frame = this.viewport.interactiveFrame(x, y);
+    if (!frame) return;
+    this.ray.far = Infinity;
+    this.ray.setFromCamera(new Vector2(x * 2 - 1, 1 - y * 2), frame.camera);
+    const hits = this.ray.intersectObjects(this.world.paintPickMeshes(), false);
+    for (const hit of hits) {
+      if (!hit.face) continue;
+      const mesh = hit.object as Mesh;
+      const paints = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      if (!paints[hit.face.materialIndex]?.visible) continue;
+      const normal = hit.face.normal.clone().transformDirection(mesh.matrixWorld).toArray();
+      const point = hit.point.toArray();
+      const picked = mesh.userData.paintPick;
+      if (picked?.kind === 'floor' || picked?.kind === 'wall') return { kind: picked.kind, point, normal };
+      if (picked?.kind === 'opening' || picked?.kind === 'object') return { kind: picked.kind, id: picked.id, point, normal };
+      const id = mesh.userData.plan3dPick?.id;
+      if (id) return { kind: 'object', id, point, normal };
+    }
   }
 
   pointOnSection(clientX: number, clientY: number): PlanPoint | undefined {

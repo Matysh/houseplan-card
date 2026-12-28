@@ -1,3 +1,7 @@
+import { STAIR_FINISHES, stairFinishes, type Stair } from './stairs';
+import type { PaintEditor } from './finishes/editor';
+import type { FinishChange } from './finishes/draft';
+import type { OpeningPart, SurfaceFinish, WallFace } from './surface-finish';
 import { finishAssetIds } from './surface-finish';
 import { firstPlan, firstPlanStyles, loadFirstPlanExample } from './first-plan';
 import { SnapPreference, snapOptions } from './snap-step';
@@ -2804,7 +2808,11 @@ export class HouseplanCard extends LitElement {
     }
   }
 
-  private _pickSpace(id: string): void {
+  private _pickSpace(id: string, paintApproved = false): void {
+    if (id !== this._space && this._paint && !paintApproved) {
+      this._paint.beforeLeave(() => { this._paint?.abandon(); this._pickSpace(id, true); });
+      return;
+    }
     if (id !== this._space && this._editorRuntime && !this._editorRuntime.properties.beforeIntent(() => this._pickSpace(id))) return;
     this._endTabDrag();
     if (id === this._space) return;
@@ -4570,7 +4578,137 @@ export class HouseplanCard extends LitElement {
     return validPlanView(view) ? view : undefined;
   }
 
+  private _paint?: PaintEditor;
+  private _paintVersion = 0;
+  private _paintEntryRequest = 0;
+  private _paintReady = false;
+  private _paintViewBefore?: { floor: string; view: HouseplanCard['_view']; zoom: number; was3d: boolean };
+  private _paintRooms: Array<{ id: string; geometry: unknown }> = [];
+  private _paintHit?: typeof import('./finishes/picking').resolveSurfaceSelection;
+
+  private get _paintWide(): boolean { return this.clientWidth >= 1024; }
+
+  private async _enterPaint(): Promise<void> {
+    if (!this._canEdit || this._kiosk || !this._loadOk) return;
+    if (this._paint) {
+      this._paint.beforeLeave(() => this._exitPaint());
+      return;
+    }
+    const request = ++this._paintEntryRequest;
+    const floor = this._space, authority = this.planHost.authorityKey, mode = this._mode;
+    const [module, targets, picking] = await Promise.all([import('./finishes/editor'), import('./finishes/targets'),
+      import('./finishes/picking'), this._ensureEditorRuntime()]);
+    if (request !== this._paintEntryRequest || !this.isConnected || this._space !== floor || this._mode !== mode ||
+        this.planHost.authorityKey !== authority || !this._canEdit || this._kiosk) return;
+    if (this._mode !== 'view') {
+      this._setMode('view', false);
+      if ((this._mode as string) !== 'view') return;
+    }
+    if (!this._editorRuntime) return;
+    const runtime = this._editorRuntime;
+    this._clearTransientHover(true);
+    this._clearRoomFocus(true);
+    this._resetDeviceHitState();
+    this._paintViewBefore = { floor, view: this._view ? { ...this._view } : null, zoom: this._zoom,
+      was3d: this._renderProjection === 'iso' };
+    this._paintReady = false;
+    this._paintHit = picking.resolveSurfaceSelection;
+    this._paint = new module.PaintEditor({
+      language: () => langOf(this._presentation, this._config?.language),
+      units: () => ({ factor: this._imperial ? 2.54 : 1, label: this._imperial ? 'in' : 'cm' }),
+      baseline: () => {
+        const scope = this._space;
+        const space = this._serverCfg?.spaces.find(item => item.id === scope);
+        return space && { scope, space: structuredClone(space), revision: this._cfgRev };
+      },
+      enabled: () => this._haSurfaceFinishApi === 1,
+      failure: () => this._plan3dFailure?.space === this._space ? 'WebGL' : undefined,
+      selectTarget: selection => {
+        if (selection.kind === 'object') {
+          if (selection.id.startsWith('stair:')) {
+            const id = selection.id.slice('stair:'.length);
+            const stair = (this._curSpaceCfg?.stairs as Stair[] | undefined)?.find(item => item.id === id);
+            if (stair) return targets.paintObjectTarget(selection, 'stairs', id, Object.entries(STAIR_FINISHES)
+              .filter(([key]) => (stair.railing && stair.railing !== 'none') || key !== 'stair.posts' && key !== 'stair.handrail')
+              .map(([key, color]) => ({ key, color })));
+          }
+          const shape = this._decorList.find(item => item.id === selection.id);
+          if (shape?.kind === 'furniture') {
+            const item = this._furnitureCatalog.variant(shape);
+            return targets.paintObjectTarget(selection, 'decor', selection.id, item?.finishes ?? [],
+              item?.name?.[langOf(this._presentation, this._config?.language) === 'ru' ? 'ru' : 'en']);
+          }
+        }
+        const space = this._spaceModel();
+        return space ? targets.paintTarget(space, this._openingsR, selection, RENDER_UNITS_PER_CM)
+          : { selection, sections: [] };
+      },
+      save: (scope, revision, edits) => this._savePaint(scope, revision, edits),
+      reload: () => this._reloadConfigOnly(true),
+      images: () => this._decorAssetCatalog.map(image => ({ id: image.asset_id, label: image.name,
+        url: this._display(image.url), allowed: image.bytes <= 2 * 1024 * 1024 && Math.max(image.width, image.height) <= 2048 })),
+      upload: file => runtime.uploadFinishImage(file),
+      close: () => this._exitPaint(),
+      undo: runtime._undoGeometry,
+      redo: runtime._redoGeometry,
+      history: () => ({ undo: this._geometryHistory.undoName ?? undefined, redo: this._geometryHistory.redoName ?? undefined }),
+      changed: () => { this._paintVersion++; this.requestUpdate(); },
+    });
+    this._isoProjectionSnapshot = null;
+    this._modeSceneRevision++;
+    this.requestUpdate();
+    const available = await this._ensureIsoSceneRuntime();
+    if (!available && this._paint && this._space === floor)
+      this._spatial.failure ??= { space: floor, key: 'paint-webgl' };
+    if (this.planHost.capabilities.decorAssets) void runtime.loadFinishImages();
+    this.requestUpdate();
+  }
+
+  private _exitPaint(): void {
+    ++this._paintEntryRequest;
+    this._paint = undefined;
+    this._paintHit = undefined;
+    this._paintRooms = [];
+    const previous = this._paintViewBefore;
+    this._paintViewBefore = undefined;
+    if (previous?.floor === this._space && !previous.was3d) {
+      this._view = previous.view;
+      this._zoom = previous.zoom;
+    }
+    this._isoProjectionSnapshot = null;
+    this._modeSceneRevision++;
+    this.requestUpdate();
+  }
+
+  private _savePaint(scope: string, revision: number, edits: readonly FinishChange[]): Promise<void> {
+    const current = this._configWriteGuard(), ownsPending = this._configWriteGuard(true);
+    this._writesPending++;
+    this._writeChain = enqueueSerializedWrite(this._writeChain, async () => {
+      if (!current() || !this._paint || this._haSurfaceFinishApi !== 1 || this._space !== scope || !this._serverCfg)
+        throw Object.assign(new Error('config authority changed'), { code: 'context-changed' });
+      if (this._cfgRev !== revision) throw Object.assign(new Error('conflict'), { code: 'conflict' });
+      const { updateFinishes } = await import('./finishes/draft');
+      if (!current() || this._cfgRev !== revision || this._space !== scope)
+        throw Object.assign(new Error('conflict'), { code: 'conflict' });
+      const base = this._serverCfg;
+      const before = this._editorRuntime?._geometrySnapshot(scope) ?? null;
+      const candidate = { ...base, spaces: base.spaces.map(item => item.id === scope ? updateFinishes(item, edits) : item) };
+      await this._sendConfigCandidate(candidate);
+      if (!current()) return;
+      const accepted = this._adoption.snapshot(null)?.config ?? candidate;
+      if (this._serverCfg === base) this._serverCfg = accepted;
+      else if (this._serverCfg) {
+        const saved = accepted.spaces.find(item => item.id === scope);
+        this._serverCfg = { ...this._serverCfg, spaces: this._serverCfg.spaces.map(item => item.id === scope ? saved : item) };
+      }
+      this._cfgEpoch++;
+      this._editorRuntime?._recordGeometry(this._t('mode.paint'), before);
+    });
+    return this._writeChain.finally(() => { if (ownsPending()) this._writesPending--; });
+  }
+
   private get _isoEnabled(): boolean {
+    if (this._paint) return true;
     const view = this._viewOverride;
     return view === undefined ? volumetricViewOf(this._settings) : view === 'iso';
   }
@@ -5298,6 +5436,19 @@ export class HouseplanCard extends LitElement {
   }
 
   private _onKey(e: KeyboardEvent): void {
+    if (this._paint && !e.defaultPrevented && (e.ctrlKey || e.metaKey) && !e.altKey &&
+        ['z', 'y'].includes(e.key.toLowerCase()) && e.composedPath().some(node => node === this) &&
+        !e.composedPath().some(node => node instanceof Element && node.matches('input,textarea,[contenteditable=true]'))) {
+      e.preventDefault();
+      this._paint.stepHistory(e.shiftKey || e.key.toLowerCase() === 'y' ? 'redo' : 'undo');
+      return;
+    }
+    if (e.key === 'Escape' && this._paint && !e.defaultPrevented && e.composedPath().some(node =>
+      node === this || node instanceof Node && this.renderRoot.contains(node))) {
+      e.preventDefault();
+      if (!this._paint.busy) this._paint.cancel();
+      return;
+    }
     if (e.key === 'Escape') this._editorRuntime?.interaction.dismissChoices();
     if (this._mode !== 'view' && this._revalidatingCoordinates) {
       if (e.key === 'Escape') this._coordinateLock.leave();
@@ -11677,6 +11828,11 @@ export class HouseplanCard extends LitElement {
   }
 
   private _setMode(mode: 'view' | 'plan' | 'devices' | 'decor', animate = true, warm = false): void {
+    if (this._paint) {
+      this._paint.beforeLeave(() => { this._exitPaint(); this._setMode(mode, animate, warm); });
+      return;
+    }
+    ++this._paintEntryRequest;
     if (!warm) this._cancelPendingWarmMode();
     if (mode !== 'view' && (!this._canEdit || this._kiosk)) return;
     if (mode !== 'view' && (!this._ensureFloorPreparation() || !this._loadOk)) {
@@ -12111,6 +12267,12 @@ export class HouseplanCard extends LitElement {
 
   private _markupClick(ev: MouseEvent): void {
     if (!sceneGestureFromPath(ev.composedPath())) return;
+    if (this._paint) {
+      if (this._suppressClick || !this._paintReady || this._haSurfaceFinishApi !== 1) return;
+      const hit = this._plan3dHost?.paintPick(ev.clientX, ev.clientY), space = this._spaceModel();
+      this._paint.pick(hit && space && this._paintHit?.(hit, space, this._paintRooms, RENDER_UNITS_PER_CM, this._openingsR));
+      return;
+    }
     if (!this._editorRuntime) return;
     // A stationary press still hits the unsaved-changes guard. A pan never
     // attempts to select, place, or clear an object on release.
@@ -13214,9 +13376,10 @@ export class HouseplanCard extends LitElement {
     for (const room of space.rooms) {
       // The dimmed plan behind the room dialog is a real preview, not a second
       // renderer. Feed its pending selection through this same frame resolver.
-      const mode = this._roomDialog && room.id === this._roomEditId
+      const persistedMode = this._roomDialog && room.id === this._roomEditId
         ? (this._roomFill || disp.fill)
         : roomFillModeOf(disp.fill, room);
+      const mode = this._paint && persistedMode !== 'custom' ? 'none' : persistedMode;
       // #581: the draft obeys the stored-settings rule — only the room's own `custom` mode carries its colour
       const customFill = roomCustomFillOf(disp.customFill, this._roomDialog && room.id === this._roomEditId
         ? { settings: { fill_mode: this._roomFill, custom_fill: this._roomCustomFill } } : room);
@@ -13255,6 +13418,8 @@ export class HouseplanCard extends LitElement {
   /** Pending space-dialog values projected through the production resolver. */
   private _spaceDisplayForRender(): SpaceDisplay {
     const current = spaceDisplayOf(this._curSpaceCfg, this._settings);
+    if (this._paint) return { ...current, showBorders: true, showNames: false, hideDecor: false, hideOpenings: false,
+      transparentWalls3d: false, lowerWalls3d: undefined, glow: false };
     const dialog = this._spaceDialog;
     if (!dialog || dialog.mode !== 'edit' || dialog.spaceId !== this._space) return current;
     return {
@@ -15138,7 +15303,7 @@ export class HouseplanCard extends LitElement {
           data-panel-flow=${this._panelHeaderChoice.phase}
           ?data-panel-phone=${this._panelHeaderChoice.phone}
           data-panel-mode=${this._mode} style=${warmHeaderHeight ? `min-height:${warmHeaderHeight}px` : nothing}>
-        <div class="head hpf-chrome-group" ?data-hp-properties-wide=${this._editorRuntime?.properties.wide} style=${modeVisual ? `height:${modeVisual.headerHeight}px;overflow:hidden` : nothing}>
+        <div class="head hpf-chrome-group" ?data-hp-properties-wide=${this._paint ? this._paintWide : this._editorRuntime?.properties.wide} style=${modeVisual ? `height:${modeVisual.headerHeight}px;overflow:hidden` : nothing}>
           ${this._renderPanelMenu()}
           <button type="button" class="btn hpf-icon-action header-actions-trigger" data-hp="header-actions-trigger"
             aria-haspopup="menu" aria-expanded=${this._headerActionsMenu?.open ? 'true' : 'false'}
@@ -15169,6 +15334,13 @@ export class HouseplanCard extends LitElement {
                     <span class="panel-mode-full">${this._t(('mode.' + m + '_short') as I18nKey)}</span>
                   </button>${this._mode === m ? editorClose : nothing}`,
                 )}
+                <button class="modetab hpf-nav-item ${this._paint ? 'active' : ''}" data-hp="mode-tab" data-mode="paint"
+                  data-hp-tooltip=${this._t('mode.paint_tip')} aria-label=${this._t('mode.paint')}
+                  @click=${() => void this._enterPaint()}>
+                  <ha-icon class="panel-mode-compact" icon="mdi:format-paint"></ha-icon>
+                  <ha-icon class="panel-mode-full" icon="mdi:format-paint" aria-hidden="true"></ha-icon>
+                  <span class="panel-mode-full">${this._t('mode.paint')}</span>
+                </button>
                 ${this._mode === 'view' ? editorClose : nothing}
               </div>`
             : nothing}
@@ -15252,6 +15424,7 @@ export class HouseplanCard extends LitElement {
     if (this._containerOwnedHeight) return 'auto';
     if (this._kiosk) return '100dvh';
     if (this._bootSoft && this._warmVp && this._warmSlot?.stageH) return `${this._warmSlot.stageH}px`;
+    if (this._paint && !this._paintWide) return `max(120px, calc(100dvh - ${this._hdrH}px - clamp(180px, 42dvh, 360px)))`;
     return `calc(100dvh - ${this._hdrH}px)`;
   }
 
@@ -15507,14 +15680,19 @@ export class HouseplanCard extends LitElement {
       if (iso) this._spatial.startCachedPanelFrame();
       if (this._loadOk) this._scoped3dHintOwner = undefined;
     }
+    if (this._paint) {
+      if (!this._canEdit || this._kiosk) this._exitPaint();
+      else if (!iso && this._plan3dFailure && this._paintReady) this._paint.abandon();
+      this._paintReady = iso && !this._plan3dFailure;
+    }
     const isoRuntime = iso ? this._isoSceneRuntime : null;
     // Active user-hidden devices are ordinary projected rows. Only disabled
     // service ghosts remain exclusive to the Devices editor.
     const showGhosts = this._mode === 'devices' && this._showAll;
     const leds = ledStripsByMarker(space);
-    const devs = visibleIconMarkers(this._renderDevices, space.id, leds, showGhosts);
+    const devs = this._paint ? [] : visibleIconMarkers(this._renderDevices, space.id, leds, showGhosts);
     // #780 r1 M1: a strip keeps its value badge at the anchor; no icon, pulse or slot.
-    const ledDevs = leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
+    const ledDevs = !this._paint && leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
     const disp = this._spaceDisplayForRender();
     if (!wantsCatalog) this._furnitureCatalog.update(iso && this._mode === 'view');
     const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
@@ -15530,7 +15708,7 @@ export class HouseplanCard extends LitElement {
       else if (this._reducedMotion && this._continuity.hasCompleteFrame)
         this._spatial.waitForInitialFrame('3d-reduced-motion');
     }
-    const roomFills = this._resolvedRoomFills(space, disp);
+    const roomFills = this._resolvedRoomFills(space, disp, !!this._paint);
     this._isoLightFloors = iso ? this._isoFirstFrame.lightFloors(roomFills.byId) : null;
     const showLqi = effectiveShowLqi(this._settings, disp.showLqi, this._config.show_signal);
     const cfgSize = this._config.icon_size ?? 2.5;
@@ -15571,12 +15749,14 @@ export class HouseplanCard extends LitElement {
     const stock: StockFurnitureModel[] = [];
     try {
       if (isoScene && isoRuntime) {
-        this._renderGlowLayer(space, disp, view, sources => currentWallLights.push(...sources));
-        this._ledRt(space)?.renderLedFieldFor(this as never, space, disp.glow,
-          source => currentWallLights.push(source));
+        if (!this._paint) {
+          this._renderGlowLayer(space, disp, view, sources => currentWallLights.push(...sources));
+          this._ledRt(space)?.renderLedFieldFor(this as never, space, disp.glow, source => currentWallLights.push(source));
+        }
         if (useFurnitureVolume && !disp.hideDecor) {
-          for (const item of this._decorList) {
-            if (item.kind !== 'furniture') continue;
+          for (const source of this._decorList) {
+            if (source.kind !== 'furniture') continue;
+            const item = this._paint?.objectVisual(source, 'decor') ?? source;
             const cabinet = item.tv_cabinet_id ? tvCabinet(this._decorList, item) : undefined;
             const liftCm = cabinet ? tvCabinetSurfaceCm() : 0;
             const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
@@ -15621,7 +15801,13 @@ export class HouseplanCard extends LitElement {
       view = this._authoredView(this._viewOr(this._baseVb('flat', null)), 'flat');
     }
     const spatial = isoFrame?.layers.structural === true;
-    const stairs3d = spatial ? this._stairsView.physicalItems() : [];
+    const drafts = this._paint && (this._curSpaceCfg?.stairs as Stair[] | undefined);
+    const stairs3d = spatial ? this._stairsView.physicalItems().map(item => {
+      const source = drafts && drafts.find(stair => stair.id === item.id);
+      if (!source || !this._paint) return item;
+      const preview = this._paint.objectVisual(source, 'stairs');
+      return preview === source ? item : { ...item, finishes: stairFinishes(preview) };
+    }) : [];
     for (const { id, volume, finishes } of stairs3d) {
       if (!volume.helix) continue;
       const { cx, cy, radius, angle, sign } = volume.helix;
@@ -15659,11 +15845,11 @@ export class HouseplanCard extends LitElement {
     const roomHover = this._roomHoverPaths(space);
     let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
     const skySettings = isoScene ? this._sunSpace() : undefined;
-    const sky3d = isoScene && isoRuntime ? isoRuntime.planSky(this._renderPlanHass, this.hass?.config,
+    const sky3d = this._paint ? { ambient: [1, 1, 1] as [number, number, number] } : isoScene && isoRuntime ? isoRuntime.planSky(this._renderPlanHass, this.hass?.config,
       this._settings?.summary_panel?.weather, new Date(), skySettings.time_lighting_3d !== false,
       skySettings.constant_light_3d, this._previousEnvironment?.states) : undefined;
-    const windowSource = sky3d?.source;
-    if (isoScene) this._renderSunRays(space, { physical: isoScene.physical, source: windowSource, accept: beams => { sun3d = beams; } });
+    const windowSource = sky3d && 'source' in sky3d ? sky3d.source : undefined;
+    if (isoScene && !this._paint) this._renderSunRays(space, { physical: isoScene.physical, source: windowSource, accept: beams => { sun3d = beams; } });
     // Eager pattern for the flat wall layer (#689).
     const hatchStep = wallHatchSceneStep(CANONICAL_VIEW_BASIS.canonicalToScene);
     const stripe = 2 * (hatchStep / HATCH_BASE_STEP_UNITS);
@@ -15726,9 +15912,29 @@ export class HouseplanCard extends LitElement {
         const url = asset && this._display(asset.url);
         return asset && url ? { id: asset.asset_id, url, width: asset.width, height: asset.height } : undefined;
       };
-      const coatedWalls = [...(space.wall_segments ?? []), ...(space.partitions ?? [])].filter(wall => !!wall.finish);
-      const coatedColumns = (space.wall_columns ?? []).filter(column => !!column.finish);
-      const coatedOpenings = this._openingsR.filter(opening => !!opening.finish);
+      const editWall = <T extends import('./types').WallSegmentEntry | import('./types').PartitionCfg>(wall: T, kind: 'wall' | 'partition'): T => {
+        if (!this._paint) return wall;
+        const faces: WallFace[] = ['left', 'right', 'top', 'start', 'end'];
+        const result = faces.flatMap(face => {
+          const finish = this._paint!.visual({ kind: 'wall', edge: { kind, id: wall.id }, face }, wall.finish?.[face]);
+          return finish ? [[face, finish] as const] : [];
+        });
+        return { ...wall, finish: result.length ? Object.fromEntries(result) : undefined };
+      };
+      const coatedWalls = [...(space.wall_segments ?? []).map(wall => editWall(wall, 'wall')),
+        ...(space.partitions ?? []).map(wall => editWall(wall, 'partition'))].filter(wall => !!wall.finish);
+      const coatedColumns = (space.wall_columns ?? []).map(column => this._paint ? {
+        ...column, finish: this._paint.visual({ kind: 'column', id: column.id }, column.finish),
+      } : column).filter(column => !!column.finish);
+      const coatedOpenings = this._openingsR.map(opening => {
+        if (!this._paint) return opening;
+        const parts: OpeningPart[] = ['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b'];
+        const result = parts.flatMap(part => {
+          const finish = this._paint!.visual({ kind: 'opening', id: opening.id, part }, opening.finish?.[part]);
+          return finish ? [[part, finish] as const] : [];
+        });
+        return { ...opening, finish: result.length ? Object.fromEntries(result) : undefined };
+      }).filter(opening => !!opening.finish);
       const masonryImages = new Map<string, NonNullable<ReturnType<typeof finishImageSource>>>();
       const addMasonryImage = (finish: import('./surface-finish').SurfaceFinish | undefined) => {
         const source = finishImageSource(finish);
@@ -15741,9 +15947,9 @@ export class HouseplanCard extends LitElement {
         : undefined;
       const rooms3d = (fills: typeof roomFills) => space.rooms.flatMap((room, index) => {
         const color = fills.byRoom.get(room);
-        const finish = room.finish?.floor;
-        if (!color && !finish) return [];
         const id = room.id || '#' + index;
+        const finish = this._paint ? this._paint.visual({ kind: 'floor', id }, room.finish?.floor) : room.finish?.floor;
+        if (!color && !finish && !this._paint) return [];
         let geometry: unknown = roomFloorPaint.get(id)?.geometry;
         if (!geometry) {
           const polygon = (room.id ? this._innerRoomContour(space, room.id, cuts, union) : null) ?? roomPoly(room);
@@ -15757,6 +15963,8 @@ export class HouseplanCard extends LitElement {
           color: color ? architecturalFloorTone(color.color, disp.wallFill.c, custom) : disp.wallFill.c,
           opacity: color?.opacity ?? 0, ...(finish && { finish, finishImage, custom }) }];
       });
+      const paintedRoomInputs = rooms3d(roomFills);
+      this._paintRooms = this._paint ? paintedRoomInputs : [];
       const lightRooms = currentWallLights.length ? space.rooms.flatMap(room => {
         const poly = roomPoly(room);
         return poly ? [{ room, poly }] : [];
@@ -15787,7 +15995,7 @@ export class HouseplanCard extends LitElement {
         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
         sectionHeight, cameraHeight: isoScene.cameraHeight,
         lightScope: [this.planHost.authorityKey, isoScene.key, this._space].join('|'),
-        aperturesEnabled: this._effSunRays() && this._effNorth() !== null,
+        aperturesEnabled: !this._paint && this._effSunRays() && this._effNorth() !== null,
         animateLights: !this._reducedMotion && !this._modeTransitionBusy && !this._floorPassive,
         labelShadows: disp.showNames ? space.rooms.flatMap((room): import('./plan-3d-world').Plan3dContactShadow[] => {
           const placement = isoFrame?.overlays?.rooms.get(room);
@@ -15808,13 +16016,13 @@ export class HouseplanCard extends LitElement {
           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
           roomHover: this._spatialRoomHoverPaint(roomHover, content.all),
           panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems,
-          rooms: rooms3d(roomFills), architectureFinish, furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
+          rooms: paintedRoomInputs, architectureFinish, paintPick: !!this._paint, furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
           furnitureVolumeState: useFurnitureVolume && furniture3d.length ? FURNITURE_VOLUME_RUNTIME.state() : undefined,
           stairs: stairs3d.map(item => ({ ...item, catalog: !!item.volume.helix && stockIds.has('stair:' + item.id) })),
           modelShapes: [...customShapes, ...stockShapes],
           modelAssets: new Map([...customAssets, ...loadedModelAssets(this._stockModelHost)]),
           modelAssetRevision: [modelRevision(this), modelRevision(this._stockModelHost)].join(':'),
-          ribbons: this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
+          ribbons: this._paint ? undefined : this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
           decorWidth: NORM_W, decorHeight: this._decorH,
           lights: [...currentWallLights.map(({ ribbon, ...source }) => ({
             ...source, id: source.key, points: source.points.map(([x, y]) => [x, y]), wallClip,
@@ -16023,7 +16231,7 @@ export class HouseplanCard extends LitElement {
                 };
     if (!iso && !this._modeProjectionSource)
       this._flatMarkerGeometryPending = { devices: this._renderDevices, view: { ...view }, draft: propertiesPreview?.device };
-    const sceneInputs = [this._modeSceneRevision, this._space, this._cfgRev, this._layoutRev, this._cfgEpoch, contentFingerprint(disp), this._renderProjection, this._rotation];
+    const sceneInputs = [this._modeSceneRevision, this._paintVersion, this._space, this._cfgRev, this._layoutRev, this._cfgEpoch, contentFingerprint(disp), this._renderProjection, this._rotation];
     const activeGlow = this._mode === 'view' || this._mode === 'devices' || (modeVisual?.glowWeight ?? modeVisual?.viewWeight ?? 0) > 0;
     const glowInputs = activeGlow ? sceneInputs : this._modeGlowInputs;
     if (!iso && activeGlow) this._modeGlowInputs = sceneInputs;
@@ -16416,7 +16624,8 @@ export class HouseplanCard extends LitElement {
     const failed = !!this._floorPreparation?.failed;
     const deviceSnapshot = this._renderDeviceSnapshot;
     const props = this._editorRuntime?.properties;
-    const panel = this._roofWindows.panelVisible && (props?.wide || this._roofWindows.compactOpen)
+    const panel = this._paint ? this._paint.render(!this._paintWide)
+      : this._roofWindows.panelVisible && (props?.wide || this._roofWindows.compactOpen)
       ? this._roofWindows.panel(!props?.wide) : props?.render();
     const properties = this._editorSecondary?.renderProperties(panel, this._editing && !props?.wide);
     const recoveryReason = (this._continuity.overlayVisible || this._continuity.state === 'recovery-error')
@@ -16424,7 +16633,8 @@ export class HouseplanCard extends LitElement {
     return html`
       ${this._mode !== 'view' && this._revalidatingCoordinates ? this._coordinateLock.renderPauseNotice() : nothing}
       <ha-card
-        ?data-hp-properties-wide=${this._editorRuntime?.properties.wide}
+        ?data-hp-properties-wide=${this._paint ? this._paintWide : this._editorRuntime?.properties.wide}
+        ?data-hp-paint-compact=${!!this._paint && !this._paintWide}
         ?data-hp-compact-properties=${properties?.compact === true}
         ?inert=${this._mode !== 'view' && this._revalidatingCoordinates}
         data-hp-state=${failed ? 'error' : this._booting || pending ? 'booting' : 'ready'}
@@ -16981,7 +17191,7 @@ export class HouseplanCard extends LitElement {
     // In free orbit the fixed SVG proxies are hidden. Use the actual visible
     // stair surface and retain the same target and touch guards as in 2D.
     const stairId = this._nativeStairAt(event);
-    if (stairId && this._stairsView.navigate(stairId)) {
+    if (stairId && !this._paint && this._stairsView.navigate(stairId)) {
       event.preventDefault();
       event.stopPropagation();
       return;

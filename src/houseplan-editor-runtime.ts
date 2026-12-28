@@ -9531,7 +9531,17 @@ public async _deleteSpace(withDevices = false): Promise<void> {
     if (accepted) await completeSpaceDeletion(this.host, spaceId, dependencies, removeMarkers);
   }
 
-public async _saveConfigNow(attempt: OptimisticAttempt<ServerConfig> | null = null, candidateCurrent?: () => boolean, acknowledgementCurrent?:()=>boolean, showToast = captureToast(this.host), appendedPositions?: DeviceLayout): Promise<void> {
+public loadFinishImages(): Promise<void> { return this._decorImages.loadCatalog(); }
+
+public async uploadFinishImage(file: File): Promise<string> {
+    const { prepareFinishImage } = await import('./finishes/image');
+    const image = await prepareFinishImage(file);
+    const asset = await this._decorImages.upload(image.blob, image.name, false, true);
+    if (!asset) throw new Error(this.host._t('backup.error.io_error'));
+    return asset.asset_id;
+  }
+
+  public async _saveConfigNow(attempt: OptimisticAttempt<ServerConfig> | null = null, candidateCurrent?: () => boolean, acknowledgementCurrent?:()=>boolean, showToast = captureToast(this.host), appendedPositions?: DeviceLayout): Promise<void> {
     this.host._cfgEpoch++;
     try {
       // same queue as the debounced writer: a dialog saving while a background

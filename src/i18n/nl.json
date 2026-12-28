@@ -10,6 +10,8 @@
   "markup.shift_45": "Shift — stappen van 45°",
   "mode.plan_short": "Plattegrond",
   "mode.devices_short": "Apparaten",
+  "mode.paint": "Afwerking",
+  "mode.paint_tip": "Materialen en kleuren voor 3D-oppervlakken kiezen",
   "mode.decor_short": "Achtergrond",
   "panel.sidebar_menu": "Zijbalk in- of uitklappen",
   "device.power_off": "Uit",
