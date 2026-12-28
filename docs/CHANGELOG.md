@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Use the same Russian name as the card for Home Assistant Repairs in the release notes. [#2040](https://github.com/Matysh/houseplan-card/issues/2040)
 - A device marker with a value badge stays in the same place in the editor, the View and the static card when the 2D plan is turned 180°. The editor no longer leaves a gap at one wall or draws the badge over the other, and dragging snaps to the wall by the side on screen. [#2041](https://github.com/Matysh/houseplan-card/issues/2041)
 - Use Claude Opus 5.6 for new specification, code and ship batch reviews. [#2028](https://github.com/Matysh/houseplan-card/issues/2028)
 

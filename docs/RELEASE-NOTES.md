@@ -6,7 +6,7 @@
 
 - **Карточка запоминает вид плана.** Масштаб и положение сохраняются после обновления страницы и полной перезагрузки планшета. [#2035](https://github.com/Matysh/houseplan-card/issues/2035)
 - **Большие планы открываются быстрее.** Ускорили переключение этажей и вход в редактор плана. Подготовка первого 3D-кадра реже подвешивает интерфейс. [#2024](https://github.com/Matysh/houseplan-card/issues/2024), [#2026](https://github.com/Matysh/houseplan-card/issues/2026), [#2027](https://github.com/Matysh/houseplan-card/issues/2027), [#2029](https://github.com/Matysh/houseplan-card/issues/2029), [#2032](https://github.com/Matysh/houseplan-card/issues/2032)
-- **Понятнее, как восстановить план.** Если сохранённый план требует восстановления, карточка объясняет, что исходные данные сохранены, и даёт прямую ссылку в раздел «Исправления» Home Assistant. [#2033](https://github.com/Matysh/houseplan-card/issues/2033), [#2034](https://github.com/Matysh/houseplan-card/issues/2034)
+- **Понятнее, как восстановить план.** Если сохранённый план требует восстановления, карточка объясняет, что исходные данные сохранены, и даёт прямую ссылку в раздел «Устранение проблем» Home Assistant. [#2033](https://github.com/Matysh/houseplan-card/issues/2033), [#2034](https://github.com/Matysh/houseplan-card/issues/2034)
 
 [Технический журнал изменений](https://github.com/Matysh/houseplan-card/blob/v2.3.0-beta.2/docs/CHANGELOG.ru.md)
 
