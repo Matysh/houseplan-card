@@ -14222,7 +14222,7 @@ export class HouseplanCard extends LitElement {
               <div class="editorchrome-inner"
                 style=${modeVisual ? `opacity:${modeVisual.toolbarContentOpacity}` : nothing}>
                 ${this._editorRuntime
-                  ? this._editorRuntime.modes[editorChromeMode].toolbar()
+                  ? this._editorRuntime.modes[editorChromeMode]?.toolbar() ?? nothing
                   : nothing}
               </div>
             </div>`
