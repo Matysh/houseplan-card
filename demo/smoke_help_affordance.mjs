@@ -284,19 +284,22 @@ const res = await page.evaluate(async () => {
   // opening one of them cannot mutate its associated setting.
   card._openSettingsDialog();
   await card.updateComplete;
-  const generalKeys = ['gs.glow_radius.help', 'gs.bg_mode.help', 'gs.north.help'];
-  out.party1GeneralInventory = generalKeys.every((key) => !!helpButton(key));
+  // #2036 moved the light, north and background helps to the space dialog.
+  const generalHelps = ['gs-room-tooltip', 'gs-device-battery', 'gs-show-lqi'].map((id) => root()
+    .querySelector(`hp-dialog[data-kind="settings"] :is(#${id}, [name="${id}"])`)
+    ?.closest('.hpf-toggle, .hpf-field')?.querySelector('hp-help')?.shadowRoot?.querySelector('.trigger'));
+  out.party1GeneralInventory = generalHelps.every(Boolean);
   const generalBefore = JSON.stringify({
-    glowRadius: card._settingsDialog?.glowRadius,
-    bgMode: card._settingsDialog?.bgMode,
-    northDeg: card._settingsDialog?.northDeg,
+    tooltip: card._settingsDialog?.showRoomTooltip,
+    battery: card._settingsDialog?.deviceBattery,
+    lqi: card._settingsDialog?.showLqi,
   });
-  helpButton('gs.bg_mode.help')?.click();
+  generalHelps[0]?.click();
   await frame();
   out.party1GeneralHelpIsReadOnly = generalBefore === JSON.stringify({
-    glowRadius: card._settingsDialog?.glowRadius,
-    bgMode: card._settingsDialog?.bgMode,
-    northDeg: card._settingsDialog?.northDeg,
+    tooltip: card._settingsDialog?.showRoomTooltip,
+    battery: card._settingsDialog?.deviceBattery,
+    lqi: card._settingsDialog?.showLqi,
   });
   card._settingsDialog = null;
   card.requestUpdate();
@@ -308,8 +311,8 @@ const res = await page.evaluate(async () => {
   card._openSpaceDialog('edit', card._space);
   await card.updateComplete;
   const spaceKeys = [
-    'space.zero_wall_style.help', 'space.bg_mode.help',
-    'space.north.help', 'space.fill_mode.help',
+    'space.zero_wall_style.help', 'space.background_choice.help',
+    'gs.north.help', 'gs.glow_radius.help', 'space.fill_mode.help',
   ];
   out.party1SpaceInventory = !helpButton('space.cell_cm.help') && spaceKeys.every((key) => !!helpButton(key));
   const spaceBefore = JSON.stringify({
@@ -363,8 +366,8 @@ const onboardingHelp = await onboarding.page.evaluate(async () => {
   const card = window.__card;
   const root = card.renderRoot;
   const keys = [
-    'space.zero_wall_style.help', 'space.bg_mode.help',
-    'space.north.help', 'space.fill_mode.help',
+    'space.zero_wall_style.help', 'space.background_choice.help',
+    'gs.north.help', 'gs.glow_radius.help', 'space.fill_mode.help',
   ];
   const help = (key) => root.querySelector(`hp-help[data-help-key="${key}"]`);
   const before = JSON.stringify({
@@ -406,12 +409,12 @@ const zoomedLayout = await zoomed.page.evaluate(async () => {
   const card = window.__card;
   const root = card.renderRoot;
   const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-  card._openSettingsDialog();
+  card._openSpaceDialog('edit', card._space);
   await card.updateComplete;
   await frame();
 
-  root.querySelector('[data-section-target="plan"]').click(); await card.updateComplete;
-  const help = root.querySelector('hp-help[data-help-key="gs.bg_mode.help"]');
+  root.querySelector('[data-section-target="background"]').click(); await card.updateComplete;
+  const help = root.querySelector('hp-help[data-help-key="space.background_choice.help"]');
   const trigger = help?.shadowRoot?.querySelector('.trigger');
   const stage = root.querySelector('.stage');
   const dialogBody = root.querySelector('hp-dialog .body');

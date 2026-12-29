@@ -200,8 +200,10 @@ const out = await page.evaluate(async () => {
     },
   };
   const setPlanDialog = () => {
+    // Later fields, such as lighting (#2036), come from a real draft.
+    card._openSpaceDialog('create');
     card._spaceDialog = {
-      mode: 'edit', spaceId: 'danger-space', title: 'Danger space', planUrl: null,
+      ...card._spaceDialog, mode: 'edit', spaceId: 'danger-space', title: 'Danger space', planUrl: null,
       planFile: null, source: 'draw', showBorders: true, showNames: true,
       zeroWallStyle: 'dashed', displayTouched: true, hideDecor: false,
       hideOpenings: false, roomColor: '#888888', roomOpacity: 1, bgColor: null,

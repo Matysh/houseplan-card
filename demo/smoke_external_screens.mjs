@@ -40,7 +40,7 @@ const out=await page.evaluate(async()=>{
   root.querySelector('[data-hp="settings"]').click();await until(()=>root.querySelector('hp-dialog[data-kind="settings"]'),'open General settings');
   const settings=()=>root.querySelector('hp-dialog[data-kind="settings"]');
   settings().querySelector('[data-section-target="external-screens"]').click();await admin.updateComplete;
-  result.newSectionBeforeMaintenance=[...settings().querySelectorAll('.hpf-settings-nav [data-section-target]')].map(n=>n.dataset.sectionTarget).slice(-2).join(',')==='external-screens,data';
+  result.newSectionBeforeMaintenance=[...settings().querySelectorAll('.hpf-settings-nav [data-section-target]')].map(n=>n.dataset.sectionTarget).slice(-3).join(',')==='external-screens,zigbee,data';
   const beforeSaved=JSON.stringify(admin._serverCfg.settings.external_screens);
   settings().querySelector('[data-hp="external-screen-add"]').click();await admin.updateComplete;
   const child=()=>root.querySelector('hp-dialog[data-kind="external-screen-constructor"]');

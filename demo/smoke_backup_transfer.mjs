@@ -8,7 +8,7 @@ const result = await page.evaluate(async () => {
   await card.updateComplete;
   root().querySelector('[data-section-target="data"]').click(); await card.updateComplete;
   const groupNode = root().querySelector('[data-card="data"]');
-  const group = groupNode?.querySelector('h3')?.textContent.trim() === 'Backups and maintenance';
+  const group = groupNode?.querySelector('h3')?.textContent.trim() === 'Data and maintenance';
   const actions = groupNode?.querySelector('.hpf-actions')?.querySelectorAll('.btn').length ?? 0;
   const importTrigger = root().querySelector('.backupupload > button');
   importTrigger?.focus();

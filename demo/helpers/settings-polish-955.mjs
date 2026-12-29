@@ -173,23 +173,24 @@ try{
        out[prefix+'_select_closed']=await button.getAttribute('aria-expanded')==='false';
       }
      }
-     if(name==='general'&&id==='sun'){
+     if(name==='space'&&id==='lighting'){
       out[prefix+'_no_duplicate_origin_select']=await d.locator('select[name=gs-sun-ray-origin]').count()===0&&await d.locator('input[type=radio][name=gs-sun-ray-origin]').count()===2;
-      out[prefix+'_moon_no_divider']=await d.locator('#gs-moon-status').evaluate(el=>getComputedStyle(el).borderTopWidth==='0px');
+      if(!await d.locator('#space-moon').isChecked()){await d.locator('#space-moon').click();await settled();}
+      out[prefix+'_moon_no_divider']=await d.locator('#space-moon-status').evaluate(el=>getComputedStyle(el).borderTopWidth==='0px');
       const outer=d.locator('.hpf-ray-choice:has(input[value=outer])');
       if(width===1280&&height===900&&theme==='light'){
        await outer.click();await settled();
        out.ray_preview_click=await d.locator('input[name=gs-sun-ray-origin][value=outer]').isChecked()
         &&await outer.locator('figure').evaluate(el=>el.classList.contains('is-selected'));
-       out.ray_preview_draft=await page.evaluate(()=>window.__card._settingsDialog.sunRayOrigin==='outer');
+       out.ray_preview_draft=await page.evaluate(()=>window.__card._spaceDialog.sunRayOrigin==='outer');
        await d.locator('input[name=gs-sun-ray-origin][value=outer]').focus();await page.keyboard.press('ArrowRight');
        await settled();
        out.ray_native_keyboard=await d.locator('input[name=gs-sun-ray-origin][value=inner]').isChecked()
         &&await d.locator('.hpf-ray-choice:has(input[value=inner]) figure').evaluate(el=>el.classList.contains('is-selected'));
-       out.ray_keyboard_draft=await page.evaluate(()=>window.__card._settingsDialog.sunRayOrigin==='inner');
+       out.ray_keyboard_draft=await page.evaluate(()=>window.__card._spaceDialog.sunRayOrigin==='inner');
       }
      }
-     if(name==='general'&&id==='plan'&&width===1280&&height===900){
+     if(name==='space'&&id==='background'&&width===1280&&height===900){
       const themeButton=d.getByRole('button',{name:'Как в теме',exact:true});await themeButton.hover();
       out[prefix+'_theme_ring_unclipped']=await themeButton.evaluate(el=>{const r=el.getBoundingClientRect();for(let a=el.parentElement;a&&a.tagName!=='HP-DIALOG';a=a.parentElement){const s=getComputedStyle(a),b=a.getBoundingClientRect();if((s.overflowX!=='visible'&&b.right<r.right+1)||(s.overflowY!=='visible'&&b.bottom<r.bottom+1))return false;}return true;});
      }

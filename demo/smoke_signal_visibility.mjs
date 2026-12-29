@@ -39,13 +39,10 @@ const out = await page.evaluate(async () => {
   const globalInput = general.querySelector('select[name="gs-show-lqi"]');
   results.globalDefaultOn = globalInput.value === 'on';
   const battery = general.querySelector('[name="gs-device-battery"]');
-  // Shared form sections wrap individual rows; keep proving immediate semantic order.
-  const signalSection = globalInput.closest('.hpf-section');
-  const batterySection = battery?.closest('.hpf-section');
+  // #2053 pairs both indicators in one group; keep proving immediate semantic order.
   results.globalImmediatelyAfterBattery = !!battery
-    && !!(battery.closest('.hpf-field').compareDocumentPosition(globalInput.closest('.hpf-field')) & Node.DOCUMENT_POSITION_FOLLOWING)
-    && !!signalSection && !!batterySection && signalSection.previousElementSibling === batterySection;
-  results.globalLocalized = globalInput.closest('.hpf-field').textContent.includes('Show Zigbee signal');
+    && globalInput.closest('.hpf-field').previousElementSibling === battery.closest('.hpf-field');
+  results.globalLocalized = globalInput.closest('.hpf-field').textContent.includes('Zigbee signal');
   await hp.close(general, { via: 'cancel' });
   await hp.setMode('view');
   const before = shown(card);
@@ -187,12 +184,10 @@ const out = await page.evaluate(async () => {
     editor.remove();
   }
 
-  const seed = structuredClone(card._serverCfg);
-  await accepted(cfg => { cfg.spaces = []; cfg.markers = []; });
-  const onboarding = await hp.openSpaceDialog();
-  results.onboardingStartsInherited = onboarding.querySelector('select[name$="-show-lqi"]')?.value === 'inherit';
-  await hp.close(onboarding, { via: 'cancel' });
-  await hp.setServerConfig(seed);
+  // An empty plan starts drawing at once; the form belongs to an additional space.
+  const added = await hp.openSpaceDialog();
+  results.newSpaceStartsInherited = added.querySelector('select[name$="-show-lqi"]')?.value === 'inherit';
+  await hp.close(added, { via: 'cancel' });
   peer.remove(); mini.remove(); kiosk.remove();
   return results;
 });

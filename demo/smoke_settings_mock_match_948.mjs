@@ -10,10 +10,12 @@ const reference=watchPage(await ctx.newPage());
 await reference.setContent('<!doctype html><html><body style="margin:0;color-scheme:light">'+readFileSync('docs/design/settings-dialogs-944/general-settings-v10.html','utf8')+'</body></html>');
 await reference.locator('.hp-after h2').waitFor();
 const expected=await reference.locator('.hp-after').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,nav:el.querySelector('[data-nav]').getBoundingClientRect().width,labels:[...el.querySelectorAll('[data-nav] button')].map(n=>n.textContent.trim())}));
-// #1113 adds one accepted navigation section; keep immutable #948 geometry
-// and the complete original six-section order, without rewriting its prototype.
+// #1113 adds one accepted navigation section and #2036 moves the background,
+// light, Sun and Moon to the space dialog; keep the immutable #948 geometry
+// without rewriting its prototype. #2053 renames and reorders the sections and
+// tightens the row rhythm: 14px in the general dialog, 13px in the space dialog.
 output.referenceStillHasSixOriginalSections=expected.labels.length===6&&!expected.labels.includes('Внешние экраны');
-const currentExpected={...expected,labels:[...expected.labels.slice(0,-1),'Внешние экраны',expected.labels.at(-1)]};
+const currentExpected={...expected,labels:['Вид плана','Заливки комнат','Внешние экраны','Диагностика Zigbee','Данные и обслуживание']};
 await page.evaluate(async()=>{const c=window.__card;c.setConfig({...c._config,language:'ru'});c.style.setProperty('--card-background-color','#fff');c.style.setProperty('--primary-background-color','#eceeef');c.style.setProperty('--primary-text-color','#223039');c.style.setProperty('--secondary-text-color','#64747e');c.style.setProperty('--divider-color','#dce2e6');c.style.setProperty('--primary-color','#008aa5');c.hass={...c.hass,language:'ru'};await window.__hpTest.settled();});
 await page.evaluate(async()=>{
  const c=window.__card;
@@ -24,44 +26,55 @@ await page.evaluate(async()=>{
 await page.locator('houseplan-card [data-hp=settings]').filter({visible:true}).first().click();
 const dialog=page.locator('houseplan-card hp-dialog[data-kind=settings]');
 output.referenceStructure=await dialog.evaluate((el,expected)=>{const surface=el.shadowRoot.querySelector('.surface'),nav=el.querySelector('.hpf-settings-nav'),header=el.shadowRoot.querySelector('.header'),close=header.querySelector('.close'),title=header.querySelector('.title');return Math.abs(surface.getBoundingClientRect().width-expected.width)<2&&Math.abs(surface.getBoundingClientRect().height-expected.height)<=8&&Math.abs(nav.getBoundingClientRect().width-expected.nav)<2&&JSON.stringify([...nav.querySelectorAll('button')].map(n=>n.textContent.trim()))===JSON.stringify(expected.labels)&&close.getBoundingClientRect().left<title.getBoundingClientRect().left;},currentExpected);
-output.paletteCaptionsAboveSwatches=await dialog.locator('[data-card=fills] .hpf-colortile').evaluateAll(nodes=>nodes.length===8&&nodes.every(n=>n.firstElementChild.classList.contains('hpf-colortile-heading')&&n.firstElementChild.querySelector('hp-help')));
-output.paletteKeepsUndividedGroups=await dialog.locator('[data-card=fills] .hpf-sections-plain > .hpf-section').evaluateAll(nodes=>nodes.length===4&&nodes.slice(1).every(n=>{const s=getComputedStyle(n);return s.borderTopWidth==='0px'&&s.paddingTop==='0px'&&s.marginTop==='18px';}));
-output.volumetricMatchesApprovedSection=await dialog.locator('[data-card=plan] .hpf-body > :first-child #gs-volumetric-view').count()===1;
-await dialog.locator('[data-section-target=plan]').click();
-output.phasePreviewMatchesCanonicalPalette=await dialog.locator('.hpf-background-stage').evaluateAll(nodes=>JSON.stringify(nodes.map(n=>n.dataset.phase))===JSON.stringify(['dawn','day','dusk','night'])&&getComputedStyle(nodes[0]).backgroundImage.includes('170, 189, 209')&&getComputedStyle(nodes[1]).backgroundImage.includes('220, 233, 239'));
+output.paletteCaptionsAboveSwatches=await dialog.locator('[data-card=fills] .hpf-colortile').evaluateAll(nodes=>nodes.length===5&&nodes.every(n=>n.firstElementChild.classList.contains('hpf-colortile-heading')&&n.firstElementChild.querySelector('hp-help')));
+output.paletteKeepsUndividedGroups=await dialog.locator('[data-card=fills] .hpf-sections-plain > .hpf-section').evaluateAll(nodes=>nodes.length===3&&nodes.slice(1).every(n=>{const s=getComputedStyle(n);return s.borderTopWidth==='0px'&&s.paddingTop==='0px'&&s.marginTop==='18px';}));
+output.volumetricMatchesApprovedSection=await dialog.locator('[data-card=display] .hpf-body > :first-child #gs-volumetric-view').count()===1;
+// The background and light compositions of the same mock live in the space dialog.
+const space=page.locator('houseplan-card hp-dialog[data-kind=space]');
+const openSpace=()=>page.evaluate(()=>window.__hpTest.openSpaceDialog('edit','f1').then(()=>null));
+const closeDialog=async form=>{await form.locator('.hpf-footer [data-hp=dialog-cancel]').click();await form.waitFor({state:'detached'});};
+const openGeneral=async()=>{await page.locator('houseplan-card [data-hp=settings]').filter({visible:true}).first().click();await dialog.waitFor();};
+await closeDialog(dialog);await openSpace();
+await space.locator('[data-section-target=background]').click();
+output.phasePreviewMatchesCanonicalPalette=await space.locator('.hpf-background-stage').evaluateAll(nodes=>JSON.stringify(nodes.map(n=>n.dataset.phase))===JSON.stringify(['dawn','day','dusk','night'])&&getComputedStyle(nodes[0]).backgroundImage.includes('170, 189, 209')&&getComputedStyle(nodes[1]).backgroundImage.includes('220, 233, 239'));
+await closeDialog(space);await openGeneral();
+output.dividersKeepEqualToggleInsets=await dialog.locator('[data-card=display] .hpf-section:has(> .hpf-toggle):not(:first-child)').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>getComputedStyle(n).paddingTop==='14px'&&getComputedStyle(n).marginTop==='14px'));
 await dialog.locator('[data-section-target=data]').click();
 output.maintenanceMatchesApprovedRows=await dialog.locator('[data-card=data]').evaluate(el=>{const rows=el.querySelectorAll('.hpf-actions'),first=rows[0].querySelectorAll('button'),second=rows[1].querySelectorAll('button');return first[0].textContent.includes('Импорт')&&first[1].textContent.includes('Экспорт')&&Math.abs(second[0].getBoundingClientRect().top-second[1].getBoundingClientRect().top)<2&&!!el.querySelector('.hpf-converter a.hpf-link')&&!el.querySelector('.hpf-converter .hpf-callout');});
-await dialog.locator('[data-section-target=sun]').click();
+await closeDialog(dialog);await openSpace();
+await space.locator('[data-section-target=lighting]').click();
 await page.evaluate(()=>window.__hpTest.settled());
-output.lightFieldComposition=await dialog.evaluate(el=>{const card=el.querySelector('[data-card=sun]'),color=card.querySelector('.hpf-colorrow'),label=color.querySelector('.hpf-labelrow'),picker=color.querySelector('.hpf-colorfield'),radius=card.querySelector('#gs-glow-radius').closest('.hpf-unit');return picker.getBoundingClientRect().top>label.getBoundingClientRect().bottom&&Math.abs(picker.getBoundingClientRect().width-card.getBoundingClientRect().width)<2&&Math.abs(radius.getBoundingClientRect().width-card.getBoundingClientRect().width)<2&&!!card.querySelector('.hpf-north-values .hpf-hint')&&[...card.querySelectorAll('.hpf-field .hpf-callout')].length>=2;});
-output.footerStatusFirst=await dialog.locator('.hpf-footer').evaluate(el=>el.firstElementChild.classList.contains('hpf-status')&&el.firstElementChild.textContent.trim().length>0);
-output.dividersKeepEqualToggleInsets=await dialog.locator('[data-card=sun] .hpf-section:has(> .hpf-toggle)').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>getComputedStyle(n).paddingTop==='18px'&&getComputedStyle(n).marginTop==='18px'));
-output.sectionDividerReachesBodyBottom=await dialog.locator('.hpf-settings-layout').evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-el.querySelector('.hpf-settings-content').getBoundingClientRect().bottom)<2);
-const cancel=dialog.locator('.hpf-footer [data-hp=dialog-cancel]');
+output.lightFieldComposition=await space.evaluate(el=>{const card=el.querySelector('[data-card=lighting]'),color=card.querySelector('.hpf-colorrow'),label=color.querySelector('.hpf-labelrow'),picker=color.querySelector('.hpf-colorfield'),radius=card.querySelector('#space-glow-radius').closest('.hpf-unit');return picker.getBoundingClientRect().top>label.getBoundingClientRect().bottom&&Math.abs(picker.getBoundingClientRect().width-card.getBoundingClientRect().width)<2&&Math.abs(radius.getBoundingClientRect().width-card.getBoundingClientRect().width)<2&&!!card.querySelector('.hpf-north-values .hpf-hint');});
+output.footerStatusFirst=await space.locator('.hpf-footer').evaluate(el=>el.firstElementChild.classList.contains('hpf-status')&&el.firstElementChild.textContent.trim().length>0);
+output.groupedTogglesKeepTheirGap=await space.locator('[data-card=lighting] .hpf-sections-plain > .hpf-section:has(> .hpf-toggle):not(:first-child)').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>getComputedStyle(n).paddingTop==='0px'&&getComputedStyle(n).marginTop==='13px'));
+output.sectionDividerReachesBodyBottom=await space.locator('.hpf-settings-layout').evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-el.querySelector('.hpf-settings-content').getBoundingClientRect().bottom)<2);
+// The transition runs on frames, not on wall time: a loaded machine needs longer than 180 ms.
+const paintSettled=target=>target.evaluate(async el=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await Promise.allSettled(el.getAnimations().map(a=>a.finished));});
+const cancel=space.locator('.hpf-footer [data-hp=dialog-cancel]');
 for(const dark of [false,true]){
- await dialog.evaluate((el,dark)=>{const host=el.getRootNode().host;host.style.setProperty('--card-background-color',dark?'#17222e':'#fff');host.style.setProperty('--primary-text-color',dark?'#e7eef4':'#223039');host.style.setProperty('--primary-color',dark?'#67cfe8':'#008aa5');},dark);
- await page.mouse.move(0,0);await page.waitForTimeout(180);
+ await space.evaluate((el,dark)=>{const host=el.getRootNode().host;host.style.setProperty('--card-background-color',dark?'#17222e':'#fff');host.style.setProperty('--primary-text-color',dark?'#e7eef4':'#223039');host.style.setProperty('--primary-color',dark?'#67cfe8':'#008aa5');},dark);
+ await page.mouse.move(0,0);await paintSettled(cancel);
  const before=await cancel.evaluate(el=>getComputedStyle(el).backgroundColor);
- await cancel.hover();await page.waitForTimeout(180);
+ await cancel.hover();await paintSettled(cancel);
  output[`footerVisibleHover${dark?'Dark':'Light'}`]=await cancel.evaluate((el,before)=>{const s=getComputedStyle(el);return s.cursor==='pointer'&&s.backgroundColor!==before&&s.backgroundColor!=='rgba(0, 0, 0, 0)';},before)&&await cancel.evaluate(singleButtonBorder);
 }
 await page.mouse.move(0,0);
-await dialog.evaluate(el=>{const host=el.getRootNode().host;host.style.setProperty('--card-background-color','#fff');host.style.setProperty('--primary-text-color','#223039');host.style.setProperty('--primary-color','#008aa5');});
-await dialog.locator('[data-card=sun] .hpf-colorfield .hpf-hex').click();
-output.colourPlateDelegatesToExistingPicker=await dialog.locator('[data-card=sun] hp-color-opacity .trigger').getAttribute('aria-expanded')==='true';
-output.lightPickerNamesEffectIntensity=await dialog.locator('[data-card=sun] hp-color-opacity').getByText('Интенсивность свечения',{exact:true}).isVisible();
+await space.evaluate(el=>{const host=el.getRootNode().host;host.style.setProperty('--card-background-color','#fff');host.style.setProperty('--primary-text-color','#223039');host.style.setProperty('--primary-color','#008aa5');});
+await space.locator('[data-card=lighting] .hpf-colorfield .hpf-hex').click();
+output.colourPlateDelegatesToExistingPicker=await space.locator('[data-card=lighting] hp-color-opacity .trigger').getAttribute('aria-expanded')==='true';
+output.lightPickerNamesEffectIntensity=await space.locator('[data-card=lighting] hp-color-opacity').getByText('Интенсивность свечения',{exact:true}).isVisible();
 await page.keyboard.press('Escape');
 await reference.locator('.hp-after [data-nav] [data-group-button=g-after-light]').click();
 await reference.locator('.hp-after').screenshot({path:`${dir}/approved-light-desktop.png`});
-await dialog.locator('.surface').screenshot({path:`${dir}/actual-light-desktop.png`});
-for(const width of [320,390]){await page.setViewportSize({width,height:900});await dialog.locator('.hpf-settings-mobile select').selectOption('sun');await page.evaluate(()=>window.__hpTest.settled());output[`mobile${width}`]=await dialog.evaluate(el=>{const content=el.shadowRoot.querySelector('.content');return content.scrollWidth<=content.clientWidth+1&&el.querySelector('.hpf-footer').getBoundingClientRect().bottom<=innerHeight+1;});await dialog.locator('.surface').screenshot({path:`${dir}/actual-light-${width}.png`});}
-output.settingsHelpIsCompact=await dialog.locator('hp-help').filter({visible:true}).first().locator('.trigger').evaluate(el=>getComputedStyle(el).width==='22px');
+await space.locator('.surface').screenshot({path:`${dir}/actual-light-desktop.png`});
+for(const width of [320,390]){await page.setViewportSize({width,height:900});await space.locator('.hpf-settings-mobile select').selectOption('lighting');await page.evaluate(()=>window.__hpTest.settled());output[`mobile${width}`]=await space.evaluate(el=>{const content=el.shadowRoot.querySelector('.content');return content.scrollWidth<=content.clientWidth+1&&el.querySelector('.hpf-footer').getBoundingClientRect().bottom<=innerHeight+1;});await space.locator('.surface').screenshot({path:`${dir}/actual-light-${width}.png`});}
+output.settingsHelpIsCompact=await space.locator('hp-help').filter({visible:true}).first().locator('.trigger').evaluate(el=>getComputedStyle(el).width==='22px');
 await page.emulateMedia({reducedMotion:'no-preference'});
-output.toggleUsesProductMotion=await dialog.locator('#gs-sun-rays').evaluate(el=>getComputedStyle(el,'::after').transitionDuration==='0.16s');
+output.toggleUsesProductMotion=await space.locator('#space-sun-rays').evaluate(el=>getComputedStyle(el,'::after').transitionDuration==='0.16s');
 await page.emulateMedia({reducedMotion:'reduce'});
-output.toggleRespectsReducedMotion=await dialog.locator('#gs-sun-rays').evaluate(el=>getComputedStyle(el,'::after').transitionDuration==='0s');
+output.toggleRespectsReducedMotion=await space.locator('#space-sun-rays').evaluate(el=>getComputedStyle(el,'::after').transitionDuration==='0s');
 await page.emulateMedia({reducedMotion:'no-preference'});
-await dialog.locator('.hpf-footer [data-hp=dialog-cancel]').click();await dialog.waitFor({state:'detached'});
+await closeDialog(space);
 await page.evaluate(()=>window.__hpTest.setMode('devices'));
 await page.locator('[data-hp=tool][data-tool=device-inbox]').filter({visible:true}).first().click();
 const inbox=page.locator('hp-dialog[data-kind=device-inbox]');

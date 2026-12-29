@@ -39,7 +39,7 @@ const closeDiscard = async (dialog) => {
 const openSpace = async () => { await page.evaluate(() => window.__hpTest.openSpaceDialog('edit', 'f1').then(() => null)); await spaceDialog.locator('[data-section-target=room-cards]').click(); };
 const openRoom = () => page.evaluate(() => window.__hpTest.openRoomEdit('r1').then(() => null));
 const pickSource = async (id) => {
-  await roomDialog.locator('label:has(input[name="rsrc-co2"][value="pick"])').click();
+  await roomDialog.locator('#room-co2-source').click();
   const candidate = roomDialog.locator('.hpf-cand').filter({ has: page.locator('small', { hasText: id }) });
   await candidate.click();
 };
@@ -85,8 +85,10 @@ try {
   await tile.check();
   out.spaceDraftPreview = (await spaceDialog.locator('.cpco2').textContent()).trim() === 'CO₂ 820 ppm';
   await spaceDialog.locator('#space-show-names').uncheck();
-  out.namesOffDisablesAndRetains = await tile.isDisabled() && await tile.isChecked();
+  // #2053 takes the readings away together with the captions.
+  await tile.waitFor({ state: 'detached' });
   await spaceDialog.locator('#space-show-names').check();
+  out.namesOffHidesAndRetains = await tile.isChecked();
   await closeDiscard(spaceDialog);
   out.cancelDoesNotEnable = await metric.count() === 0;
   await openSpace();
@@ -102,7 +104,7 @@ try {
 
   await page.evaluate(() => window.__hpTest.setMode('plan'));
   await openRoom();
-  await roomDialog.locator('label:has(input[name="rsrc-co2"][value="pick"])').click();
+  await roomDialog.locator('#room-co2-source').click();
   const candidates = await roomDialog.locator('.hpf-cand').allTextContents();
   out.onlyCo2Candidates = candidates.some(s => s.includes('sensor.manual_co2'))
     && !candidates.some(s => s.includes('wrong_co2_unit') || s.includes('voc_not_co2'));

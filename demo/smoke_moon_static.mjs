@@ -192,29 +192,47 @@ const sameBox = (a, b) => !!a && !!b && a.every((value, index) => Math.abs(value
     && tab.parent === (tab.id === 'garden' ? 'hp-moon-sky' : 'hp-day-cycle-env')
     && sameBox(tab.box, inEnv.box) && tab.running === 0);
 
-  // AC4: the background segment previewed in the open General settings.
-  await page.evaluate(async () => { window.__card._openSettingsDialog(); await window.__card.updateComplete; });
+  // AC4: the background is chosen in the space dialog; a draft leaves the plan
+  // alone (#2036), a saved choice moves the moon and keeps it in its place.
+  const openSpace = () => page.evaluate(() => window.__hpTest.openSpaceDialog('edit', 'f1').then(() => null));
+  const saveSpace = async () => {
+    await page.evaluate(() => window.__card._saveSpaceDialog());
+    await page.waitForFunction(() => !window.__card._spaceDialog);
+    await page.evaluate(() => window.__hpTest.waitForWrites());
+    await settle(page);
+  };
+  const unsavedSpace = await page.evaluate(() => structuredClone(
+    window.__card._serverCfg.spaces.find((space) => space.id === 'f1').settings));
+  await openSpace();
   const pick = (value) => page.evaluate(async (value) => {
     const card = window.__card;
-    const input = card.renderRoot.querySelector('hp-dialog select[name="gs-bg-mode"]');
+    const input = card.renderRoot.querySelector('hp-dialog[data-kind="space"] select[name="space-bg-mode"]');
     if(input){input.value=value;input.dispatchEvent(new Event("change",{bubbles:true}));}
     await card.updateComplete;
     return !!input;
   }, value);
   const segmentFound = await pick('static');
   await settle(page);
-  const previewed = await moonState(page);
+  const drafted = await moonState(page);
+  await saveSpace();
+  await until(page, () => window.__card.renderRoot.querySelector('.hp-moon.on')?.parentElement?.className === 'hp-moon-sky');
+  const switched = await moonState(page);
+  await openSpace();
   await pick('daynight');
-  await settle(page);
+  await saveSpace();
+  await until(page, () => window.__card.renderRoot.querySelector('.hp-moon.on')?.parentElement?.className === 'hp-day-cycle-env');
   const restored = await moonState(page);
-  await page.evaluate(async () => {
-    const dialog = window.__card.renderRoot.querySelector('hp-dialog[data-kind="settings"]');
-    if (dialog) await window.__hpTest.close(dialog);
-  });
-  report.ac4.previewed = previewed;
-  checks.ac4_segmentPreviewKeepsTheMoon = segmentFound && previewed.count === 1 && previewed.on
-    && previewed.opacity === 1 && previewed.parent === 'hp-moon-sky' && sameBox(previewed.box, inEnv.box)
-    && previewed.running === 0;
+  // A saved space no longer inherits; the later cases steer it by the old global keys.
+  await page.evaluate((settings) => window.__hpTest.setServerConfig((cfg) => {
+    cfg.spaces.find((space) => space.id === 'f1').settings = settings;
+    return cfg;
+  }), unsavedSpace);
+  report.ac4 = { ...report.ac4, drafted, switched, restored };
+  checks.ac4_draftLeavesTheMoonAlone = segmentFound && drafted.count === 1 && drafted.on
+    && drafted.parent === 'hp-day-cycle-env' && sameBox(drafted.box, inEnv.box);
+  checks.ac4_savedStaticKeepsTheMoon = switched.count === 1 && switched.on
+    && switched.opacity === 1 && switched.parent === 'hp-moon-sky' && sameBox(switched.box, inEnv.box)
+    && switched.running === 0;
   checks.ac4_segmentBackKeepsTheMoon = restored.count === 1 && restored.on
     && restored.parent === 'hp-day-cycle-env' && sameBox(restored.box, inEnv.box);
 

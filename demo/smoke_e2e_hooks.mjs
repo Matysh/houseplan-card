@@ -127,6 +127,9 @@ try {
         o.roomCaptionOwnHook = !!dialog.querySelector('[data-field="room-name-color"]');
       }
       if (family === 'space') {
+        // #2053: the caption colour is offered only while the captions are shown.
+        const names = dialog.querySelector('#space-show-names');
+        if (!names.checked) { names.click(); await settle(); }
         o.spaceColourIdentities = ['space-border-color','space-name-color','space-wall-fill']
           .every(id=>!!dialog.querySelector(`[data-hp="field"][data-field="${id}"]`));
       }
@@ -157,11 +160,16 @@ try {
           .every(id => !!picker.shadowRoot.querySelector(`[data-hp="field"][data-field="${id}"]`));
         picker.shadowRoot.querySelector('[data-hp="action"][data-action="colour-confirm"]').click(); await settle();
       }
-      const id = { general: 'gs-glow-radius', space: 'space-title', room: 'room-name', marker: 'marker-name' }[family];
+      const id = { general: 'gs-device-battery', space: 'space-title', room: 'room-name', marker: 'marker-name' }[family];
       const control = dialog.querySelector(`[data-hp="field"][data-field="${id}"]`);
       await reveal(control);
-      await hp.input(control, family === 'general' ? '4' : `Hook ${family}`);
-      o[`${family}:inputUsesControl`] = control.value === (family === 'general' ? '4' : `Hook ${family}`);
+      if (family === 'general') {
+        control.value = 'off'; control.dispatchEvent(new Event('change', { bubbles: true })); await settle();
+        o['general:inputUsesControl'] = c._settingsDialog.deviceBattery === 'off';
+      } else {
+        await hp.input(control, `Hook ${family}`);
+        o[`${family}:inputUsesControl`] = control.value === `Hook ${family}`;
+      }
       if (family === 'space') o.spaceDeleteHook = !!dialog.querySelector('[data-hp="space-delete"]');
       o[`${family}:cancelDiscards`] = await discard(dialog);
     }
@@ -304,7 +312,8 @@ try {
     await hp.settled(); fit.click(); await hp.settled();
     o.vacuumCalibration = !!q('[data-hp="vacuum-calibration"]') && !!q('[data-hp="vacuum-calibration-step"][data-step="manual"]');
     q('[data-hp="vacuum-calibration-action"][data-action="cancel"]').click(); await hp.settled();
-    o.calibrationCancel = !q('[data-hp="vacuum-calibration"]');
+    // The operation row leaves with a short exit motion.
+    o.calibrationCancel = await wait(() => !q('[data-hp="vacuum-calibration"]'));
 
     await hp.setMode('view');
     c.setConfig({ ...c._config, icon_size: 5 });

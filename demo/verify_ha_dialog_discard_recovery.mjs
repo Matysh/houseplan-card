@@ -11,7 +11,8 @@ const cases = [
   { kind: 'marker', input: '#marker-name', state: '_markerDialog' },
   { kind: 'room', input: '#room-name', state: '_roomDialog' },
   { kind: 'space', input: '#space-title', state: '_spaceDialog' },
-  { kind: 'settings', input: '#gs-north', state: '_settingsDialog' },
+  // #2036 left General without text fields: its draft is a switch.
+  { kind: 'settings', input: '#gs-room-tooltip', state: '_settingsDialog', toggle: true },
 ];
 
 const fixture = await launchHaDialogFixture({
@@ -52,8 +53,6 @@ const open = async (testCase) => {
       card._openSpaceDialog('edit', card._space);
     } else {
       card._openSettingsDialog();
-      await card.updateComplete;
-      card.shadowRoot.querySelector('[data-section-target="sun"]').click();
     }
     card.requestUpdate();
     await card.updateComplete;
@@ -61,13 +60,25 @@ const open = async (testCase) => {
   await waitOwnerOpen(testCase);
 };
 
-const edit = async ({ kind, input }, suffix) => {
+const valueOf = async ({ kind, input, toggle }) => {
   const field = page.locator(`hp-dialog[data-kind="${kind}"] ${input}`);
-  const value = kind === 'settings' ? (suffix === ' first' ? '47' : '48')
-    : `${await field.inputValue()}${suffix}`;
-  await field.fill(value);
+  return toggle ? String(await field.isChecked()) : field.inputValue();
+};
+
+const edit = async (testCase, suffix) => {
+  const { kind, input, toggle } = testCase;
+  const field = page.locator(`hp-dialog[data-kind="${kind}"] ${input}`);
+  if (toggle) {
+    await field.click();
+    // The second click returns the switch to its saved state; keep the draft dirty.
+    if (suffix === ' second') {
+      await page.locator(`hp-dialog[data-kind="${kind}"] select[name="gs-device-battery"]`).evaluate((select) => {
+        select.value = 'off'; select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
+  } else await field.fill(`${await field.inputValue()}${suffix}`);
   await page.evaluate(() => window.__card.updateComplete);
-  return field.inputValue();
+  return valueOf(testCase);
 };
 
 const clickAuthenticClose = async (testCase) => {
@@ -174,16 +185,16 @@ try {
       }, testCase);
       throw new Error(`HA input focus did not recover: ${JSON.stringify(focus)}`, { cause: error });
     }
-    assert.equal(await page.locator(`hp-dialog[data-kind="${testCase.kind}"] ${testCase.input}`).inputValue(),
+    assert.equal(await valueOf(testCase),
       firstDraft, `${testCase.kind}: Keep must retain the first draft before editing continues`);
     const secondDraft = await edit(testCase, ' second');
 
-    const continued = await page.evaluate(({ kind, state, input, firstDraft, secondDraft }) => {
+    const continued = await page.evaluate(({ kind, state, input, toggle, firstDraft, secondDraft }) => {
       const card = window.__card;
       const dialog = card.shadowRoot.querySelector(`hp-dialog[data-kind="${kind}"]`);
       const field = dialog?.querySelector(input);
       return {
-        sameDraft: Boolean(card[state]) && firstDraft !== secondDraft && field?.value === secondDraft,
+        sameDraft: Boolean(card[state]) && firstDraft !== secondDraft && (toggle ? String(field?.checked) : field?.value) === secondDraft,
         oneClose: dialog?.__hp607CloseCount === 1,
       };
     }, { ...testCase, firstDraft, secondDraft });

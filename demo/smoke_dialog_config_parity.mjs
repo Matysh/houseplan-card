@@ -22,6 +22,8 @@ const out = await page.evaluate(async () => {
     el.dispatchEvent(new Event('change', { bubbles: true }));
   };
   const change = (el, value) => { if (value !== undefined) el.value = value; el.dispatchEvent(new Event('change', { bubbles: true })); };
+  const opacity = (el, color, value) => el.dispatchEvent(new CustomEvent('hp-color-opacity-change',
+    { detail: { color, opacity: value }, bubbles: true, composed: true }));
   const radio = (kind, name, value) => { const r = qa(kind, `input[name="${name}"]`).find((x) => x.value === value); r.checked = true; change(r); };
   const saveViaUi = async (kind) => { q(kind, '.dialog-action-commit [data-hp="dialog-confirm"]').click(); await settle(); };
   const snapshot = () => JSON.stringify(c._serverCfg);
@@ -47,8 +49,12 @@ const out = await page.evaluate(async () => {
       q('space', '#space-show-borders').click(); await upd();
       change(q('space','select[name="space-fill-mode"]'),'temp'); await upd();
       input(q('space', '#space-temp-max'), '27'); await upd();
-      change(q('space', '#space-north-mode'), 'custom'); await upd();
       input(q('space', '#space-north-deg'), '90'); await upd();
+      input(q('space', '#space-glow-radius'), '4.5'); await upd();
+      change(q('space', 'select[name="space-bg-mode"]'), 'daynight'); await upd();
+      opacity(q('space', '[data-field="space-light_on"]'), c._spaceDialog.lightColors.light_on.c, .33); await upd();
+      // #2053: the caption sizes are offered only while the captions are shown.
+      if (!c._spaceDialog.showNames) { q('space', '#space-show-names').click(); await upd(); }
       input(q('space', '#space-name-font'), '150'); await upd();
       await saveViaUi('space');
     },
@@ -63,6 +69,11 @@ const out = await page.evaluate(async () => {
         tempMaxInput: '27',
         northDeg: 90,
         northDegInput: '90',
+        glowRadiusCm: 450,
+        glowRadiusInput: '4.5',
+        bgMode: 'daynight',
+        lightColors: { ...d.lightColors, light_on: { c: d.lightColors.light_on.c, a: 0.33 } },
+        showNames: true,
         cardNameScale: 1.5,
       };
       await upd(); await c._saveSpaceDialog(); await settle();
@@ -73,17 +84,16 @@ const out = await page.evaluate(async () => {
     async () => {
       c._openSettingsDialog(); await upd();
       q('settings', '#gs-room-tooltip').click(); await upd();
-      qa('settings', '.hpf-card[data-card="fills"] hp-color-opacity')[0].dispatchEvent(new CustomEvent('hp-color-opacity-change',{detail:{color:c._settingsDialog.colors.light_on.c,opacity:.33},bubbles:true,composed:true})); await upd();
-      input(q('settings', '#gs-glow-radius'), '4.5'); await upd();
-      change(q('settings', 'select[name="gs-bg-mode"]'), 'daynight'); await upd();
-      input(q('settings', '#gs-north'), '45'); await upd();
+      opacity(q('settings', '[data-field="gs-fill-temp_cold"]'), c._settingsDialog.colors.temp_cold.c, .33); await upd();
+      change(q('settings', 'select[name="gs-device-battery"]'), 'off'); await upd();
+      change(q('settings', 'select[name="gs-show-lqi"]'), 'low'); await upd();
       await saveViaUi('settings');
     },
     async () => {
       c._openSettingsDialog(); await upd();
       const d = c._settingsDialog;
-      c._settingsDialog = { ...d, showRoomTooltip: !d.showRoomTooltip, glowRadius: 4.5, bgMode: 'daynight', northDeg: 45,
-        colors: { ...d.colors, light_on: { c: d.colors.light_on.c, a: 0.33 } } };
+      c._settingsDialog = { ...d, showRoomTooltip: !d.showRoomTooltip, deviceBattery: 'off', showLqi: 'low',
+        colors: { ...d.colors, temp_cold: { c: d.colors.temp_cold.c, a: 0.33 } } };
       await upd(); await c._saveSettingsDialog(); await settle();
     });
 

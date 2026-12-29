@@ -49,9 +49,8 @@ export async function runSaveAuthorityWitnesses({createScene,scenarios=['space-r
       if(kind==='space')await dialog.locator('#space-title').fill(expected);
       else if(kind==='room')await dialog.locator('#room-name').fill(expected);
       else {
-        await dialog.locator('[data-section-target="plan"]').click();
-        const select=dialog.locator('select[name="gs-bg-mode"]');
-        row.expected=await select.inputValue()==='static'?'daynight':'static';
+        const select=dialog.locator('select[name="gs-device-battery"]');
+        row.expected='low';assert.notEqual(await select.inputValue(),row.expected);
         await select.selectOption(row.expected);
       }
       await dialog.locator('[data-hp="dialog-confirm"]').click();
@@ -119,7 +118,7 @@ export async function runSaveAuthorityWitnesses({createScene,scenarios=['space-r
         assert.equal(await dialog.locator('[data-hp="dialog-confirm"]').isEnabled(),true);
       } else {
         if(scenario.endsWith('refused'))assert.deepEqual(row.persisted,row.before,'refusal preserves actual store');
-        else assert.equal(row.persisted.config.settings.bg_mode,row.expected,'lost reply may persist without accepted UI');
+        else assert.equal(row.persisted.config.settings.show_device_battery,row.expected,'lost reply may persist without accepted UI');
         assert.equal(await page.evaluate(()=>window.__card._settingsDialog===null),true,'route retires form');
         row.successNotice=await page.evaluate(()=>{const c=window.__card,text=c._t('gs.saved');return {text,current:c._toast,rendered:[...c.renderRoot.querySelectorAll('[data-hp="toast"]')].map(n=>n.textContent.trim())};});
         assert.ok(row.successNotice.text,'translated success sentinel exists');

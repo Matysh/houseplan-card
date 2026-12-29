@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 2060,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "rationale": "Browser checks follow the background and lighting settings that moved to the space dialog. The product code changes only two comments."
+}

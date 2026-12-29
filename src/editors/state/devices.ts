@@ -154,7 +154,6 @@ export class DevicesEditorState {
   _vacAllCameraCache: { devId: string; candidates: VacSourceCandidate[] } | null = null;
   /** Proposed high-residual auto-calibration. Config remains untouched until Apply. */
   _vacCalConfirm: CalibrationProposal | null = null;
-  /** #780: the Devices-editor LED tool, its own lazy chunk (src/led-strip-card.ts). */
   /** #780: the LED tool lives in its own lazy chunk; the card owns its loader. */
   _ledEditor: import('../../led-strip-editor').LedStripEditor | null = null;
 }

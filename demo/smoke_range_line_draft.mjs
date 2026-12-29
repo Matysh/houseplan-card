@@ -79,6 +79,8 @@ await page.evaluate(async () => {
 await settle();
 
 await page.locator('[data-settings-kind=space] [data-section-target=room-cards]').click();
+// #2053: the caption sizes are offered only while the captions are shown.
+await page.locator('hp-dialog[data-kind="space"] #space-show-names').check();
 const spaceInput = page.locator('hp-dialog[data-kind="space"] #space-name-font');
 await spaceInput.focus();
 await spaceInput.fill('');

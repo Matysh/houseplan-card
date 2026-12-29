@@ -35,9 +35,9 @@ const out = await page.evaluate(async () => {
       value: (field) => `${field.value} x`,
     },
     {
-      kind: 'settings', state: '_settingsDialog', key: 'discard-settings-dialog', input: '#gs-north',
+      kind: 'settings', state: '_settingsDialog', key: 'discard-settings-dialog', input: 'select[name="gs-device-battery"]', event: 'change',
       open: () => c._openSettingsDialog(),
-      value: () => '47',
+      value: () => 'off',
     },
   ];
 
@@ -48,7 +48,7 @@ const out = await page.evaluate(async () => {
     const owner = () => root().querySelector(`hp-dialog[data-kind="${testCase.kind}"]`);
     const field = owner().querySelector(testCase.input);
     field.value = testCase.value(field);
-    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event(testCase.event || 'input', { bubbles: true }));
     await settle();
     const draftValue = field.value;
 

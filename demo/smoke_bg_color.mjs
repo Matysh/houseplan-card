@@ -102,7 +102,7 @@ const res = await page.evaluate(async () => {
   c._openSpaceDialog('edit', c._space);
   await c.updateComplete;
   out.spaceDialogPrefilled = c._spaceDialog.bgColor === '#4a0a2a';
-  const themeReset = [...sr().querySelectorAll('hp-dialog button')]
+  const themeReset = [...sr().querySelectorAll('hp-dialog[data-kind="space"] button')]
     .find((button) => button.textContent.trim() === c._t('gs.bg_default'));
   out.themeResetOffered = !!themeReset;
   themeReset?.click(); await c.updateComplete;

@@ -144,7 +144,7 @@ try {
   }
   await page.evaluate(() => window.__hpTest.setVolumetricView(false));
   await waitForKioskViewport(page);
-  // General settings are exercised through real controls, not dialog fields.
+  // Space lighting (#2036) is exercised through real controls, not dialog fields.
   // The wire journal distinguishes a read from a hidden migration/write.
   await configure('none', true);
   await page.evaluate(() => window.__hpTest.setServerConfig(cfg => ({ ...cfg,
@@ -154,12 +154,12 @@ try {
     'loading legacy settings must not migrate the server');
   const before = await page.evaluate(async () => (await window.__card.hass.callWS({ type: 'houseplan/config/get' })).config);
   const openSettings = async () => {
-    await page.locator('[data-hp="settings"]').click();
-    await page.locator('hp-dialog[data-kind="settings"] [data-section-target="sun"]').click();
-    await page.locator('hp-dialog[data-kind="settings"] #gs-glow-radius').waitFor();
+    await page.evaluate(() => window.__hpTest.openSpaceDialog('edit', 'dimming943').then(() => null));
+    await page.locator('hp-dialog[data-kind="space"] [data-section-target="lighting"]').click();
+    await page.locator('hp-dialog[data-kind="space"] #space-glow-radius').waitFor();
   };
-  const dialog = page.locator('hp-dialog[data-kind="settings"]');
-  const picker = dialog.locator('.hpf-card[data-card="sun"] hp-color-opacity');
+  const dialog = page.locator('hp-dialog[data-kind="space"]');
+  const picker = dialog.locator('.hpf-card[data-card="lighting"] hp-color-opacity');
   const editOpacity = async value => {
     await picker.locator('button.trigger').click();
     await picker.locator('.picker input[type="number"]').fill(value);
@@ -169,7 +169,7 @@ try {
   await openSettings();
   assert.equal(await picker.count(), 1);
   await editOpacity('42');
-  await dialog.locator('#gs-glow-radius').fill('4.5');
+  await dialog.locator('#space-glow-radius').fill('4.5');
   await dialog.locator('.dialog-action-commit [data-hp="dialog-cancel"]').click();
   await page.locator('hp-confirm [data-hp="dialog-confirm"]').click();
   await dialog.waitFor({ state: 'detached' });
@@ -177,36 +177,53 @@ try {
     'discarding the draft preserves raw legacy and active settings');
   await openSettings();
   await editOpacity('42');
-  await dialog.locator('#gs-glow-radius').fill('4.5');
+  await dialog.locator('#space-glow-radius').fill('4.5');
   await dialog.locator('[data-hp="dialog-confirm"]').click();
   await dialog.waitFor({ state: 'detached' });
   await page.evaluate(() => window.__hpTest.waitForWrites());
   const saved = await page.evaluate(async () => (await window.__card.hass.callWS({ type: 'houseplan/config/get' })).config);
-  assert.equal(Object.hasOwn(saved.settings.fill_colors, 'glow_base'), false);
-  assert.deepEqual(saved.settings.fill_colors.glow_light, { c: '#ffeedd', a: .42 });
-  assert.deepEqual(saved.settings.fill_colors.light_on, before.settings.fill_colors.light_on);
-  assert.equal(saved.settings.glow_radius_cm, 450);
-  assert.equal(saved.settings.bg_color, before.settings.bg_color);
-  // #1037 freezes the effective legacy colours when General is explicitly
-  // saved. Keep the complete strict comparison, with only those two expected
-  // appearance fields from the explicit fixture above materialized.
-  assert.deepEqual(saved.spaces, before.spaces.map(space => ({ ...space, settings: {
-    ...space.settings, name_color: { c: '#c84927', a: .5 }, wall_fill: { c: '#143a52', a: .35 },
-  } })));
-  assert.equal(await page.evaluate(() => window.__dimming943Wire.filter(m => m.type === 'houseplan/config/set').length), 1,
-    'only explicit Save writes the config');
+  const [savedSpace] = saved.spaces;
+  assert.deepEqual(saved.settings, before.settings, 'saving a space leaves the installation settings alone');
+  assert.equal(Object.hasOwn(savedSpace.settings.fill_colors, 'glow_base'), false);
+  assert.deepEqual(savedSpace.settings.fill_colors.glow_light, { c: '#ffeedd', a: .42 });
+  assert.deepEqual(savedSpace.settings.fill_colors.light_on, before.settings.fill_colors.light_on);
+  assert.equal(savedSpace.settings.glow_radius_cm, 450);
+  assert.equal(savedSpace.settings.bg_color, before.settings.bg_color);
+  // #1037 freezes the effective legacy colours when the space is saved.
+  assert.deepEqual(savedSpace.settings.name_color, { c: '#c84927', a: .5 });
+  assert.deepEqual(savedSpace.settings.wall_fill, { c: '#143a52', a: .35 });
+  // Save spells out two defaults that the historical space omits.
+  const withoutSettings = ({ settings, ...space }) => ({ plan_aspect: null, zero_wall_style: 'dashed', ...space });
+  assert.deepEqual(saved.spaces.map(withoutSettings), before.spaces.map(withoutSettings),
+    'saving the light changes nothing in the space but its settings');
+  const configWrites = () => page.evaluate(() => window.__dimming943Wire
+    .filter(m => m.type === 'houseplan/config/set').length);
+  assert.equal(await configWrites(), 1, 'only explicit Save writes the config');
   await openSettings();
   await picker.locator('button.trigger').click();
   assert.equal(await picker.locator('.picker input[type="number"]').inputValue(), '42');
   await picker.locator('button.confirm').click();
-  assert.equal(await dialog.locator('#gs-glow-radius').inputValue(), '4.5');
-  await dialog.locator('.dialog-action-group > button').filter({ hasText: 'Reset' }).click();
+  assert.equal(await dialog.locator('#space-glow-radius').inputValue(), '4.5');
+  await dialog.locator('[data-action="reset-lighting"]').click();
   assert.equal(await picker.count(), 1);
-  assert.equal(await page.evaluate(() => Object.hasOwn(window.__card._settingsDialog.colors, 'glow_base')), false,
+  assert.equal(await page.evaluate(() => Object.hasOwn(window.__card._spaceDialog.lightColors, 'glow_base')), false,
     'Reset does not recreate the retired role');
   await dialog.locator('.dialog-action-commit [data-hp="dialog-cancel"]').click();
   await page.locator('hp-confirm [data-hp="dialog-confirm"]').click();
   await dialog.waitFor({ state: 'detached' });
+  // General still owns the installation palette: its Save drops the retired role.
+  await page.locator('[data-hp="settings"]').click();
+  const general = page.locator('hp-dialog[data-kind="settings"]');
+  await general.locator('#gs-room-tooltip').click();
+  await general.locator('[data-hp="dialog-confirm"]').click();
+  await general.waitFor({ state: 'detached' });
+  await page.evaluate(() => window.__hpTest.waitForWrites());
+  const afterGeneral = await page.evaluate(async () => (await window.__card.hass.callWS({ type: 'houseplan/config/get' })).config);
+  assert.equal(Object.hasOwn(afterGeneral.settings.fill_colors, 'glow_base'), false);
+  assert.deepEqual(afterGeneral.spaces, saved.spaces);
+  assert.equal(await configWrites(), 2);
+  // The kiosk frames below compare a floor that still reads the legacy settings.
+  await page.evaluate(config => window.__hpTest.setServerConfig(() => config), before);
   const remountKiosk = async () => {
     await page.evaluate(() => {
       const old = window.__card;

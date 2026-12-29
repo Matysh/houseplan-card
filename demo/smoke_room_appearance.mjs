@@ -52,8 +52,8 @@ try {
     // General Save may be the very first write after upgrade. Materialise from
     // the old palette before replacing general settings, without opening Space.
     q('[data-hp="settings"]').click();await settle();
-    const general=q('hp-dialog[data-kind="settings"]'),radius=general.querySelector('[data-field="gs-glow-radius"]');
-    await reveal(radius);await hp.input(radius,'4');general.querySelector('[data-hp="dialog-confirm"]').click();
+    const general=q('hp-dialog[data-kind="settings"]'),tooltip=general.querySelector('#gs-room-tooltip');
+    await reveal(tooltip);tooltip.click();await settle();general.querySelector('[data-hp="dialog-confirm"]').click();
     await hp.waitForWrites();await settle();
     o.generalSaveFirstPreservesLegacy=caption(roomId).opacity===.95&&q('.stage').style.getPropertyValue('--wall-fill')==='#8899aa'
       &&saved().spaces.every(s=>s.settings.wall_fill.c==='#8899aa'&&s.settings.wall_fill.a===.6);

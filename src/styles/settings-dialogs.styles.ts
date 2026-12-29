@@ -43,7 +43,6 @@ ${readingSeparatorCss('.hpf-settings-layout[data-settings-kind=marker] > .hpf-se
 [data-settings-kind=marker] .hpf-device-face .hpf-pick > b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 [data-settings-kind=marker] .hpf-device-face :is(hp-icon-picker,hp-settings-select,.hpf-picker){min-width:0;width:100%;box-sizing:border-box;}
 [data-settings-kind=marker] :is(.hpf-device-radius,.hpf-device-geometry) .hpf-unit{box-sizing:border-box;width:100%;}
-/* A long first switch title wraps on a phone and would touch the heading above it. */
 @container (max-width:369px){
   [data-settings-kind=marker] .hpf-device-indicators > .hpf-sub + .hpf-toggle{margin-top:8px;}
 }

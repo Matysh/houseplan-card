@@ -98,6 +98,11 @@ checkAll(res, {
   "atticSquare": true,
   // New spaces keep the product default (Glow on), but store it independently
   // from the ordinary data fill.
-  "atticSettings": {"room_color": "#55606c", "room_opacity": 0.55, "name_color": {"c":"#55606c","a":0.8}, "wall_fill": {"c":"#ffffff","a":1}, "fill_mode":"custom", "custom_fill":{"c":"#607d8b","a":0}, "show_borders":true, "show_names":true, "bg_mode":"daynight", "glow_enabled":true, "temp_min":20, "temp_max":25, "card_name_scale":1, "card_label_scale":1, "label_temp":false, "label_hum":false, "label_co2":false, "label_lqi":false, "label_light":false},
+  "atticSettings": {"room_color": "#55606c", "room_opacity": 0.55, "name_color": {"c":"#55606c","a":0.8}, "wall_fill": {"c":"#ffffff","a":1}, "fill_mode":"custom", "custom_fill":{"c":"#607d8b","a":0},
+    // #2036: a saved space owns its lighting.
+    "plan_lighting_version":1, "show_borders":true, "show_names":true, "bg_mode":"daynight",
+    "sun_rays":false, "sun_ray_origin":"inner", "moon":true, "glow_radius_cm":300,
+    "fill_colors":{"glow_light":{"c":"#ffd9a0","a":0.85}, "light_on":{"c":"#ffd45c","a":0.18}, "light_off":{"c":"#9aa0a6","a":0.14}, "light_none":{"c":"#6b7480","a":0}},
+    "glow_enabled":true, "temp_min":20, "temp_max":25, "card_name_scale":1, "card_label_scale":1, "label_temp":false, "label_hum":false, "label_co2":false, "label_lqi":false, "label_light":false},
 });
 await finish(browser, res);

@@ -122,8 +122,12 @@ const out = await page.evaluate(async () => {
     Object.assign(result, extra);
   };
 
+  // Later fields, such as lighting (#2036), come from a real draft.
+  card._openSpaceDialog('create');
+  const realDraft = card._spaceDialog;
+  card._spaceDialog = null;
   const spaceDialog = (spaceId) => ({
-    mode: 'edit', spaceId, title: 'Beta', planUrl: null, planFile: null, source: 'draw',
+    ...realDraft, mode: 'edit', spaceId, title: 'Beta', planUrl: null, planFile: null, source: 'draw',
     showBorders: true, showNames: true, zeroWallStyle: 'dashed', displayTouched: true,
     hideDecor: false, hideOpenings: false, roomColor: '#888888', roomOpacity: 1, bgColor: null,
     bgMode: null, northDeg: null, sunRays: null, fillMode: 'custom', customFill: null,

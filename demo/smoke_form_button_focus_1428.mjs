@@ -53,7 +53,7 @@ try {
     await expect(dialog).toHaveCount(0);
     await page.evaluate(()=>window.__hpTest.openSpaceDialog('edit','floor01').then(()=>null));
     const space=page.locator('hp-dialog[data-kind=space]');
-    await space.locator('[data-section-target=sun]').click();
+    await space.locator('[data-section-target=lighting]').click();
     const dial=space.locator('.hpf-north-dial');await expect(dial).toBeVisible();
     const size=await dial.evaluate(el=>el.getBoundingClientRect().width);
     await page.mouse.move(0,0);await tabTo(dial);await oneBorder(dial,accent,size);

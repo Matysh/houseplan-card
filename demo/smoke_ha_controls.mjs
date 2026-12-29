@@ -159,16 +159,16 @@ const res = await page.evaluate(async () => {
   // --- 9) #180: general colour opacity now belongs to the shared picker ---
   c._openSettingsDialog(); await c.updateComplete;
   const generalPickers = [...sr().querySelectorAll('hp-dialog hp-color-opacity')];
-  // #943 removes only the room-darkness picker, not the shared opacity UI.
-  out.gsUnifiedPickers = generalPickers.length === 10
-    && generalPickers.filter((picker) => picker.showOpacity).length === 9;
+  // #2036 moved light and background colours to the space; five fills stay here.
+  out.gsUnifiedPickers = generalPickers.length === 5
+    && generalPickers.every((picker) => picker.showOpacity);
   out.gsNoLegacyHaOpacitySliders = sr().querySelectorAll('hp-dialog ha-slider').length === 0;
-  generalPickers.find(picker => picker.dataset.field === 'gs-fill-light_on').dispatchEvent(new CustomEvent('hp-color-opacity-change', {
+  generalPickers.find(picker => picker.dataset.field === 'gs-fill-temp_cold').dispatchEvent(new CustomEvent('hp-color-opacity-change', {
     detail: { color: '#123456', opacity: 0.55 }, bubbles: true, composed: true,
   }));
   await c.updateComplete;
-  out.gsUpstream = Object.values(c._settingsDialog.colors)
-    .some((value) => value.c === '#123456' && Math.round(value.a * 100) === 55);
+  out.gsUpstream = c._settingsDialog.colors.temp_cold.c === '#123456'
+    && Math.round(c._settingsDialog.colors.temp_cold.a * 100) === 55;
   c._settingsDialog = null; await c.updateComplete;
   return out;
 });

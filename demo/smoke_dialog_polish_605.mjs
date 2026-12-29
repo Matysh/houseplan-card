@@ -19,31 +19,6 @@ for (const theme of ['light', 'dark']) {
       c._openSettingsDialog();
       c.requestUpdate(); await c.updateComplete;
       await document.fonts.ready;
-      const dialog = root().querySelector('hp-dialog[data-kind="settings"]');
-      dialog.querySelector('[data-section-target="fills"]').click(); await c.updateComplete;
-      const tiles = [...dialog.querySelectorAll('[data-card="fills"] .hpf-colortile')];
-      const numbers = tiles.map(tile => tile.querySelector('.hpf-colortile-meta .hpf-opacity'));
-      const fits = numbers.length === 8 && numbers.every(readout => {
-        const rect=readout.getBoundingClientRect();
-        return rect.width>0 && readout.scrollWidth<=readout.clientWidth+1;
-      });
-      const noSpinner = !dialog.querySelector('.hpf-colortile-meta input');
-      const tileBounds = tiles.map((tile) => tile.getBoundingClientRect());
-      const noOverflow = tileBounds.every((box) => box.left >= -1 && box.right <= innerWidth + 1)
-        && dialog.scrollWidth <= dialog.clientWidth + 1;
-      const oneSurface = tiles.every((tile) => {
-        const swatch = tile.querySelector('.hpf-colortile-swatch');
-        const picker = swatch.querySelector('hp-color-opacity');
-        const host = picker.getBoundingClientRect();
-        const area = swatch.getBoundingClientRect();
-        const painted = picker.renderRoot.querySelector('.swatch');
-        // #615 changed #605 item 3 for tiles: still one surface without a
-        // second square, but alpha is now visible (see tileAlpha below), so
-        // the painted layer is no longer required to be opaque.
-        return picker.flatSwatch && picker.coverSwatch && !!painted
-          && Math.abs(host.width - area.width + 2) <= 2
-          && Math.abs(host.height - area.height + 2) <= 2;
-      });
       // #615 AC1: every tile paints its colour at its own alpha over the same
       // checkerboard the trigger uses elsewhere, so 0 % reads as "no colour".
       const layer = (tile) => {
@@ -53,67 +28,58 @@ for (const theme of ['light', 'dark']) {
         return { picker, opacity: Number(getComputedStyle(painted).opacity),
           checker: getComputedStyle(trigger).backgroundImage.includes('linear-gradient') };
       };
-      const tileAlpha = tiles.length === 8 && tiles.every((tile) => {
-        const { picker, opacity, checker } = layer(tile);
-        return checker && Math.abs(opacity - Math.round(picker.opacity * 100) / 100) <= 0.01;
-      });
-      const tileByLabel = (key) => tiles.find((tile) =>
-        tile.querySelector('.hpf-colortile-heading')?.textContent.trim() === c._t(key));
-      const none = tileByLabel('gs.light_none');
-      const on = tileByLabel('gs.light_on');
-      const defaultsDiffer = !!none && !!on
-        && layer(none).opacity === 0 && Math.abs(layer(on).opacity - 0.18) <= 0.01;
-      // v10 keeps the caption outside the alpha swatch, on the theme surface.
-      const noneInkDark = !!none && getComputedStyle(none.querySelector('.hpf-colortile-heading')).color === getComputedStyle(dialog).color;
+      const tileChecks = (dialog, tiles, count) => {
+        const numbers = tiles.map(tile => tile.querySelector('.hpf-colortile-meta .hpf-opacity'));
+        const tileBounds = tiles.map((tile) => tile.getBoundingClientRect());
+        return {
+          fits: numbers.length === count && numbers.every(readout => {
+            const rect=readout.getBoundingClientRect();
+            return rect.width>0 && readout.scrollWidth<=readout.clientWidth+1;
+          }),
+          noSpinner: !dialog.querySelector('.hpf-colortile-meta input'),
+          noOverflow: tileBounds.every((box) => box.left >= -1 && box.right <= innerWidth + 1)
+            && dialog.scrollWidth <= dialog.clientWidth + 1,
+          oneSurface: tiles.every((tile) => {
+            const swatch = tile.querySelector('.hpf-colortile-swatch');
+            const picker = swatch.querySelector('hp-color-opacity');
+            const host = picker.getBoundingClientRect();
+            const area = swatch.getBoundingClientRect();
+            const painted = picker.renderRoot.querySelector('.swatch');
+            // #615 changed #605 item 3 for tiles: still one surface without a
+            // second square, but alpha is now visible (see tileAlpha below), so
+            // the painted layer is no longer required to be opaque.
+            return picker.flatSwatch && picker.coverSwatch && !!painted
+              && Math.abs(host.width - area.width + 2) <= 2
+              && Math.abs(host.height - area.height + 2) <= 2;
+          }),
+          tileAlpha: tiles.length === count && tiles.every((tile) => {
+            const { picker, opacity, checker } = layer(tile);
+            return checker && Math.abs(opacity - Math.round(picker.opacity * 100) / 100) <= 0.01;
+          }),
+        };
+      };
+      const both = (left, right) => Object.fromEntries(Object.keys(left).map(key => [key, left[key] && right[key]]));
       const changeAlpha = async (picker, value) => {
         picker.dispatchEvent(new CustomEvent('hp-color-opacity-change', {detail:{color:picker.color,opacity:value/100},bubbles:true,composed:true}));
         await c.updateComplete; await picker.updateComplete;
       };
-      const savedBefore=JSON.stringify(c._serverCfg), onPicker=on.querySelector('hp-color-opacity');
-      await changeAlpha(onPicker,0); const zero=layer(on).opacity;
-      await changeAlpha(onPicker,100); const full=layer(on).opacity;
-      await changeAlpha(onPicker,18);
-      const liveAlpha=zero===0 && full===1 && JSON.stringify(c._serverCfg)===savedBefore;
-      // #615 AC3 (b): colour plates stay solid at any alpha. Without this the
-      // tile mode could leak to every flat-swatch (mutant M-615-plate).
-      const plates = [...dialog.querySelectorAll('.hpf-colorfield hp-color-opacity')];
-      // #1037 moved appearance colours to spaces; the general form retains
-      // the independent light colour plate in Sun, identified by its public hook.
-      const glowPicker = dialog.querySelector('[data-field="gs-glow-color"]');
-      const backgroundPicker = dialog.querySelector('[data-field="gs-bg-color"]');
-      const platesFlat = plates.length === 2 && plates.includes(glowPicker) && plates.includes(backgroundPicker)
-        && plates.every((picker) => picker.flatSwatch && !picker.coverSwatch);
-      const legacyWallFill=JSON.stringify(c._settingsDialog.colors.wall_fill);
-      await changeAlpha(glowPicker,40);
-      const plateSolid=glowPicker.opacity===.4
-        && getComputedStyle(glowPicker.renderRoot.querySelector('.swatch')).opacity==='1'
-        && getComputedStyle(glowPicker.renderRoot.querySelector('.trigger')).backgroundImage==='none'
-        && JSON.stringify(c._settingsDialog.colors.wall_fill)===legacyWallFill;
-      // #931: solid colour is independent of compact Properties layout. Native
-      // form plates keep their 44px trigger and inline label/hex at every width.
-      dialog.querySelector('[data-section-target="sun"]').click(); await c.updateComplete;
-      const visiblePlates = [...dialog.querySelectorAll('[data-card="sun"] .hpf-colorfield hp-color-opacity')];
-      const plateBoxes = visiblePlates.map((plate) => {
-        const trigger = plate.renderRoot.querySelector('.trigger').getBoundingClientRect();
-        return { display: getComputedStyle(plate).display, width: trigger.width, height: trigger.height };
-      });
-      // A flex item blockifies inline-flex to flex in getComputedStyle.
-      const plateLayout = plateBoxes.length === 1 && plateBoxes.every((box) => box.display === 'flex'
-        && Math.abs(box.width - 44) <= 1 && Math.abs(box.height - 44) <= 1);
-      dialog.querySelector('[data-section-target="fills"]').click(); await c.updateComplete;
-      const hex = [...dialog.querySelectorAll('.hpf-hex')];
-      const upperHex = hex.length === 10 && hex.every((node) => node.textContent === node.textContent.toUpperCase());
+
+      // General: the temperature and Zigbee tiles.
+      const general = root().querySelector('hp-dialog[data-kind="settings"]');
+      general.querySelector('[data-section-target="fills"]').click(); await c.updateComplete;
+      const tiles = [...general.querySelectorAll('[data-card="fills"] .hpf-colortile')];
+      const generalTiles = tileChecks(general, tiles, 5);
+      const hex = [...general.querySelectorAll('.hpf-hex')];
+      const upperHex = hex.length === 5 && hex.every((node) => node.textContent === node.textContent.toUpperCase());
       const picker = tiles[0].querySelector('hp-color-opacity');
       picker.renderRoot.querySelector('.trigger').click();
       await picker.updateComplete;
       const opensPicker = picker.renderRoot.querySelector('.trigger').getAttribute('aria-expanded') === 'true';
       picker.renderRoot.querySelector('.trigger').click();
       await picker.updateComplete;
-
-      const movedOutOfGeneral=!dialog.querySelector('[data-card="plan"] .hpf-colorrow .hpf-colorfield');
-      const resetsDraftOnly=!glowPicker.closest('.hpf-colorrow').querySelector('button.hpf-link')&&movedOutOfGeneral;
-      dialog.querySelector('[data-section-target="data"]').click(); await c.updateComplete;
-      const data = dialog.querySelector('[data-card="data"]');
+      const movedOutOfGeneral = !general.querySelector('.hpf-colorfield');
+      general.querySelector('[data-section-target="data"]').click(); await c.updateComplete;
+      const data = general.querySelector('[data-card="data"]');
       const actions = [...data.querySelectorAll('.hpf-actions .btn')];
       const outlined = actions.length >= 2 && actions.every((button) => {
         const style = getComputedStyle(button);
@@ -124,10 +90,59 @@ for (const theme of ['light', 'dark']) {
       });
       const leftAligned = actions.length >= 2
         && Math.abs(actions[0].getBoundingClientRect().top - actions[1].getBoundingClientRect().top) <= 1;
-      const noNative = dialog.querySelectorAll('input[type="color"]').length === 0;
+      const generalNoNative = general.querySelectorAll('input[type="color"]').length === 0;
       c._settingsDialog = null;
       await c.updateComplete;
-      return { fits, noSpinner, noOverflow, oneSurface, tileAlpha, defaultsDiffer, noneInkDark,
+
+      // Space: the light tiles and the solid plates (#2036).
+      c._openSpaceDialog('edit', c._space); await c.updateComplete;
+      c._spaceDialog = { ...c._spaceDialog, bgMode: 'static' }; await c.updateComplete;
+      const dialog = root().querySelector('hp-dialog[data-kind="space"]');
+      dialog.querySelector('[data-section-target="appearance"]').click(); await c.updateComplete;
+      const lightTiles = [...dialog.querySelectorAll('[data-card="appearance"] .hpf-colortile')];
+      const spaceTiles = tileChecks(dialog, lightTiles, 3);
+      const tileByLabel = (key) => lightTiles.find((tile) =>
+        tile.querySelector('.hpf-colortile-heading')?.textContent.trim() === c._t(key));
+      const none = tileByLabel('gs.light_none');
+      const on = tileByLabel('gs.light_on');
+      const defaultsDiffer = !!none && !!on
+        && layer(none).opacity === 0 && Math.abs(layer(on).opacity - 0.18) <= 0.01;
+      // v10 keeps the caption outside the alpha swatch, on the theme surface.
+      const noneInkDark = !!none && getComputedStyle(none.querySelector('.hpf-colortile-heading')).color === getComputedStyle(dialog).color;
+      const savedBefore=JSON.stringify(c._serverCfg), onPicker=on.querySelector('hp-color-opacity');
+      await changeAlpha(onPicker,0); const zero=layer(on).opacity;
+      await changeAlpha(onPicker,100); const full=layer(on).opacity;
+      await changeAlpha(onPicker,18);
+      const liveAlpha=zero===0 && full===1 && JSON.stringify(c._serverCfg)===savedBefore;
+      // #615 AC3 (b): colour plates stay solid at any alpha. Without this the
+      // tile mode could leak to every flat-swatch (mutant M-615-plate).
+      const plates = [...dialog.querySelectorAll('.hpf-colorfield hp-color-opacity')];
+      const glowPicker = dialog.querySelector('[data-field="space-glow-color"]');
+      const backgroundPicker = dialog.querySelector('[data-field="space-bg-color"]');
+      const platesFlat = plates.length >= 2 && plates.includes(glowPicker) && plates.includes(backgroundPicker)
+        && plates.every((picker) => picker.flatSwatch && !picker.coverSwatch);
+      const wallFill=JSON.stringify(c._spaceDialog.wallFill);
+      await changeAlpha(glowPicker,40);
+      const plateSolid=glowPicker.opacity===.4
+        && getComputedStyle(glowPicker.renderRoot.querySelector('.swatch')).opacity==='1'
+        && getComputedStyle(glowPicker.renderRoot.querySelector('.trigger')).backgroundImage==='none'
+        && JSON.stringify(c._spaceDialog.wallFill)===wallFill;
+      // #931: solid colour is independent of compact Properties layout. Native
+      // form plates keep their 44px trigger and inline label/hex at every width.
+      dialog.querySelector('[data-section-target="lighting"]').click(); await c.updateComplete;
+      const visiblePlates = [...dialog.querySelectorAll('[data-card="lighting"] .hpf-colorfield hp-color-opacity')];
+      const plateBoxes = visiblePlates.map((plate) => {
+        const trigger = plate.renderRoot.querySelector('.trigger').getBoundingClientRect();
+        return { display: getComputedStyle(plate).display, width: trigger.width, height: trigger.height };
+      });
+      // A flex item blockifies inline-flex to flex in getComputedStyle.
+      const plateLayout = plateBoxes.length === 1 && plateBoxes.every((box) => box.display === 'flex'
+        && Math.abs(box.width - 44) <= 1 && Math.abs(box.height - 44) <= 1);
+      const resetsDraftOnly=!glowPicker.closest('.hpf-colorrow').querySelector('button.hpf-link')&&movedOutOfGeneral;
+      const noNative = generalNoNative && dialog.querySelectorAll('input[type="color"]').length === 0;
+      c._spaceDialog = null;
+      await c.updateComplete;
+      return { ...both(generalTiles, spaceTiles), defaultsDiffer, noneInkDark,
         liveAlpha, platesFlat, plateSolid, plateLayout, plateBoxes, upperHex, opensPicker,
         resetsDraftOnly, outlined, leftAligned, noNative };
     });

@@ -41,10 +41,15 @@ try {
  await portal.locator('[role="listbox"]').press('Home');
  await portal.locator('[role="listbox"]').press('ArrowDown');
  await portal.locator('[role="listbox"]').press('Enter');
- out.fallbackKeyboardMovesExactlyOnce=await dialog.locator('[data-settings-section="plan"]').isVisible();
+ out.fallbackKeyboardMovesExactlyOnce=await dialog.locator('[data-settings-section="fills"]').isVisible();
  await page.waitForTimeout(180);
  out.fallbackPortalRemoved=await portal.count()===0;
- const menu=dialog.locator('hp-settings-select:has(select[name="gs-bg-mode"])');
+ await trigger.click();
+ await portal.locator('[role="listbox"]').press('Home');
+ await portal.locator('[role="listbox"]').press('Enter');
+ await dialog.locator('[data-settings-section="display"]').waitFor();
+ await page.waitForTimeout(180);
+ const menu=dialog.locator('hp-settings-select:has(select[name="gs-device-battery"])');
  await menu.locator('button').click();
  await dialog.locator('[data-hp-overlay="select"] [role="listbox"]').press('Escape');
  out.escapeClosesOnlyMenu=await dialog.count()===1 && await menu.locator('button').getAttribute('aria-expanded')==='false';
@@ -60,7 +65,7 @@ try {
  }
  out.dynamicTheme=new Set(colours).size===3;
  await menu.locator('button').click();
- await dialog.locator('.hpf-head h3').filter({visible:true}).click();
+ await dialog.locator('[data-card=display] h4').filter({visible:true}).first().click();
  out.outsideCloses=await menu.locator('button').getAttribute('aria-expanded')==='false';
  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(180);
  await menu.locator('button').click();

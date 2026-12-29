@@ -120,17 +120,17 @@ try {
     const {__hpTest:hp,__card:c}=window;
     const otherBefore=JSON.stringify(c._serverCfg.spaces.find(s=>s.id!=='f1').settings);
     const dialog=await hp.openSpaceDialog('edit','f1');
-    dialog.querySelector('[data-section-target="appearance"]').click();
+    // #2053: the switch lives with the other 3D settings, its explanation in the help.
+    dialog.querySelector('[data-section-target="3d"]').click();
     await hp.settled();
-    const wall=dialog.querySelector('[data-field="space-wall-fill"]').closest('.hpf-colorrow');
     const toggle=dialog.querySelector('[data-field="space-transparent-walls-3d"]');
     const row=toggle.closest('label');
-    return {off:!toggle.checked,afterWall:!!wall&&(wall.compareDocumentPosition(row)&Node.DOCUMENT_POSITION_FOLLOWING)!==0,
-      help:row.querySelector('.hpf-toggle-caption')?.textContent.includes('opaque white base'),otherBefore};
+    return {off:!toggle.checked,in3d:row.closest('[data-settings-section]')?.dataset.settingsSection==='3d'&&row.getClientRects().length===1,
+      help:row.querySelector('hp-help')?.text.includes('opaque white base'),otherBefore};
   });
   out.defaultOff=control.off;
-  out.controlAfterWallColor=control.afterWall;
-  out.persistentCaptionExplainsOpacity=control.help===true;
+  out.controlAmong3dSettings=control.in3d;
+  out.helpExplainsOpacity=control.help===true;
   if(reviewDir){
     await page.evaluate(()=>window.__card.renderRoot.querySelector('[data-field="space-transparent-walls-3d"]').closest('label').scrollIntoView({block:'center'}));
     const data=await page.screenshot({animations:'disabled'});

@@ -93,7 +93,7 @@ const result = await page.evaluate(async () => {
   card.requestUpdate();
   await card.updateComplete;
   dialog = root().querySelector('hp-dialog[data-kind="space"]');
-  const roomColor = pickerByLabel(dialog, card._t('space.room_color'));
+  const roomColor = dialog.querySelector('hp-color-opacity[data-field="space-border-color"]');
   let spaceBg = pickerByLabel(dialog, card._t('space.bg_color'));
   out.spaceUsesOpacityAndColorOnlyModes = roomColor?.showOpacity === true
     && spaceBg?.showOpacity === false && nativeColors() === 0;

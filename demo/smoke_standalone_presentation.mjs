@@ -141,6 +141,8 @@ try {
   await page.keyboard.press('Escape'); await settle();
   assert.equal(await general.isVisible(),true,'Escape cancels discard, not the parent draft');
   assert.equal(await checkbox.isChecked(),!checked); await checkbox.click();
+  // The pointer resting on the checkbox would keep the hint of the row above open under it.
+  await page.mouse.move(0,0);
   for(const key of [...Array(12).fill('Tab'),...Array(12).fill('Shift+Tab')]){
     await page.keyboard.press(key);
     assert.equal(await general.evaluate(dialog=>{
@@ -149,23 +151,28 @@ try {
       return false;
     }),true,'native modal contains keyboard focus');
   }
-  await general.locator('[data-hp="settings-section"][data-section="plan"]').click();
-  const select=general.locator('hp-settings-select:has(select[name="gs-bg-mode"])');
-  await select.locator('[data-hp="select-trigger"]').click();
-  await page.keyboard.press('Escape'); await settle();
-  assert.equal(await general.isVisible(),true,'first Escape only closes nested select');
-  const color=general.locator('hp-color-opacity[data-field="gs-bg-color"]');
-  await color.locator('[data-field="colour-open"]').click();
-  await color.locator('[data-field="colour-hex"]').waitFor();
-  await page.keyboard.press('Escape'); await settle();
-  assert.equal(await general.isVisible(),true,'first Escape only closes nested color');
-  await audit('nested-select-color-focus'); await close();
+  await audit('general-focus-trap');
+  // The last hint of the keyboard walk closes on a short delay and would take the first Escape.
+  await page.waitForFunction(()=>[...window.__card.shadowRoot.querySelectorAll('hp-help')]
+    .every(help=>help.shadowRoot.querySelector('.trigger')?.getAttribute('aria-expanded')!=='true'));
+  await close();
   await page.waitForFunction(()=>window.__card.shadowRoot.activeElement?.dataset.hp==='settings');
   assert.equal(await page.evaluate(()=>JSON.stringify(window.__planHostLab.saved())),storedBefore,'cancelled drafts do not write');
   await page.evaluate(()=>window.__hpTest.openSpaceDialog('edit','local'));
   await audit('space');
   const space=card.locator('hp-dialog[data-kind="space"]');
   assert.equal(await space.locator('input[id$="-cell-cm"]').count(),0);
+  await space.locator('[data-hp="settings-section"][data-section="background"]').click();
+  const select=space.locator('hp-settings-select:has(select[name="space-bg-mode"])');
+  await select.locator('[data-hp="select-trigger"]').click();
+  await page.keyboard.press('Escape'); await settle();
+  assert.equal(await space.isVisible(),true,'first Escape only closes nested select');
+  const color=space.locator('hp-color-opacity[data-field="space-bg-color"]');
+  await color.locator('[data-field="colour-open"]').click();
+  await color.locator('[data-field="colour-hex"]').waitFor();
+  await page.keyboard.press('Escape'); await settle();
+  assert.equal(await space.isVisible(),true,'first Escape only closes nested color');
+  await audit('nested-select-color-focus');
   const scaleBoundary=await page.evaluate(()=>({
     stored:window.__planHostLab.saved().spaces[0].cell_cm,
     current:window.__card._curSpaceCfg.cell_cm,
@@ -175,18 +182,24 @@ try {
   assert.deepEqual(scaleBoundary,{stored:5,current:1,version:1,viewBox:[0,0,5,5]},
     'legacy 5 cm fixture keeps its stored geometry while the front end reads the same size in physical coordinates');
   await space.locator('[data-hp="settings-section"][data-section="room-cards"]').click();
+  // #2053: the caption sizes are offered only while the captions are shown.
+  const showNames=space.locator('input[id$="-show-names"]'), namesBefore=await showNames.isChecked();
+  if(!namesBefore)await showNames.click();
   const size=space.locator('#space-name-font'), sizeBefore=await size.inputValue();
   await size.fill('150');await size.press('Tab');
   assert.equal(await page.evaluate(()=>window.__card._spaceDialog.cardNameScale),1.5);
   await size.fill(sizeBefore);await size.press('Tab');
-  const slider=space.locator('input[type="range"]').first(), rangeBefore=await slider.inputValue();
+  const slider=space.locator('[data-settings-section="room-cards"] input[type="range"]').first(), rangeBefore=await slider.inputValue();
   await slider.focus();await page.keyboard.press('ArrowRight');
   assert.equal(Number(await slider.inputValue()),Number(rangeBefore)+5);
   assert.equal(await page.evaluate(()=>window.__card._spaceDialog.cardNameScale),(Number(rangeBefore)+5)/100);
   await page.keyboard.press('ArrowLeft');
-  const showNames=space.locator('input[id$="-show-names"]'), namesBefore=await showNames.isChecked();
-  await showNames.click();assert.equal(await page.evaluate(()=>window.__card._spaceDialog.showNames),!namesBefore);
-  await showNames.click();await audit('native-number-range-disabled');await close();
+  await showNames.click();assert.equal(await page.evaluate(()=>window.__card._spaceDialog.showNames),false);
+  await size.waitFor({state:'detached'});
+  await showNames.click();assert.equal(await page.evaluate(()=>window.__card._spaceDialog.showNames),true);
+  await audit('native-number-range-disabled');
+  if(!namesBefore)await showNames.click();
+  await close();
   await page.evaluate(()=>window.__hpTest.setMode('plan')); await settle();
   await page.evaluate(()=>window.__hpTest.setTool('select')); await settle();
   // Fit the painted geometry without testing responsive zoom-control availability.

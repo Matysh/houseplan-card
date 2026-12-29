@@ -4,7 +4,7 @@ import { installSettingsSpaceFixture } from './helpers/settings-space-945-fixtur
 
 const { page, browser } = await launch({ width: 1200, height: 900 });
 const dialogs = [
-  { kind: 'settings', open: () => page.evaluate(() => window.__card._openSettingsDialog()), section: 'sun' },
+  { kind: 'settings', open: () => page.evaluate(() => window.__card._openSettingsDialog()), section: 'display' },
   { kind: 'space', open: () => page.evaluate(() => window.__hpTest.openSpaceDialog('edit', 'f1').then(() => null)), section: 'appearance' },
 ];
 
@@ -42,12 +42,13 @@ try {
       assert.deepEqual(await coords(), before, kind + ' navigation stays fixed at ' + viewport.width);
       const bottom = await content.evaluate(el => {
         el.scrollTop = el.scrollHeight;
-        const visibleControls = [...el.querySelectorAll('input,button,select')].filter(n => n.getClientRects().length);
+        // The plan view section ends with notes about the spaces that override it.
+        const visibleControls = [...el.querySelectorAll('input,button,select,.hpf-callout')].filter(n => n.getClientRects().length);
         const last = visibleControls.at(-1)?.getBoundingClientRect();
         const clip = el.getBoundingClientRect();
         return !!last && last.top >= clip.top - 1 && last.bottom <= clip.bottom + 1;
       });
-      assert.ok(bottom, kind + ' lower controls can be scrolled into view');
+      assert.ok(bottom, kind + ' lower content can be scrolled into view');
       const cancel = dialog.locator('.btn[data-hp="dialog-cancel"]');
       await cancel.click();
       await dialog.waitFor({ state: 'hidden' });

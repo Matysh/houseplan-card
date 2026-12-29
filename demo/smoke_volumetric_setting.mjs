@@ -41,12 +41,11 @@ const res = await page.evaluate(async () => {
   out.dialogOpens = await openSettings();
   const display = q('.hpf-card[data-card="display"]');
   const controls = [...display.querySelectorAll('input,select')];
-  const ids = controls.filter((i) => i.type === 'checkbox').map((i) => i.id);
-  out.firstInAppearance = q('[data-card=plan] .hpf-body').firstElementChild.querySelector('#gs-volumetric-view') !== null;
+  out.firstInDisplay = q('[data-card=display] .hpf-body').firstElementChild.querySelector('#gs-volumetric-view') !== null;
   // #792/#807 appends battery without moving the established settings;
   // #876 then adds the shared signal checkbox immediately after battery.
   out.batteryFollowsExisting = JSON.stringify(controls.map((i) => i.type === 'checkbox' ? i.id : `${i.name}:${i.value}`)) === JSON.stringify([
-    'gs-room-tooltip', 'gs-radar-live',
+    'gs-volumetric-view', 'gs-center-summary', 'gs-room-tooltip', 'gs-radar-live',
     'gs-device-battery:all',
     'gs-show-lqi:on',
   ]);
@@ -55,7 +54,6 @@ const res = await page.evaluate(async () => {
     && !!row.querySelector('ha-icon[icon="mdi:cube-outline"]');
   out.offByDefault = q('#gs-volumetric-view').checked === false;
 
-  q('[data-section-target=plan]').click(); await t.settled();
   q('#gs-volumetric-view').click();
   await t.settled();
   out.previewDoesNotSwitch = !iso();

@@ -116,7 +116,7 @@ test('#2049 a failed scene drops the draft and lost rights close the session', a
   assert.equal(sessions.session, undefined);
 });
 
-test('#2049 the open session gets hover, a tap target and its panel through the shared calls', async () => {
+test('#2049 the open session gets hover and a tap target through the shared calls', async () => {
   const { card, calls, sessions, probe, session } = setup();
   assert.equal(sessions.hover({ clientX: 1, buttons: 0, pointerType: 'mouse' }), false, 'View keeps its own hover');
   await sessions.toggle(probe);
@@ -133,7 +133,6 @@ test('#2049 the open session gets hover, a tap target and its panel through the 
   assert.equal(tap.session, session);
   tap.session.pick(tap.target);
   assert.equal(calls.at(-1), 'pick:40');
-  assert.equal(sessions.session.panel(!sessions.wide), 'panel');
   assert.equal(sessions.wide, true);
   card.clientWidth = 1023;
   assert.equal(sessions.wide, false);

@@ -112,7 +112,7 @@ const stats = () => page.evaluate(() => {
     componentButtonsDisabled: topology ? [...topology.shadowRoot.querySelectorAll('.scan-row button')].every(b => b.disabled) : false,
     explicitSave: topology?.shadowRoot.textContent.includes('Save settings and update map'),
     explainedAllChanges: topology?.shadowRoot.textContent.includes('Saves all changes in this dialog'),
-    saved: rpc.saves.at(-1), draftMoon: card._settingsDialog?.moon, savedMoon: card._serverCfg.settings.moon === true,
+    saved: rpc.saves.at(-1), draftTooltip: card._settingsDialog?.showRoomTooltip, savedTooltip: card._serverCfg.settings.show_room_tooltip !== false,
   };
 });
 
@@ -165,13 +165,13 @@ record('zhaUsesSaveThenReadWithoutRadioScan', state.events.join(',') === 'save-s
 await setup(); await clickAction();
 await page.evaluate(async () => {
   // Inject a concurrent form event while the ACK is held, without replacing private draft state.
-  (window.__card.shadowRoot || window.__card.renderRoot).querySelector('#gs-moon').click();
+  (window.__card.shadowRoot || window.__card.renderRoot).querySelector('#gs-room-tooltip').click();
   await window.__hpTest.settled();
 });
 await release(); await page.waitForFunction(() => window.__enableRpc.starts === 1); state = await stats();
-record('laterEditsSurviveKeepOpenAndRemainDirty', state.open && state.mainSaveDisabled === false && state.draftMoon !== state.savedMoon);
+record('laterEditsSurviveKeepOpenAndRemainDirty', state.open && state.mainSaveDisabled === false && state.draftTooltip !== state.savedTooltip);
 await clickAction(); await page.waitForFunction(() => window.__enableRpc.starts === 2); state = await stats();
-record('savedOnRefreshDoesNotCommitOtherDraftFields', state.saves === 1 && state.starts === 2 && state.draftMoon !== state.savedMoon);
+record('savedOnRefreshDoesNotCommitOtherDraftFields', state.saves === 1 && state.starts === 2 && state.draftTooltip !== state.savedTooltip);
 
 await setup(); await clickAction();
 await page.evaluate(async () => {
@@ -195,13 +195,15 @@ record('leavingAndReturningToSectionRetiresPendingScan', state.starts === 0 && s
 
 await setup();
 await page.evaluate(async () => {
-  const field = (window.__card.shadowRoot || window.__card.renderRoot).querySelector('#gs-glow-radius');
-  field.value = ''; field.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  const topology = (window.__card.shadowRoot || window.__card.renderRoot).querySelector('hp-zigbee-topology-settings');
+  const field = topology.shadowRoot.querySelector('#z2m-topics');
+  field.value = 'bad/#/topic'; field.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
   await window.__hpTest.settled();
 });
 record('invalidFormCannotSaveOrStart', await page.evaluate(() => {
   const c = window.__card, topology = (c.shadowRoot || c.renderRoot).querySelector('hp-zigbee-topology-settings');
-  return [...topology.shadowRoot.querySelectorAll('.scan-row button')].every(b => b.disabled)
+  const buttons = [...topology.shadowRoot.querySelectorAll('.scan-row button, .hpf-actions button')];
+  return buttons.length > 1 && buttons.every(b => b.disabled)
     && window.__enableRpc.saves.length === 0 && window.__enableRpc.starts === 0;
 }));
 

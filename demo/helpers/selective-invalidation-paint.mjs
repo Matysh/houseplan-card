@@ -66,7 +66,7 @@ export async function runPaintTiming({page,card,delay,iterations,cases,onSample=
         const kind=room?'room':'space',dialog=card.locator(`hp-dialog[data-kind="${kind}"]`);
         let expected,rgb;
         if(name==='visible-bg'||name==='visible-color') {
-          await dialog.locator('[data-section-target="sun"]').click();
+          await dialog.locator('[data-section-target="background"]').click();
           expected=await page.evaluate(()=>window.__card._serverCfg.spaces[0].settings?.bg_mode==='daynight'?'static':'daynight');
           await dialog.locator('select[name="space-bg-mode"]').selectOption(name==='visible-color'?'static':expected);
           if(name==='visible-color') {

@@ -100,6 +100,8 @@ const result = await page.evaluate(async () => {
 
   card._openSettingsDialog();
   await card.updateComplete;
+  // The form reads a network only while its section is open.
+  root().querySelector('[data-section-target="zigbee"]').click(); await card.updateComplete;
   settings = root().querySelector('hp-zigbee-topology-settings');
   await wait(() => !!settings?.shadowRoot?.querySelector('button'), 'settings button');
   await settings._readZha();
@@ -318,6 +320,7 @@ const result = await page.evaluate(async () => {
   coordinatorId = unplacedCoordinatorId;
   card._openSettingsDialog();
   await card.updateComplete;
+  root().querySelector('[data-section-target="zigbee"]').click(); await card.updateComplete;
   settings = root().querySelector('hp-zigbee-topology-settings');
   await wait(() => settings?.shadowRoot?.querySelector('button'), 'settings button for ZHA refresh');
   await settings._readZha();

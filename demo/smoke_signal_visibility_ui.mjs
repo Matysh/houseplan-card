@@ -52,7 +52,7 @@ for (const width of [360, 1280]) for (const language of ['ru', 'en']) for (const
         text: row.textContent, focused: input.getRootNode().activeElement === input };
     });
     results[`${prefix}-target44`] = measured.target;
-    results[`${prefix}-readableLocalized`] = measured.readable && measured.text.includes(language === 'ru' ? 'Показывать Zigbee-сигнал' : 'Show Zigbee signal');
+    results[`${prefix}-readableLocalized`] = measured.readable && measured.text.includes(language === 'ru' ? 'Сигнал Zigbee' : 'Zigbee signal');
     results[`${prefix}-focusStable`] = measured.focused;
     await page.keyboard.press('Tab');
     results[`${prefix}-tabLeavesControl`] = !(await globalButton.evaluate(input => input.getRootNode().activeElement === input));

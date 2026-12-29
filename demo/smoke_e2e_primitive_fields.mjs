@@ -61,14 +61,15 @@ try {
     clockwise.click(); await settle();
     o.polarToggleBinding = dialog.querySelector('[data-field="radar-angle-clockwise"]').checked !== checked && !clockwise.hasAttribute('id');
     o.radarDiscard = await discard(dialog) && JSON.stringify(c._serverCfg) === before;
-    root.querySelector('[data-hp="settings"]').click(); await settle();
-    const general = root.querySelector('hp-dialog[data-kind="settings"]');
-    const dial = general.querySelector('[data-hp="field"][data-field$="-dial"]');
+    // #2036: the north dial lives in the space dialog.
+    const spaceForm = await hp.openSpaceDialog('edit', c._space);
+    spaceForm.querySelector('[data-hp="settings-section"][data-section="lighting"]').click(); await settle();
+    const dial = spaceForm.querySelector('[data-hp="field"][data-field$="-dial"]');
     const angle = Number(dial.getAttribute('aria-valuenow'));
     dial.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await settle();
-    o.northDialIsWorkingField = Number(general.querySelector('[data-field$="-dial"]').getAttribute('aria-valuenow')) === (angle + 1) % 360
+    o.northDialIsWorkingField = Number(spaceForm.querySelector('[data-field$="-dial"]').getAttribute('aria-valuenow')) === (angle + 1) % 360
       && !dial.hasAttribute('id');
-    o.northDiscard = await discard(general) && JSON.stringify(c._serverCfg) === before;
+    o.northDiscard = await discard(spaceForm) && JSON.stringify(c._serverCfg) === before;
     await hp.setMode('decor'); await hp.setTool('select');
     return o;
   }));
