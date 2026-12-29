@@ -15,74 +15,51 @@ const result = await page.evaluate(async () => {
   const nativeColors = () => root().querySelectorAll('input[type="color"]').length;
 
   card._openSettingsDialog();
-  card._settingsDialog = { ...card._settingsDialog, bgMode: 'static', bgColor: null };
-  card.requestUpdate();
   await card.updateComplete;
-  let dialog = root().querySelector('hp-dialog');
+  let dialog = root().querySelector('hp-dialog[data-kind="settings"]');
   const generalPickers = [...dialog.querySelectorAll('hp-color-opacity')];
-  const lightOn = pickerByLabel(dialog, card._t('gs.light_on'));
   const tempCold = pickerByLabel(dialog, card._t('gs.temp_cold'));
-  const globalBg = pickerByLabel(dialog, card._t('gs.bg_color'));
-  // #943 retires the room-darkness control, keeping the remaining pickers.
-  out.generalSettingsUsesTenUnifiedPickers = generalPickers.length === 10
-    && generalPickers.filter((picker) => picker.showOpacity).length === 9
-    && globalBg?.showOpacity === false
+  const tempOk = pickerByLabel(dialog, card._t('gs.temp_ok'));
+  // #2036 moved light and background colours to the space; five fills stay here.
+  out.generalSettingsUsesFiveUnifiedPickers = generalPickers.length === 5
+    && generalPickers.every((picker) => picker.showOpacity)
     && nativeColors() === 0;
-  const previousTemp = { ...card._settingsDialog.colors.temp_cold };
-  change(lightOn, { color: '#123456', opacity: 0.37 });
+  const previousTemp = { ...card._settingsDialog.colors.temp_ok };
+  change(tempCold, { color: '#123456', opacity: 0.37 });
   await card.updateComplete;
-  out.generalColorAndOpacityStayAtomic = card._settingsDialog.colors.light_on.c === '#123456'
-    && card._settingsDialog.colors.light_on.a === 0.37
-    && JSON.stringify(card._settingsDialog.colors.temp_cold) === JSON.stringify(previousTemp);
+  out.generalColorAndOpacityStayAtomic = card._settingsDialog.colors.temp_cold.c === '#123456'
+    && card._settingsDialog.colors.temp_cold.a === 0.37
+    && JSON.stringify(card._settingsDialog.colors.temp_ok) === JSON.stringify(previousTemp);
 
   dialog.querySelector('[data-section-target="fills"]').click(); await card.updateComplete;
-  lightOn.renderRoot.querySelector('.trigger').click();
-  await lightOn.updateComplete;
-  await frame();
   tempCold.renderRoot.querySelector('.trigger').click();
   await tempCold.updateComplete;
   await frame();
-  out.generalPickersAreExclusive = lightOn.renderRoot.querySelector('.trigger')
+  tempOk.renderRoot.querySelector('.trigger').click();
+  await tempOk.updateComplete;
+  await frame();
+  out.generalPickersAreExclusive = tempCold.renderRoot.querySelector('.trigger')
     ?.getAttribute('aria-expanded') === 'false'
-    && tempCold.renderRoot.querySelector('.trigger')?.getAttribute('aria-expanded') === 'true';
+    && tempOk.renderRoot.querySelector('.trigger')?.getAttribute('aria-expanded') === 'true';
+  tempOk.renderRoot.querySelector('.trigger').click();
+  await tempOk.updateComplete;
+
   tempCold.renderRoot.querySelector('.trigger').click();
   await tempCold.updateComplete;
-
-  lightOn.renderRoot.querySelector('.trigger').click();
-  await lightOn.updateComplete;
   await frame();
-  const pickerSurface = lightOn._surface();
+  const pickerSurface = tempCold._surface();
   const confirmButton = pickerSurface?.querySelector('.confirm');
   let pickerSurfaceClicks = 0;
   pickerSurface?.addEventListener('click', () => { pickerSurfaceClicks += 1; });
   confirmButton?.dispatchEvent(new MouseEvent('click', {
     bubbles: true, composed: true, cancelable: true,
   }));
-  await lightOn.updateComplete;
+  await tempCold.updateComplete;
   await frame();
   out.generalConfirmDoesNotClickThrough = !!pickerSurface && !!confirmButton
-    && lightOn.renderRoot.querySelector('.trigger')
+    && tempCold.renderRoot.querySelector('.trigger')
     ?.getAttribute('aria-expanded') === 'false'
     && pickerSurfaceClicks === 0;
-
-  dialog.querySelector('[data-section-target="plan"]').click(); await card.updateComplete;
-  const originalGlobalBg = card._settingsDialog.bgColor;
-  globalBg.renderRoot.querySelector('.trigger').click();
-  await globalBg.updateComplete;
-  globalBg.renderRoot.querySelector('.trigger').click();
-  await globalBg.updateComplete;
-  out.globalBackgroundOpenCloseDoesNotMaterialize = originalGlobalBg === null
-    && card._settingsDialog.bgColor === null;
-  change(globalBg, { color: '#0a2a4a', opacity: 0.12 });
-  await card.updateComplete;
-  dialog = root().querySelector('hp-dialog');
-  const defaultButton = [...dialog.querySelectorAll('button')]
-    .find((button) => button.textContent.trim() === card._t('gs.bg_default'));
-  const explicitGlobalBg = card._settingsDialog.bgColor;
-  defaultButton?.click();
-  await card.updateComplete;
-  out.globalBackgroundIgnoresAlphaAndResets = explicitGlobalBg === '#0a2a4a'
-    && card._settingsDialog.bgColor === null;
 
   card._settingsDialog = null;
   card._setMode('devices');
@@ -115,7 +92,7 @@ const result = await page.evaluate(async () => {
   card._spaceDialog = { ...card._spaceDialog, bgMode: 'static', bgColor: null };
   card.requestUpdate();
   await card.updateComplete;
-  dialog = root().querySelector('hp-dialog');
+  dialog = root().querySelector('hp-dialog[data-kind="space"]');
   const roomColor = pickerByLabel(dialog, card._t('space.room_color'));
   let spaceBg = pickerByLabel(dialog, card._t('space.bg_color'));
   out.spaceUsesOpacityAndColorOnlyModes = roomColor?.showOpacity === true
@@ -124,16 +101,30 @@ const result = await page.evaluate(async () => {
   await card.updateComplete;
   out.roomColorAndOpacityStayAtomic = card._spaceDialog.roomColor === '#fedcba'
     && card._spaceDialog.roomOpacity === 0.63;
+  const lightOn = pickerByLabel(dialog, card._t('gs.light_on'));
+  const previousLight = { ...card._spaceDialog.lightColors.light_off };
+  change(lightOn, { color: '#123456', opacity: 0.37 });
+  await card.updateComplete;
+  out.spaceLightColorAndOpacityStayAtomic = lightOn.showOpacity === true
+    && card._spaceDialog.lightColors.light_on.c === '#123456'
+    && card._spaceDialog.lightColors.light_on.a === 0.37
+    && JSON.stringify(card._spaceDialog.lightColors.light_off) === JSON.stringify(previousLight);
   const serverSpaceBefore = JSON.stringify(card._serverCfg.spaces.find((space) => space.id === card._space));
-  spaceBg = pickerByLabel(root().querySelector('hp-dialog'), card._t('space.bg_color'));
+  dialog.querySelector('[data-section-target="background"]').click(); await card.updateComplete;
+  spaceBg = pickerByLabel(dialog, card._t('space.bg_color'));
+  for (let step = 0; step < 2; step += 1) {
+    spaceBg.renderRoot.querySelector('.trigger').click();
+    await spaceBg.updateComplete;
+  }
+  out.spaceBackgroundOpenCloseDoesNotMaterialize = card._spaceDialog.bgColor === null;
   change(spaceBg, { color: '#102030', opacity: 0.2 });
   await card.updateComplete;
-  dialog = root().querySelector('hp-dialog');
-  const inheritButton = [...dialog.querySelectorAll('button')]
-    .find((button) => button.textContent.trim() === card._t('space.bg_inherit'));
+  const themeButton = [...dialog.querySelectorAll('button')]
+    .find((button) => button.textContent.trim() === card._t('gs.bg_default'));
   const explicitSpaceBg = card._spaceDialog.bgColor;
-  inheritButton?.click();
+  themeButton?.click();
   await card.updateComplete;
+  out.spaceBackgroundResetsToTheme = !!themeButton && card._spaceDialog.bgColor === null;
   card._spaceDialog = null;
   await card.updateComplete;
   out.spaceBackgroundIgnoresAlphaAndCancelPersistsNothing = explicitSpaceBg === '#102030'
