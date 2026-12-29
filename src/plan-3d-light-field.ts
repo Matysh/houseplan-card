@@ -50,9 +50,9 @@ export interface Plan3dLight {
   /** A model replaces the marker with its luminous parts, never its mount.
    * One shared transport mask covers their union. */
   surfaces?: readonly LightSurface[];
-  /** #1795 prototype: full beam angle around a world direction. */
+  /** #1778: full beam angle around a world direction. */
   beam?: { axis: readonly [number, number, number]; degrees: number };
-  /** #1795 prototype: the body with this owner does not block its own light. */
+  /** #1778: the body with this owner does not block its own light. */
   owner?: string;
   /** Plan points for ordinary lamps, strips and solar apertures. */
   points: readonly PlanPoint[];

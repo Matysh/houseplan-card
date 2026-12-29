@@ -1,4 +1,5 @@
 import { planHostOf } from './ha-plan-host';
+import { unlinkLightModels } from './light-model-links';
 import { captureToast } from './toast-presentation';
 import { waitForPriorConfigWrite } from './prior-config-write';
 /** #930: one candidate and post-commit cleanup for single and catalog Delete. */
@@ -29,6 +30,7 @@ export function markerDeletionCandidate(config: ServerConfig, targets: readonly 
   for (const space of candidate.spaces) for (const strip of space.led_strips || []) {
     if (strip.marker && cleanupIds.has(strip.marker)) Object.assign(strip, { marker: null, active: true });
   }
+  unlinkLightModels(candidate, cleanupIds);
   if (candidate.settings?.marker_area_snapshot) candidate.settings.marker_area_snapshot =
     removeMarkerAreaSnapshots(candidate.settings.marker_area_snapshot, cleanupIds);
   for (const id of cleanupIds) delete positions[id];
@@ -85,7 +87,6 @@ async function commitDeletion(runtime: HouseplanEditorRuntime, targets: readonly
     return;
   }
   const { candidate, cleanupIds } = markerDeletionCandidate(cfg, targets, host._layout);
-  host._lightModels?.onMarkersDeleted(candidate, cleanupIds);
   const attempt = runtime._stageOptimisticConfig(cfg, runtime._prepareConfigCandidate(candidate));
   const restoreDeferred = supersedeDeferredWrite(host._saveConfigDebounced);
   try {

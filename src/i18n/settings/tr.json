@@ -618,6 +618,7 @@
   "screens.use_available": "Kullanılabilir alanı kullan",
   "screens.individual_named": "Ayarlar: {name}",
   "marker.error_room": "Kayıtlı oda veya mekân artık yok. “Temel” bölümünde güncel odayı seçip yeniden kaydedin.",
+  "marker.light_space": "Önce modelin bağlantısını kaldırın: kendi alanına ait",
   "marker.error_text_length": "En fazla 500 karakter kullanın.",
   "marker.error_link_length": "En fazla 2000 karakterlik bir bağlantı kullanın.",
   "marker.error_description_length": "En fazla 4000 karakterlik bir açıklama kullanın.",

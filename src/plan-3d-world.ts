@@ -175,7 +175,7 @@ export interface Plan3dWorldInput {
   decorWidth: number;
   decorHeight: number;
   lights: readonly Plan3dLight[];
-  /** #1778 prototype: how a linked lamp says that something is wrong. */
+  /** #1778: how a linked lamp says that something is wrong. */
   lampAlerts?: Record<string, 'alarm' | 'unavailable'>;
   lampStill?: boolean;
 }

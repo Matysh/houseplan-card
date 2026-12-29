@@ -618,6 +618,7 @@
   "screens.use_available": "Use the available space",
   "screens.individual_named": "Settings: {name}",
   "marker.error_room": "The saved room or space is no longer available. Choose the current room in General and save again.",
+  "marker.light_space": "Unlink the model first: it belongs to its space",
   "marker.error_text_length": "Use no more than 500 characters.",
   "marker.error_link_length": "Use a link of no more than 2000 characters.",
   "marker.error_description_length": "Use a description of no more than 4000 characters.",

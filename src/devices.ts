@@ -408,6 +408,17 @@ function ownLightCandidatesOf(hass: any, d: LightSourceDevice): LightEntityCandi
     .map((eid) => ({ eid, via: 'light' as const }));
 }
 
+/**
+ * May this device be shown as a lamp (#1778)? The role of the device decides,
+ * not the momentary state: a lamp that is offline now is still a lamp.
+ */
+export function isLightDevice(hass: any, d: LightSourceDevice | undefined): boolean {
+  if (!d || d.marker?.is_light === false) return false;
+  if (d.marker?.is_light === true) return true;
+  const role = d.primary || resolvedDeviceStateEntities(hass, d.entities)[0];
+  return (!role || role.startsWith('light.')) && d.entities.some(eid => eid.startsWith('light.'));
+}
+
 interface CachedLightGraph<D extends LightSourceDevice> {
   fingerprint: string;
   visible: D[];

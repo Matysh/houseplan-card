@@ -9,9 +9,7 @@ import { DevicesEditorState, devicesReactiveState } from './editors/state/device
 import { PlanEditorState, planReactiveState, type WallThickSource } from './editors/state/plan';
 import { architectureFinishScene } from './finishes/scene';
 import { finishAssetIds } from './surface-finish';
-import { fixtureEmission, fixturesByMarker, lightLab, linkedSize, modelToPlan, stillMotion, type CatalogLight } from './light-fixture';
-import { LAMP_TAG_SCALE, LightModelEditor } from './light-model-editor';
-import { lightModelStyles } from './light-model-styles';
+import { lightModelHidden, lightModelsByMarker, lightModelsPresent, lightRuntime, lightEditorModule } from './light-model-gate';
 import { firstPlan, firstPlanStyles, loadFirstPlanExample } from './first-plan';
 import { SnapPreference, snapOptions } from './snap-step';
 import { RENDER_UNITS_PER_CM, renderLengthToCm, renderLengthFromCm, renderAreaToM2 } from './physical-coordinates';
@@ -285,7 +283,7 @@ import {
   type DevicePositionState,
   type DeviceEditorHistoryState,
   retireDeviceBaseline,
-  devicePositionHistoryMatches,
+  devicePositionHistoryMatches, historyTouchesDevice,
 } from './device-position-history';
 import {
   applyAreaRelocationResolution,
@@ -3788,6 +3786,7 @@ export class HouseplanCard extends LitElement {
   private _haDecorAssetsApi: number | null = null;
   private _haModelAssetsApi: number | null = null;
   private _haCoordinateApi: number | null = null;
+  public _haLightModelsApi: number | null = null;
   private _haPlanLightingApi: number | null = null;
   private _haSurfaceFinishApi: number | null = null;
   private _haSummaryPanelApi: number | null = null;
@@ -7533,7 +7532,7 @@ export class HouseplanCard extends LitElement {
         this._cancelDeviceDrag();
         const relocating = this._areaRelocationIds;
         this._devicePositionHistory.removeWhere(({ before, after }) =>
-          relocating.has(before.deviceId) || relocating.has(after.deviceId));
+          [before, after].some(state => historyTouchesDevice(state, id => relocating.has(id))));
         const dialog = this._markerDialog;
         // A rebind can rediscover the old HA device while its save is pending.
         // Do not replace that transaction's draft: completion owns its identity.
@@ -7863,42 +7862,48 @@ export class HouseplanCard extends LitElement {
   /** Flat View: the icon of a lamp is a small tag at the top right corner of the model, as seen on screen. */
   private _lampCorner(device: DevItem): { x: number; y: number } | undefined {
     if (this._mode !== 'view' || this._renderProjection === 'iso' || device.space !== this._space) return;
-    const item = this._fixture(device.id)?.item;
-    return item && this._lightModels.corner(item, this._rotation, this._lampTagRadius);
+    const view = this._lampView(), item = view?.linked.get(device.id);
+    return item && view!.corner(item, this._rotation, this._lampTagRadius);
   }
   private _lampTagRadius = 0;
+  /** The size of a device icon that stands beside its model, relative to an ordinary icon. */
+  private readonly _lampTagScale = .55;
 
   private get _isoFloorMarkerPlane(): readonly number[] | undefined {
     const camera = this._isoFloorCamera;
     return camera && ISO_LAB_FLOOR_MARKERS ? isoFloorMatrix(camera) : undefined;
   }
 
-  /** #1795 prototype. The link, its catalog metadata and whether the GLB is on screen. */
-  private _fixture(id: string) {
-    const item = fixturesByMarker(this._spaceModel(), this._decorList).get(id);
-    const description = item && this._furnitureCatalog.variant(item);
-    const light = (description as { light?: CatalogLight } | undefined)?.light;
-    if (!item || !description || !light) return;
-    const row = this._furnitureCatalog.models().get(description.model);
-    if (!row?.model) return;
-    const size = linkedSize(item, this._decorList, this._furnitureCatalog as never, NORM_W, this._decorH);
-    if (!size) return;
-    const { height, elevation } = size;
-    const { min, max } = row.model;
-    const place = modelToPlan({ ...item, height_cm: height, elevation_cm: elevation },
-      { min, size: max.map((v: number, k: number) => v - min[k]) }, NORM_W, this._decorH, CANONICAL_VIEW_BASIS.sceneUnitsPerCm);
-    const shown = loadedModelAssets(this._stockModelHost).has(description.model);
-    return { item, light, shown, size, emission: fixtureEmission(light, place) };
+  /**
+   * Lamps that stand for devices (#1778). The chunk comes with the first plan
+   * that has one; until then, and on every other plan, the card knows nothing of them.
+   */
+  private _lampChunk: import('./light-model-runtime').LightModelView | null = null;
+  private _lampView(needed = false): import('./light-model-runtime').LightModelView | null {
+    if (this._lampChunk || !this.isConnected || !needed && !lightModelsPresent(this._decorList)) return this._lampChunk;
+    const module = lightRuntime(this._space, () => { if (this.isConnected) this.requestUpdate(); });
+    return module && (this._lampChunk = new module.LightModelView(this as never));
   }
-
-  /** #1778 prototype: the lamp form of a device (dialog block, pickers, Devices-editor layer). */
-  public _lightModels = new LightModelEditor(this);
+  /** Lamp commands of the editors: the dialog block, the pickers, input on the model. */
+  public _lightModels: import('./light-model-editor').LightModelEditor | null = null;
+  public _lightEditor(entry: string): import('./light-model-editor').LightModelEditor | null {
+    if (this._lightModels || !this._editorRuntime) return this._lightModels;
+    const view = this._lampView(true);
+    const module = lightEditorModule(entry, () => { if (this.isConnected) this.requestUpdate(); });
+    return module && view && (this._lightModels = module.createLightModelEditor(this, view));
+  }
+  private _fixture(id: string) { return this._lampView()?.fixtures.get(id); }
+  public _lampAssets() {
+    const host = this._stockModelHost;
+    return { has: (model: string) => loadedModelAssets(host).has(model), revision: modelRevision(host) };
+  }
+  public readonly _lampUnit = CANONICAL_VIEW_BASIS.sceneUnitsPerCm;
   /** The lamp body under a 3D pointer. A chandelier is mostly gaps, so a near miss counts:
    * hover, tap and room zoom all ask here and cannot disagree. Another device always wins. */
   private _lampAt(event: { clientX: number; clientY: number }): DevItem | undefined {
-    const host = this._plan3dHost;
-    if (!host || !fixturesByMarker(this._spaceModel(), this._decorList).size) return;
-    const lamp = (id: string | undefined) => id && this._fixture(id)?.shown
+    const host = this._plan3dHost, fixtures = host && this._lampView()?.fixtures;
+    if (!host || !fixtures?.size) return;
+    const lamp = (id: string | undefined) => id && fixtures.get(id)?.shown
       ? this._renderDevices.find(d => d.id === id && d.space === this._space && !d.hidden) : undefined;
     const { clientX: x, clientY: y } = event, exact = host.pick(x, y);
     if (exact) return lamp(exact);
@@ -7909,11 +7914,16 @@ export class HouseplanCard extends LitElement {
       }
     return;
   }
-
-  public get _fixtureUnit() { return CANONICAL_VIEW_BASIS.sceneUnitsPerCm; }
-  /** 1.5 of the spec: `hide decor` keeps the lamps that stand for devices. */
-  private _shownDecor(hidden: boolean): DecorShape[] {
-    return hidden ? this._decorList.filter(item => item.kind === 'furniture' && !!item.light?.active) : this._decorList;
+  /** What is on the plan: never a form that is not chosen, nor the lamp of a hidden device.
+   * "Hide decor" keeps the lamps, because they are devices. */
+  private _shownDecor(hideDecor: boolean): DecorShape[] {
+    if (!hideDecor && !this._decorList.some(item => item.kind === 'furniture' && item.light)) return this._decorList;
+    const linked = lightModelsByMarker(this._spaceModel(), this._decorList);
+    return this._decorList.filter(item => {
+      const marker = item.kind === 'furniture' ? item.light?.marker : undefined;
+      if (!marker) return !hideDecor;
+      return linked.get(marker) === item && this._renderDevices.some(d => d.id === marker && d.space === this._space && !d.hidden);
+    });
   }
   public _ledSectionConvert(devId: string): void {
     const entry = `tool${Date.now()}`, go = () => ledEditorFor(this as never, entry)?.open(devId);
@@ -8074,7 +8084,7 @@ export class HouseplanCard extends LitElement {
       if (target.kind === 'visual' && 'kind' in command.before && 'kind' in command.after
         && command.before.kind === 'visual' && command.after.kind === 'visual')
         return this._editorRuntime?.properties.restoreVisual(direction, command, position);
-      if ((target as { kind: string }).kind === 'light-form') return this._lightModels.history(direction, command as never);
+      if (target.kind === 'light-form') return this._lightModels?.history(direction, command as never);
       return ledHistory(this as never, direction, command); // #780
     }
     if (!this._devicePositionStateValid(target) || target.related?.some(s=>!this._devicePositionStateValid(s))) {
@@ -8870,7 +8880,9 @@ export class HouseplanCard extends LitElement {
   private _decorFitPoints(frame: Rect): Plan3dFitPoint[] {
     const points: Plan3dFitPoint[] = [];
     const scale = RENDER_UNITS_PER_CM;
-    for (const item of this._decorList) {
+    for (const source of this._decorList) {
+      if (lightModelHidden(source)) continue;
+      const item = source.kind === 'furniture' && source.elevation_auto ? this._lampView()?.placed(source) ?? source : source;
       let top: number, box: DecorBox;
       if (item.kind === 'model3d') {
         box = item;
@@ -9933,6 +9945,16 @@ export class HouseplanCard extends LitElement {
     this._editorSessions.pointerDown(ev);
     this._bootSoftCancel();
     const sessionOpen = !!this._editorSessions.session;
+    const press = !sessionOpen && ev.isPrimary && ev.button === 0 && this._mode === 'view' && !(ev.target as Element).closest?.('.dev');
+    if (press) this._holdFired = false;
+    const lamp = press && this._lampAt(ev);
+    if (lamp) this._viewHold.arm(ev.pointerId, () => {
+      // The body has no page element of its own; the hold ends the same gestures as on an icon.
+      this._touchClickGuard.interrupt(ev.pointerId);
+      this._holdFired = true;
+      this._interruptViewGesture(ev.pointerId, null);
+      this._infoCard = lamp;
+    });
     const nativeVacuum = !sessionOpen && ev.isPrimary && ev.button === 0 && this._mode === 'view'
       && this._spatial.vacuumAt(ev.clientX, ev.clientY);
     if (!sessionOpen && ev.isPrimary && ev.button === 0 && this._nativeStairAt(ev)) this._stairsView.pointerDown(ev);
@@ -9959,7 +9981,7 @@ export class HouseplanCard extends LitElement {
           this._model.map((space) => space.id), this._space,
         ) : null;
         // long-press on EMPTY stage opens the per-screen size popover
-        if (!nativeVacuum && !(ev.target as HTMLElement).closest?.('.dev, .roomlabel, .oplock')) {
+        if (!nativeVacuum && !lamp && !(ev.target as HTMLElement).closest?.('.dev, .roomlabel, .oplock')) {
           this._kioskHold.arm(ev.pointerId);
         }
       } else {
@@ -10214,7 +10236,7 @@ export class HouseplanCard extends LitElement {
     const rightClick = this._navigation3d && ev.button === 2 && this._freeDrag?.button === 2
       && this._pointers.has(ev.pointerId);
     const menuDevice = rightClick && !this._kiosk && !this._suppressClick && this._panLock === null
-      ? this._nativeDeviceAt(ev.clientX, ev.clientY) : undefined;
+      ? this._nativeDeviceAt(ev.clientX, ev.clientY) ?? this._lampAt(ev) : undefined;
     if (rightClick) this._freeContextUntil = performance.now() + 500;
     if(this._mode==='view'&&this._pointers.size===1&&this._pointers.has(ev.pointerId)
       &&this._panLock==='pan'&&this._freeDrag?.button===0&&!this._pinchStart&&!this._touchSequenceMultitouch)
@@ -11793,9 +11815,11 @@ export class HouseplanCard extends LitElement {
       modeScale === null ? stageSize?.[1] : modeScale * planView.h, planView.w, planView.h,
     );
     const onlyIds = Array.isArray(onlyId) ? new Set(onlyId) : null;
-    let decorShapes = this._decorList.flatMap(record => {
+    let decorShapes = (editing ? this._decorList : this._shownDecor(false)).flatMap(record => {
       if (paint !== 'all' && record.kind === 'model3d' && modelStatus(this, record.id) === 'visible') return [];
-      if (record.kind === 'furniture' && record.light && !onlyIds && onlyId === undefined && (record.light.active ? this._mode === 'devices' : !editing)) return [];
+      if (lightModelHidden(record)) return [];
+      // The lamp layer draws the shown ones above the walls, with the state and the input of the device.
+      if (record.kind === 'furniture' && record.light && !editing && (this._mode === 'devices' || this._lampView()?.drawn)) return [];
       const cabinet = record.kind === 'furniture' && record.tv_cabinet_id
         ? tvCabinet(this._decorList, record) : undefined;
       const owner = cabinet ?? record;
@@ -14074,7 +14098,6 @@ export class HouseplanCard extends LitElement {
   }
   public _ledButton() { return ledButton(this as never); }
   public _ledSection(devId?: string) {
-    if (devId && this._mode === 'devices' && this._lightModels.isLight(this._devices.find(d => d.id === devId))) return this._lightModels.section(devId);
     return devId ? ledSection(this as never, devId) : nothing;
   }
   public _ledNote(preview?: { unbound_led_strips?: number }) { return preview ? ledImportNote(this as never, preview.unbound_led_strips) : ledWallsNote(this as never); }
@@ -14602,15 +14625,19 @@ export class HouseplanCard extends LitElement {
     const showGhosts = this._mode === 'devices' && this._showAll;
     const leds = ledStripsByMarker(space);
     const allDevs = sessionScene ? [] : visibleIconMarkers(this._renderDevices, space.id, leds, showGhosts);
-    const fixtures = new Map(allDevs.flatMap(d => { const found = this._fixture(d.id); return found ? [[d.id, found] as const] : []; }));
-    // The icon returns by itself whenever the body is not on screen.
-    // Flat View has two looks to compare; the editors work with the models themselves.
-    const devs = allDevs.filter(d => {
-      const lamp = fixtures.get(d.id);
-      return !lamp || (this._mode === 'view' ? iso ? !lamp.shown : lightLab().icon2d : false);
-    });
+    const lamps = sessionScene ? null : this._lampView();
+    const lampById: ReadonlyMap<string, import('./light-model-runtime').Fixture> = lamps?.fixtures ?? new Map();
+    // A hidden or disabled device takes its light away; the body has no icon, state or input either.
+    const fixtures = new Map(allDevs.flatMap(d => { const found = lampById.get(d.id); return found ? [[d.id, found] as const] : []; }));
+    const lampEditor = this._mode === 'devices' || this._mode === 'decor' && this._canEdit && this._haLightModelsApi === 1
+      && this._decorList.some(item => item.kind === 'furniture' && (item.light || this._furnitureCatalog.variant(item)?.light))
+      ? this._mode === 'decor' || lamps?.linked.size ? this._lightEditor(space.id) : this._lightModels : null;
+    const lampInput = this._mode === 'devices' ? lampEditor ?? undefined : undefined;
+    // The editors work with the models themselves. In View the icon is a small tag beside the
+    // top view, and in 3D it returns by itself whenever the body is not on screen.
+    const devs = allDevs.filter(d => this._mode !== 'view' ? !lamps?.linked.has(d.id) : !iso || !fixtures.get(d.id)?.shown);
     const lampAlerts = Object.fromEntries(allDevs.flatMap(d => {
-      const kind = fixtures.get(d.id)?.shown && this._lightModels.alertOf(d);
+      const kind = fixtures.get(d.id)?.shown && lamps!.alert(d);
       return kind ? [[d.id, kind] as const] : [];
     }));
     // #780 r1 M1: a strip keeps its value badge at the anchor; no icon, pulse or slot.
@@ -14638,7 +14665,7 @@ export class HouseplanCard extends LitElement {
     const deviceBasePct = effectiveDeviceBaseSize(iconPct);
     const contactBaseDiameter = deviceBasePct * iconUnit(space) / 100
       * (this._mode === 'view' ? this._effectiveKioskScale.icon : 1);
-    this._lampTagRadius = contactBaseDiameter * LAMP_TAG_SCALE / 2;
+    this._lampTagRadius = contactBaseDiameter * this._lampTagScale / 2;
     let isoScene = iso ? this._renderIsoScene : null;
     this._adoptViewPlane(isoScene?.camera ?? null);
     const pendingFit = this._instantProjectionFit, stageSize = this._lastValidStageSize;
@@ -14678,9 +14705,11 @@ export class HouseplanCard extends LitElement {
         }
         if (useFurnitureVolume) {
           for (const source of this._shownDecor(disp.hideDecor)) {
-            // A form that is not chosen is hidden, like the strip of #780. Left in place it would shade its own icon.
-            if (source.kind !== 'furniture' || source.light?.active === false) continue;
-            const item = sessionScene?.object(source, 'decor') ?? source;
+            // While the lamp chunk loads, a body without its device would take no input and shade its own icon.
+            if (source.kind !== 'furniture' || source.light && !lamps && !sessionScene) continue;
+            const object = sessionScene?.object(source, 'decor') ?? source;
+            // A lamp that was ever linked has real centimetres and stands on what is under it now.
+            const item = object.light || object.elevation_auto ? lamps?.placed(object) ?? object : object;
             const cabinet = item.tv_cabinet_id ? tvCabinet(this._decorList, item) : undefined;
             const liftCm = cabinet ? tvCabinetSurfaceCm() : 0;
             const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
@@ -14694,14 +14723,13 @@ export class HouseplanCard extends LitElement {
             // Its icon stands in for the body. A box here would also swallow the light inside it.
             if (!waiting || waiting.shown || waiting.item.id !== item.id) furniture3d.push({ record: item, cabinet, shape: fallbackShape, liftCm, color: style.color, opacity: .65, fallback });
             if (description && style.opacity > 0) {
-              const linked = item.light?.active ? fixtures.get(item.light.marker)?.size : undefined;
-              const size = linked ?? this._furnitureCatalog.renderedVerticalSize(shape, description);
+              const size = this._furnitureCatalog.renderedVerticalSize(shape, description);
               stock.push({ id: item.id, kind: 'model3d', asset_id: description.model, name: item.symbol,
                 x: shape.x, y: shape.y, w: shape.w, h: shape.h, angle: shape.angle,
                 flip_h: shape.flip_h, flip_v: shape.flip_v, height_cm: size.height,
                 elevation_cm: size.elevation + (shape.elevation_cm == null ? liftCm * FURNITURE_NOMINAL_CM_SCALE : 0),
                 material_colors: shape.material_colors, material_patterns: shape.material_patterns, material_modes: shape.material_modes,
-                exactShadow: [...fixtures.values()].some(lamp => lamp.size.support === item.id) || undefined,
+                exactShadow: lamps?.carries(item.id) || undefined,
                 fixture: fixtures.get(item.light?.marker ?? '')?.item.id === item.id
                   ? { marker: item.light!.marker, glow: fixtures.get(item.light!.marker)!.light.glow } : undefined,
                 stock: { opacity: style.opacity, finishes: description.finishes } });
@@ -14922,13 +14950,13 @@ export class HouseplanCard extends LitElement {
           modelAssets: new Map([...customAssets, ...loadedModelAssets(this._stockModelHost)]),
           modelAssetRevision: [modelRevision(this), modelRevision(this._stockModelHost)].join(':'),
           ribbons: sessionScene ? undefined : this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
-          lampAlerts: lightLab().alert === 'badge' ? {} : lampAlerts, lampStill: stillMotion(),
+          lampAlerts, lampStill: this._reducedMotion,
           decorWidth: NORM_W, decorHeight: this._decorH,
           lights: [...currentWallLights.map(({ ribbon, ...source }) => ({
             ...source, id: source.key, points: source.points.map(([x, y]) => [x, y]), wallClip,
             ribbon: !!ribbon, levels: ribbon?.levels, automaticRibbon: ribbon?.automatic,
             height: ribbon?.height ?? lampHeights.get(source.key) ?? sectionHeight,
-            ...this._fixtureLight(fixtures.get(source.key.slice(space.id.length + 1))),
+            ...(lamp => lamp && lamps!.light(lamp))(fixtures.get(source.key.slice(space.id.length + 1))),
           } as import('./plan-3d-light-field').Plan3dLight)),
           ...(windowSource ? sun3d.map(beam => ({
             id: `sun:${beam.openingId}:${beam.roomId}:${beam.interval}`, points: [beam.a, beam.b], height: 0,
@@ -15237,7 +15265,7 @@ export class HouseplanCard extends LitElement {
               : isoLayers && !isoLayers.floorSymbols
                 ? nothing
                 : this._renderOpenings(disp)}` },
-      { id: "led", inputs: [...sceneInputs, this._mode, this._tool, this._ledEditor, this._ledEditor?.sel, this._ledEditor?.nodeIndex, ...this._lightModels.key()], render: () => svg`${this._editorSessions.session ? nothing : this._lightModels.layer(space)}${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view) ?? nothing}
+      { id: "led", inputs: [...sceneInputs, this._mode, this._tool, this._ledEditor, this._ledEditor?.sel, this._ledEditor?.nodeIndex, ...lamps?.key(lampInput) ?? []], render: () => svg`${lamps?.layer(lampInput) ?? nothing}${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view) ?? nothing}
             ${this._mode === 'devices' && (this._ledEditor || space.led_strips?.some((s) => s.active !== false))
               ? this._ledEd(space.id)?.layer(space) : nothing}` },
       { id: "editor-top", inputs: [calibration, this._roofWindows.version, ...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h, roofStageWidth]], render: () => svg`${this._roofWindows.render(view, roofStageWidth, disp.hideOpenings, disp.color)}
@@ -15426,7 +15454,7 @@ export class HouseplanCard extends LitElement {
               </div>` : nothing}
           ${this._editorRuntime ? this._renderEditorSecondary() : nothing}
           ${this._ledEditor?.chrome() ?? nothing}
-          ${this._mode === 'devices' || this._mode === 'decor' ? this._lightModels.chrome() : nothing}
+          ${this._mode === 'devices' || this._mode === 'decor' ? this._lightModels?.chrome() ?? nothing : nothing}
           <div class="zoomwrap ${this._slide ? 'slide-' + this._slide : ''}"
             ?inert=${this._continuity.overlayBlocksInteraction}
             @click=${{ capture: true, handleEvent: (event: MouseEvent) => this._clickNativePlanMarker(event) }}
@@ -15484,7 +15512,9 @@ export class HouseplanCard extends LitElement {
               propertiesPreview?.device?.id === d.id ? propertiesPreview.device : undefined,
             )))}
             ${ledDevs.map((d) => this._ledBadge(d, view, isoOverlays?.devices.get(d.id)))}
-            ${iso && this._mode === 'view' && lightLab().alert !== 'shimmer' ? allDevs.filter(d => lampAlerts[d.id]).map(d => this._lightModels.badge3d(d, fixtures.get(d.id)!.item, lampAlerts[d.id])) : nothing}
+            ${iso && this._mode === 'view' ? allDevs.filter(d => fixtures.get(d.id)?.shown).map(d => html`${
+              lamps!.target(d, fixtures.get(d.id)!, this._deviceLabel(d, this._devicePresentation(d, showLqi)), deviceThemeClass(this._renderPlanHass))}${
+              lampAlerts[d.id] ? lamps!.state(d, fixtures.get(d.id)!, lampAlerts[d.id], deviceThemeClass(this._renderPlanHass)) : nothing}`) : nothing}
             ${this._renderVacuums(this._renderVacuumDevices, view, space.id, perspectiveSize)}
             ${this._renderVacFit(view)}
             ${this._renderOpeningLocks(view, isoOverlays?.locks)}
@@ -16078,13 +16108,6 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._renderVacFit(view);
   }
 
-  private _fixtureLight(fixture: ReturnType<HouseplanCard['_fixture']> | undefined) {
-    if (!fixture) return {};
-    const { emission, item } = fixture;
-    // Lighting follows the choice, not the download: the icon fallback keeps the same source.
-    return { surfaces: emission.surfaces, height: emission.source[1], beam: emission.beam, owner: item.light!.marker };
-  }
-
   private _clickNativePlanMarker(event: MouseEvent): void {
     if (this._editorSessions.session || this._mode !== 'view' || !event.detail || this._suppressClick || this._holdFired
       || !this.planHost.environment.permissions.read) return;
@@ -16278,6 +16301,25 @@ export class HouseplanCard extends LitElement {
       ${pucks}`;
   }
 
+  /** Name, state and value of a device for a screen reader. */
+  private _deviceLabel(d: DevItem, presentation: ReturnType<HouseplanCard['_devicePresentation']>, name = d.name): string {
+    return deviceAccessibleLabel([
+      name,
+      !presentation.haDisabled
+        ? this._t((`marker.state_a11y_${deviceA11yState(presentation)}`) as I18nKey) : '',
+      presentation.pulse.kind !== 'none'
+        ? this._t((`marker.pulse_a11y_${presentation.pulse.reason}`) as I18nKey) : '',
+      presentation.maintenance ? this._t('device.issues.maintenance_a11y') : '',
+      presentation.attention || '',
+      presentation.valueFullText || presentation.valueText || '',
+      valueBadgeTitle(presentation.valueBadge),
+      presentation.lqiText != null && presentation.lqiBand
+        ? this._t((`marker.lqi_a11y_${presentation.lqiBand}`) as I18nKey, {
+            value: presentation.lqiText,
+          }) : '',
+    ]);
+  }
+
   private _renderDevice(
     d: DevItem,
     view: { x: number; y: number; w: number; h: number },
@@ -16289,7 +16331,7 @@ export class HouseplanCard extends LitElement {
   ): TemplateResult {
     const saved = this._devicePresentation(d, showLqi);
     const lampTag = !isoPlacement && !!this._lampCorner(d);
-    const resolved = lampTag ? { ...saved, scale: LAMP_TAG_SCALE }
+    const resolved = lampTag ? { ...saved, scale: this._lampTagScale }
       : draft ? { ...saved, scale: draft.size ?? saved.scale, angle: draft.angle ?? saved.angle } : saved;
     const effectiveDiameter = lampTag ? undefined : draft?.size === undefined ? this._deviceContacts?.diameter(d.id, this._pos(d, false)) : undefined;
     const requestedDiameter = contactBaseDiameter * resolved.scale;
@@ -16324,21 +16366,7 @@ export class HouseplanCard extends LitElement {
       ? this._t((`marker.ha_disabled_${disabledReason}`) as any)
       : d.hidden && d.userHidden ? this._t('marker.hidden_ghost') : d.name;
     const a11yState = deviceA11yState(presentation);
-    const deviceAriaLabel = deviceAccessibleLabel([
-      ghostLabel,
-      !presentation.haDisabled
-        ? this._t((`marker.state_a11y_${a11yState}`) as I18nKey) : '',
-      presentation.pulse.kind !== 'none'
-        ? this._t((`marker.pulse_a11y_${presentation.pulse.reason}`) as I18nKey) : '',
-      presentation.maintenance ? this._t('device.issues.maintenance_a11y') : '',
-      presentation.attention || '',
-      presentation.valueFullText || presentation.valueText || '',
-      valueBadgeTitle(presentation.valueBadge),
-      presentation.lqiText != null && presentation.lqiBand
-        ? this._t((`marker.lqi_a11y_${presentation.lqiBand}`) as I18nKey, {
-            value: presentation.lqiText,
-          }) : '',
-    ]);
+    const deviceAriaLabel = this._deviceLabel(d, presentation, ghostLabel);
     /* css-uses {"owner":"HouseplanCard._renderDevice","kind":"class","values":["static-icon","alarm","unavail","power-off","on","open","lock-locked","lock-unlocked","activity-event","activity-presence","activity-transition","activity-running","pulse-gen2","activity-gen2"],"reason":"presentationClasses emits this finite semantic state vocabulary"} */
     return html`<div
       ${''/* docs/STYLING-HOOKS.md §3: the styling contract. `nothing` on an
@@ -16363,7 +16391,7 @@ export class HouseplanCard extends LitElement {
       data-hp-world=${isoPlacement ? `${isoPlacement.floorAnchor[0]},${isoPlacement.floorAnchor[1]},${isoPlacement.deviceHeight??this._plan3dPresentation?.sectionHeight??0}` : nothing}
       data-hp-iso-visual=${isoPlacement ? `${point[0]},${point[1]}` : nothing}
       aria-label=${deviceAriaLabel}
-      class="dev ${deviceThemeClass(this._renderPlanHass)} ${presentation.classes.join(' ')} ${lightLab().alarms.includes(d.id) ? 'alarm' : ''} ${this._selId === d.id ? 'sel' : ''} ${d.virtual ? 'virtual' : ''} ${d.hidden ? 'ghost' : ''} ${presentation.haDisabled ? 'ha-disabled' : ''} ${presentation.valueText != null ? 'valonly' : ''} ${floorLight}"
+      class="dev ${deviceThemeClass(this._renderPlanHass)} ${presentation.classes.join(' ')} ${this._selId === d.id ? 'sel' : ''} ${d.virtual ? 'virtual' : ''} ${d.hidden ? 'ghost' : ''} ${presentation.haDisabled ? 'ha-disabled' : ''} ${presentation.valueText != null ? 'valonly' : ''} ${floorLight}"
       style="${st.join(';')}"
       @click=${(e: MouseEvent) => this._clickDevice(e, d)}
       @keydown=${(e: KeyboardEvent) => this._keyDevice(e, d)}
@@ -17537,7 +17565,7 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._renderRoomDialog();
   }
 
-  static styles = [cardStyles, lightModelStyles, furnitureCatalogAboutStyles, firstPlanStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
+  static styles = [cardStyles, furnitureCatalogAboutStyles, firstPlanStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
 }
 
 bindEditorState(HouseplanCard, PlanEditorState, planReactiveState);

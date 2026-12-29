@@ -618,6 +618,7 @@
   "screens.use_available": "Usar el espacio disponible",
   "screens.individual_named": "Ajustes: {name}",
   "marker.error_room": "La habitación o el espacio guardado ya no está disponible. Elige la habitación actual en «General» y guarda de nuevo.",
+  "marker.light_space": "Desvincula primero el modelo: pertenece a su espacio",
   "marker.error_text_length": "Usa un máximo de 500 caracteres.",
   "marker.error_link_length": "Usa un enlace de 2000 caracteres como máximo.",
   "marker.error_description_length": "Usa una descripción de 4000 caracteres como máximo.",

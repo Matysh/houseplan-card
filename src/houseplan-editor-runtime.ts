@@ -14,6 +14,8 @@ import type {
 import type { EditorMenuItem } from './editor-context-menu';
 import { compactSelection } from './editor-quick-actions';
 import { RENDER_UNITS_PER_CM, renderLengthFromCm, renderLengthToCm, renderAreaToM2 } from './physical-coordinates';
+import { LAMP_HEIGHT_MAX_CM, lightModelOf, moveLampHeight, relinkLightModel, shownLamp } from './light-model-links';
+import { historyTouchesDevice } from './device-position-history';
 import { markerHeightFields, markerHeightLimitCm, type MarkerHeightDraft } from './marker-height';
 import type { WallSegmentEntry } from './types';
 import type { PlanHost, HostPresentationContext } from './plan-host';
@@ -369,6 +371,7 @@ import type { DeviceContactRenderer } from './device-contact-render';
 import { deviceContactAlt, deviceContactMaintenanceFaces, renderDeviceContactGuide } from './device-contact-editor';
 import { contactConfigPatch } from './device-contact-write';
 import { positionableIconMarkers } from './device-icon-roster';
+import { shapedMarkers } from './light-model-gate';
 import { ledStripsByMarker } from './led-strip-gate';
 import { markerStateSourceFields, normalizeMarkerStateSource } from './marker-state-source';
 import { markerMoreInfoFields, moreInfoDraftInvalid } from './marker-more-info-fields';
@@ -531,7 +534,7 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   readonly panelHost: boolean;
   _panelHeaderNaturalHeight(mode: HouseplanMode): number | null;
   /** #780: the LED tool lives in its own lazy chunk; the card owns its loader. */
-  _lightModels: import('./light-model-editor').LightModelEditor;
+  _lightModels: import('./light-model-editor').LightModelEditor | null;
   _ledButton(): TemplateResult;
   _planLedAtStair?(event: MouseEvent): { id: string; marker: string; node?: number } | null;
   _editorDeviceHits(x: number, y: number): import('./device-hit-owner').DeviceHitCandidate[];
@@ -8423,7 +8426,7 @@ public _openMarkerDialog(d?: DevItem, currentTarget?: () => DevItem | null): voi
         autoIcon: this.host._autoIconForBinding(d.bindingKind === 'virtual' ? 'virtual' : d.bindingKind + ':' + d.bindingRef),
         display: normalizeDeviceDisplay(d.marker?.display),
         rippleColor: safeStoredColor(d.marker?.ripple_color, ''),
-        originalHeightCm: this.host._lightModels?.shown(d.id) ? this.host._lightModels?.shown(d.id)!.elevation_cm : d.marker?.height_cm,
+        originalHeightCm: shownLamp(this.host._serverCfg, d.id) ? shownLamp(this.host._serverCfg, d.id)!.elevation_cm : d.marker?.height_cm,
         rippleSize: Number(d.marker?.ripple_size) > 0 ? Number(d.marker!.ripple_size) : 1.5,
         size: Number(d.marker?.size) > 0 ? Number(d.marker!.size) : 1,
         angle: Number(d.marker?.angle) || 0,
@@ -8699,7 +8702,8 @@ public _markerToggleEntityFields(
   }
 
 public _markerHeightLimit(draft: MarkerHeightDraft & { devId?: string; room?: string; roomTouched?: boolean }): number {
-    if (draft.devId && this.host._lightModels?.shown(draft.devId)) return 600; // the wall cut does not limit a lamp
+    // The field is the height of the lamp while the device is one; the wall cut does not limit it.
+    if (draft.devId ? shownLamp(this.host._serverCfg, draft.devId) : this.host._lightModels?.pendingSpace) return LAMP_HEIGHT_MAX_CM;
     const device = draft.devId ? this.host._devices.find(item => item.id === draft.devId) : undefined;
     const target = draft.roomTouched || !device ? parseRoomRef(draft.room ?? '')?.space : undefined;
     const space = this.host._serverCfg?.spaces.find(item => item.id === (target ?? device?.space));
@@ -8789,7 +8793,11 @@ public async _saveMarker(): Promise<void> {
     const targetSpaceId = targetSpaceModel.id;
     if (dlg.binding === 'virtual' && !space) space = targetSpaceId;
     if (this.host._ledEditor?.markerMoveBlocked(oldId, space || targetSpaceId)) return; // #780 §5
-    if (this.host._lightModels?.moveBlocked(oldId, space || targetSpaceId)) return;
+    const lampSpace = oldId ? lightModelOf(this.host._serverCfg, oldId)?.space.id : this.host._lightModels?.pendingSpace;
+    if (lampSpace && lampSpace !== (space || targetSpaceId)) {
+      showToast(settingsCopy(this.host).st('marker.light_space'), 'marker.light_space');
+      return;
+    }
     let radarField: Pick<Marker, 'radar'> | Record<string, never> = {};
     if (dlg.radarTouched) {
       if (dlg.radarRemove) {
@@ -8921,7 +8929,9 @@ public async _saveMarker(): Promise<void> {
       );
       candidate.markers.push(marker);
       this.host._ledEditor?.linkMarker(candidate, oldId, id);
-      this.host._lightModels?.onMarkerSave(candidate, oldId, id);
+      if (oldId) relinkLightModel(candidate, oldId, id);
+      const lampIcon = oldId ? null : this.host._lightModels?.linkPending(candidate, id) ?? null;
+      moveLampHeight(candidate, id, previousMarker?.height_cm);
       const obsoleteAreaSnapshotIds = new Set(replacedRemovedIds);
       if (oldId && oldId !== id) obsoleteAreaSnapshotIds.add(oldId);
       obsoleteAreaSnapshotIds.delete(id);
@@ -8964,6 +8974,7 @@ public async _saveMarker(): Promise<void> {
         if (room) [cx, cy] = this.host._roomCenter(room);
         newPos = this.host._normPos(targetSpaceId, cx, cy);
       }
+      if (lampIcon) newPos = lampIcon;
       // File copy is async: never install a candidate built from a replaced root.
       if (this.host._serverCfg !== cfg || this.host._cfgRev !== baseRevision || contentFingerprint(cfg) !== baseContent) {
         if (this.host._markerDialog === savingDraft) this.host._markerDialog = { ...savingDraft, busy: false };
@@ -9010,7 +9021,7 @@ public async _saveMarker(): Promise<void> {
         // changes invalidate only this marker's commands, not another device's.
         if (oldId !== id || previousMarker?.binding !== marker.binding || prevDev?.space !== targetSpaceId)
           this.host._devicePositionHistory.removeWhere(({ before, after }) =>
-            before.deviceId === oldId || after.deviceId === oldId || before.deviceId === id || after.deviceId === id);
+            [before, after].some(state => historyTouchesDevice(state, device => device === oldId || device === id)));
       }
       this.host._regSignature = '';
       this.host._maybeRebuildDevices();
@@ -11273,7 +11284,7 @@ public _alignCandidates(): number[][] {
       // to itself and is indistinguishable from an honest one.
       const draggedId = this.host._deviceDrag?.id ?? this.host._drag?.id;
       for (const d of positionableIconMarkers(this.host._renderDevices, this.host._space,
-          ledStripsByMarker(spm), draggedId)) {
+          shapedMarkers(spm, this.host._decorList), draggedId)) {
         const p = this.host._pos(d);
         out.push([p.x, p.y]);
       }

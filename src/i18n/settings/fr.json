@@ -610,6 +610,7 @@
   "screens.use_available": "Utiliser l’espace disponible",
   "screens.individual_named": "Réglages : {name}",
   "marker.error_room": "La pièce ou l’espace enregistré n’est plus disponible. Choisissez la pièce actuelle dans Général, puis enregistrez à nouveau.",
+  "marker.light_space": "Dissociez d’abord le modèle : il appartient à son espace",
   "marker.error_text_length": "Utilisez au maximum 500 caractères.",
   "marker.error_link_length": "Le lien doit contenir au maximum 2000 caractères.",
   "marker.error_description_length": "La description doit contenir au maximum 4000 caractères.",

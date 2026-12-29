@@ -678,10 +678,10 @@ export class PropertiesEditor {
       fontCm: shape => host._decorTextSizeCm(shape), imageName: id => host._decorAssets.get(id)?.name ?? '',
       lamp: device => {
         const item = host._lightModels?.shown(device.id), size = item && host._lightModels?.size(item);
-        return item && size ? { item, elevation: size.elevation, text: host._lightModels?.heightText(size) } : undefined;
+        return item && size ? { item, elevation: size.elevation, text: host._lightModels!.heightText(item, size) } : undefined;
       },
-      lampRow: shape => shape.kind === 'furniture' ? { ...host._lightModels?.decorRow(shape),
-        elevation: shape.light?.active ? host._lightModels?.size(shape)?.elevation : undefined } : undefined,
+      lampRow: shape => shape.kind === 'furniture' ? { row: host._lightModels?.decorRow(shape),
+        elevation: shape.light || shape.elevation_auto ? host._lightModels?.size(shape)?.elevation : undefined } : undefined,
       furnitureItem: shape => host._furnitureCatalog?.baseVariant(shape),
       textName: shape => {
         if (shape.kind !== 'text') return '';

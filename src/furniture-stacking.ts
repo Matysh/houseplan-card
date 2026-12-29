@@ -14,6 +14,7 @@ type RenderedSize = (shape: DecorFurniture) => Vertical | null;
 const SEATS = new Set(['armchair', 'armchair_office', 'bench_upholstered', 'pouf_round', 'chair', 'chair_bar',
   'sofa', 'sofa_corner_right', 'sofa_three_seat', 'winter_candy_bench']);
 const EPS = .001;
+export const isSeat = (symbol: string): boolean => SEATS.has(canonicalFurnitureId(symbol));
 
 const isCandidate = (s: DecorShape): s is Candidate => s.kind === 'furniture' || s.kind === 'model3d';
 const valid = (value: number, min: number) => Number.isFinite(value) && value >= min && value <= 10000;
@@ -116,7 +117,7 @@ function supportFor(item: Candidate, items: readonly DecorShape[], width: number
   return best;
 }
 
-/** #1778 prototype: the live support of a linked lamp. Recomputed on every read, never stored. */
+/** #1778: the live support of a lamp with an automatic height. Recomputed on every read, never stored. */
 export function supportTopFor(item: DecorFurniture, items: readonly DecorShape[], width: number, depth: number,
   dimensions: Dimensions): Support | undefined {
   return supportFor(item, items, width, depth, dimensions, 0);
@@ -127,6 +128,8 @@ export function raiseDecorOntoSupport<T extends DecorShape>(item: T, previous: D
   items: readonly DecorShape[], width: number, depth: number, dimensions = defaultDimensions): T {
   if (!isCandidate(item) || !Number.isFinite(width) || !Number.isFinite(depth) || width <= 0 || depth <= 0) return item;
   if (item.kind === 'furniture') {
+    // Such a lamp follows its support by itself; a stored height would pin it (#1778).
+    if (item.elevation_auto) return item;
     const symbol = canonicalFurnitureId(item.symbol);
     if (isCompositeComputer(symbol) || symbol === 'computer_tower' || SEATS.has(symbol)
       || item.workstation || item.tv_cabinet_id) return item;

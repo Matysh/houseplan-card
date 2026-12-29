@@ -71,8 +71,10 @@ export interface DecorFurniture extends DecorBoxBase {
   material_patterns?: Record<string,string>;
   material_modes?: Record<string,string>;
   kind: 'furniture';
-  /** #1795 prototype: this model is one appearance of the device. */
-  light?: import('../../light-fixture').FixtureLink;
+  /** #1778: this model is one appearance of the device. */
+  light?: import('../../light-model-links').LightLink;
+  /** #1778: without `elevation_cm` the height comes from the catalog or from what is underneath. Survives unlinking. */
+  elevation_auto?: true;
   symbol: string;
   /** Physical 3D dimensions; absent values preserve the library volume. */
   height_cm?: number;
@@ -108,9 +110,9 @@ export interface DecorModel3d extends Omit<DecorImage, 'kind'> {
 
 /** Presentation-only attributes for stock models synthesized from a furniture record. */
 export interface StockFurnitureModel extends DecorModel3d {
-  /** #1795 prototype. */
+  /** #1778: the body of a device: its pick owner and the materials that shine with it. */
   fixture?: { marker: string; glow: readonly string[] };
-  /** #1778 prototype: a lamp stands on it. The coarse shadow proxy may rise above the real top
+  /** #1778: a lamp stands on it. The coarse shadow proxy may rise above the real top
    * and black out the surface right under the lamp, so this item casts its exact geometry. */
   exactShadow?: boolean;
   stock: { opacity: number; finishes?: readonly import('../../model-finishes').ModelFinish[]; spiral?: 'up' | 'down'; spiralFloor?: string };

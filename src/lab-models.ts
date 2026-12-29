@@ -377,10 +377,10 @@ export class LabModelWorld {
   readonly stockBatches = new Group();
   readonly instances = new StockInstances();
   readonly stockShadowCasters = new Group();
-  /** #1795 prototype: exact picking geometry of lamps whose bodies are batched. */
+  /** #1778: exact picking geometry of lamps whose bodies are batched. */
   readonly fixturePicks = new Group();
   private readonly glow = new Map<string, MeshStandardMaterial[]>();
-  /** #1778 prototype: a coat over the whole body. The body itself keeps its materials and batches. */
+  /** #1778: a coat over the whole body. The body itself keeps its materials and batches. */
   readonly fixtureCoats = new Group();
   private readonly coats = { alarm: lampCoat('#ff2d1f', 1), unavailable: lampCoat('#8d97a3', .55) };
   setAlerts(alerts: ReadonlyMap<string, 'alarm' | 'unavailable'>, still: boolean): void {

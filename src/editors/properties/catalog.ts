@@ -90,9 +90,9 @@ export interface PropertiesCatalogContext {
   textBox(shape: DecorShape): { w: number; h: number };
   fontCm(shape: DecorShape): number;
   imageName(asset: string): string;
-  /** #1778 prototype: the lamp a device is shown as, and what its automatic height is now. */
+  /** #1778: the lamp a device is shown as, and what its automatic height is now. */
   lamp?(device: DevItem): { item: Extract<DecorShape, { kind: 'furniture' }>; elevation: number; text: string } | undefined;
-  lampRow?(shape: DecorShape): { linked?: DevItem; can: boolean; elevation?: number } | undefined;
+  lampRow?(shape: DecorShape): { row?: { name?: string; settings: boolean }; elevation?: number } | undefined;
   furnitureItem?(shape: Extract<DecorShape, { kind: 'furniture' }>): CatalogItem | undefined;
   textName?(shape: DecorShape): string;
   openingReference: OpeningDimension | null;
@@ -395,10 +395,10 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
                 min:0,max:10000,placeholder:context.lampRow?.(shape)?.elevation ?? vertical.elevation,wide:true},
             );
           }
-          const row = context.lampRow?.(shape);
-          if (row?.can) features.push(...(row.linked ? [
-            { key: 'light_device', label: 'light_device', value: row.linked.name, wide: true, control: 'text' as const, mode: 'readonly' as const },
-            { key: 'light_settings', label: 'device_settings', value: '', control: 'action' as const, wide: true, action: 'light-device' },
+          const row = context.lampRow?.(shape)?.row;
+          if (row) features.push(...(row.name ? [
+            { key: 'light_device', label: 'light_device', value: row.name, wide: true, control: 'text' as const, mode: 'readonly' as const },
+            ...(row.settings ? [{ key: 'light_settings', label: 'device_settings', value: '', control: 'action' as const, wide: true, action: 'light-device' }] : []),
             { key: 'light_unlink', label: 'light_unlink', value: '', control: 'action' as const, wide: true, action: 'light-unlink', icon: 'unlink' },
           ] : [{ key: 'light_link', label: 'light_link', value: '', control: 'action' as const, wide: true, action: 'light-link', icon: 'link', section: 'light_device' }]) as PropertiesField[]);
         }

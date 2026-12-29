@@ -31,6 +31,10 @@ export const VIEW_RUNTIME_RETRY_CHUNKS = [
     exports: ['example'] },
   { module: '/src/marker-alert-view-runtime.ts', token: '__HOUSEPLAN_MARKER_ALERT_RETRY_ASSET__',
     exports: ['MARKER_ALERT_FINGERPRINT', 'MarkerAlertViewRuntime'] },
+  { module: '/src/light-model-runtime.ts', token: '__HOUSEPLAN_LIGHT_RETRY_ASSET__',
+    exports: ['LIGHT_RUNTIME_FINGERPRINT', 'LightModelView'] },
+  { module: '/src/light-model-editor.ts', token: '__HOUSEPLAN_LIGHT_EDITOR_RETRY_ASSET__',
+    exports: ['LIGHT_EDITOR_FINGERPRINT', 'createLightModelEditor'] },
 ];
 
 /** One chunk per lazy main dictionary, found by its loader module. */
@@ -167,6 +171,12 @@ export function buildBundleManifest(bundle, fingerprint) {
               // #780: the Devices-editor LED tool, loaded by the editor runtime.
               : modules.some((id) => id.endsWith('/src/led-strip-editor.ts'))
                 ? 'led-editor'
+              // #1778: lamps that stand for devices — loaded by the first plan
+              // that has one, and their editor by an explicit entry.
+              : modules.some((id) => id.endsWith('/src/light-model-runtime.ts'))
+                ? 'light'
+              : modules.some((id) => id.endsWith('/src/light-model-editor.ts'))
+                ? 'light-editor'
               // #474: designer furniture artwork — its own lazy chunk, shared by
               // the editor (static import) and the View runtime (dynamic).
               : modules.some((id) => id.endsWith('/src/furniture-plan-art.generated.ts'))
@@ -220,6 +230,8 @@ export function buildBundleManifest(bundle, fingerprint) {
     ...files.filter((file) => file._role === 'led-field').map((file) => file.path),
   ];
   const ledEditorRoots = files.filter((file) => file._role === 'led-editor').map((file) => file.path);
+  const lightRoots = files.filter((file) => file._role === 'light').map((file) => file.path);
+  const lightEditorRoots = files.filter((file) => file._role === 'light-editor').map((file) => file.path);
   // #627: namespace dictionaries are dynamic imports of LAZY chunks, never of
   // the initial graph, so they are found by their module, not as a root.
   const namespaceLocaleRoots = files.filter((file) => file._role === 'namespace-locale')
@@ -240,6 +252,8 @@ export function buildBundleManifest(bundle, fingerprint) {
   const lazyMoon = graphFrom(moonRoots);
   const lazyLed = graphFrom(ledRoots);
   const lazyLedEditor = graphFrom(ledEditorRoots);
+  const lazyLight = graphFrom(lightRoots);
+  const lazyLightEditor = graphFrom(lightEditorRoots);
   const lazyNamespaceLocale = graphFrom(namespaceLocaleRoots);
   const sum = (paths) => [...paths]
     .reduce((total, path) => total + (byPath.get(path)?.gzipBytes || 0), 0);
@@ -274,6 +288,10 @@ export function buildBundleManifest(bundle, fingerprint) {
     lazyLedGzipBytes: sum(lazyLed),
     lazyLedEditorFiles: [...lazyLedEditor].sort(),
     lazyLedEditorGzipBytes: sum(lazyLedEditor),
+    lazyLightFiles: [...lazyLight].sort(),
+    lazyLightGzipBytes: sum(lazyLight),
+    lazyLightEditorFiles: [...lazyLightEditor].sort(),
+    lazyLightEditorGzipBytes: sum(lazyLightEditor),
     lazyNamespaceLocaleFiles: [...lazyNamespaceLocale].sort(),
     lazyNamespaceLocaleGzipBytes: sum(lazyNamespaceLocale),
     files: files.map(({ _role, ...file }) => file),

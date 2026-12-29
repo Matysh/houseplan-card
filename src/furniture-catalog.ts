@@ -24,6 +24,10 @@ export interface CatalogItem {
   height: number;
   elevation: number;
   hidden?: boolean;
+  /** #1778: this item can represent a light device. */
+  light?: import('./light-fixture').CatalogLight;
+  /** #1778: height of the seat inside the full height of the model. */
+  surface_cm?: number;
   model: string;
   preview: string;
   mask?: string;

@@ -706,7 +706,7 @@ export class Plan3dHost {
       if (moving && (room || element.hasAttribute('data-hp-3d-native')) && !element.matches(':focus-within')) continue;
       const lampBox = element.dataset.hpLampBox?.split(',').map(Number);
       if (lampBox) {
-        // #1778 prototype: the badge sits on the corner of the painted silhouette, never over the body.
+        // #1778: the badge sits on the corner of the painted silhouette, never over the body.
         let right = -Infinity, top = Infinity, behind = false;
         for (let i = 0; i < 8; i++) {
           point.set(lampBox[i & 1 ? 1 : 0], lampBox[i & 2 ? 3 : 2], lampBox[i & 4 ? 5 : 4]).project(camera);

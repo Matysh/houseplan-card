@@ -618,6 +618,7 @@
   "screens.use_available": "Beschikbare verdieping gebruiken",
   "screens.individual_named": "Instellingen: {name}",
   "marker.error_room": "De opgeslagen kamer of verdieping is niet meer beschikbaar. Kies de huidige kamer bij Basis en sla opnieuw op.",
+  "marker.light_space": "Ontkoppel eerst het model: het hoort bij zijn ruimte",
   "marker.error_text_length": "Gebruik maximaal 500 tekens.",
   "marker.error_link_length": "Gebruik een link van maximaal 2000 tekens.",
   "marker.error_description_length": "Gebruik een beschrijving van maximaal 4000 tekens.",

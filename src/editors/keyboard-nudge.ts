@@ -6,6 +6,7 @@ import { contentFingerprint } from '../visual-continuity';
 import { devicePlacement, sameDevicePlacement } from '../device-position-history';
 import { prepareContactMove } from '../device-contact-write';
 import { supersedeDeferredWrite } from '../config-adoption';
+import { shownLamp } from '../light-model-links';
 import { nudgePlan, type NudgeSelection } from './plan-nudge';
 import { commitGraphEdit, type GraphEditIntent } from '../graph-edit-intent';
 import type { HouseplanEditorRuntime } from '../houseplan-editor-runtime';
@@ -116,6 +117,11 @@ export class KeyboardNudge {
     if ([...this.jobs].some(j=>this.host._configWriteContext.owns(j.owner.authority))
         && (!this.owner || !this.current(this.owner))) { this.retire(); return false; }
     const identity = this.selection(); if (!identity) return false;
+    if (identity.kind === 'device' && shownLamp(this.host._serverCfg, identity.id)) {
+      // The model is the device: arrows move it and leave the saved place of the icon alone.
+      this.host._lightModels?.nudge(identity.id, dx, dy);
+      return !!this.host._lightModels;
+    }
     const h = this.host, key = this.key(identity);
     if (!this.owner || !this.current(this.owner) || this.owner.key !== key) {
       this.retire(); this.owner = { identity, key, authority: h._configWriteContext.claim(), epoch: h._adoption.adoptionEpoch,

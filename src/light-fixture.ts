@@ -1,20 +1,19 @@
-/** #1795 research prototype: a catalog lamp as an appearance of a device. */
+/** #1778: where a catalog lamp stands and shines. Pure geometry; loaded with the lazy lamp chunks. */
 import type { DecorFurniture, DecorShape } from './editors/decor/types';
-import { furnitureStackSize, supportTopFor } from './furniture-stacking';
+import { furnitureStackSize, isSeat, supportTopFor } from './furniture-stacking';
 import type { LightSurface } from './plan-3d-light-field';
-import type { SpaceModel } from './types';
 
 export type ModelPoint = readonly [x: number, y: number, z: number];
-/** Optional manifest field. Metres in the space of the GLB. */
+/** Optional manifest field. Metres in the space of the GLB: Y up, front +Z, origin under the base. */
 export interface CatalogLight {
-  mount: { at: 'ceiling' | 'wall' | 'floor' | 'table' | 'desk'; point: ModelPoint };
+  mount: 'ceiling' | 'wall' | 'floor' | 'table';
   source: ModelPoint;
-  emitters?: readonly { center: ModelPoint; half_u?: ModelPoint; half_v?: ModelPoint }[];
+  /** At most one stretched surface: a device is one light source however many shades it has. */
+  emitters?: readonly { center: ModelPoint; half_u: ModelPoint; half_v: ModelPoint }[];
   axis?: ModelPoint;
   beam_deg?: number;
   glow: readonly string[];
 }
-export interface FixtureLink { marker: string; active: boolean }
 export interface FixtureBox {
   x: number; y: number; w: number; h: number; angle?: number; flip_h?: boolean; flip_v?: boolean;
   height_cm: number; elevation_cm: number;
@@ -38,61 +37,72 @@ export function modelToPlan(box: FixtureBox, bounds: ModelBounds, width: number,
 }
 
 const NONE: ModelPoint = [0, 0, 0];
-export function fixtureEmission(light: CatalogLight, place: ReturnType<typeof modelToPlan>) {
-  const surfaces: LightSurface[] = (light.emitters?.length ? light.emitters : [{ center: light.source }])
-    .map((part: { center: ModelPoint; half_u?: ModelPoint; half_v?: ModelPoint }) => ({ center: place.point(part.center),
-      halfU: place.vector(part.half_u ?? NONE), halfV: place.vector(part.half_v ?? NONE) }));
+export interface FixtureEmission {
+  source: [number, number, number];
+  surfaces: LightSurface[];
+  beam?: { axis: [number, number, number]; degrees: number };
+}
+export function fixtureEmission(light: CatalogLight, place: ReturnType<typeof modelToPlan>): FixtureEmission {
+  const part = light.emitters?.[0] ?? { center: light.source, half_u: NONE, half_v: NONE };
   const axis = light.axis && place.vector(light.axis), length = axis ? Math.hypot(...axis) : 0;
-  return { source: place.point(light.source), surfaces,
-    beam: axis && length ? { axis: axis.map(v => v / length) as [number, number, number], degrees: light.beam_deg ?? 90 } : undefined };
+  return { source: place.point(light.source),
+    surfaces: [{ center: place.point(part.center), halfU: place.vector(part.half_u), halfV: place.vector(part.half_v) }],
+    ...(axis && length ? { beam: { axis: axis.map(v => v / length) as [number, number, number], degrees: light.beam_deg! } } : {}) };
 }
 
-/** Active, bound models of a space by marker id: the counterpart of ledStripsByMarker. */
-export function fixturesByMarker(space: SpaceModel | null | undefined, decor: readonly { kind: string }[] | undefined): Map<string, DecorFurniture> {
-  const out = new Map<string, DecorFurniture>();
-  const strips = new Set((space?.led_strips ?? []).flatMap(s => s.active !== false && s.marker ? [s.marker] : []));
-  for (const item of decor ?? []) {
-    const link = (item as DecorFurniture).light;
-    // One reader for every surface. A damaged pair keeps what older clients show.
-    if (item.kind === 'furniture' && link?.active && !strips.has(link.marker) && !out.has(link.marker))
-      out.set(link.marker, item as DecorFurniture);
-  }
-  return out;
+export interface LightItem {
+  category: string; width: number; depth: number; height: number; elevation: number; model: string;
+  light?: CatalogLight; surface_cm?: number;
 }
-
-interface LightItem { width: number; depth: number; height: number; elevation: number; model: string; light?: CatalogLight; surface_cm?: number }
-interface LightCatalog {
+export interface LightCatalog {
   variant(shape: DecorFurniture): LightItem | undefined;
   renderedVerticalSize(shape: DecorFurniture): { height: number; elevation: number };
 }
-export interface LinkedSize { height: number; elevation: number; from: 'user' | 'own' | 'support' | 'floor'; support?: string }
+export interface LampSize { height: number; elevation: number; from: 'user' | 'own' | 'support' | 'floor'; support?: string }
+
+const SEAT_CATEGORIES = new Set(['chair', 'armchair', 'sofa', 'bench']);
+const EPS = .001;
+
+/** What a lamp without its own height stands on: never something that hangs, and never another lamp. */
+function supportUnder(shape: DecorFurniture, items: readonly DecorShape[], catalog: LightCatalog, width: number, depth: number) {
+  return supportTopFor(shape, items, width, depth, candidate => {
+    const entry = catalog.variant(candidate);
+    if (entry?.light || candidate.light) return null;
+    const size = furnitureStackSize(candidate, item => catalog.renderedVerticalSize(item));
+    if (!size || size.nominalElevation > EPS) return null;
+    if (!isSeat(candidate.symbol) && !SEAT_CATEGORIES.has(entry?.category ?? '')) return size;
+    // The full height of a seat is its back. An older catalog does not know the seat, so the lamp stays on the floor.
+    return entry?.surface_cm ? { ...size, surfaceTop: size.elevation + entry.surface_cm * size.height / entry.height } : null;
+  });
+}
 
 /**
- * Rule 3.4 and 3.5 of #1778: real catalogue centimetres; the user's height, then the
- * model's own height, then whatever is underneath it.
+ * Real catalog centimetres. The height above the floor is the user's, else the
+ * model's own, else the top of whatever is underneath now.
  */
-export function linkedSize(shape: DecorFurniture, items: readonly DecorShape[], catalog: LightCatalog,
-  width: number, depth: number): LinkedSize | undefined {
+export function lampSize(shape: DecorFurniture, items: readonly DecorShape[], catalog: LightCatalog,
+  width: number, depth: number): LampSize | undefined {
   const entry = catalog.variant(shape);
   if (!entry) return;
   const height = shape.height_cm ?? entry.height;
   if (shape.elevation_cm != null) return { height, elevation: shape.elevation_cm, from: 'user' };
   if (entry.elevation > 0) return { height, elevation: entry.elevation, from: 'own' };
-  // A lamp never carries another lamp, and a hidden form carries nothing.
-  const support = supportTopFor(shape, items.filter(item => item.kind !== 'furniture' || !item.light), width, depth, candidate => {
-    const size = furnitureStackSize(candidate, item => catalog.renderedVerticalSize(item));
-    const seat = catalog.variant(candidate);
-    if (!size || !seat) return size;
-    if (seat.surface_cm) return { ...size, surfaceTop: size.elevation + seat.surface_cm * size.height / seat.height };
-    return /^(chair|armchair|sofa|bench|pouf)/.test(candidate.symbol) ? null : size;
-  });
+  const support = supportUnder(shape, items, catalog, width, depth);
   return support ? { height, elevation: support.top, from: 'support', support: support.id } : { height, elevation: 0, from: 'floor' };
 }
 
+/**
+ * The first link of an item that already stands on the plan. Only a height the
+ * background editor wrote for its support goes: the lamp follows that support by itself.
+ */
+export function adoptLamp(shape: DecorFurniture, items: readonly DecorShape[], catalog: LightCatalog,
+  width: number, depth: number): DecorFurniture {
+  const entry = catalog.variant(shape);
+  const next: DecorFurniture = { ...shape, elevation_auto: true, ...(shape.height_cm == null && entry ? { height_cm: entry.height } : {}) };
+  if (shape.elevation_auto || shape.elevation_cm == null || !entry || entry.elevation > 0) return next;
+  const support = supportUnder(shape, items, catalog, width, depth);
+  if (support && Math.abs(support.top - shape.elevation_cm) < .01) delete next.elevation_cm;
+  return next;
+}
+
 export type LampAlert = 'alarm' | 'unavailable';
-export type AlertLook = 'shimmer' | 'badge' | 'both';
-/** Choices the UI Lab puts in front of the owner. Not product settings. */
-export interface LightLab { alert: AlertLook; icon2d: boolean; alarms: string[]; still: boolean }
-export const lightLab = (): LightLab =>
-  ({ alert: 'both', icon2d: true, alarms: [], still: false, ...(globalThis as { __hpLightLab?: Partial<LightLab> }).__hpLightLab });
-export const stillMotion = (): boolean => lightLab().still || !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

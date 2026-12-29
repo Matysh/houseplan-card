@@ -1,4 +1,4 @@
-/** #1778 UI Lab prototype: styles of the lamp block, pickers and alerts. */
+/** Lamps in the plan, the lamp block of the device dialog and the lamp pickers (#1778). */
 import { css } from 'lit';
 export const lightModelStyles = css`
   .light-representation { display:flex; flex-direction:column; gap:10px; }
@@ -28,8 +28,15 @@ export const lightModelStyles = css`
   .lm-list .btn span { display:flex; flex-direction:column; }
   .lamp-shimmer { animation:lamp-beat 1.5s ease-in-out infinite; }
   .lamp-shimmer.unavailable { animation-duration:2.8s; }
-  .lamp-shimmer.still { animation:none; opacity:.7; }
   @keyframes lamp-beat { 0%,100% { opacity:.28; } 50% { opacity:.85; } }
+  @media (prefers-reduced-motion: reduce) { .lamp-shimmer { animation:none; opacity:.7; } }
+  [data-hp="lamp-model"].ghost { opacity:.45; }
+  .lamp-frame-ink { fill:none; stroke:var(--primary-color,#03a9f4); }
+  .lamp-frame-ink.knob { fill:#fff; }
+  .lamp-height-plate { fill:var(--card-background-color,#1c1d21); fill-opacity:.92; stroke:var(--primary-color,#03a9f4); }
+  .lamp-height { fill:var(--primary-text-color,#eee); }
+  .dev.lamp-target { pointer-events:none; background:none; border:0; box-shadow:none; }
+  .dev.lamp-target:focus-visible { outline:3px solid var(--primary-color,#03a9f4); outline-offset:3px; border-radius:50%; }
   .lamp-alert { position:absolute; z-index:3; display:grid; left:var(--hp-free-x,-50px); top:var(--hp-free-y,-50px); transform:translate(10%,-90%); place-items:center; width:22px; height:22px; border-radius:50%; pointer-events:none;
     color:#fff; border:1.5px solid #fff; box-shadow:0 1px 5px #0008; box-sizing:border-box; }
   .lamp-alert ha-icon { --mdc-icon-size:14px; width:14px; height:14px; display:flex; }

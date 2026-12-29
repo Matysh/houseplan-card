@@ -1,4 +1,5 @@
 /** Pure frontend preflight/candidate for an authoritative backend space delete. */
+import { unlinkLightModels } from './light-model-links';
 import { removeMarkerAreaSnapshots } from './device-area-relocation';
 import { deletePlanMarkerRecords, removeMarkerControlReferences } from './devices';
 import type { LedStripModel, Marker } from './types';
@@ -111,6 +112,7 @@ export function deletePlanMarkers(
       if (strip?.marker && dropped.has(strip.marker)) Object.assign(strip, { marker: null, active: true });
     }
   }
+  unlinkLightModels(config, dropped);
   if (config.settings?.marker_area_snapshot) {
     config.settings.marker_area_snapshot = removeMarkerAreaSnapshots(config.settings.marker_area_snapshot, dropped);
   }

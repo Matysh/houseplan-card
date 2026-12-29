@@ -39,7 +39,10 @@ export function copyDecor(items: DecorShape[], id: string, newId: string, gridPi
     if (items.some(item => item.kind === shifted.kind && (item.kind === 'line' && shifted.kind === 'line'
       ? item.x1 === shifted.x1 && item.y1 === shifted.y1 && item.x2 === shifted.x2 && item.y2 === shifted.y2
       : item.kind !== 'line' && shifted.kind !== 'line' && item.x === shifted.x && item.y === shifted.y))) continue;
-    return { shape: { ...structuredClone(shifted), id: newId } };
+    const shape = { ...structuredClone(shifted), id: newId };
+    // One model per device: the copy is an ordinary item at the same height (#1778).
+    if (shape.kind === 'furniture') delete shape.light;
+    return { shape };
   }
   return { error: 'no_space' };
 }
