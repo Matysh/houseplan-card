@@ -2,8 +2,10 @@ import type { EditorScene, EditorSession, EditorSessionControls } from '../edito
 import { saveEditorSpace } from '../editor-space-save';
 import type { HouseplanEditorHostPort, HouseplanEditorRuntime } from '../houseplan-editor-runtime';
 import { langOf } from '../i18n';
+import { sceneWallSectionHeight } from '../iso-projection';
 import { RENDER_UNITS_PER_CM } from '../physical-coordinates';
 import { STAIR_FINISHES, type Stair } from '../stairs';
+import { CANONICAL_VIEW_BASIS } from '../view-coordinate-basis';
 import { updateFinishes } from './draft';
 import { PaintEditor, type PaintTarget } from './editor';
 import { resolveSurfaceSelection, type PaintWorldHit, type SurfaceSelection } from './picking';
@@ -106,7 +108,9 @@ class PaintSession implements EditorSession {
 
   hit(event: MouseEvent): SurfaceSelection | undefined {
     const hit = this.host._plan3dHost?.paintPick(event.clientX, event.clientY), space = this.host._spaceModel();
-    return hit && space ? resolveSurfaceSelection(hit, space, this.rooms, RENDER_UNITS_PER_CM, this.host._openingsR) : undefined;
+    if (!hit || !space) return undefined;
+    const sectionHeight = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, this.host._curSpaceCfg);
+    return resolveSurfaceSelection(hit, space, this.rooms, RENDER_UNITS_PER_CM, this.host._openingsR, sectionHeight);
   }
 
   beforeLeave(next: () => void): void { this.editor.beforeLeave(next); }

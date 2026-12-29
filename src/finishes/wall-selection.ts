@@ -155,15 +155,19 @@ export function cornerTopAtHeight({ splitHeight, above }: CornerTopLevel, height
   return splitHeight === undefined || (height > splitHeight + BOOLEAN_COORD_QUANTUM) === (above === true);
 }
 
+export function wallFinishHeight(wall: Pick<CornerWall, 'height_cm'>, unitsPerCm: number, sectionHeight: number): number {
+  return wall.height_cm === undefined ? sectionHeight : wall.height_cm * unitsPerCm;
+}
+
 /** The shell determines which caps are actually exposed. On a shared cut the
  * diagonal splits the two owners; above one wall only the taller wall owns
  * the corner, just as in the physical height footprints. */
 export function exteriorCornerTop<T extends CornerWall>(
-  corner: ExteriorCorner<T>, arm: CornerArm<T>, unitsPerCm: number,
+  corner: ExteriorCorner<T>, arm: CornerArm<T>, unitsPerCm: number, sectionHeight: number,
 ): CornerTopRegion[] {
   const other = corner.arms[0] === arm ? corner.arms[1] : corner.arms[0];
-  const h = (arm.wall.height_cm ?? Infinity) * unitsPerCm;
-  const otherH = (other.wall.height_cm ?? Infinity) * unitsPerCm;
+  const h = wallFinishHeight(arm.wall, unitsPerCm, sectionHeight);
+  const otherH = wallFinishHeight(other.wall, unitsPerCm, sectionHeight);
   const splitHeight = h === otherH ? undefined : Math.min(h, otherH);
   const half = normalizeBooleanBody([[...corner.node], [...arm.offset], [...corner.apex]]);
   const regions: CornerTopRegion[] = half ? [{ ring: half, splitHeight }] : [];

@@ -191,7 +191,7 @@ export class MasonryFinishFaces {
         for (const point of [wall.a, wall.b]) {
           const corner = corners.at(point), arm = corners.arm(wall, point);
           if (!corner || !arm) continue;
-          for (const region of exteriorCornerTop(corner, arm, unitsPerCm))
+          for (const region of exteriorCornerTop(corner, arm, unitsPerCm, sectionHeight))
             this.cornerCaps.push({ ...region, pigment: top });
         }
       }

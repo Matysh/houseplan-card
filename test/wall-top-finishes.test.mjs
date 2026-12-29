@@ -14,7 +14,7 @@ import { ForegroundCut } from '../test-build/plan-3d-cutaway.js';
 const red = { material: 'paint', color: '#a82019' };
 const blue = { material: 'paint', color: '#2455ab' };
 
-function setup({ reverse = false, finishes = [red, blue], end = [100, 100], direct = false, heights, cutMode } = {}) {
+function setup({ reverse = false, finishes = [red, blue], end = [100, 100], direct = false, heights, cutMode, sectionHeight = 40 } = {}) {
   const partitions = [
     { id: 'a', a: [0, 0], b: [100, 0], cm: 20 },
     { id: 'b', a: [100, 0], b: end, cm: 10 },
@@ -44,7 +44,8 @@ function setup({ reverse = false, finishes = [red, blue], end = [100, 100], dire
     assert.equal(result.status, 'ok');
     geometry = result.geom;
     if (heights || cutMode) {
-      const byId = new Map(partitions.map(wall => ['partition:' + wall.id, wall.height_cm ?? 40]));
+      const byId = new Map(partitions.filter(wall => wall.height_cm !== undefined)
+        .map(wall => ['partition:' + wall.id, wall.height_cm]));
       if (cutMode) {
         const parts = directCutawayParts(result.roomGeom);
         const cut = new ForegroundCut({ full: 40, cm: 1, parts, rooms: [], hosts: {},
@@ -56,15 +57,15 @@ function setup({ reverse = false, finishes = [red, blue], end = [100, 100], dire
         }
         assert.ok(parts.some(part => part.owners.length === 2 && cut.partHeight(part) === 15));
       }
-      footprints = directWallHeightFootprints(result.roomGeom, byId, 40)
+      footprints = directWallHeightFootprints(result.roomGeom, byId, sectionHeight)
         .map(({ height, geometry: polygons }) => ({ height, polygons }));
     }
   } else ({ geometry } = physicalBodySet(space, 1));
-  const shell = plan3dWallShell(geometry, [], 40, footprints);
+  const shell = plan3dWallShell(geometry, [], sectionHeight, footprints);
   const caps = plan3dWallCaps(shell.bands, shell.varied)
     .flatMap(row => row.polygons.map(polygon => polygon.map(ring => ring.map(([x, y]) => [x, y, row.high]))));
   const scene = architectureFinishScene(space, [], () => undefined);
-  const masonry = new MasonryFinishFaces(scene.walls, [], 1, 40, scene.graph, scene.allWalls);
+  const masonry = new MasonryFinishFaces(scene.walls, [], 1, sectionHeight, scene.graph, scene.allWalls);
   return { caps, masonry, space };
 }
 
@@ -148,3 +149,21 @@ test('#2059 an unpainted higher wall does not inherit the lower wall’s finish 
   assert.ok(contains(result.plain, [101, -8]));
   assert.ok(!result.painted.some(p => contains(p.faces, [101, -8])));
 });
+
+for (const [sectionHeight, heights, top, finishes, higher, finish] of [
+  [140, [undefined, 240], 240, [red, blue], 'b', blue],
+  [140, [undefined, 240], 240, [undefined, blue], 'b', blue],
+  [185, [undefined, 170], 185, [red, blue], 'a', red],
+]) {
+  test(`#2059 inherits the scene section height for the corner (${sectionHeight}, ${finishes[0]?.color ?? 'plain'}, ${top})`, () => {
+    const { caps, masonry, space } = setup({ direct: true, heights, sectionHeight, finishes });
+    const { plain, painted } = masonry.splitCaps(caps);
+    const at = (faces, point) => contains(faces.filter(face => face[0][0][2] === top), point);
+    for (const [x, y] of [[101, -8], [104, -2]]) {
+      assert.ok(at(caps, [x, y]) && !at(plain, [x, y]));
+      assert.deepEqual(painted.filter(p => at(p.faces, [x, y])).map(p => p.finish), [finish]);
+      assert.deepEqual(resolveSurfaceSelection({ kind: 'wall', point: [x, top, y], normal: [0, 1, 0] },
+        space, [], 1, [], sectionHeight), { kind: 'wall', edge: { kind: 'partition', id: higher }, face: 'top' });
+    }
+  });
+}

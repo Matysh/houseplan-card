@@ -1,4 +1,5 @@
-import { cornerTopAtHeight, exteriorCornerTop, exteriorWallCorners } from './wall-selection';
+import { cornerTopAtHeight, exteriorCornerTop, exteriorWallCorners, wallFinishHeight } from './wall-selection';
+import { isoWallSectionHeightCm } from '../iso-projection';
 import { columnBody, pointInPhysicalBody, pointInPhysicalGeometry } from '../physical-geometry';
 import type { EdgeRef } from '../plan-graph';
 import type { WallFace } from '../surface-finish';
@@ -18,7 +19,8 @@ export type SurfaceSelection =
 type FloorArea = { id: string; geometry: unknown };
 
 export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, rooms: readonly FloorArea[],
-  unitsPerCm: number, openings: readonly OpeningCfg[] = []): SurfaceSelection | undefined {
+  unitsPerCm: number, openings: readonly OpeningCfg[] = [],
+  sectionHeight = isoWallSectionHeightCm() * unitsPerCm): SurfaceSelection | undefined {
   if (hit.kind === 'object') return { kind: 'object', id: hit.id };
   if (hit.kind === 'opening') {
     const opening = openings.find(item => item.id === hit.id);
@@ -51,7 +53,7 @@ export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, r
     for (const wall of walls) {
       const [ax, ay] = wall.a, [bx, by] = wall.b;
       const length = Math.hypot(bx - ax, by - ay);
-      if (!(length > 0) || wall.cm <= 0 || height > (wall.height_cm ?? Infinity) * unitsPerCm + epsilon) continue;
+      if (!(length > 0) || wall.cm <= 0 || height > wallFinishHeight(wall, unitsPerCm, sectionHeight) + epsilon) continue;
       const tx = (bx - ax) / length, ty = (by - ay) / length;
       const along = (x - ax) * tx + (y - ay) * ty;
       const across = (x - ax) * ty - (y - ay) * tx;
@@ -93,7 +95,7 @@ export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, r
       for (const point of [wall.a, wall.b]) {
         const corner = corners.at(point), arm = corners.arm(wall, point);
         if (!corner || !arm) continue;
-        if (exteriorCornerTop(corner, arm, unitsPerCm).some(region =>
+        if (exteriorCornerTop(corner, arm, unitsPerCm, sectionHeight).some(region =>
           cornerTopAtHeight(region, height) && pointInPhysicalBody([x, y], region.ring)))
           return { kind: 'wall', edge: { kind, id: wall.id }, face: 'top' };
       }
