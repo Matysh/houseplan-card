@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const part = process.argv[2], out = process.argv[3], phone = part === 'phone';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const page = await (await browser.newContext({ viewport: phone ? { width: 390, height: 780 } : { width: 1100, height: 680 }, deviceScaleFactor: 2, hasTouch: phone, isMobile: phone })).newPage();
+const page = await (await browser.newContext({ viewport: phone ? { width: 390, height: 780 } : { width: 1100, height: 680 }, deviceScaleFactor: 2, bypassCSP: true, hasTouch: phone, isMobile: phone })).newPage();
 await page.goto('http://localhost:8891/');
 await page.waitForFunction(() => window.__lab?.card?._plan3dHost?.canvas?.hasAttribute('data-hp-plan-3d-ready'), null, { timeout: 60000 });
 await page.waitForTimeout(1500);
