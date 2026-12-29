@@ -12,6 +12,7 @@ const hasLamps = manifest => needed.every(id => manifest.items?.[id]?.light);
 
 export function withLampMetadata(manifest) {
   if (hasLamps(manifest)) return manifest;
+  if (!Object.keys(manifest.items).some(id => itemMetadata[id]?.light)) return manifest;
   return { ...manifest, items: Object.fromEntries(Object.entries(manifest.items).map(([id, item]) => [id, { ...item, ...itemMetadata[id] }])) };
 }
 
