@@ -194,7 +194,7 @@ try {
   await page.evaluate(async () => {
     const c = window.__card;
     c.hass = { ...c.hass, states: { ...c.hass.states, 'sun.sun': {
-      entity_id: 'sun.sun', state: 'above_horizon', attributes: { azimuth: 270, elevation: 25 },
+      entity_id: 'sun.sun', state: 'above_horizon', attributes: { azimuth: 270, elevation: 25, rising: false },
     } } };
     await window.__hpTest.setServerConfig(cfg => {
       cfg.settings = { ...cfg.settings, sun_rays: true, north_deg: 0 };

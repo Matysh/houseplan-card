@@ -90,6 +90,11 @@ async function current(page, name, id = 'd_temp', writes = 0) {
   check(`${name}:noServiceWriteMoreInfoOrPressFeedback`, state.writes === writes && state.services + state.moreInfo + state.feedback === 0);
 }
 async function close(page) {
+  // The dialog may open under the resting pointer, on a help icon: its hover hint
+  // takes the first Escape by design. Leave it before closing the dialog.
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(() => [...window.__card.renderRoot.querySelectorAll('hp-dialog hp-help')]
+    .every(help => !help.shadowRoot?.querySelector('[aria-expanded="true"]')));
   await page.keyboard.press('Escape'); await settled(page);
   await dialog(page).waitFor({ state: 'detached' });
 }

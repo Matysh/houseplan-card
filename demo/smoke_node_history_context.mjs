@@ -208,7 +208,8 @@ await toasts();
 
 // ---- AC2: two quick Ctrl+Z — an ordinary command above the node command
 await page.evaluate(() => window.__hpTest.setTool('draw'));
-for (const p of [[0.3, 0.85], [0.7, 0.85]]) { const at = await screen(p); await page.mouse.click(at.x, at.y); }
+// Clear of the wall settings bar that opens at the bottom with the first point.
+for (const p of [[0.3, 0.2], [0.7, 0.2]]) { const at = await screen(p); await page.mouse.click(at.x, at.y); }
 await page.keyboard.press('Escape');
 const quickAt = log.length;
 await page.keyboard.press('Control+z');

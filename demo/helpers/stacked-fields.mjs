@@ -1,4 +1,4 @@
-// #1013 / accepted #1007: two full-width fields, with 18px on either
+// #1013 / accepted #1007: two full-width fields, with 13px on either
 // side of their 1px section divider. Judge rendered boxes, not CSS syntax.
 export function stackedFieldChecks({ container, fields }) {
   const rectVisible = (r) => !!r && ['left', 'right', 'top', 'bottom', 'width', 'height']
@@ -15,6 +15,6 @@ export function stackedFieldChecks({ container, fields }) {
     controlsInsideFields: visible && fields.every(({ field, control }) =>
       control.top >= field.top && control.bottom <= field.bottom),
     ordered: visible && fields[1].field.top > fields[0].field.bottom,
-    sectionSpacing: visible && near(fields[1].field.top - fields[0].field.bottom, 37),
+    sectionSpacing: visible && near(fields[1].field.top - fields[0].field.bottom, 27),
   };
 }

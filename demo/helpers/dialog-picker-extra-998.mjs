@@ -115,8 +115,9 @@ export async function runExtraPickerSweep(page, rows) {
     await prepareDesktopControls(page); await settle();
   };
 
-  await card.locator('[data-hp=wall-column][data-id=picker-column]').click();
-  await card.locator('[data-action=physical-properties]').click();
+  // Quick Properties opens the compact inspector; the context command owns the full dialog.
+  await card.locator('[data-hp=wall-column][data-id=picker-column]').click({ button: 'right' });
+  await card.locator('[data-hp=editor-target-menu]:not([inert]) [data-action=editor-context-properties]').click();
   await inspect('physical-column', card.locator('hp-dialog[data-kind=physical]'));
   // The selection frame can receive the second physical press. This sweep
   // exercises the stair's rendered settings handler and the dialog controls.

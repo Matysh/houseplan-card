@@ -34,9 +34,9 @@ try {
   await page.mouse.click(sofaPoint.x,sofaPoint.y);await settle();
   const tray=card.locator('.editor-secondary[data-layout=actions]');await tray.waitFor();
   await tray.evaluate(el=>Promise.allSettled(el.getAnimations({subtree:true}).map(animation=>animation.finished)));
-  out.tray_order=JSON.stringify(await tray.locator('.decor-quick button').evaluateAll(els=>els.map(el=>el.dataset.action)))===JSON.stringify(['decor-properties','decor-copy','decor-front','decor-back','decor-delete']);
+  out.tray_order=JSON.stringify(await tray.locator('.editor-quick button').evaluateAll(els=>els.map(el=>el.dataset.action)))===JSON.stringify(['decor-properties','decor-delete']);
   out.tray_geometry=await tray.evaluate(el=>{
-    const style=getComputedStyle(el),r=el.getBoundingClientRect(),quick=el.querySelector('.decor-quick');
+    const style=getComputedStyle(el),r=el.getBoundingClientRect(),quick=el.querySelector('.editor-quick');
     const buttons=[...quick.querySelectorAll('button')];
     return style.padding==='7px'&&getComputedStyle(quick).gap==='6px'
       &&r.width<=642&&r.left>=0&&r.right<=innerWidth

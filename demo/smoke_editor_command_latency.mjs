@@ -63,7 +63,8 @@ try {
       await window.__hpTest.switchSpace(fixture.spaces[0].id);
       await window.__hpTest.setMode('decor');
     }, fixture);
-    await card.locator('[data-hp="zoom-fit"]').click();
+    // This header width omits the zoom buttons.
+    await page.evaluate(() => window.__card._fitAll());
     await card.locator('[data-hp="tool"][data-tool="furniture"]').click();
     await card.locator('[data-hp="furniture-category"]').first().click();
     await card.locator('[data-hp="furniture-item"]').first().click();

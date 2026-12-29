@@ -32,6 +32,15 @@ const theme=async(p,colors)=>p.evaluate(colors=>{
  c.style.setProperty('--ha-card-background',colors[0]);c.style.setProperty('--primary-background-color',colors[1]);c.style.setProperty('--text-primary-color','#fff');
 },colors);
 const scenarios=JSON.parse(readFileSync(new URL('./fixtures/ui-polish-1924-properties-reference.json',import.meta.url)));
+// The editor menus unification later gave the strip its own delete, bind and unbind commands.
+// The approved prototype has none, so they are declared here and its measurements stay as taken:
+// its action row moves up by one 44px row, all the rest is unchanged.
+const led=scenarios.scenes.led,button=(key,label,box)=>({key,label,disabled:false,box,radius:'5px',font:'12px'});
+const ledRow=led.buttons.slice(0,2),ledSave=led.buttons.slice(2);
+led.buttons=[button('properties-delete','Удалить ленту',[312,17.296875,32,32]),
+ ...ledRow.map(b=>({...b,box:[b.box[0],b.box[1]-44,b.box[2],b.box[3]]})),
+ button('properties-led-bind','Сменить устройство',[17,905,159.5,36]),
+ button('properties-led-unbind','Отвязать',[184.5,905,159.5,36]),...ledSave];
 const targets=[
  ['wall','plan','[data-hp=partition][data-id=wall]'],['column','plan','[data-hp=wall-column][data-id=column]'],
  ['window','plan','.opening[data-id=window] .op-hit'],['door','plan','.opening[data-id=door] .op-hit'],

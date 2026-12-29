@@ -4,9 +4,9 @@ import { stackedFieldChecks } from '../demo/helpers/stacked-fields.mjs';
 
 const rect = (left, top, width, height) => ({ left, top, width, height,
   right: left + width, bottom: top + height });
-const layout = () => ({ container: rect(14, 96, 292, 181), fields: [
+const layout = () => ({ container: rect(14, 96, 292, 171), fields: [
   { field: rect(14, 96, 292, 71), control: rect(14, 123, 292, 44) },
-  { field: rect(14, 204, 292, 73), control: rect(14, 233, 292, 44) },
+  { field: rect(14, 194, 292, 73), control: rect(14, 223, 292, 44) },
 ] });
 
 test('stacked fields accept actual narrow boxes and translated/subpixel desktop boxes', () => {
@@ -44,7 +44,7 @@ test('stacked fields reject missing, hidden and non-finite geometry', () => {
 });
 
 test('stacked fields reject overlaps, lost divider spacing and excessive spacing', () => {
-  for (const gap of [-1, 0, 12, 18, 35, 39, 74]) {
+  for (const gap of [-1, 0, 12, 18, 25, 29, 37, 74]) {
     const m = layout();
     m.fields[1].field = rect(14, m.fields[0].field.bottom + gap, 292, 73);
     assert.equal(stackedFieldChecks(m).sectionSpacing, false, `gap ${gap}`);
@@ -53,7 +53,7 @@ test('stacked fields reject overlaps, lost divider spacing and excessive spacing
 
 test('stacked fields reject shifted/narrow fields, narrow controls and escaped controls', () => {
   for (const change of [
-    m => { m.fields[1].field = rect(16,204,290,73); },
+    m => { m.fields[1].field = rect(16,194,290,73); },
     m => { m.fields[0].control = rect(14,123,130,44); },
     m => { m.fields[0].control = rect(14,95,292,44); },
     m => { m.fields[1].control = rect(14,250,292,44); },

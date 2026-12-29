@@ -48,7 +48,10 @@ try {
   const first=await read(pattern);
   assert.deepEqual(first,physical);
   const beforeZoom=await page.evaluate(()=>window.__card._zoom);
-  await card.locator('[data-hp="zoom-in"]').click();
+  // The header omits the zoom buttons at this width, so zoom with the wheel over the plan.
+  const stage=await card.locator('.stage').boundingBox();
+  await page.mouse.move(stage.x+stage.width/2,stage.y+stage.height/2);
+  await page.mouse.wheel(0,-240);
   await page.waitForFunction(old=>!window.__card._cameraTransition.active&&window.__card._zoom>old,beforeZoom);
   out.realZoomDoesNotChangeThePattern=JSON.stringify(await read(pattern))===JSON.stringify(first);
   await page.evaluate(()=>window.__hpTest.switchSpace('hatch-coarse'));

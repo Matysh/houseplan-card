@@ -54,13 +54,13 @@ for (const dpr of [1, 2]) {
             const card = dialog.isConnected && dialog.querySelector('[data-card="basics"]');
             return laidOut(card) ? card : null;
           });
-          const roomFields = !!basics && !basics.querySelector('.hpf-head')
+          const roomFields = !!basics && !!basics.querySelector('.hpf-head')
             && !!basics.querySelector('#room-name') && !!basics.querySelector('#room-area')
             && !!basics.querySelector('#room-area')?.closest('.hpf-field')?.querySelector('hp-help')
-            // #1078 adds the Sunlight card; retain exact order and the headerless Basics contract.
+            // #2053: identity, then caption and sources, then fill together with sunlight.
             && JSON.stringify([...dialog.querySelectorAll('.hpf-card')].map(card => card.dataset.card))
-              === JSON.stringify(['basics', 'fill', 'sunlight', 'sources', 'sizes'])
-            && [...dialog.querySelectorAll('.hpf-head h3')].length === 4;
+              === JSON.stringify(['basics', 'sources', 'fill'])
+            && [...dialog.querySelectorAll('.hpf-head h3')].length === 3;
 
           // Measure the shared product toggle in General; Room v4 uses a single fill select.
           c._roomDialogCancel(); await settle();

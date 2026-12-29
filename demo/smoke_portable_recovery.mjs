@@ -84,8 +84,8 @@ try {
   }, {fixture,savedPlan});
   await page.waitForFunction(() => window.__card?._loadOk);
   await assertFreshDemoBundle(page);
-  await page.locator('hp-dialog .btn[data-hp="dialog-cancel"]').click();
-  await page.locator('hp-dialog').waitFor({ state: 'detached' });
+  // An empty plan opens on the starter, not on a dialog.
+  await page.locator('[data-hp="create-space"]').waitFor();
   for (const locale of UI_LANGUAGES) {
     await page.evaluate(locale => {
       const hass = window.recoveryHass;

@@ -31,7 +31,7 @@ const out = await page.evaluate(async () => {
   // --- AC1 plus #1000: five original cards followed by shared alarms -----
   o.sharedCardsWithAlarmsInOrder = JSON.stringify(qa('.hpf-card').map((card) => card.dataset.card
     ?? card.closest('[data-settings-section]')?.dataset.settingsSection))
-    === JSON.stringify(['basics', 'appearance', 'tap', 'light', 'details', 'alarms'])
+    === JSON.stringify(['basics', 'appearance', 'tap', 'alarms', 'light', 'details'])
     && !!q('[data-settings-section=alarms] .alarm-table')
     && !!q('[data-settings-section=alarms] [data-hp=alarm-add]');
   o.noLegacyMarkup = qa('.srcrow, .namein, .areasel, .dropbtn, .droppanel, .candlist, fieldset, .markerlightgroup, .markerradios, '
@@ -85,7 +85,8 @@ const out = await page.evaluate(async () => {
   // --- Light and glow: сегменты, блок свечения отключается целиком -----------
   o.roleIsASegmentWithAutoHint = qa('input[name="marker-light-role"]').length === 3
     && !!q('input[name="marker-light-role"]')?.closest('.hpf-seg[role="radiogroup"]')
-    && q('input[name="marker-light-role"][value="auto"]')?.closest('label').textContent.includes('(');
+    // #2053: the automatic result is the field's own hint, not a suffix of the option.
+    && !!q('input[name="marker-light-role"]')?.closest('.hpf-field')?.querySelector('.hpf-hint')?.textContent.trim();
   await pickSeg('marker-light-role', 'never');
   o.neverDisablesGlowBlock = c._markerDialog.lightRole === 'never'
     && q('.markerglowblock')?.classList.contains('hpf-disabled') && q('.markerglowblock').getAttribute('aria-disabled') === 'true'
@@ -139,7 +140,7 @@ const out = await page.evaluate(async () => {
     && !displayField.querySelector('.hpf-hint');
   o.hideBatteryIsAnAppearanceToggle = !!q('#marker-hide-battery')
     && !!q('#marker-hide-battery')?.closest('.hpf-toggle.hpf-compact');
-  o.badgeBlock = !!q('.markerbadgegroup.hpf-block .hpf-sub h4') && !!q('#marker-value-badge')?.closest('.hpf-toggle.hpf-compact');
+  o.badgeBlock = !!q('.markerbadgegroup.hpf-block[role="group"]')?.getAttribute('aria-label') && !!q('#marker-value-badge')?.closest('.hpf-toggle.hpf-compact');
   if (!q('#marker-value-badge').checked && !q('#marker-value-badge').disabled) { q('#marker-value-badge').click(); await upd(); }
   o.badgePositionIsASegment = qa('input[name="marker-value-badge-position"]').length === 4;
   await pickSeg('marker-value-badge-position', 'top');

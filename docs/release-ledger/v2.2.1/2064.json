@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 2064,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "rationale": "Browser checks and the standalone test plan follow the regrouped device, room and light strip controls and the header without zoom buttons."
+}

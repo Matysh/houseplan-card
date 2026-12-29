@@ -158,9 +158,8 @@ try {
   }, fixture);
   await page.waitForFunction(() => window.__card?._loadOk);
   await assertFreshDemoBundle(page);
-  await page.locator('hp-dialog').waitFor();
-  await page.locator('hp-dialog button.btn[data-hp="dialog-cancel"]').click();
-  await page.locator('hp-dialog').waitFor({ state: 'detached' });
+  // An empty plan opens on the starter, not on a dialog.
+  await page.locator('[data-hp="create-space"]').waitFor();
   out.backupChunkAbsentBeforeUse = !requests.some(url => /backup-archive-client-[^/]+\.js/.test(url));
 
   await choose('full.zip', false, true); await ready();

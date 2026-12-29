@@ -4,7 +4,9 @@ export async function openSettingsDeviceDialog(page, id) {
     const hit=page.locator('houseplan-card .led-select-hit[data-led-select="led-cornice"]');
     await hit.waitFor();
     await hit.dispatchEvent('click');
-    await page.locator('houseplan-card [data-led-action="settings"]').click();
+    // A wide Properties panel replaces the quick actions; both offer the same device settings.
+    await page.locator('houseplan-card [data-led-action="settings"], houseplan-card [data-field="properties-settings"]')
+      .filter({visible:true}).first().click();
     await page.locator('houseplan-card hp-dialog[data-kind="marker"]').waitFor();
     await page.evaluate(()=>window.__hpTest.settled());
   } else await page.evaluate(id=>window.__hpTest.openMarkerDialog(id).then(()=>null),id);

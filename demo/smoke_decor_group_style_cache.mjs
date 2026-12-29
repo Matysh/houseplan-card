@@ -61,7 +61,8 @@ try {
     const call=c.hass.callWS.bind(c.hass);window.__1071Writes=0;
     c.hass={...c.hass,callWS:async message=>{if(message.type==='houseplan/config/set')window.__1071Writes++;return call(message);}};
   },fixture);
-  await card().locator('[data-hp="zoom-fit"]').click();await card().locator('[data-hp="zoom-fit"]').focus();
+  // This header width omits the zoom buttons.
+  await page.evaluate(()=>window.__card._fitAll());await settle();await card().locator('[data-hp="settings"]').focus();
   await page.keyboard.press('Control+m');await settle();
   const before=await state();check('sidebar.two_furniture_selected',before.ids,['a','b']);
   check('sidebar.physical_fixture_is_warm',before.physicalWarm&&before.walls.length>0,true);
@@ -79,7 +80,7 @@ try {
   check('sidebar.popup.actual_svg',saved.paint,[{stroke:'#ca24ef',opacity:.3},{stroke:'#ca24ef',opacity:.8}]);
   check('sidebar.popup.one_write',saved.writes,before.writes+1);check('sidebar.popup.one_history',saved.history,before.history+1);
   check('sidebar.popup.defaults_untouched',saved.defaults,before.defaults);checkWarm('sidebar.popup',before,saved);
-  await card().locator('[data-hp="zoom-fit"]').focus();await page.keyboard.press('Control+z');await settle();
+  await card().locator('[data-hp="settings"]').focus();await page.keyboard.press('Control+z');await settle();
   const undo=await state();check('sidebar.undo',undo.config,before.config);check('sidebar.undo.same_walls',undo.walls,before.walls);
   await page.keyboard.press('Control+Shift+z');await settle();const redo=await state();
   check('sidebar.redo',redo.config,expected);check('sidebar.redo.same_walls',redo.walls,before.walls);
