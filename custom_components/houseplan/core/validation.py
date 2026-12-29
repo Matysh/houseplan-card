@@ -2136,7 +2136,8 @@ WALL_COLUMN_SCHEMA = vol.All(
     vol.Schema(
         {
             vol.Required("id"): vol.All(str, vol.Length(min=1, max=64)),
-            vol.Optional("finish"): validate_finish,
+            # Older imports permitted a text finish as column metadata.
+            vol.Optional("finish"): vol.Any(str, validate_finish),
             vol.Required("shape"): vol.In(["square", "circle"]),
             vol.Required("center"): POINT,
             # Outer side for a square, outer diameter for a circle.

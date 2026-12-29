@@ -4,7 +4,7 @@ import type { FinishImageSource, RoomFinishLayer } from './finishes/floor-render
 import type { ArchitecturalFinishMaterials } from './finishes/surface-renderer';
 import type { FinishFaceParts, FinishProjection, MasonryFinishFaces, PaintedWall } from './finishes/wall-faces';
 import type { OpeningCfg, PartitionCfg, WallColumnCfg } from './types';
-import type { OpeningFinish, OpeningPart, SurfaceFinish } from './surface-finish';
+import { columnFinishOf, type OpeningFinish, type OpeningPart, type SurfaceFinish } from './surface-finish';
 import { ForegroundCut } from './plan-3d-cutaway';
 import { RoofWindowWorld } from './roof-window-world';
 import { LabModelWorld } from './lab-models';
@@ -1040,7 +1040,7 @@ export class Plan3dWorld {
     for (const owner of [...(finishes?.walls ?? []), ...(finishes?.openings ?? [])]) {
       Object.values(owner.finish ?? {}).forEach(count);
     }
-    for (const column of finishes?.columns ?? []) count(column.finish);
+    for (const column of finishes?.columns ?? []) count(columnFinishOf(column.finish));
     this.finishImageReady = runtime.materials.updateImages(finishes?.images ?? [], images);
   }
 
