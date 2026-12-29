@@ -571,8 +571,9 @@ dialogs are `light-picker` and `light-device-picker`. #1778 retires the
 
 Colour hosts identify their owner: `gs-fill-<palette key>`,
 `space-border-color`, `space-name-color`, `space-fill-color`,
-`space-wall-fill`, `space-bg-color`, `space-glow-color`, `room-fill-color`,
-`room-name-color`, `marker-glow-color`,
+`space-wall-fill`, `space-bg-color`, `space-glow-color`, `space-light_on`,
+`space-light_off`, `space-light_none`, `room-fill-color`, `room-name-color`,
+`marker-glow-color`,
 `marker-activity-color`, `decor-color`. Inside that host, existing controls use
 `colour-open`, `colour-sv`, `colour-hex`, `colour-hue`, `colour-saturation`,
 `colour-brightness`, `colour-opacity`, `colour-none`; the two opacity controls
@@ -594,7 +595,10 @@ There is no hidden global testing duplicate or local control pretending to
 change all floors. Saved legacy global colours have a separate read contract.
 
 #2036 moved the background and light colours to each space the same way:
-`gs-bg-color` became `space-bg-color`, `gs-glow-color` became `space-glow-color`.
+`gs-bg-color` became `space-bg-color`, `gs-glow-color` became `space-glow-color`,
+and the room light colours `gs-fill-light_on`, `gs-fill-light_off` and
+`gs-fill-light_none` became `space-light_on`, `space-light_off` and
+`space-light_none`.
 General settings keep only the five `gs-fill-*` palettes: temperature
 (`temp_cold`, `temp_ok`, `temp_hot`) and Zigbee signal (`lqi_low`, `lqi_high`). The
 `gs-bg-reset` action is gone: a space colour resets with the `colour-reset`

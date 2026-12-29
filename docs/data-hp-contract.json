@@ -603,8 +603,6 @@
           "led-later",
           "led-new-device",
           "led-settings",
-          "led-show-icon",
-          "led-show-strip",
           "led-unbind",
           "light-cancel",
           "light-change",
@@ -779,6 +777,33 @@
                 "replacementField": "space-bg-color",
                 "issue": 2036,
                 "reason": "The background colour moved to each space; this is not a change-all-floors control.",
+                "retainThrough": "At least one following stable after the first stable containing #2036; no automatic deletion."
+              },
+              "gs-fill-light_none": {
+                "since": "2.3.0",
+                "ownerDialogKind": "settings",
+                "replacementDialogKind": "space",
+                "replacementField": "space-light_none",
+                "issue": 2036,
+                "reason": "The room light colours moved to each space; this is not a change-all-floors control.",
+                "retainThrough": "At least one following stable after the first stable containing #2036; no automatic deletion."
+              },
+              "gs-fill-light_off": {
+                "since": "2.3.0",
+                "ownerDialogKind": "settings",
+                "replacementDialogKind": "space",
+                "replacementField": "space-light_off",
+                "issue": 2036,
+                "reason": "The room light colours moved to each space; this is not a change-all-floors control.",
+                "retainThrough": "At least one following stable after the first stable containing #2036; no automatic deletion."
+              },
+              "gs-fill-light_on": {
+                "since": "2.3.0",
+                "ownerDialogKind": "settings",
+                "replacementDialogKind": "space",
+                "replacementField": "space-light_on",
+                "issue": 2036,
+                "reason": "The room light colours moved to each space; this is not a change-all-floors control.",
                 "retainThrough": "At least one following stable after the first stable containing #2036; no automatic deletion."
               },
               "gs-glow-color": {
