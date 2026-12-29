@@ -1368,9 +1368,9 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
           fixture.config=structuredClone(message.config);return {ok:true,rev:++decorStyleRevision};
         }
         if (message.type === 'zha/devices' && fixture.zhaDevices) return structuredClone(fixture.zhaDevices);
-        // The catalog objects are served by fetchWithAuth below, under their own paths.
+        // Previews are inline pictures; fetchWithAuth below serves the models under their own paths.
         if (fixture.furnitureCatalog && message.type === 'houseplan/content/sign')
-          return { urls: Object.fromEntries(message.paths.map(path => [path, path])) };
+          return { urls: Object.fromEntries(message.paths.map(path => [path, path.endsWith('.webp') ? fixture.furnitureCatalog.preview : path])) };
         if (message.type === 'houseplan/config/get' && scenario.firstSpace === 'no-storage') throw Error('Integration unavailable');
         if (message.type === 'houseplan/config/get') return {
           config: structuredClone(fixture.config), rev: (scenario.decorGroupStyle||scenario.resizeJunction)?decorStyleRevision:1,
@@ -1487,7 +1487,8 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       const activeDecor = fixture.config.spaces.find((space) => space.id === card._space)?.decor || [];
       const furnitureIds = activeDecor.filter((shape) => shape.kind === 'furniture').map(shape => shape.id);
       const expectedFurniture = furnitureIds.length;
-      if (expectedFurniture) {
+      // Catalog lamps have a readiness check of their own in light-models.mjs.
+      if (expectedFurniture && !fixture.furnitureCatalog) {
         await card.updateComplete;
         const root = card.shadowRoot || card.renderRoot;
         let drawn = root.querySelectorAll('[data-kind="furniture"]').length;

@@ -1,6 +1,6 @@
 // #1778: lamps on the floor, on a table, on a wall and under the ceiling, by day and by night.
 import { makeVisualMatrixFixture, fixtureWallKey } from '../fixtures/visual-matrix.mjs';
-import { furniture, lampCatalog } from '../helpers/light-models-fixture.mjs';
+import { furniture, lampCatalog, SVG } from '../helpers/light-models-fixture.mjs';
 
 const SPACE = 'golden-light-models';
 const LAMPS = [
@@ -14,7 +14,7 @@ export function makeLightModelsFixture({ on }) {
   const fixture = makeVisualMatrixFixture();
   const room = { id: 'lamp-room', name: 'Lamps', poly: [[.125, .125], [2.625, .125], [2.625, 1.875], [.125, 1.875]] };
   const { bytes, manifest } = lampCatalog();
-  fixture.furnitureCatalog = { manifest, glb: [...bytes] };
+  fixture.furnitureCatalog = { manifest, glb: [...bytes], preview: `data:image/svg+xml,${encodeURIComponent(SVG)}` };
   fixture.config.spaces = [{ id: SPACE, title: 'Lamps', plan_url: null, view_box: [0, 0, 2.75, 2], cell_cm: 5, rooms: [room],
     walls: room.poly.map((a, i) => {
       const b = room.poly[(i + 1) % room.poly.length]; return { a, b, key: fixtureWallKey(a, b), cm: 12 };
@@ -39,11 +39,11 @@ export function makeLightModelsFixture({ on }) {
 
 /** A frame with an icon in place of a model that is still loading must not become a reference. */
 export async function prepareLightModels(page, scenario) {
-  const iso = scenario.projection === 'iso';
-  await page.waitForFunction(({ ids, iso }) => {
+  const flat = scenario.projection !== 'iso';
+  await page.waitForFunction(({ ids, flat }) => {
     const card = window.__goldenCard, root = card.renderRoot;
-    return ids.every(id => root.querySelector(`[data-hp="lamp-hit"][data-id="${id}"]`) || iso && card._plan3dHost?.world)
-      && !ids.some(id => root.querySelector(`.dev[data-id="${id}"]:not(.lamp-corner)`));
-  }, { ids: LAMPS.map(([id]) => id), iso });
+    return (flat ? root.querySelectorAll('.lamp-top').length === ids.length
+      : !!root.querySelector('canvas[data-hp-plan-3d-ready]') && ids.every(id => card._fixture(id)?.shown));
+  }, { ids: LAMPS.map(([id]) => id), flat });
   return { lamps: LAMPS.length };
 }

@@ -2,7 +2,7 @@
 import { modelGlbFixture } from './model-glb-fixture.mjs';
 
 const PREVIEW = 'b'.repeat(64), REFERENCE = { format: 1, version: 'lamps-test', sha256: 'c'.repeat(64) };
-const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30"><rect width="60" height="30" fill="#345"/></svg>';
+export const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30"><rect width="60" height="30" fill="#345"/></svg>';
 export const cm = value => value / 240;
 
 export function lampCatalog() {
