@@ -73,14 +73,26 @@ try {
     await window.__overflowSettle();
     window.__overflowCallBaseline=JSON.stringify(window.__panelHeaderCalls.filter(t=>/houseplan\/(config|layout)\/(get|set)/.test(t)));
   });
-  // Resize the actual host at a fixed viewport: policy cannot use window breakpoints.
-  for(const width of [2000,1900,1800,1750,1700,1650,1600,1500,1400,1300,1200,1100,1050,1000,950,900,850,800,700,600,480,359,320,
-    359,480,600,700,800,850,900,950,1000,1050,1100,1200,1300,1400,1500,1600,1800,1900,2000]) {
-    const row=await page.evaluate(async width=>{
-      document.getElementById('host').style.width=width+'px';
+  // Resize the actual host at a fixed viewport. If a coarse step spans
+  // several phases, probe between its endpoints so narrow phases are covered.
+  const readWidth = async width => ({
+    width, ...await page.evaluate(async width => {
+      document.getElementById('host').style.width = width + 'px';
       return await window.__overflowSettle();
-    },width);
-    evidence.widths.push({width,...row});
+    }, width),
+  });
+  async function between(a, b) {
+    if (Math.abs(a.phase - b.phase) < 2 || Math.abs(a.width - b.width) < 2) return [];
+    const middle = await readWidth(Math.floor((a.width + b.width) / 2));
+    return [...await between(a, middle), middle, ...await between(middle, b)];
+  }
+  let previous;
+  for (const width of [2000,1900,1800,1750,1700,1650,1600,1500,1400,1300,1200,1100,1050,1000,950,900,850,800,700,600,480,359,320,
+    359,480,600,700,800,850,900,950,1000,1050,1100,1200,1300,1400,1500,1600,1800,1900,2000]) {
+    const row = await readWidth(width);
+    if (previous) evidence.widths.push(...await between(previous, row));
+    evidence.widths.push(row);
+    previous = row;
   }
   for(const row of evidence.widths) {
     check('width'+row.width+'noOuterReserve',!row.outer&&Math.abs(row.head.y-row.panel.y)<=1);

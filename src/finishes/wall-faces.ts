@@ -20,6 +20,7 @@ interface Plane {
   start: number;
   height?: number;
   frame?: readonly [number, number, number, number];
+  rounded?: boolean;
   pigment: () => SurfaceFinish;
 }
 
@@ -33,6 +34,7 @@ export interface FinishProjection {
   finish: SurfaceFinish;
   basis: 'flat' | { tangent: Point; start: number; frame?: readonly [number, number, number, number] };
   faces: Face[];
+  rounded?: boolean;
 }
 export interface FinishFaceParts {
   plain: Face[];
@@ -118,7 +120,7 @@ export class MasonryFinishFaces {
         const normal: Point = [tangent[1], -tangent[0]];
         const lo = dot(a, tangent);
         this.sides.push({ normal, offset: dot(a, normal), tangent, lo, hi: lo + length,
-          start: lo - distance, pigment });
+          start: lo - distance, rounded: column.shape === 'circle', pigment });
         distance += length;
       }
     }
@@ -172,7 +174,7 @@ export class MasonryFinishFaces {
           if (!projection) {
             const frame: readonly [number, number, number, number] | undefined = region.frame ?? (region.height
               ? [region.lo - region.start, -region.height, region.hi - region.start, 0] : undefined);
-            projection = { get finish() { return region.pigment(); }, basis: { tangent: region.tangent, start: region.start, frame }, faces: [] };
+            projection = { get finish() { return region.pigment(); }, basis: { tangent: region.tangent, start: region.start, frame }, faces: [], rounded: region.rounded };
             painted.set(region, projection);
           }
           projection.faces.push([section]);

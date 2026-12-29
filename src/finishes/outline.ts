@@ -18,7 +18,15 @@ interface Plane {
  * disappear, while the exterior and every aperture remain in the outline. */
 export function finishOutline(faces: readonly FinishProjection[]): Float32BufferAttribute {
   const planes = new Map<string, Plane>();
-  for (const { basis, faces: sections } of faces) for (const section of sections) {
+  const lines: number[] = [];
+  for (const { basis, faces: sections, rounded } of faces) for (const section of sections) {
+    if (rounded) {
+      for (const ring of section) for (let index = 0; index < ring.length; index++) {
+        const a = ring[index], b = ring[(index + 1) % ring.length];
+        if (a[2] === b[2]) lines.push(a[0], a[2], a[1], b[0], b[2], b[1]);
+      }
+      continue;
+    }
     const [x, y, h] = section[0][0];
     const tangent = basis === 'flat' ? undefined : basis.tangent;
     const tx = tangent?.[0] ?? 1, ty = tangent?.[1] ?? 0;
@@ -37,7 +45,6 @@ export function finishOutline(faces: readonly FinishProjection[]): Float32Buffer
     }
     plane.bounds.push(section.map(ring => ring.map(plane!.project)));
   }
-  const lines: number[] = [];
   for (const plane of planes.values()) {
     let outline: Geom;
     try {
@@ -61,9 +68,12 @@ export class PaintOutline {
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8, side: DoubleSide, toneMapped: false });
   private pulse = false;
   private started = 0;
+  private transient = false;
 
-  update(faces: readonly FinishProjection[], objects: readonly MeshSource[], pulse: boolean): void {
+  update(faces: readonly FinishProjection[], objects: readonly MeshSource[], pulse: boolean, flash = false): void {
     this.clear();
+    this.transient = flash;
+    pulse ||= flash;
     this.pulse = pulse;
     this.started = 0;
     if (faces.length) {
@@ -102,7 +112,12 @@ export class PaintOutline {
     if (!this.pulse) return false;
     this.started ||= time;
     const elapsed = time - this.started;
-    this.fill.opacity = .08 + .12 * (1 - Math.cos(elapsed / 105)) / 2;
+    if (this.transient && elapsed >= 650) {
+      this.pulse = false;
+      for (const item of this.group.children) if (item instanceof Mesh) item.visible = false;
+      return false;
+    }
+    this.fill.opacity = this.transient ? .23 * Math.sin(Math.PI * elapsed / 650) : .08 + .12 * (1 - Math.cos(elapsed / 105)) / 2;
     return true;
   }
 

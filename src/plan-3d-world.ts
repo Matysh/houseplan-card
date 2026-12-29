@@ -635,6 +635,7 @@ export class Plan3dWorld {
   private finishInput?: Plan3dWorldInput;
   private paintPick = false;
   private paintSelectionKey: readonly unknown[] = [];
+  private paintLastFlash?: number;
   private paintGeometry?: { caps: Face[]; sides: Face[] };
   private preparedMasonry?: {
     physical: IsoRenderScene['physical'];
@@ -1093,7 +1094,9 @@ export class Plan3dWorld {
         (pick.kind === 'opening' && openingIds.has(pick.id) &&
           (!selection.opening?.part || pick.part === selection.opening.part));
     });
-    runtime.outline.update(projections, objects, selection.pulse);
+    const flash = selection.flash !== undefined && selection.flash !== this.paintLastFlash;
+    if (flash) this.paintLastFlash = selection.flash;
+    runtime.outline.update(projections, objects, selection.pulse, flash);
   }
 
   animatePaintOutline(time: number): boolean { return this.architecturalFinishes?.outline.tick(time) ?? false; }

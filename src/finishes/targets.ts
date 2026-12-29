@@ -66,20 +66,29 @@ export function paintTarget(space: SpaceModel, openings: readonly OpeningCfg[], 
   const parts: OpeningPart[] = picked.type === 'passage' ? ['reveal']
     : picked.type === 'window' ? ['frame', 'reveal', 'sill', ...(leaf ? ['leaf_a', 'leaf_b'] as const : [])]
       : ['leaf_a', 'leaf_b', 'frame', 'reveal'];
-  const side: WallSide = selection.side === 'leaf_b' ? 'right' : 'left';
+  const axisFacing = (opening: OpeningCfg, side: 'leaf_a' | 'leaf_b'): WallSide => {
+    const host = opening.host;
+    const records = host?.kind === 'partition' ? space.partitions : space.wall_segments ?? [];
+    const wall = records.find(item => item.id === host?.id);
+    const radians = opening.angle * Math.PI / 180;
+    const agrees = !wall || (wall.b[0] - wall.a[0]) * Math.cos(radians) + (wall.b[1] - wall.a[1]) * Math.sin(radians) >= 0;
+    return (side === 'leaf_a') === agrees ? 'left' : 'right';
+  };
   const hosts = (opening: OpeningCfg) => opening.host && rooms.get(edgeKey(opening.host));
-  const owner = hosts(picked)?.[side];
+  const ownerAt = (opening: OpeningCfg, part: 'leaf_a' | 'leaf_b') => hosts(opening)?.[axisFacing(opening, part)];
+  const side = selection.side ?? 'leaf_a';
+  const owner = ownerAt(picked, side);
   const peers = openings.filter(peer => peer.id !== picked.id && peer.type === picked.type &&
     (owner ? sides.some(other => hosts(peer)?.[other] === owner)
       : peer.host?.kind === 'wall' && sides.some(other => hosts(peer)?.[other] === undefined)));
   return { selection, groupLabel: peers.length ? 'matchingOpenings' : undefined, sections: parts.map(part => {
     const common = part !== 'leaf_a' && part !== 'leaf_b';
-    const group = common || part === selection.side ? peers.map(peer => {
-      const peerSide = owner ? (hosts(peer)?.left === owner ? 'leaf_a' : 'leaf_b')
-        : hosts(peer)?.left === undefined ? 'leaf_a' : 'leaf_b';
-      return { kind: 'opening', id: peer.id, part: common ? part : peerSide } as const;
-    }) : undefined;
-    return { ...section({ kind: 'opening', id: picked.id, part }, common ? part : 'leaf', part), group };
+    const group = common || part === side ? peers.map(peer => ({ kind: 'opening', id: peer.id,
+      part: common ? part : ownerAt(peer, 'leaf_a') === owner ? 'leaf_a' : 'leaf_b',
+    }) as const) : undefined;
+    const room = common ? undefined : ownerAt(picked, part);
+    const roomName = common ? undefined : room ? space.rooms.find(candidate => candidate.id === room)?.name || undefined : null;
+    return { ...section({ kind: 'opening', id: picked.id, part }, common ? part : 'leaf', part), group, roomName };
   }) };
 }
 

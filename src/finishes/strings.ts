@@ -162,13 +162,26 @@ const rollupNouns: Record<string, readonly [string, string]> = {
   nl: ['oppervlak', 'oppervlakken'], tr: ['yüzey', 'yüzey'],
 };
 
-export function replacementText(language: string, quantity: number): string {
+export function replacementText(language: string, quantity: number, kind: 'wall' | 'opening'): string {
   const count = new Intl.NumberFormat(language).format(quantity);
   const number = new Intl.PluralRules(language).select(quantity);
   if (language === 'ru') {
-    const noun = number === 'one' ? 'поверхности' : 'поверхностей';
+    const noun = kind === 'wall' ? number === 'one' ? 'стены' : 'стен'
+      : number === 'one' ? 'проёма' : 'проёмов';
     return 'Будет заменена отделка ' + count + ' ' + noun;
   }
   const nouns = rollupNouns[language] ?? rollupNouns.en;
   return paintCopy(language).replacements + ' · ' + count + ' ' + nouns[number === 'one' ? 0 : 1];
+}
+
+const roomSides: Record<string, readonly [string, string]> = {
+  en: ['Leaf facing ', 'Leaf facing outside'], ru: ['Полотно со стороны комнаты «', 'Полотно снаружи'],
+  de: ['Flügel zur Raumseite ', 'Flügel zur Außenseite'], fr: ['Battant côté ', 'Battant côté extérieur'],
+  es: ['Hoja hacia ', 'Hoja hacia el exterior'], nl: ['Blad aan zijde ', 'Blad aan de buitenzijde'],
+  tr: ['Kanat, oda tarafı: ', 'Kanat, dış taraf'],
+};
+
+export function openingSideName(language: string, room: string | null): string {
+  const names = roomSides[language] ?? roomSides.en;
+  return room ? names[0] + room + (language === 'ru' ? '»' : '') : names[1];
 }

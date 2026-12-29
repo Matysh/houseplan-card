@@ -14,20 +14,23 @@ import type { SurfaceSelection } from './picking';
 import type { SurfaceMaps } from '../furniture-patterns';
 import { paintObjectColor, type PaintObjectCollection } from './object-color';
 import { drawFinishTile } from './texture';
+import { straightWall } from './wall-selection';
 
 const materials = ['paint', 'plaster', 'wallpaper', 'tile', 'wood', 'brick', 'stone', 'concrete', 'metal', 'carpet', 'image'] as const;
-import { paintCopy, paintAction, variantName, replacementText, type Copy } from './strings';
+import { paintCopy, paintAction, variantName, replacementText, openingSideName, type Copy } from './strings';
 
 export interface PaintVisualSelection {
   addresses: readonly FinishAddress[];
   object?: string;
   opening?: { id: string; part?: OpeningPart };
   pulse: boolean;
+  flash?: number;
 }
 
 export interface PaintSection {
   address: FinishAddress;
   label?: OpeningPart;
+  roomName?: string | null;
   colorOnly?: { label: PropertiesString; original: string };
   role: FinishRole;
   same: readonly FinishAddress[];
@@ -71,6 +74,8 @@ export class PaintEditor {
   private readonly alternates = new Map<string, SurfaceFinish>();
   private group = false;
   private section = 0;
+  private groupFlash = 0;
+  private keepingConflict = false;
   private pending?: () => void;
   private saving = false;
   private conflict = false;
@@ -133,11 +138,12 @@ export class PaintEditor {
     const current = target.sections[selected ? this.section : 0];
     const addresses = current ? [current.address, ...current.same, ...(selected && this.group ? current.group ?? [] : [])] : [];
     const pulse = selected && !this.dirty && !reduced;
+    const flash = selected && this.group && !reduced ? this.groupFlash : undefined;
     switch (target.selection.kind) {
-      case 'opening': return { addresses, pulse,
+      case 'opening': return { addresses, pulse, flash,
         opening: { id: target.selection.id, part: selected && this.detailed ? current?.label : undefined } };
       case 'object': return { addresses, pulse, object: target.selection.id };
-      default: return { addresses, pulse };
+      default: return { addresses, pulse, flash };
     }
   }
 
@@ -161,6 +167,7 @@ export class PaintEditor {
     this.section = 0;
     this.error = '';
     this.conflict = false;
+    this.keepingConflict = false;
     this.galleryPart = undefined;
     this.alternates.clear();
     this.change();
@@ -384,6 +391,23 @@ export class PaintEditor {
       </div>`;
   }
 
+  private groupReplacements(edits: readonly FinishChange[]): number {
+    const target = this.target;
+    if (!this.group || !target) return 0;
+    const direct = new Set(target.sections.flatMap(section => [section.address, ...section.same]).map(addressKey));
+    const groups = new Set<string>();
+    const graph = this.baseline?.space.plan_graph;
+    for (const { before, address } of edits) {
+      if (!before || direct.has(addressKey(address))) continue;
+      if (address.kind === 'opening') groups.add(address.id);
+      if (address.kind === 'wall' && graph && (address.face === 'left' || address.face === 'right')) {
+        const run = straightWall(graph, { edge: address.edge, side: address.face });
+        groups.add(JSON.stringify(run.map(row => [row.edge.kind, row.edge.id, row.side].join(':')).sort()));
+      }
+    }
+    return groups.size;
+  }
+
   render(compact: boolean): TemplateResult {
     const text = paintCopy(this.host.language());
     const sections = this.target?.sections ?? [];
@@ -391,7 +415,8 @@ export class PaintEditor {
     const hasDraft = this.dirty;
     const history = this.host.history();
     const edits = this.edits();
-    const replacements = [...new Set(edits.filter(row => row.before).map(row => addressKey(row.address)))].length;
+    const replacements = this.groupReplacements(edits);
+    const showFooter = !inaccessible && (hasDraft || !!this.target?.groupLabel);
     return html`<aside class="hp-properties" data-hp="paint-panel" ?data-compact=${compact} aria-label=${text.title}>
       <header class="hp-prop-head">
         <div class="hp-prop-name"><div class="hp-prop-title">${this.target?.title ?? (this.target ? text[this.target.selection.kind] : text.title)}</div></div>
@@ -410,6 +435,7 @@ export class PaintEditor {
           : !sections.length ? html`<p class="hp-prop-group">${text.unpaintable}</p>`
           : sections.map((section, index) => {
             const label = section.colorOnly ? propertiesT(this.host.language() as ReturnType<typeof langOf>, section.colorOnly.label)
+              : section.roomName !== undefined ? openingSideName(this.host.language(), section.roomName)
               : section.label && text[section.label];
             const active = !label || index === this.section;
             const mixed = this.baseline && section.same.some(address =>
@@ -422,15 +448,17 @@ export class PaintEditor {
             </section>`;
           })}
       </div>
-      ${hasDraft && !inaccessible ? html`<footer class="hp-prop-foot">
+      ${showFooter ? html`<footer class="hp-prop-foot">
         ${this.target?.groupLabel ? html`<label><input type="checkbox" .checked=${this.group}
-          @change=${(event: Event) => { this.group = (event.target as HTMLInputElement).checked; this.change(); }}>
-          ${text[this.target.groupLabel]}</label>${this.group && replacements ? html`<p>${replacementText(this.host.language(), replacements)}</p>` : nothing}` : nothing}
+          @change=${(event: Event) => { this.group = (event.target as HTMLInputElement).checked; if (this.group) this.groupFlash++; this.change(); }}>
+          ${text[this.target.groupLabel]}</label>${this.group && replacements ? html`<p>${replacementText(this.host.language(), replacements, this.target.selection.kind === 'opening' ? 'opening' : 'wall')}</p>` : nothing}` : nothing}
         ${this.pending ? html`<p role="status">${text.leave}</p>` : nothing}
         ${this.conflict ? html`<p role="alert">${text.conflict}</p>
-          <button type="button" class="btn ghost" @click=${() => void this.reload()}>${text.reload}</button>`
+          <button type="button" class="btn ghost" @click=${() => void this.reload()}>${text.reload}</button>
+          ${this.keepingConflict ? nothing : html`<button type="button" class="btn ghost"
+            @click=${() => { this.keepingConflict = true; this.host.changed(); }}>${text.stay}</button>`}`
           : this.error ? html`<p role="alert">${text.error} ${this.error}</p>` : nothing}
-        <button type="button" class="btn on" ?disabled=${this.saving || this.conflict} @click=${() => void this.commit()}>${text.save}</button>
+        <button type="button" class="btn on" ?disabled=${!edits.length || this.saving || this.conflict} @click=${() => void this.commit()}>${text.save}</button>
         ${this.pending ? html`<button type="button" class="btn ghost" @click=${() => {
           const then = this.pending;
           this.abandon();
