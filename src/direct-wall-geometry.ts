@@ -59,6 +59,24 @@ function unit(d:Q.ExactPoint):[number,number]{
   const x=R.toNumber(R.div(d[0],magnitude)),y=R.toNumber(R.div(d[1],magnitude)),length=Math.hypot(x,y);
   return[x/length,y/length];
 }
+/** The same offset-line intersection and bounds for the shell and its coatings. */
+export function directWallSectorMitre(
+  p: readonly number[], ea: number[], eb: number[],
+  a: Pick<Ray, 'u' | 'h' | 'thickLength'>, b: Pick<Ray, 'u' | 'h' | 'thickLength'>,
+  reflex: boolean, independentPair: boolean,
+): [number, number] | undefined {
+  const den=numericCross(a.u,b.u);
+  if(den===0)return;
+  const delta=[eb[0]-ea[0],eb[1]-ea[1]],ta=numericCross(delta,b.u)/den,tb=numericCross(delta,a.u)/den;
+  const limit=4*Math.max(a.h,b.h);
+  // Check bounded ray parameters before constructing a remote apex.
+  if(Number.isFinite(ta)&&Number.isFinite(tb)&&(independentPair&&reflex||Math.abs(ta)<=limit+a.h&&Math.abs(tb)<=limit+b.h)
+      &&(reflex?ta<=0&&tb<=0:ta>0&&ta<=a.thickLength&&tb<=b.thickLength)){
+    const apex:[number,number]=[ea[0]+a.u[0]*ta,ea[1]+a.u[1]*ta],v=[apex[0]-p[0],apex[1]-p[1]];
+    const inSector=reflex?numericCross(a.u,v)>=0||numericCross(v,b.u)>=0:numericCross(a.u,v)>=0&&numericCross(v,b.u)>=0;
+    if(inSector&&(independentPair&&reflex||Math.hypot(...v)<=limit))return apex;
+  }
+}
 function chamfer(p:number[],ea:number[],apex:number[],eb:number[],limit:number):number[][] {
   const delta=[apex[0]-p[0],apex[1]-p[1]],length=Math.hypot(...delta);
   if(length<=limit)return[p,ea,apex,eb];
@@ -190,18 +208,9 @@ function buildStructure(source:WallGraphSource,unitsPerCm:number):Structure {
     for(let i=0;i<rays.length;i++){
       const a=rays[i],b=rays[(i+1)%rays.length],cross=Q.cross(a.d,b.d),reflex=cross.n<0n;
       if(!cross.n&&Q.dot(a.d,b.d).n>0n)continue;
-      const ea=a.left,eb=b.right,maxH=Math.max(a.h,b.h),limit=4*maxH,den=numericCross(a.u,b.u);
-      let fan:number[][]|null=null;
-      if(den!==0){
-        const delta=[eb[0]-ea[0],eb[1]-ea[1]],ta=numericCross(delta,b.u)/den,tb=numericCross(delta,a.u)/den;
-        // Check the bounded ray parameters BEFORE constructing a remote apex.
-        if(Number.isFinite(ta)&&Number.isFinite(tb)&&(independentPair&&reflex||Math.abs(ta)<=limit+a.h&&Math.abs(tb)<=limit+b.h)
-            &&(reflex?ta<=0&&tb<=0:ta>0&&ta<=a.thickLength&&tb<=b.thickLength)){
-          const apex=[ea[0]+a.u[0]*ta,ea[1]+a.u[1]*ta],v=[apex[0]-p[0],apex[1]-p[1]];
-          const inSector=reflex?numericCross(a.u,v)>=0||numericCross(v,b.u)>=0:numericCross(a.u,v)>=0&&numericCross(v,b.u)>=0;
-          if(inSector&&(independentPair&&reflex||Math.hypot(...v)<=limit))fan=rays.length>=3?chamfer(p,ea,apex,eb,1.5*maxH):[p,ea,apex,eb];
-        }
-      }
+      const ea=a.left,eb=b.right,maxH=Math.max(a.h,b.h),limit=4*maxH;
+      const apex=directWallSectorMitre(p,ea,eb,a,b,reflex,independentPair);
+      let fan=apex?(rays.length>=3?chamfer(p,ea,apex,eb,1.5*maxH):[p,ea,apex,eb]):null;
       if(!fan){
         // An obtuse, almost straight thickness step closes at the offset
         // origins. Forward bevel reaches would create a finite horn as the

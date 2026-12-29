@@ -1,3 +1,4 @@
+import { directWallSectorMitre } from '../direct-wall-geometry';
 import { cross, dot, pointSub } from '../plan-exact';
 import { edgeKey, graphIndex, type EdgeRef, type GraphEdge, type PlanGraph } from '../plan-graph';
 import { faceRooms } from '../wall-finish-binding';
@@ -45,7 +46,10 @@ export function straightWall(graph: PlanGraph, selected: WallSideTarget, rooms =
 }
 
 type Point = readonly [number, number];
-type CornerWall = { a: readonly number[]; b: readonly number[]; cm: number };
+type CornerWall = {
+  a: readonly number[]; b: readonly number[]; cm: number;
+  id?: string; finishKind?: EdgeRef['kind'];
+};
 
 interface CornerArm<T> {
   wall: T;
@@ -62,9 +66,10 @@ export interface ExteriorCorner<T> {
 
 const pointKey = (point: readonly number[]) => point[0] + ',' + point[1];
 
-/** Index exact two-wall endpoints only. The physical shell remains the final
- * clip for both the extended faces and any locally trimmed wall ends. */
-export function exteriorWallCorners<T extends CornerWall>(walls: readonly T[], unitsPerCm: number) {
+/** Index accepted two-wall mitres only. Even an accepted apex can be
+ * partly hidden by the shell, which remains the final clip. */
+export function exteriorWallCorners<T extends CornerWall>(walls: readonly T[], unitsPerCm: number, graph?: PlanGraph) {
+  const owned = graph && new Set(graph.rooms.flatMap(room => room.edges.map(edgeKey)));
   const endpoints = new Map<string, T[]>();
   for (const wall of walls) {
     if (!(wall.cm > 0) || pointKey(wall.a) === pointKey(wall.b)) continue;
@@ -95,8 +100,17 @@ export function exteriorWallCorners<T extends CornerWall>(walls: readonly T[], u
     corners.set(key, undefined);
     if (!(a.length > 1e-9 && b.length > 1e-9 && a.halfDepth > 0 && b.halfDepth > 0)) return undefined;
     const mitre = exteriorWallPairMitre(node, a, b);
-    if (!mitre?.hit || !mitre.hit.every(Number.isFinite)) return undefined;
-    const apex: Point = [mitre.hit[0], mitre.hit[1]];
+    if (!mitre) return undefined;
+    const unowned = ({ id, finishKind }: CornerWall) =>
+      id !== undefined && finishKind !== undefined && !owned?.has(edgeKey({ id, kind: finishKind }));
+    const independent = unowned(a.wall) && unowned(b.wall);
+    const sectorRay = ({ u, length, halfDepth }: typeof a) => ({ u, h: halfDepth, thickLength: length });
+    const apex = graph
+      ? (a.u[0] * b.u[1] - a.u[1] * b.u[0] < 0
+        ? directWallSectorMitre(node, mitre.pA, mitre.pB, sectorRay(a), sectorRay(b), true, independent)
+        : directWallSectorMitre(node, mitre.pB, mitre.pA, sectorRay(b), sectorRay(a), true, independent))
+      : mitre.hit && [mitre.hit[0], mitre.hit[1]] as const;
+    if (!apex?.every(Number.isFinite)) return undefined;
     const arm = (ray: typeof a, p: number[]): CornerArm<T> => {
       const [x, y] = ray.u;
       const offsetDirection = (p[0] - node[0]) * y - (p[1] - node[1]) * x;
@@ -113,8 +127,8 @@ export function exteriorWallCorners<T extends CornerWall>(walls: readonly T[], u
       && pointKey(source.b) === pointKey(wall.b))) };
 }
 
-export function exteriorCornerExtensions(walls: readonly CornerWall[], unitsPerCm: number) {
-  const corners = exteriorWallCorners(walls, unitsPerCm);
+export function exteriorCornerExtensions(walls: readonly CornerWall[], unitsPerCm: number, graph?: PlanGraph) {
+  const corners = exteriorWallCorners(walls, unitsPerCm, graph);
   return (wall: CornerWall, point: readonly number[], side: WallSide): number => {
     const arm = corners.arm(wall, point);
     return arm?.side === side ? arm.extension : 0;

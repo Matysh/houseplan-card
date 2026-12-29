@@ -5,7 +5,10 @@ import { physicalBodySet } from '../test-build/physical-geometry.js';
 import { plan3dWallShell, plan3dWallSideFaces } from '../test-build/plan-3d-wall-shell.js';
 import { MasonryFinishFaces } from '../test-build/finishes/wall-faces.js';
 import { architectureFinishScene } from '../test-build/finishes/scene.js';
+import { exteriorWallCorners } from '../test-build/finishes/wall-selection.js';
 import { resolveSurfaceSelection } from '../test-build/finishes/picking.js';
+import { registerWallGraph } from '../test-build/wall-graph-source.js';
+import { wallBodiesGeometry } from '../test-build/wall-thickness.js';
 
 const close = (a, b) => Math.abs(a - b) < 1e-6;
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
@@ -62,4 +65,70 @@ for (const [label, dx] of [['acute', -70], ['obtuse', 70]]) {
       }
     });
   }
+}
+
+// Register the accepted graph, so wallBodiesGeometry dispatches to the same
+// exact direct arrangement as the live view (not the legacy body union).
+const productCorners = [
+  { title: 'nearly straight room, unequal thickness', points: [[0, 0], [300, 0], [600, 10], [600, 300], [0, 300]], thickness: [10, 20] },
+  { title: 'bounded acute room', points: [[0, 0], [300, 0], [100, 54], [0, 220]], thickness: [20, 20] },
+  { title: 'ordinary acute room', points: [[0, 0], [150, 0], [70, 80]], thickness: [20, 16] },
+  { title: 'ordinary obtuse room', points: [[0, 0], [150, 0], [230, 80], [0, 120]], thickness: [20, 16] },
+  { title: 'independent unequal walls one degree from straight',
+    points: [[0, 0], [300, 0], [810, 9]], thickness: [10, 20], independent: true },
+  { title: 'full acute independent mitre',
+    points: [[0, 0], [150, 0], [0, 40]], thickness: [20, 20], independent: true },
+  { title: 'room wall meeting an independent partition at a zero-width room edge',
+    points: [[0, 0], [150, 0], [150, 130], [0, 130], [80, 60]], thickness: [10, 0], partition: true },
+];
+
+for (const { title, points, thickness, independent, partition } of productCorners) {
+  test(`#2058 fitted image uses the visible direct shell: ${title}`, () => {
+    const roomCount = partition ? points.length - 1 : points.length;
+    const finish = { material: 'image', image: { asset_id: 'a'.repeat(64), fit: 'stretch' } };
+    const edges = Array.from({ length: independent ? 2 : roomCount }, (_, index) => ({
+      id: 'w' + index, kind: 'wall', from: String(index), to: String((index + 1) % roomCount),
+      cm: thickness[index] ?? 10,
+    }));
+    if (partition) edges.push({ id: 'p', kind: 'partition', from: '1', to: '4', cm: 20 });
+    const graph = {
+      version: 1, nodes: points.map((p, index) => node(String(index), p)), edges, dependencies: [],
+      rooms: independent ? [] : [{ id: 'room', edges: edges.filter(e => e.kind === 'wall').map(({ id, kind }) => ({ id, kind })) }],
+    };
+    const segments = edges.map(({ id, kind, from, to, cm }, index) => ({
+      id, kind, a: points[Number(from)], b: points[Number(to)], cm, ...(index === 0 && { finish: { left: finish } }),
+    }));
+    const rooms = [], partitions = segments.filter(segment => segment.kind === 'partition');
+    const walls = segments.filter(segment => segment.kind === 'wall');
+    registerWallGraph(rooms, partitions, graph, 1);
+    const space = { wall_segments: walls, partitions, plan_graph: graph, rooms };
+    const result = wallBodiesGeometry(rooms, walls, [], [], 1, 1);
+    assert.equal(result.status, 'ok');
+    const shell = plan3dWallShell(result.geom, [], 40);
+    const faces = plan3dWallSideFaces(shell.bands).map(ring => [ring]);
+    const plane = p => close(p[1], -thickness[0] / 2);
+    const physical = faces.filter(([ring]) => ring.every(plane));
+    assert.ok(physical.length);
+    const physicalMax = Math.max(...physical.flat(2).map(p => p[0]));
+    const scene = architectureFinishScene(space, [], () => undefined);
+    const parts = new MasonryFinishFaces(scene.walls, [], 1, 40, scene.graph, scene.allWalls).splitSides(faces);
+    const matched = parts.painted.find(p => p.finish === finish);
+    assert.ok(matched);
+    assert.ok(close(matched.basis.frame[2], physicalMax),
+      `fitted end ${matched.basis.frame[2]} must be the visible end ${physicalMax}`);
+    const vertices = matched.faces.flat(2);
+    assert.ok(close(Math.max(...vertices.map(p => p[0])), physicalMax));
+    const candidate = exteriorWallCorners(scene.allWalls, 1, graph).at(points[1]);
+    if (independent && title.startsWith('full')) {
+      assert.ok(physicalMax > 150 + 40, 'a visible independent acute apex must not be capped');
+      assert.ok(candidate.apex[0] > 190);
+      // The physical shell may clip a candidate tip; UV fit follows the
+      // visible ring, not an accepted theoretical endpoint.
+      const clipped = [[[0, -10, -40], [190, -10, -40], [190, -10, 0], [0, -10, 0]]];
+      const masonry = new MasonryFinishFaces(scene.walls, [], 1, 40, scene.graph, scene.allWalls);
+      const [paint] = masonry.splitSides([clipped]).painted;
+      assert.deepEqual(paint.basis.frame, [0, -40, 190, 0]);
+    }
+    if (title.startsWith('bounded') || title.startsWith('nearly')) assert.equal(candidate, undefined);
+  });
 }

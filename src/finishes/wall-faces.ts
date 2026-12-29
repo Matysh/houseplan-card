@@ -11,6 +11,12 @@ type Point = readonly [number, number];
 type Ring = readonly Plan3dVertex[];
 type Face = readonly Ring[];
 
+type Frame = readonly [number, number, number, number];
+interface FittedFrame {
+  bounds: Frame;
+  nominal: Point;
+}
+
 interface Plane {
   normal: Point;
   offset: number;
@@ -21,7 +27,7 @@ interface Plane {
   clipLo?: number;
   clipHi?: number;
   height?: number;
-  frame?: readonly [number, number, number, number];
+  frame?: FittedFrame;
   rounded?: boolean;
   pigment: () => SurfaceFinish;
 }
@@ -42,6 +48,27 @@ export interface FinishProjection {
 export interface FinishFaceParts {
   plain: Face[];
   painted: FinishProjection[];
+}
+
+function onPlane(ring: Ring, region: Plane): boolean {
+  return ring.every(vertex => Math.abs(dot(point(vertex), region.normal) - region.offset) <= intersectEpsilon);
+}
+
+function visibleFrame(region: Plane, faces: readonly Face[]): Frame | undefined {
+  if (!region.frame) return region.height ? [region.lo - region.start, -region.height, region.hi - region.start, 0] : undefined;
+  const { bounds: [wantedLo, bottom, wantedHi, top], nominal: [baseLo, baseHi] } = region.frame;
+  if (wantedLo >= baseLo && wantedHi <= baseHi) return region.frame.bounds;
+  // Accept an overhang only where the actual shell continues from the
+  // nominal wall end. An opening or wall occlusion must not shrink the base.
+  let lo = baseLo, hi = baseHi;
+  for (const [ring] of faces) {
+    if (!onPlane(ring, region)) continue;
+    const interval = ring.map(vertex => dot(point(vertex), region.tangent));
+    const min = Math.min(...interval), max = Math.max(...interval);
+    if (max >= baseLo - BOOLEAN_COORD_QUANTUM) lo = Math.min(lo, Math.max(wantedLo, min));
+    if (min <= baseHi + BOOLEAN_COORD_QUANTUM) hi = Math.max(hi, Math.min(wantedHi, max));
+  }
+  return [lo, bottom, hi, top];
 }
 
 const dot = (a: readonly number[], b: Point): number => a[0] * b[0] + a[1] * b[1];
@@ -92,13 +119,14 @@ export class MasonryFinishFaces {
     graph?: PlanGraph, allWalls: readonly PaintedWall[] = walls) {
     this.restyle(walls, columns);
     const rooms = graph && faceRooms(graph);
-    const extendCorner = exteriorCornerExtensions(allWalls, unitsPerCm);
+    const extendCorner = exteriorCornerExtensions(allWalls, unitsPerCm, graph);
     const resolved = new Map(allWalls.filter(wall => !!wall.finishKind)
       .map(wall => [edgeKey({ id: wall.id, kind: wall.finishKind! }), wall]));
-    const fittedWall = (wall: PaintedWall, side: WallSide, axis: Point, style?: SurfaceFinish) => {
+    const fittedWall = (wall: PaintedWall, side: WallSide, axis: Point, style?: SurfaceFinish): FittedFrame | undefined => {
       if (!graph || !wall.finishKind || !style?.image || !style.image.fit || style.image.fit === 'tile') return;
       const run = straightWall(graph, { edge: { kind: wall.finishKind, id: wall.id }, side }, rooms);
       let min = Infinity, max = -Infinity, height = 0;
+      let nominalMin = Infinity, nominalMax = -Infinity;
       for (const { edge, side: partSide } of run) {
         const part = resolved.get(edgeKey(edge));
         if (!part) continue;
@@ -106,13 +134,16 @@ export class MasonryFinishFaces {
         const length = Math.hypot(dx, dy);
         if (!length) continue;
         const facing = dot([dx / length, dy / length], axis);
-        const a = dot(part.a, axis) - facing * extendCorner(part, part.a, partSide);
-        const b = dot(part.b, axis) + facing * extendCorner(part, part.b, partSide);
+        const start = dot(part.a, axis), end = dot(part.b, axis);
+        nominalMin = Math.min(nominalMin, start, end);
+        nominalMax = Math.max(nominalMax, start, end);
+        const a = start - facing * extendCorner(part, part.a, partSide);
+        const b = end + facing * extendCorner(part, part.b, partSide);
         min = Math.min(min, a, b);
         max = Math.max(max, a, b);
         height = Math.max(height, Math.min(sectionHeight, (part.height_cm ?? Infinity) * unitsPerCm));
       }
-      return Number.isFinite(min) ? [min, -height, max, 0] as const : undefined;
+      return Number.isFinite(min) ? { bounds: [min, -height, max, 0], nominal: [nominalMin, nominalMax] } : undefined;
     };
     for (const column of columns) {
       if (!columnFinishOf(column.finish)) continue;
@@ -181,7 +212,7 @@ export class MasonryFinishFaces {
       for (const region of this.sides) {
         if (!uncoated.length) break;
         // Only the region's native plane can receive its finish.
-        if (face[0].some(vertex => Math.abs(dot(point(vertex), region.normal) - region.offset) > intersectEpsilon)) continue;
+        if (!onPlane(face[0], region)) continue;
         const lo = region.clipLo ?? region.lo, hi = region.clipHi ?? region.hi;
         uncoated = uncoated.flatMap(ring => {
           const interval = ring.map(vertex => dot(point(vertex), region.tangent));
@@ -190,8 +221,7 @@ export class MasonryFinishFaces {
           if (!visibleRing(section)) return [ring];
           let projection = painted.get(region);
           if (!projection) {
-            const frame: readonly [number, number, number, number] | undefined = region.frame ?? (region.height
-              ? [region.lo - region.start, -region.height, region.hi - region.start, 0] : undefined);
+            const frame = visibleFrame(region, faces);
             projection = { get finish() { return region.pigment(); }, basis: { tangent: region.tangent, start: region.start, frame }, faces: [], rounded: region.rounded };
             painted.set(region, projection);
           }

@@ -63,7 +63,11 @@ class PaintSession implements EditorSession {
       object: (record, collection) => editor.objectVisual(record, collection),
       world: (space, reducedMotion) => ({
         paintPick: true,
-        paintSources: { walls: [...(space.wall_segments ?? []), ...space.partitions], columns: space.wall_columns ?? [] },
+        paintSources: {
+          walls: [...(space.wall_segments ?? []).map(wall => ({ ...wall, finishKind: 'wall' as const })),
+            ...space.partitions.map(wall => ({ ...wall, finishKind: 'partition' as const }))],
+          columns: space.wall_columns ?? [], graph: space.plan_graph,
+        },
         paintSelection: editor.outline(reducedMotion),
       }),
       roomsRendered: rooms => { this.rooms = rooms; },

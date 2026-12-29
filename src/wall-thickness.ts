@@ -1259,8 +1259,8 @@ export function pairButtEndTrimWedges(
   return out;
 }
 
-/** Outer offset lines of a two-ray join. Consumers of the finished shell
- * reuse the apex rather than estimating a second, paint-only wall shape. */
+/** Candidate intersection of the outer offset lines. The shell can bound
+ * the apex or hide it behind another wall, so this is not a visible extent. */
 export function exteriorWallPairMitre(
   node: readonly number[], a: Pick<JunctionRay, 'u' | 'halfDepth'>, b: Pick<JunctionRay, 'u' | 'halfDepth'>,
 ) {

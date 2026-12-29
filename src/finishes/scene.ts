@@ -45,8 +45,6 @@ export function architectureFinishScene(space: SpaceModel, openings: readonly Op
   };
   for (const owner of [...walls, ...coated]) Object.values(owner.finish ?? {}).forEach(addImage);
   for (const column of columns) addImage(columnFinishOf(column.finish));
-  const fitted = walls.some(wall => Object.values(wall.finish ?? {}).some(style =>
-    style.image?.fit && style.image.fit !== 'tile'));
   return { scope: space.id, walls, columns, openings: coated, images: [...images.values()],
-    ...(walls.length && { allWalls }), ...(fitted && { graph: space.plan_graph }) };
+    ...(walls.length && { allWalls, graph: space.plan_graph }) };
 }
