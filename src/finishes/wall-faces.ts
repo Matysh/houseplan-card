@@ -1,8 +1,8 @@
 import { difference, intersection, type Geom } from 'polyclip-ts';
 import { edgeKey, type EdgeRef, type PlanGraph } from '../plan-graph';
 import { faceRooms } from '../wall-finish-binding';
-import { exteriorCornerExtensions, straightWall, type WallSide } from './wall-selection';
-import { BOOLEAN_COORD_QUANTUM, columnBody } from '../physical-geometry';
+import { exteriorCornerTop, exteriorWallCorners, straightWall, type WallSide } from './wall-selection';
+import { BOOLEAN_COORD_QUANTUM, columnBody, normalizeBooleanBody } from '../physical-geometry';
 import type { Plan3dVertex } from '../plan-3d-mesh';
 import { columnFinishOf, type SurfaceFinish } from '../surface-finish';
 import type { PartitionCfg, WallColumnCfg, WallSegmentEntry } from '../types';
@@ -33,8 +33,9 @@ interface Plane {
 }
 
 interface Top {
-  ring: Point[];
+  ring: readonly (readonly number[])[];
   pigment: () => SurfaceFinish;
+  height?: number;
 }
 
 export type PaintedWall = (WallSegmentEntry | PartitionCfg) & { finishKind?: EdgeRef['kind'] };
@@ -105,6 +106,7 @@ function visibleRing(ring: Ring): boolean {
 export class MasonryFinishFaces {
   private readonly sides: Plane[] = [];
   private readonly caps: Top[] = [];
+  private readonly cornerCaps: Top[] = [];
   private wallsById = new Map<string, PaintedWall>();
   private columnsById = new Map<string, WallColumnCfg>();
 
@@ -120,7 +122,8 @@ export class MasonryFinishFaces {
     this.restyle(walls, columns);
     let rooms: ReturnType<typeof faceRooms> | undefined;
     let resolved: Map<string, PaintedWall> | undefined;
-    const extendCorner = exteriorCornerExtensions(allWalls, unitsPerCm, graph);
+    const corners = exteriorWallCorners(allWalls, unitsPerCm, graph);
+    const extendCorner = corners.extension;
     const fittedWall = (wall: PaintedWall, side: WallSide, axis: Point, style?: SurfaceFinish): FittedFrame | undefined => {
       if (!graph || !wall.finishKind || !style?.image || !style.image.fit || style.image.fit === 'tile') return;
       rooms ??= faceRooms(graph);
@@ -178,11 +181,24 @@ export class MasonryFinishFaces {
       const half = wall.cm * unitsPerCm / 2;
       const along = dot([x, y], tangent), across = dot([x, y], normal);
       const height = Math.min(sectionHeight, (wall.height_cm ?? Infinity) * unitsPerCm);
-      if (finish.top) this.caps.push({
-        ring: [[x + normal[0] * half, y + normal[1] * half], [u + normal[0] * half, v + normal[1] * half],
-          [u - normal[0] * half, v - normal[1] * half], [x - normal[0] * half, y - normal[1] * half]],
-        pigment: pigment("top"),
-      });
+      if (finish.top) {
+        const top = pigment('top');
+        // Use the physical boolean grid for the cap and its adjoining pieces.
+        const ring = normalizeBooleanBody([
+          [x + normal[0] * half, y + normal[1] * half], [u + normal[0] * half, v + normal[1] * half],
+          [u - normal[0] * half, v - normal[1] * half], [x - normal[0] * half, y - normal[1] * half],
+        ]);
+        if (ring) this.caps.push({ ring, pigment: top });
+        for (const point of [wall.a, wall.b]) {
+          const corner = corners.at(point), arm = corners.arm(wall, point);
+          if (!corner || !arm) continue;
+          // The two arms share this patch only up to the lower cap. Above
+          // that there is no two-wall exterior joint to coat.
+          const cornerHeight = Math.min(height, ...corner.arms.map(({ wall }) => (wall.height_cm ?? Infinity) * unitsPerCm));
+          const ring = exteriorCornerTop(corner, arm);
+          if (ring) this.cornerCaps.push({ ring, height: cornerHeight, pigment: top });
+        }
+      }
       for (const side of ['left', 'right'] as const) {
         const style = finish[side];
         if (!style) continue;
@@ -238,30 +254,38 @@ export class MasonryFinishFaces {
 
   splitCaps(faces: readonly Face[]): FinishFaceParts {
     const plain: Face[] = [];
-    const painted = new Map<Top, FinishProjection>();
+    const painted = new Map<Top['pigment'], FinishProjection>();
+    const regions = [...this.caps, ...this.cornerCaps];
     for (const face of faces) {
       const height = face[0][0][2];
       const elevate = (polygons: Geom): Face[] => (polygons as number[][][][]).map(polygon =>
         polygon.map(ring => ring.map(([x, y]): Plan3dVertex => [x, y, height])));
       let remaining: Geom = [face.map(ring => ring.map(vertex => [vertex[0], vertex[1]]))];
-      for (const cap of this.caps) {
-        const ring: Geom = [cap.ring.map(([x, y]): [number, number] => [x, y])];
+      let split = false;
+      for (const cap of regions) {
         if (!remaining.length) break;
+        if (cap.height !== undefined && Math.abs(height - cap.height) > BOOLEAN_COORD_QUANTUM) continue;
+        const ring: Geom = [cap.ring.map(([x, y]): [number, number] => [x, y])];
         try {
           const shared = intersection(remaining, ring);
           if (!shared.length) continue;
           remaining = difference(remaining, ring);
-          let projection = painted.get(cap);
+          split = true;
+          let projection = painted.get(cap.pigment);
           if (!projection) {
             projection = { get finish() { return cap.pigment(); }, basis: 'flat', faces: [] };
-            painted.set(cap, projection);
+            painted.set(cap.pigment, projection);
           }
           projection.faces.push(...elevate(shared));
         } catch {
           // A malformed legacy contour keeps the ordinary material.
         }
       }
-      plain.push(...elevate(remaining));
+      // Intersection/difference can leave zero-width rings at a shared
+      // diagonal. Keep every remainder representable on the physical grid.
+      const uncovered = elevate(remaining);
+      plain.push(...(split ? uncovered.filter(([ring]) =>
+        normalizeBooleanBody(ring.map(([x, y]) => [x, y])) !== null) : uncovered));
     }
     return { plain, painted: [...painted.values()] };
   }

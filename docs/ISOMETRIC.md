@@ -732,6 +732,9 @@ by trimming the adjoining butt. Room and mixed joins keep the shell's apex
 limits; fitted wall images extend only to the part of the exterior face the
 shell actually exposes. Picking follows that same side; no wall or opening
 geometry changes.
+The top cap splits the outer patch from the node to the same apex. Each
+half inherits its own wall's top finish at the shared cap height and a
+wall with no top finish keeps its own half unpainted.
 
 Paint uses a temporary, evenly lit 3D scene. It enables picking the
 current visible floor, masonry and opening surfaces and reserves the

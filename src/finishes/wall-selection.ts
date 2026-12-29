@@ -3,6 +3,7 @@ import { cross, dot, pointSub } from '../plan-exact';
 import { edgeKey, graphIndex, type EdgeRef, type GraphEdge, type PlanGraph } from '../plan-graph';
 import { faceRooms } from '../wall-finish-binding';
 import { exteriorWallPairMitre } from '../wall-thickness';
+import { normalizeBooleanBody } from '../physical-geometry';
 
 export type WallSide = 'left' | 'right';
 export interface WallSideTarget { edge: EdgeRef; side: WallSide }
@@ -132,15 +133,18 @@ export function exteriorWallCorners<T extends CornerWall>(walls: readonly T[], u
     const join = joinAt(point);
     return join?.apex ? { ...join, apex: join.apex } : undefined;
   };
-  return { at, arm: (wall: CornerWall, point: readonly number[]) => joinAt(point)?.arms.find(({ wall: source }) =>
+  const arm = (wall: CornerWall, point: readonly number[]) => joinAt(point)?.arms.find(({ wall: source }) =>
     source === wall || (source.cm === wall.cm && pointKey(source.a) === pointKey(wall.a)
-      && pointKey(source.b) === pointKey(wall.b))) };
+      && pointKey(source.b) === pointKey(wall.b)));
+  const extension = (wall: CornerWall, point: readonly number[], side: WallSide): number => {
+    const owner = arm(wall, point);
+    return owner?.side === side ? owner.extension : 0;
+  };
+  return { at, arm, extension };
 }
 
-export function exteriorCornerExtensions(walls: readonly CornerWall[], unitsPerCm: number, graph?: PlanGraph) {
-  const corners = exteriorWallCorners(walls, unitsPerCm, graph);
-  return (wall: CornerWall, point: readonly number[], side: WallSide): number => {
-    const arm = corners.arm(wall, point);
-    return arm?.side === side ? arm.extension : 0;
-  };
+/** Split the exterior patch on the shared node-to-apex diagonal. Each wall
+ * owns the half adjacent to its exterior face, regardless of paint or order. */
+export function exteriorCornerTop<T>(corner: ExteriorCorner<T>, arm: CornerArm<T>): number[][] | null {
+  return normalizeBooleanBody([[...corner.node], [...arm.offset], [...corner.apex]]);
 }
