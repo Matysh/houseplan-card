@@ -1229,12 +1229,12 @@ const MUTANT_DEFINITIONS = [
   {
     id:'settings-led-actions-inherit-footer-border-955',
     guard:'node demo/smoke_settings_polish_955.mjs --case=led --geometry',
-    because:"#1148/#955: the retired broad footer no longer supplies body-row paint. Injecting an accidental divider/inset at the remaining LED layout row must fail the native border-box contract.",
+    because:"#1148/#955: the retired broad footer no longer supplies body-row paint. Injecting an accidental divider/inset at the representation group must fail the native border-box contract.",
     patches:[
   {
-    "file": "src/styles/settings-dialogs.styles.ts",
-    "find": ".hpf-settings-form .led-representation > .row{justify-content:flex-start;border:0;padding:0;}",
-    "replace": ".hpf-settings-form .led-representation > .row{justify-content:flex-start;border-top:1px solid var(--hpf-line);padding:12px 16px;}"
+    "file": "src/light-model-styles.ts",
+    "find": ".light-representation { display:flex; flex-direction:column; gap:10px; }",
+    "replace": ".light-representation { display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--divider-color); padding:12px 16px; }"
   }
 ],
   },
