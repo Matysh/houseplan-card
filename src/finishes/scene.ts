@@ -48,5 +48,5 @@ export function architectureFinishScene(space: SpaceModel, openings: readonly Op
   const fitted = walls.some(wall => Object.values(wall.finish ?? {}).some(style =>
     style.image?.fit && style.image.fit !== 'tile'));
   return { scope: space.id, walls, columns, openings: coated, images: [...images.values()],
-    ...(fitted && { graph: space.plan_graph, allWalls }) };
+    ...(walls.length && { allWalls }), ...(fitted && { graph: space.plan_graph }) };
 }

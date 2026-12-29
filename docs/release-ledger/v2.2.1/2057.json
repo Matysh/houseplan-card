@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2057,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "In Paint, each vertical wall finish reaches the exterior edge of its right-angle junction, including walls of unequal thickness. This fixes a defect in the current beta cycle."
+}

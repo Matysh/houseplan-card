@@ -1093,7 +1093,7 @@ export class Plan3dWorld {
       const wall = new runtime.classes.MasonryFinishFaces(
         owners.walls.filter(item => parts.has(item.id)).map(item => ({ ...item, finish: parts.get(item.id) })),
         owners.columns.filter(item => columns.has(item.id)).map(item => ({ ...item, finish: target })),
-        CANONICAL_VIEW_BASIS.sceneUnitsPerCm, height);
+        CANONICAL_VIEW_BASIS.sceneUnitsPerCm, height, undefined, owners.walls);
       projections.push(...wall.splitCaps(this.paintGeometry.caps).painted, ...wall.splitSides(this.paintGeometry.sides).painted);
     }
     const openingParts = new Map(selection.addresses.flatMap(row =>

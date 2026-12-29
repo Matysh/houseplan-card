@@ -42,3 +42,35 @@ export function straightWall(graph: PlanGraph, selected: WallSideTarget, rooms =
   }
   return result;
 }
+
+type Point = readonly [number, number];
+type CornerWall = { a: readonly number[]; b: readonly number[]; cm: number };
+
+/** The outside face of a right-angle pair reaches the far plane of its
+ * neighbour. The shell still decides which parts of either plane exist. */
+export function exteriorCornerExtensions(walls: readonly CornerWall[], unitsPerCm: number) {
+  const endpoints = new Map<string, CornerWall[]>();
+  const key = (point: readonly number[]) => point[0] + ',' + point[1];
+  for (const wall of walls) {
+    if (!(wall.cm > 0) || key(wall.a) === key(wall.b)) continue;
+    for (const point of [wall.a, wall.b]) {
+      const id = key(point);
+      const incident = endpoints.get(id) ?? [];
+      incident.push(wall);
+      endpoints.set(id, incident);
+    }
+  }
+  return (node: readonly number[], outward: Point): number => {
+    const incident = endpoints.get(key(node));
+    // At a T or cross, the full masonry shell owns the junction.
+    if (incident?.length !== 2) return 0;
+    for (const wall of incident) {
+      const end = key(wall.a) === key(node) ? wall.b : wall.a;
+      const ray: Point = [end[0] - node[0], end[1] - node[1]];
+      const length = Math.hypot(...ray);
+      // The neighbour goes away from the face along its inward normal.
+      if (ray[0] * outward[0] + ray[1] * outward[1] <= -(1 - 1e-10) * length) return wall.cm * unitsPerCm / 2;
+    }
+    return 0;
+  };
+}

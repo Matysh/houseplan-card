@@ -115,6 +115,54 @@ test('style edits reuse the prepared wall boundaries', async () => {
   assert.equal(old.faces, coordinates);
 });
 
+test('#2057 two unequal wall finishes meet at the outside mitre of the actual shell', async () => {
+  const { MasonryFinishFaces } = await import('../test-build/finishes/wall-faces.js');
+  const { resolveSurfaceSelection } = await import('../test-build/finishes/picking.js');
+  const { architectureFinishScene } = await import('../test-build/finishes/scene.js');
+  const { physicalBodySet } = await import('../test-build/physical-geometry.js');
+  const { plan3dWallShell, plan3dWallSideFaces } = await import('../test-build/plan-3d-wall-shell.js');
+  const cap = { material: 'paint', color: '#338800' };
+  const walls = [
+    { id: 'thick', a: [0, 0], b: [100, 0], cm: 20, finishKind: 'partition' },
+    { id: 'thin', a: [100, 0], b: [100, 100], cm: 10, finishKind: 'partition' },
+  ];
+  const divider = { id: 'room-boundary', a: [100, 0], b: [200, 0], cm: 0 };
+  const outerPlanes = [p => p[1] === -10, p => p[0] === 105];
+  const apex = ([x, y]) => x === 105 && y === -10;
+
+  for (const [reverse, finishes] of [
+    [false, [{ material: 'brick' }, { material: 'stone' }]],
+    [true, [{ material: 'paint', color: '#aa0000' }, { material: 'paint', color: '#ffffff' }]],
+  ]) {
+    const face = reverse ? 'right' : 'left';
+    const partitions = walls.map((wall, index) => ({
+      ...wall, ...(reverse && { a: wall.b, b: wall.a }), finish: { [face]: finishes[index], top: cap },
+    }));
+    const allWalls = [...partitions, divider];
+    const space = { partitions: allWalls };
+    const { geometry } = physicalBodySet(space, 1);
+    const shell = plan3dWallShell(geometry, [], 40);
+    const faces = plan3dWallSideFaces(shell.bands).map(ring => [ring]);
+    const finishScene = architectureFinishScene(space, [], () => undefined);
+    const masonry = new MasonryFinishFaces(finishScene.walls, [], 1, 40, finishScene.graph, finishScene.allWalls);
+    const parts = masonry.splitSides(faces);
+    for (const [index, plane] of outerPlanes.entries()) {
+      const projection = parts.painted.find(painted => painted.finish === finishes[index]);
+      assert.ok(projection?.faces.length);
+      assert.ok(projection.faces.flat(2).every(plane), 'finish stays on its own plane');
+      assert.ok(projection.faces.flat(2).some(apex), 'both finishes reach the common outside edge');
+      assert.ok(parts.plain.every(([ring]) => !ring.every(plane)), 'no bare strip on either outside plane');
+    }
+    const caps = shell.bands[0].polygons.map(polygon => polygon.map(ring => ring.map(([x, y]) => [x, y, 40])));
+    const paintedCaps = masonry.splitCaps(caps).painted;
+    assert.equal(paintedCaps.length, 2);
+    assert.ok(paintedCaps.every(painted => painted.finish === cap));
+    assert.deepEqual(resolveSurfaceSelection({
+      kind: 'wall', point: [105, 20, -8], normal: [1, 0, 0],
+    }, space, [], 1), { kind: 'wall', edge: reference('thin'), face });
+  }
+});
+
 test('outlining adjacent masonry bands removes seams but keeps an aperture', async () => {
   const { finishOutline } = await import('../test-build/finishes/outline.js');
   const rectangle = (x1, x2, y1, y2) => [[[x1, 0, y1], [x2, 0, y1], [x2, 0, y2], [x1, 0, y2]]];

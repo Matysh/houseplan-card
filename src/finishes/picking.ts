@@ -1,3 +1,4 @@
+import { exteriorCornerExtensions } from './wall-selection';
 import { columnBody, pointInPhysicalBody, pointInPhysicalGeometry } from '../physical-geometry';
 import type { EdgeRef } from '../plan-graph';
 import type { WallFace } from '../surface-finish';
@@ -39,8 +40,10 @@ export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, r
   }
   let match: SurfaceSelection | undefined;
   let best = Infinity;
-  for (const [kind, walls] of [['wall', space.wall_segments], ['partition', space.partitions]] as const) {
-    for (const wall of walls ?? []) {
+  const wallGroups = [['wall', space.wall_segments ?? []], ['partition', space.partitions ?? []]] as const;
+  let extendCorner: ReturnType<typeof exteriorCornerExtensions> | undefined;
+  for (const [kind, walls] of wallGroups) {
+    for (const wall of walls) {
       const [ax, ay] = wall.a, [bx, by] = wall.b;
       const length = Math.hypot(bx - ax, by - ay);
       if (!(length > 0) || wall.cm <= 0 || height > (wall.height_cm ?? Infinity) * unitsPerCm + epsilon) continue;
@@ -48,8 +51,18 @@ export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, r
       const along = (x - ax) * tx + (y - ay) * ty;
       const across = (x - ax) * ty - (y - ay) * tx;
       const half = wall.cm * unitsPerCm / 2;
-      if (along < -half - epsilon || along > length + half + epsilon || Math.abs(across) > half + epsilon) continue;
+      if (Math.abs(across) > half + epsilon) continue;
       const longFace = Math.abs(nx * ty - ny * tx) > .9;
+      const sideGap = Math.abs(Math.abs(across) - half);
+      const overhang = Math.max(-along, 0, along - length);
+      let onCornerFace = false;
+      if (longFace && Math.abs(up) <= .9 && overhang > 0 && sideGap <= epsilon) {
+        extendCorner ??= exteriorCornerExtensions(wallGroups.flatMap(([, walls]) => [...walls]), unitsPerCm);
+        const side = across >= 0 ? 1 : -1;
+        const extension = extendCorner(along < 0 ? wall.a : wall.b, [ty * side, -tx * side]);
+        onCornerFace = extension > 0 && overhang <= extension + epsilon;
+      }
+      if (overhang > half + epsilon && !onCornerFace) continue;
       let face: WallFace;
       let distance: number;
       if (Math.abs(up) > .9) {
@@ -57,7 +70,7 @@ export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, r
         distance = Math.abs(across) + Math.max(-along, 0, along - length);
       } else if (longFace) {
         face = across >= 0 ? 'left' : 'right';
-        distance = Math.abs(Math.abs(across) - half) + Math.max(-along, 0, along - length);
+        distance = sideGap + (onCornerFace ? 0 : overhang);
       } else {
         face = along < length / 2 ? 'start' : 'end';
         distance = Math.min(Math.abs(along), Math.abs(along - length));
