@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2046,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "Paint introduced a field-name collision with legacy metadata. The published stable already handles these plans."
+}

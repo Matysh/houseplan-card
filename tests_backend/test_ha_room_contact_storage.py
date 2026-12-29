@@ -10,6 +10,7 @@ from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.houseplan.const import DOMAIN
 from custom_components.houseplan.core.historical.scale_migration import normalize_pair
+from custom_components.houseplan.core.lighting_settings import materialize_plan_lighting
 from custom_components.houseplan.plan_graph_source import load_source
 from custom_components.houseplan.store import get_data
 
@@ -32,12 +33,12 @@ async def test_room_creation_then_reload_and_geometry_undo_redo(
     runtime = get_data(hass)
     assert runtime is not None
     initial = case["original"] if case["optimize"] else case["source"]
-    await runtime.config_store.async_save({"config": copy.deepcopy(initial), "rev": 7})
+    await runtime.config_store.async_save({"config": materialize_plan_lighting(initial), "rev": 7})
     await runtime.store.async_save({"layout": {}, "rev": 4})
     client = await hass_ws_client(hass)
     revision = 7
     if case["optimize"]:
-        await client.send_json_auto_id({"type": "houseplan/plan/optimize", "config": case["source"],
+        await client.send_json_auto_id({"type": "houseplan/plan/optimize", "config": materialize_plan_lighting(case["source"]),
                                        "layout": {}, "expected_config_rev": 7, "expected_layout_rev": 4,
                                        **({"graph_change": case["graph_change"]} if "graph_change" in case else {})})
         response = await client.receive_json()
@@ -46,7 +47,7 @@ async def test_room_creation_then_reload_and_geometry_undo_redo(
     # Ordinary config/set is the same durable boundary as the real editor.
     sequence = [*case["candidates"], case["candidates"][-2] if len(case["candidates"])>1 else case["source"], case["candidates"][-1]]
     for index, candidate in enumerate(sequence):
-        await client.send_json_auto_id({"type": "houseplan/config/set", "config": candidate,
+        await client.send_json_auto_id({"type": "houseplan/config/set", "config": materialize_plan_lighting(candidate),
                                        "expected_rev": revision + index})
         response = await client.receive_json()
         assert response["success"], response
@@ -76,7 +77,7 @@ async def test_room_creation_then_reload_and_geometry_undo_redo(
     # Replay the same final Undo/Redo pair in the post-reload coordinate frame.
     client = await hass_ws_client(hass)
     for rev, frame in enumerate(sequence[-2:], start=current["rev"]):
-        config, _ = normalize_pair(frame, {})
+        config, _ = normalize_pair(materialize_plan_lighting(frame), {})
         await client.send_json_auto_id({
             "type": "houseplan/config/set", "config": config,
             "expected_rev": rev, "coordinate_api": 1,

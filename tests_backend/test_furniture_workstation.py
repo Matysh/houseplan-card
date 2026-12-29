@@ -192,7 +192,7 @@ def test_invalid_optional_json_links_are_repaired_and_file_report_cannot_be_forg
 
 def test_house_required_api_is_optional_without_feature_and_future_versions_refuse_safely():
     document = house_exported()
-    assert document["required_api"] == {"house_transfer_api": 1, "furniture_workstation_api": 1}
+    assert document["required_api"] == {"house_transfer_api": 1, "furniture_workstation_api": 1, "plan_lighting_api": 1}
     for key, value in [("furniture_workstation_api", 3), ("future_api", 1)]:
         future = copy.deepcopy(document)
         future["required_api"][key] = value

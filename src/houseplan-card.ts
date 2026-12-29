@@ -2,7 +2,7 @@ import { STAIR_FINISHES, stairFinishes, type Stair } from './stairs';
 import type { PaintEditor } from './finishes/editor';
 import type { FinishChange } from './finishes/draft';
 import type { OpeningPart, SurfaceFinish, WallFace } from './surface-finish';
-import { finishAssetIds } from './surface-finish';
+import { columnFinishOf, finishAssetIds } from './surface-finish';
 import { firstPlan, firstPlanStyles, loadFirstPlanExample } from './first-plan';
 import { SnapPreference, snapOptions } from './snap-step';
 import { RENDER_UNITS_PER_CM, renderLengthToCm, renderLengthFromCm, renderAreaToM2 } from './physical-coordinates';
@@ -461,7 +461,7 @@ import {
 } from './iso-floor-shadows';
 import { displayVersion } from './card-version';
 import { ConfigFingerprintPass } from './config-fingerprint-pass';
-const CARD_VERSION = '2.3.0-beta.2';
+const CARD_VERSION = '2.3.0-beta.3';
 const TOAST_DURATION_MS = 3500;
 const EDITOR_RETRY_ASSET = '__HOUSEPLAN_EDITOR_RETRY_ASSET__';
 const PDF_RETRY_ASSET = '__HOUSEPLAN_PDF_RETRY_ASSET__';
@@ -15879,7 +15879,7 @@ export class HouseplanCard extends LitElement {
     const roomHover = this._roomHoverPaths(space);
     let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
     const skySettings = isoScene ? this._sunSpace() : undefined;
-    const sky3d = this._paint ? { ambient: [1, 1, 1] as [number, number, number] } : isoScene && isoRuntime ? isoRuntime.planSky(this._renderPlanHass, this.hass?.config,
+    const sky3d = this._paint ? { ambient: [1, 1, 1] as [number, number, number] } : isoScene && isoRuntime ? isoRuntime.planSky(this._renderPlanHass, this._renderPlanHass?.config,
       this._settings?.summary_panel?.weather, new Date(), skySettings.time_lighting_3d !== false,
       skySettings.constant_light_3d, this._previousEnvironment?.states) : undefined;
     const windowSource = sky3d && 'source' in sky3d ? sky3d.source : undefined;
@@ -15960,9 +15960,11 @@ export class HouseplanCard extends LitElement {
         ...(space.partitions ?? []).map(wall => ({ ...editWall(wall, 'partition'), finishKind: 'partition' as const })),
       ];
       const coatedWalls = allFinishWalls.filter(wall => !!wall.finish);
-      const coatedColumns = (space.wall_columns ?? []).map(column => this._paint ? {
-        ...column, finish: this._paint.visual({ kind: 'column', id: column.id }, column.finish),
-      } : column).filter(column => !!column.finish);
+      const coatedColumns = (space.wall_columns ?? []).flatMap(column => {
+        const saved = columnFinishOf(column.finish);
+        const finish = this._paint ? this._paint.visual({ kind: 'column', id: column.id }, saved) : saved;
+        return finish ? [finish === column.finish ? column : { ...column, finish }] : [];
+      });
       const coatedOpenings = this._openingsR.map(opening => {
         if (!this._paint) return opening;
         const parts: OpeningPart[] = ['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b'];
@@ -15978,7 +15980,7 @@ export class HouseplanCard extends LitElement {
         if (source) masonryImages.set(source.id, source);
       };
       for (const owner of [...coatedWalls, ...coatedOpenings]) Object.values(owner.finish ?? {}).forEach(addMasonryImage);
-      for (const column of coatedColumns) addMasonryImage(column.finish);
+      for (const column of coatedColumns) addMasonryImage(columnFinishOf(column.finish));
       const fittedWallImages = coatedWalls.some(wall => Object.values(wall.finish ?? {}).some(style =>
         style.image?.fit && style.image.fit !== 'tile'));
       const architectureFinish = coatedWalls.length || coatedColumns.length || coatedOpenings.length

@@ -1,6 +1,6 @@
 import { jsonValueEqual } from '../json-value-equal';
 import { edgeKey, projectGraphSpace, type EdgeRef, type PlanGraph } from '../plan-graph';
-import type { OpeningPart, SurfaceFinish, WallFace } from '../surface-finish';
+import { columnFinishOf, type OpeningPart, type SurfaceFinish, type WallFace } from '../surface-finish';
 import type { OpeningCfg, RoomCfg, WallColumnCfg } from '../types';
 import { finishOf, withFinish } from '../wall-finish-binding';
 import type { DecorShape } from '../editors/decor/types';
@@ -25,7 +25,7 @@ export interface FinishSpace {
 
 export interface FinishChange {
   address: FinishAddress;
-  before?: SurfaceFinish;
+  before?: SurfaceFinish | string;
   after?: SurfaceFinish;
 }
 
@@ -34,7 +34,7 @@ const keyOf = (address: FinishAddress): string => address.kind === 'wall'
   : address.kind === 'object' ? JSON.stringify([address.kind, address.id, address.collection, address.part])
   : JSON.stringify([address.kind, address.id, address.kind === 'opening' ? address.part : '']);
 
-export function findFinish(space: FinishSpace, address: FinishAddress): SurfaceFinish | undefined {
+export function findFinish(space: FinishSpace, address: FinishAddress): SurfaceFinish | string | undefined {
   switch (address.kind) {
     case 'floor':
       return space.rooms.find(room => room.id === address.id)?.finish?.floor;
@@ -59,7 +59,7 @@ function decorPaintable(shape: DecorShape | undefined) {
 }
 
 function optionalFinish<T extends { finish?: unknown }>(record: T, finish: T['finish']): T {
-  if (finish && Object.keys(finish).length) return { ...record, finish };
+  if (typeof finish === 'string' || (finish && Object.keys(finish).length)) return { ...record, finish };
   const clean = { ...record };
   delete clean.finish;
   return clean;
@@ -71,7 +71,8 @@ export function updateFinishes<T extends FinishSpace>(space: T, changes: readonl
   let graph = space.plan_graph;
   for (const { address, before, after } of changes) {
     const expected = direction === 'apply' ? before : after;
-    const value = direction === 'apply' ? after : before;
+    const stored = direction === 'apply' ? after : before;
+    const value = columnFinishOf(stored);
     if (!jsonValueEqual(findFinish(space, address) ?? null, expected ?? null)) throw new Error('stale-surface-finish');
     switch (address.kind) {
       case 'floor':
@@ -82,7 +83,7 @@ export function updateFinishes<T extends FinishSpace>(space: T, changes: readonl
       case 'column':
         if (!result.wall_columns?.some(column => column.id === address.id)) throw new Error('missing-surface');
         result = { ...result, wall_columns: result.wall_columns.map(column => column.id === address.id
-          ? optionalFinish(column, value) : column) };
+          ? optionalFinish(column, stored) : column) };
         break;
       case 'opening': {
         if (!result.openings?.some(opening => opening.id === address.id)) throw new Error('missing-surface');
@@ -139,13 +140,13 @@ export class SurfaceFinishDraft {
   set(address: FinishAddress, value?: SurfaceFinish, includeRelated = false): void {
     const key = keyOf(address);
     const before = findFinish(this.baseline, address);
-    if (!includeRelated && jsonValueEqual(before ?? null, value ?? null)) this.changes.delete(key);
+    if (!includeRelated && jsonValueEqual(columnFinishOf(before) ?? null, value ?? null)) this.changes.delete(key);
     else this.changes.set(key, { address, before, after: value });
   }
 
   get(address: FinishAddress): SurfaceFinish | undefined {
     const entry = this.changes.get(keyOf(address));
-    return entry ? entry.after : findFinish(this.baseline, address);
+    return entry ? entry.after : columnFinishOf(findFinish(this.baseline, address));
   }
 
   edits(expand?: (address: FinishAddress) => readonly FinishAddress[]): FinishChange[] {

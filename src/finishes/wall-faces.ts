@@ -4,7 +4,7 @@ import { faceRooms } from '../wall-finish-binding';
 import { straightWall, type WallSide } from './wall-selection';
 import { columnBody } from '../physical-geometry';
 import type { Plan3dVertex } from '../plan-3d-mesh';
-import type { SurfaceFinish } from '../surface-finish';
+import { columnFinishOf, type SurfaceFinish } from '../surface-finish';
 import type { PartitionCfg, WallColumnCfg, WallSegmentEntry } from '../types';
 
 type Point = readonly [number, number];
@@ -107,9 +107,9 @@ export class MasonryFinishFaces {
       return Number.isFinite(min) ? [min, -height, max, 0] as const : undefined;
     };
     for (const column of columns) {
-      if (!column.finish) continue;
+      if (!columnFinishOf(column.finish)) continue;
       const ring = columnBody(column, unitsPerCm).map(([x, y]): Point => [x, y]);
-      const pigment = () => this.columnsById.get(column.id)!.finish!;
+      const pigment = () => columnFinishOf(this.columnsById.get(column.id)?.finish)!;
       this.caps.push({ ring, pigment });
       let distance = 0;
       for (let i = 0; i < ring.length; i++) {

@@ -63,6 +63,22 @@ test('material defaults, allowed image owners and future material fallback are d
   assert.equal(defaultFinish('wood', '#aa00aa').color, '#d8b688');
 });
 
+test('legacy column text is ignored as paint and survives Undo', async () => {
+  const { SurfaceFinishDraft, updateFinishes } = await import('../test-build/finishes/draft.js');
+  const space = { rooms: [], wall_columns: [{ id: 'legacy', shape: 'square', center: [10, 10], cm: 25, finish: 'brick' }] };
+  const address = { kind: 'column', id: 'legacy' };
+  const draft = new SurfaceFinishDraft(space);
+  assert.equal(draft.get(address), undefined);
+  draft.set(address);
+  assert.deepEqual(draft.edits(), []);
+  const paint = { material: 'paint', color: '#b57a58' };
+  draft.set(address, paint);
+  const changes = draft.edits();
+  const next = updateFinishes(space, changes);
+  assert.deepEqual(next.wall_columns[0].finish, paint);
+  assert.deepEqual(updateFinishes(next, changes, 'undo'), space);
+});
+
 test('one draft changes multiple opening parts and restores mixed floor finishes on undo', async () => {
   const { SurfaceFinishDraft, updateFinishes } = await import('../test-build/finishes/draft.js');
   const red = { material: 'paint', color: '#ff0000' };
