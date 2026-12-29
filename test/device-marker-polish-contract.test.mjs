@@ -1,3 +1,4 @@
+import { modeEditorOwnsMarkers } from '../test-build/editor-registry.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -48,7 +49,9 @@ test('issue 362 makes the whole device package inert only in Background', () => 
   );
 
   const click = card.slice(card.indexOf('private _clickDevice('), card.indexOf('private _showUnavailableToggleTargets('));
-  const modeGuard = click.indexOf("if (this._mode !== 'view' && this._mode !== 'devices') return;");
+  assert.match(card, /get _markersInteractive\(\): boolean \{ return this\._mode === 'view' \|\| modeEditorOwnsMarkers\(this\._mode\); \}/);
+  assert.deepEqual(['plan', 'devices', 'decor'].filter(modeEditorOwnsMarkers), ['devices']);
+  const modeGuard = click.indexOf('if (!this._markersInteractive) return;');
   const stop = click.indexOf('ev.stopPropagation();');
   // #893 adds a read-only retirement refusal between these two boundaries.
   // Background must still return before propagation/actions; adjacency is not
@@ -61,14 +64,14 @@ test('issue 362 makes the whole device package inert only in Background', () => 
     /callService|callWS|_showToast|_infoCard|_startDevicePressFeedback|_openMarkerDialog/,
     'the interval before propagation is owned must not perform a device action');
   const down = card.slice(card.indexOf('private _pointerDown('), card.indexOf('private _showToast('));
-  assert.match(down, /private _pointerDown[\s\S]*this\._mode !== 'view' && this\._mode !== 'devices'/);
-  assert.match(down, /private _pointerMove[\s\S]*this\._mode !== 'devices'/);
+  assert.match(down, /private _pointerDown[\s\S]*!this\._markersInteractive/);
+  assert.match(down, /private _pointerMove[\s\S]*this\._modeEditor\?\.markers\?\.moveDevice/);
   // #847: release cancellation is behavioral evidence in view-hold.test.mjs
   // and smoke_view_hold_lifecycle, not a frozen spelling of the old timer.
 
   const render = card.slice(card.indexOf('private _renderDevice('), card.indexOf('private _roomArea('));
-  assert.match(render, /@pointerover=\$\{[\s\S]*this\._mode !== 'view' && this\._mode !== 'devices'/);
-  assert.match(render, /@pointermove=\$\{[\s\S]*this\._mode !== 'view' && this\._mode !== 'devices'/);
+  assert.match(render, /@pointerover=\$\{[\s\S]*!this\._markersInteractive/);
+  assert.match(render, /@pointermove=\$\{[\s\S]*!this\._markersInteractive/);
 });
 
 test('issue 381 consumes an explicit no-op before any action side effect', () => {

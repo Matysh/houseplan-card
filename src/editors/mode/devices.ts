@@ -1,3 +1,4 @@
+import type { TemplateResult } from 'lit';
 import { clampCanvasR, NORM_W } from '../../space-geometry';
 import { captureToast } from '../../toast-presentation';
 import { capturePointer } from '../../capture-pointer';
@@ -39,6 +40,8 @@ export class DevicesModeEditor implements ModeEditor, MarkerInput {
     if (this.host._selId) return `${base}:device:${this.host._selId}`;
     return `${base}:none`;
   }
+
+  toolbar(): TemplateResult { return this.runtime._renderDevicesBar(); }
 
   toolbarGroups(): readonly EditorToolbarGroup[] { return []; }
 

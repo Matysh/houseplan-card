@@ -5,7 +5,7 @@ import { hasCoarseEditorPointer, touchEditorHints } from './editor-touch-hints';
 import { EditorInteraction, type EditorTarget } from './editor-interaction';
 import { EditorTargets } from './editor-targets';
 import { EditorContextCommands } from './editor-context-commands';
-import { createModeEditors, type ModeEditors } from './editors/mode';
+import { createModeEditors, type ModeEditors } from './editors/mode/registry';
 import type { DecorEditorState } from './editors/state/decor';
 import type { DeviceInboxDialogState, DevicesEditorState } from './editors/state/devices';
 import type {
@@ -524,7 +524,6 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   _modeChromeHeaderWidth():number;
   _measureModeHeader(mode:HouseplanMode,width:number):PanelHeaderMeasurement|null;
   _prepareModeHeaderSelect(needed:boolean):Promise<void>;
-  _editorToolbarGroupsFor(mode:HouseplanMode):readonly EditorToolbarGroup[];
   readonly _configWriteContext: import('./config-write-context').ConfigWriteContext;
   readonly _alerts?: import('./marker-alert-view-runtime').MarkerAlertViewRuntime;
   readonly _externalAlerts?: Pick<import('./external-alerts-runtime').ExternalAlertsRuntime, 'issues'>;
@@ -539,6 +538,7 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   _ledSection(devId?: string): TemplateResult | typeof nothing;
   /** No argument: strips through walls for «Optimize plans»; an import preview: its unbound-strip line. */
   _ledNote(importPreview?: { unbound_led_strips?: number }): TemplateResult | typeof nothing;
+  _labelPos(room: RoomCfg, spaceId: string): { x: number; y: number };
   _syncLiveHover(): void;
   _notePointer(ev: PointerEvent): void;
   _droppedDeviceId: string | null;
@@ -898,7 +898,7 @@ export class HouseplanEditorRuntime {
     for(const mode of ['view','plan','devices','decor'] as const){
       const reserved=this.properties.reservedWidthForMode(mode),header=host._measureModeHeader(mode,headWidth-reserved);
       if(!header)return;
-      plans.push({mode,width:width-reserved,header,chromeHeight:0,content:mode==='view'?nothing:mode==='plan'?this._renderMarkupBar():mode==='devices'?this._renderDevicesBar():this._renderDecorBar()});
+      plans.push({mode,width:width-reserved,header,chromeHeight:0,content:mode==='view'?nothing:this.modes[mode].toolbar()});
     }
     await host._prepareModeHeaderSelect(plans.some(plan => plan.header.phase >= PANEL_HEADER_COMPACT_SPACES_PHASE));
     if(key!==host._modeChromeKey(this.properties.cardWidth)||!host.isConnected||host._modeTransitionBusy)return;
@@ -5723,7 +5723,7 @@ public _renderDecorBar(): TemplateResult {
     return html`<div class="editbar decorbar" data-hp="toolbar" data-kind="decor">
       <div class="editbar-tools" tabindex="-1" ?inert=${this.host._modeTransitionBusy}>
       ${tools.map(
-        ([t, ic, k]) => html`${t === 'erase' ? renderLabModelButton(this) : nothing}${t === 'text' ? this.host._editorToolbarGroupsFor('decor').map(group => this._renderEditorGroupLauncher(group)) : nothing}<button class="btn dtool ${this.host._decorTool === t && !multiple ? 'on' : ''}" data-hp="tool" data-tool=${t}
+        ([t, ic, k]) => html`${t === 'erase' ? renderLabModelButton(this) : nothing}${t === 'text' ? this.modes.decor.toolbarGroups().map(group => this._renderEditorGroupLauncher(group)) : nothing}<button class="btn dtool ${this.host._decorTool === t && !multiple ? 'on' : ''}" data-hp="tool" data-tool=${t}
           data-editor-palette=${t === 'furniture' || t === 'image' ? t : nothing}
           ?data-editor-tool-intent=${t !== 'furniture' && t !== 'image'}
           aria-label=${this.host._t(k)}
@@ -12267,7 +12267,7 @@ public _renderMarkupBar(): TemplateResult {
         </button>
       </span>
 
-      ${this.host._editorToolbarGroupsFor('plan').map((group) => this._renderEditorGroupLauncher(group))}
+      ${this.modes.plan.toolbarGroups().map((group) => this._renderEditorGroupLauncher(group))}
 
       </div>
       <div class="editbar-end">

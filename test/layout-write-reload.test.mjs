@@ -8,6 +8,7 @@ import { ConfigWriteContext } from '../test-build/config-write-context.js';
 import { createConfigAdoption, adoptAuthoritativeGated, adoptStructuralResponses } from '../test-build/config-adoption.js';
 import { CommandStack } from '../test-build/command-stack.js';
 import { PropertiesCommandLane } from '../test-build/editors/properties/controller.js';
+import { DevicesModeEditor } from '../test-build/editors/mode/devices.js';
 
 globalThis.window ??= {};
 window.setTimeout = setTimeout;
@@ -49,6 +50,8 @@ function harness() {
   } });
   const noop = () => {};
   const event = name => () => events.push(name);
+  const runtime = { _flushPointerMove: noop, _visualCommand: run => visualCommands.run(run),
+    properties: { beforeIntent: () => true } };
   const host = {
     hass: transport(store), isConnected: true, _adoption: adoption,
     _coordinateWritesAllowed: true, // This port stands in for an already admitted writer.
@@ -83,8 +86,8 @@ function harness() {
     _devicePositionStateValid: () => true, _commitSpace: noop,
     _cancelDeviceDrag: () => false, _deviceForPointerEvent: (_event, device) => device,
     _deviceHits: { release: noop, cancel: noop }, _viewHold: { cancel: noop },
-    _editorRuntimeOrThrow: () => ({ _flushPointerMove: noop, _visualCommand: run => visualCommands.run(run),
-      properties: { beforeIntent: () => true } }),
+    _editorRuntimeOrThrow: () => runtime,
+    get _modeEditor() { return devicesEditor; },
     _previewDevicePlacement(id, placement) {
       const next = { ...adoption.layout };
       if (placement === null) delete next[id]; else next[id] = placement;
@@ -98,6 +101,7 @@ function harness() {
     _applyDevicePositionHistory: direction => proto._applyDevicePositionHistory.call(host, direction),
     _loadFromServer: () => proto._loadFromServer.call(host),
   };
+  const devicesEditor = new DevicesModeEditor(host, runtime);
   attachPlanHost(host);
   context.observe(host.planHost);
   adoptStructuralResponses(host, { config: structuredClone(store.config), rev: 1 }, { layout: structuredClone(store.layout), rev: 1 });

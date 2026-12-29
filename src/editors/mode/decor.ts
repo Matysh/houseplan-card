@@ -1,3 +1,4 @@
+import type { TemplateResult } from 'lit';
 import { CANVAS_LIMIT, clampCanvasR, NORM_W } from '../../space-geometry';
 import { nudgeDecorShape } from '../decor/geometry';
 import type { EditorToolbarGroup } from '../../editor-secondary';
@@ -37,6 +38,8 @@ export class DecorModeEditor implements ModeEditor {
     const backdrop = this.runtime.backdropGesture;
     return `${base}:tool:${tool}:${backdrop.transformed ? 1 : 0}:${backdrop.active ? 1 : 0}`;
   }
+
+  toolbar(): TemplateResult { return this.runtime._renderDecorBar(); }
 
   toolbarGroups(): readonly EditorToolbarGroup[] { return [this.runtime._shapesToolbarGroup()]; }
 

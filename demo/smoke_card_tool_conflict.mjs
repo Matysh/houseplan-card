@@ -59,7 +59,7 @@ const res = await page.evaluate(async () => {
   out.deleteOnlyClickedRoom = c._curSpaceCfg.rooms.length === roomCount - 1
     && !c._curSpaceCfg.rooms.some((x) => x.id === deleteId);
   out.deleteClosesDialog = c._roomDeleteDialog === null;
-  c._undoGeometry();
+  c._editorRuntime._undoGeometry();
   await c.updateComplete;
   out.deleteUndoRestoresRoom = c._curSpaceCfg.rooms.length === roomCount
     && c._curSpaceCfg.rooms.some((x) => x.id === deleteId);

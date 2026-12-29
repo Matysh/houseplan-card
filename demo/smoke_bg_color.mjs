@@ -374,7 +374,7 @@ const drawn = await page.evaluate(async () => {
   out.previewMovesPaper = (papers()[0]?.getAttribute('points') || '').includes('687.5,125');
   out.livePaperHasOneOwner = papers().length === sp.rooms.length
     && papers().every(node => !!node.closest('[data-hp-live-resize-paper]'));
-  c._rszCancelDrag();
+  c._editorRuntime._rszCancelDrag();
   await upd();
   await window.__hpTest.settled();
   out.previewRestores = (papers()[0]?.getAttribute('points') || '').includes('625,125')

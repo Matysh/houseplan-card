@@ -98,9 +98,9 @@ const result = await page.evaluate(async () => {
   await settle();
   await window.__hpTest.waitForWrites();
   const afterThickness = structuredClone(card._curSpaceCfg);
-  card._undoGeometry(); await settle(); await window.__hpTest.waitForWrites();
+  card._editorRuntime._undoGeometry(); await settle(); await window.__hpTest.waitForWrites();
   out.undoRestoresExactSplitGeometry = await window.sameSplitHistory(card._curSpaceCfg, beforeThickness);
-  card._redoGeometry(); await settle(); await window.__hpTest.waitForWrites();
+  card._editorRuntime._redoGeometry(); await settle(); await window.__hpTest.waitForWrites();
   out.redoRestoresExactThicknessAndOwnership = await window.sameSplitHistory(card._curSpaceCfg, afterThickness);
 
   out.savedIntervals = card._intervalCm([100, 100, 500, 100]) === 10

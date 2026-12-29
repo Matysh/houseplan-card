@@ -8,7 +8,6 @@ import { DecorEditorState, decorReactiveState } from './editors/state/decor';
 import { DevicesEditorState, devicesReactiveState } from './editors/state/devices';
 import { PlanEditorState, planReactiveState, type WallThickSource } from './editors/state/plan';
 import { architectureFinishScene } from './finishes/scene';
-import type { SurfaceFinish } from './surface-finish';
 import { finishAssetIds } from './surface-finish';
 import { firstPlan, firstPlanStyles, loadFirstPlanExample } from './first-plan';
 import { SnapPreference, snapOptions } from './snap-step';
@@ -277,7 +276,6 @@ import { CommandStack } from './command-stack';
 import {
   applyDevicePlacement,
   devicePlacement,
-  sameDevicePlacement,
   type DeviceLayout,
   type DevicePlacement,
   type DevicePositionState,
@@ -427,7 +425,7 @@ import {
 } from './decor-assets';
 import {
   DEFAULT_DECOR_STYLE, boxCorners, decorStrokeCm, decorStyleFromSettings, decorTextSizeCm,
-  decorStyleOf, normalizeAngle, nudgeDecorShape, type DecorBox,
+  decorStyleOf, normalizeAngle, type DecorBox,
 } from './editors/decor/geometry';
 import { buildRoomFloorPaint, roomFloorGeometry, type RoomFloorPaint } from './room-floor-paint';
 import {
@@ -1314,8 +1312,7 @@ export class HouseplanCard extends LitElement {
         if (!this._editorRuntime._guardDraftNavigation(attempt, () => {
           if (generation === this._routeKioskGeneration) this._routeKioskPending = null;
         })) return;
-        if (this._mode === 'plan' && this._tool === 'draw'
-            && !this._editorRuntime._finishWallChainForNavigation(attempt)) return;
+        if (this._modeEditor?.finishDrawing?.(attempt) === false) return;
       }
       apply();
     };
@@ -1739,7 +1736,6 @@ export class HouseplanCard extends LitElement {
         || this._continuity.state !== 'steady' || this._continuity.overlayBlocksInteraction) return false;
     if (this._mode === 'view') return true;
     if (this._editorSecondaryDialogBlocked) return false;
-    if (this._mode === 'plan') return this._tool === 'select';
     return !!this._modeEditor?.fitsOnDoubleTap;
   }
 
@@ -2353,8 +2349,7 @@ export class HouseplanCard extends LitElement {
     const resume = () => { if (this._slideTo(id, dir, carousel)) this._saveNav(); };
     if (this._editorRuntime && !this._editorRuntime._guardDraftNavigation(resume)) return false;
     if (this._wallFaceBatch) this._roomDialogCancel();
-    if (this._mode === 'plan' && this._tool === 'draw'
-      && !this._editorRuntimeOrThrow()._finishWallChainForNavigation(resume)) return false;
+    if (this._modeEditor?.finishDrawing?.(resume) === false) return false;
     this._cancelModeTransition(true);
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const stage = this.renderRoot.querySelector('.stage');
@@ -3547,7 +3542,7 @@ export class HouseplanCard extends LitElement {
   private _editorDrawingPan(ev: PointerEvent): boolean {
     if (ev.pointerType !== 'mouse' || ev.button !== 2 || !this._stageEl || this._pointers.size
         || this._modeTransitionBusy || this._editorSecondaryDialogBlocked || !this._canEdit) return false;
-    if (!(this._mode === 'plan' && this._tool === 'draw' || this._modeEditor?.pansWhileDrawing)) return false;
+    if (!this._modeEditor?.pansWhileDrawing) return false;
     const path = ev.composedPath();
     return path.includes(this._stageEl) && sceneGestureFromPath(path)
       && !path.some(node => node instanceof Element && node.matches('button,.editor-tray,.hpf-context-menu'));
@@ -4508,8 +4503,7 @@ export class HouseplanCard extends LitElement {
       history.replaceState(history.state, '', `${location.pathname}${location.search}${restoreHash}`);
       if (this._editorRuntime && !this._editorRuntime._guardDraftNavigation(resume)) return;
       if (this._wallFaceBatch) this._roomDialogCancel();
-      if (this._mode === 'plan' && this._tool === 'draw'
-        && !this._editorRuntimeOrThrow()._finishWallChainForNavigation(resume)) return;
+      if (this._modeEditor?.finishDrawing?.(resume) === false) return;
       history.replaceState(history.state, '', `${location.pathname}${location.search}${requestedHash}`);
       this._commitSpace(id);
       this._selId = null;
@@ -4978,11 +4972,7 @@ export class HouseplanCard extends LitElement {
         this._importTotal = 0;
         return;
       }
-      // A stair placement/transform owns Escape before its open tool tray or
-      // Properties selection; otherwise the later pointerup would still save.
-      if (this._editorRuntime?.stairs.dragging || this._editorRuntime?.stairs.live) {
-        if (this._editorRuntime.stairs.escape()) { e.preventDefault(); return; }
-      }
+      if (this._modeEditor?.escapeGesture?.()) { e.preventDefault(); return; }
       if (this._editorSecondary?.hasOpenGroup) {
         e.preventDefault();
         this._editorSecondary?.closeGroup(true);
@@ -5017,179 +5007,10 @@ export class HouseplanCard extends LitElement {
         : e.key === 'ArrowUp' ? [0, -this._snapPitch]
           : e.key === 'ArrowDown' ? [0, this._snapPitch] : null;
     const arrow = screenArrow ? this._planScreenDelta(screenArrow[0], screenArrow[1]) : null;
-    if (this._modeEditor) {
-      this._modeEditor.key({ event: e, inField, inTray: inEditorSecondary, undo, redo, arrow });
-      return;
-    }
-    if (arrow && this._editorRuntime?.keyboardNudge.handle(e, arrow[0], arrow[1])) {
-      e.preventDefault(); return;
-    }
-    if (!this._markup) return;
-    if ((undo || redo) && inField) return; // keep native text-field history
-    if ((e.key === 'Delete' || e.key === 'Backspace')
-        && !inField && !inEditorSecondary && (this._roofWindows.remove() || this._editorRuntime?.stairs.deleteSelected())) {
-      e.preventDefault(); return;
-    }
-    if ((e.key === 'Delete' || e.key === 'Backspace') && this._physicalSel
-        && !inField && !inEditorSecondary) {
-      e.preventDefault();
-      this._deletePhysicalSelection();
-      return;
-    }
-    if (redo) {
-      e.preventDefault();
-      this._redoGeometry();
-      return;
-    }
-    if (undo) {
-      e.preventDefault();
-      if (this._editorRuntime?.stairs.undoActiveDrag()) return;
-      if (this._resize?.dragging) {
-        this._rszCancelDrag();
-        return;
-      }
-      if (this._wallFaceBatch) {
-        // The queue has not committed anything. Restore its terminal draft,
-        // then make Ctrl/Cmd+Z visibly remove that last accepted point.
-        this._roomDialogCancel();
-        if (this._activeWallChainId && this._path.length > 1) this._undoActiveWallPoint();
-        else this._undoPoint();
-        return;
-      }
-      // A crash-safe segment is a real geometry command, but Undo keeps the
-      // surviving draft active so the visible contract remains “one point back”.
-      if (this._tool === 'draw' && this._path.length) {
-        if (this._activeWallChainId && this._path.length > 1) this._undoActiveWallPoint();
-        else this._undoPoint();
-        return;
-      }
-      if (this._tool === 'split' && this._splitSel?.pts?.length) {
-        this._splitSel = { ...this._splitSel, pts: this._splitSel.pts.slice(0, -1) };
-        if (!this._splitSel.pts.length) this._cursorPt = null;
-        return;
-      }
-      this._undoGeometry();
-      return;
-    }
-    if (e.key !== 'Escape') return;
-    if (this._roofWindows.escape()) { e.preventDefault(); return; }
-    if (this._editorRuntime?._cancelOpeningDrag()) { e.preventDefault(); return; }
-    if (this._editorRuntime?.nodeMove?.cancel()) { e.preventDefault(); return; }
-    if (this._editorRuntime?.stairs.escape()) { e.preventDefault(); return; }
-    if (this._editorRuntime?.physicalGesture.drag || this._editorRuntime?.physicalGesture.rotation) {
-      e.preventDefault();
-      this._editorRuntime?.physicalGesture.cancel();
-      return;
-    }
-    if (this._roomDialog) {
-      e.preventDefault();
-      void this._editorRuntimeOrThrow()._requestRoomDialogClose();
-      return;
-    }
-    if (this._tool === 'draw' && this._path.length) {
-      e.preventDefault();
-      // Escape releases the active wall chain without making it destructive:
-      // Ctrl/Cmd+Z remains the one-point undo path (#294).  Reuse the exact
-      // finish transaction used by a tool change, but keep `draw` selected.
-      this._editorRuntimeOrThrow()._finishWallChainForNavigation(() => this._editorRuntimeOrThrow()._activateMarkupTool('select'));
-      return;
-    }
-    if (this._physicalSel) {
-      e.preventDefault();
-      this._physicalSel = null;
-      return;
-    }
-    if (this._tool === 'resize') {
-      e.preventDefault();
-      if (this._resize?.dragging) {
-        // Esc mid-drag: the immutable preview is simply discarded
-        this._rszCancelDrag();
-        return;
-      }
-      if (this._resize?.escapeIdle() === 'exit-tool') this._tool = 'draw';
-      this.requestUpdate();
-      return;
-    }
-    // Esc walks back out of merge/split: point by point, then the room pick,
-    // then the tool itself (back to the neutral draw tool)
-    if (this._tool === 'split') {
-      e.preventDefault();
-      if (this._splitSel?.pts?.length) {
-        this._splitSel = { ...this._splitSel, pts: this._splitSel.pts.slice(0, -1) };
-        if (!this._splitSel.pts.length) this._cursorPt = null;
-      } else if (this._splitSel) {
-        this._splitSel = null;
-      } else {
-        this._tool = 'draw';
-      }
-      return;
-    }
-    if (this._tool === 'merge') {
-      e.preventDefault();
-      if (this._mergeSel) this._mergeSel = null;
-      else this._tool = 'draw';
-      return;
-    }
-    if (this._wallDialog) {
-      e.preventDefault();
-      this._wallDialog = null;
-      return;
-    }
-    if (this._tool === 'opening' || this._tool === 'wallthick' || this._tool === 'delroom'
-        || this._tool === 'column') {
-      e.preventDefault();
-      if (this._tool === 'opening') this._clearOpeningPlacement(true);
-      this._tool = 'draw';
-      return;
-    }
-    e.preventDefault();
-    this._setMode('view');
-  }
-  /** Remove the last transient point or undo the terminal persisted wall. */
-  private _undoPoint(): void {
-    if (!this._path.length) return;
-    if (this._contourClosed) {
-      this._path = this._path.slice(0, -1);
-      this._closingWallCm = null;
-      return;
-    }
-    if (this._activeWallChainPartitionIds.length && this._path.length > 1) {
-      this._undoActiveWallPoint();
-      return;
-    }
-    this._path = this._path.slice(0, -1);
+    this._modeEditor?.key({ event: e, inField, inTray: inEditorSecondary, undo, redo, arrow });
   }
 
-  /** Undo one persisted wall while keeping the session-only chain coherent. */
-  private _undoActiveWallPoint(): void {
-    const chainId = this._activeWallChainId;
-    const ids = [...this._activeWallChainPartitionIds];
-    const terminalId = ids[ids.length - 1];
-    const terminal = this._spaceModel()?.partitions.find((item) => item.id === terminalId);
-    const terminalPoint = this._path[this._path.length - 1]?.slice();
-    const terminalCm = this._wallChainSegmentCms[ids.length - 1];
-    const start = this._path[0] ? [...this._path[0]] : null;
-    const nextPath = this._path.slice(0, -1).map((point) => [...point]);
-    const nextCms = this._wallChainSegmentCms.slice(0, -1);
-    const outcome = this._editorRuntimeOrThrow()._stepGeometryHistory('undo');
-    if (outcome === null) {
-      this._activeWallChainPartitionIds = [];
-      this._wallChainSegmentCms = [];
-      this._wallChainRedo = [];
-      this._path = start ? [start] : [];
-      return;
-    }
-    // #883: a temporary refusal keeps this ledger; an unfit step has already ended the chain.
-    if (outcome !== true) return;
-    this._activeWallChainId = chainId || `chain-${Date.now().toString(36)}`;
-    this._activeWallChainPartitionIds = ids.slice(0, -1);
-    this._path = nextPath.length ? nextPath : start ? [start] : [];
-    this._wallChainSegmentCms = nextCms;
-    if (terminal && terminalPoint) this._wallChainRedo.push({
-      id: terminal.id, point: terminalPoint, cm: terminalCm ?? terminal.cm,
-    });
-    this._clearPlanSnapHover();
-  }
+  private _undoPoint(): void { this._editorRuntimeOrThrow().modes.plan.undoPoint(); }
 
   public static async getConfigElement() {
     await import('./editor');
@@ -10045,7 +9866,7 @@ export class HouseplanCard extends LitElement {
     if (!sceneGestureFromPath(ev.composedPath())) return;
     if (this._navigation3d && ev.pointerType === 'mouse' && ev.button === 1) return;
     this._editorRuntime?._clearRoomFaceHover();
-    if (!cameraOnly && (this._modeEditor?.rightPressIsMenu || this._mode === 'plan') && ev.button === 2) return;
+    if (!cameraOnly && this._modeEditor?.rightPressIsMenu && ev.button === 2) return;
     this._editorSessions.pointerDown(ev);
     this._bootSoftCancel();
     const sessionOpen = !!this._editorSessions.session;
@@ -10090,17 +9911,15 @@ export class HouseplanCard extends LitElement {
       this._editorRuntime?.interaction.cameraChanged();
       this._editorRuntime?._cancelPointerMove('markup-hover');
       if (ev.isTrusted) this._stageEl?.setPointerCapture(ev.pointerId);
-    } else if (this._markup) {
+    } else if (this._modeEditor?.press(ev)) {
       // Drawing is CLICK-based, so gestures coexist with it: a finger that
       // MOVES pans, two fingers pinch, and _suppressClick keeps the release
       // from feeding the active tool. The editor used to opt out of gestures
       // entirely, which left a phone with no way to zoom or pan the plan
-      // (owner's report). Pointers that begin on interactive children still
-      // stay out — labels and handles run their own drags.
-      if ((ev.target as HTMLElement).closest?.('.roomlabel, .rlhandle, .rszhandle, .dev, .oplock, .op-hit, button')) return;
-      if (this._editorRuntime?.stairs.stagePointerDown(ev)) return; // #676: drag-to-draw owns the press
+      // (owner's report). Pointers that begin on an object the editor owns
+      // still stay out — it runs its own drag.
+      return;
     }
-    if (!cameraOnly && this._modeEditor?.press(ev)) return;
     this._measureGestureStage();
     this._pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     const v = this._cameraView(this._baseVb());
@@ -10114,16 +9933,9 @@ export class HouseplanCard extends LitElement {
       this._suppressClick = false;
     } else if (this._pointers.size === 2) {
       this._clearRoomFocus(true);
-      // A second pointer turns the gesture into navigation. An Opening hover
-      // must never survive underneath that pinch. Keep the selected preset: lifting the
-      // fingers returns to the same placement session, just without a stale
-      // preview at the pre-gesture coordinate.
-      if (this._tool === 'opening') {
-        this._cursorPt = null;
-        this._clearOpeningPlacement(false);
-      } else if (this._tool === 'draw') {
-        this._clearPlanSnapHover();
-      }
+      // A second pointer turns the gesture into navigation. A placement hover
+      // must never survive underneath that pinch.
+      this._modeEditor?.cameraTook();
       const pts = [...this._pointers.values()];
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       this._pinchStart = { dist, zoom: this._zoom };
@@ -10177,34 +9989,20 @@ export class HouseplanCard extends LitElement {
       else this._clearSpatialRoomHover();
     }
     if (!this._pointers.has(ev.pointerId) && !sceneInput) {
-      this._editorRuntime?.stairs.clearPlacementPreview(); return;
+      this._modeEditor?.offScene?.(); return;
     }
     if (this._modeEditor?.move(ev)) return;
-    if (this._editorRuntime?.stairs.pointerMove(ev)) return;
-    if (this._editorRuntime?.physicalGesture.rotation?.pid === ev.pointerId) {
-      this._editorRuntime?.physicalGesture.rotateMove(ev);
-      return;
-    }
-    if (this._editorRuntime?.physicalGesture.drag?.pid === ev.pointerId) {
-      this._editorRuntime?.physicalGesture.move(ev);
-      return;
-    }
     if (!this._pointers.has(ev.pointerId)) {
-      this._markupMove(ev);
+      this._modeEditor?.hover(ev);
       return;
     }
     this._pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (ev.pointerType === 'touch' && this._touchSequenceMultitouch && this._navigation3d) return;
     // the tool preview (snap dot, measure label) keeps following the finger
-    if (this._markup && this._pointers.size === 1 && this._drawingPanPointer !== ev.pointerId) this._markupMove(ev);
+    if (this._pointers.size === 1 && this._drawingPanPointer !== ev.pointerId) this._modeEditor?.hover(ev);
     if (this._pinchStart && this._pointers.size >= 2) {
       this._activateSafeDayCycleOutline(); this._clearRoomFocus(true);
-      if (this._tool === 'opening') {
-        this._cursorPt = null;
-        this._clearOpeningPlacement(false);
-      } else if (this._tool === 'draw') {
-        this._clearPlanSnapHover();
-      }
+      this._modeEditor?.cameraTook();
       const pts = [...this._pointers.values()];
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       const scale = dist / (this._pinchStart.dist || 1);
@@ -10227,12 +10025,7 @@ export class HouseplanCard extends LitElement {
         this._suppressClick = true;
         this._viewHold.cancel();
         if (ev.pointerType === 'touch') this._touchClickGuard.interrupt(ev.pointerId);
-        if (this._tool === 'opening') {
-          this._cursorPt = null;
-          this._clearOpeningPlacement(false);
-        } else if (this._tool === 'draw') {
-          this._clearPlanSnapHover();
-        }
+        this._modeEditor?.cameraTook();
       }
       // Which gesture is this? Decided once, on the first movement worth the
       // name, and kept for the rest of the drag so the plan cannot flip-flop
@@ -10296,17 +10089,9 @@ export class HouseplanCard extends LitElement {
     this._gestureHover = null;
     this._nativeHoverPointer = null;
     if (this._plan3dPresentation) this._clearSpatialRoomHover();
-    this._editorRuntime?.stairs.clearPlacementPreview();
     this._editorRuntime?._cancelPointerMove('markup-hover');
     this._editorRuntime?._clearRoomFaceHover();
     this._modeEditor?.leave(ev);
-    if (!this._markup) return;
-    if (this._tool === 'opening') {
-      this._cursorPt = null;
-      this._clearOpeningPlacement(false);
-    } else if (this._tool === 'draw') {
-      this._clearPlanSnapHover();
-    }
   }
 
   private _stagePointerUp(ev: PointerEvent): void {
@@ -10351,15 +10136,6 @@ export class HouseplanCard extends LitElement {
     }
     this._stairsView.pointerUp(ev);
     if (this._modeEditor?.release(ev)) return;
-    if (this._editorRuntime?.stairs.pointerUp(ev)) return;
-    if (this._editorRuntime?.physicalGesture.drag?.pid === ev.pointerId) {
-      this._editorRuntime?.physicalGesture.end(ev);
-      return;
-    }
-    if (this._editorRuntime?.physicalGesture.rotation?.pid === ev.pointerId) {
-      this._editorRuntime?.physicalGesture.rotateEnd(ev);
-      return;
-    }
     const drawingPress = this._drawingPanPointer === ev.pointerId && this._pointers.has(ev.pointerId);
     const drawMenu = drawingPress && ev.button === 2 && !this._suppressClick && !this._pinchStart
       && this._panLock === null && !!this._panStart
@@ -10394,7 +10170,6 @@ export class HouseplanCard extends LitElement {
       else {
         const rect = this._stageEl?.getBoundingClientRect();
         if (rect && ev.clientX >= rect.left && ev.clientX < rect.right && ev.clientY >= rect.top && ev.clientY < rect.bottom) {
-          if (this._mode === 'plan' && this._tool === 'draw') this._markupMove(ev);
           this._modeEditor?.drawingMoved(ev);
         }
       }
@@ -11443,14 +11218,6 @@ export class HouseplanCard extends LitElement {
     if (this._pointers.size === 0) this._finishViewportGesture();
   }
 
-  private _undoGeometry = (): void => {
-    return this._editorRuntimeOrThrow()._undoGeometry();
-  }
-
-  private _redoGeometry = (): void => {
-    return this._editorRuntimeOrThrow()._redoGeometry();
-  }
-
   private _saveConfigDebounced = this._debounceToast((showToast) => {
     if (this._coordinateLock.holdSave('config')) return;
     if (!this._serverCfg || !this._coordinateWritesAllowed) return;
@@ -11539,10 +11306,6 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._openPhysicalDialog(kind, id);
   }
 
-  private _deletePhysicalSelection = (): Promise<void> => {
-    return this._editorRuntimeOrThrow()._deletePhysicalSelection();
-  }
-
   private _confirmPartitionDelete = (): void => {
     return this._editorRuntimeOrThrow()._confirmPartitionDelete();
   }
@@ -11581,10 +11344,6 @@ export class HouseplanCard extends LitElement {
 
   private _rszUp(ev: PointerEvent): void {
     return this._editorRuntimeOrThrow()._rszUp(ev);
-  }
-
-  private _rszCancelDrag(pointerId?: number): void {
-    return this._editorRuntimeOrThrow()._rszCancelDrag(pointerId);
   }
 
   private _rszEdgeLabels(
@@ -11763,27 +11522,8 @@ export class HouseplanCard extends LitElement {
     };
   }
 
-  private _decorSnap(raw: number[], pointerType = 'mouse', excludeId?: string): number[] {
-    return this._editorRuntimeOrThrow()._decorSnap(raw, pointerType, excludeId);
-  }
-
   private _replaceDecor(id: string, patch: Partial<DecorShape>): void {
     return this._editorRuntimeOrThrow()._replaceDecor(id, patch);
-  }
-
-  /** Esc/Ctrl+Z during a live gesture restores its transaction start without creating history. */
-  private _cancelDecorGesture(): void {
-    return this._editorRuntimeOrThrow()._cancelDecorGesture();
-  }
-
-  /** Begin a decor gesture. Returns true when the event is consumed (no pan). */
-  private _decorPointerDown(ev: PointerEvent): boolean {
-    return this._editorRuntimeOrThrow()._decorPointerDown(ev);
-  }
-
-  /** Commit the dragged shape (ignore degenerate ones) and persist. */
-  private _decorCommitDraft(): void {
-    return this._editorRuntimeOrThrow()._decorCommitDraft();
   }
 
   /** Select tool: pointerdown on a shape starts moving it. */
@@ -11793,11 +11533,6 @@ export class HouseplanCard extends LitElement {
     // got this guard in #337 already).
     if (!this._editorRuntime) return;
     return this._editorRuntime._decorShapeDown(ev, shape);
-  }
-
-  private _decorMoveUpdate(ev: PointerEvent): void {
-    this._editorRuntimeOrThrow()._queuePointerMove('decor-move', () =>
-      this._editorRuntimeOrThrow()._decorMoveUpdate(ev));
   }
 
   /** Select tool: every decor object has a double-click properties dialog. */
@@ -11856,16 +11591,6 @@ export class HouseplanCard extends LitElement {
     ev: PointerEvent, kind: 'scale' | 'rotate', corner?: number[], lineEnd?: 0 | 1,
   ): void {
     return this._editorRuntimeOrThrow()._dtStart(ev, kind, corner, lineEnd);
-  }
-
-  private _dtMove(ev: PointerEvent): void {
-    this._editorRuntimeOrThrow()._queuePointerMove('decor-transform', () =>
-      this._editorRuntimeOrThrow()._dtMove(ev));
-  }
-
-  private _dtUp(): void {
-    this._editorRuntimeOrThrow()._flushPointerMove('decor-transform');
-    return this._editorRuntimeOrThrow()._dtUp();
   }
 
   /**
@@ -12231,60 +11956,13 @@ export class HouseplanCard extends LitElement {
 
   // ================= shared editor secondary surface =================
 
-  private get _editorToolbarGroups(): readonly EditorToolbarGroup[] { return this._editorToolbarGroupsFor(this._mode); }
-  public _editorToolbarGroupsFor(mode:HouseplanMode): readonly EditorToolbarGroup[] {
-    if (mode !== 'plan') return mode === 'view' ? [] : this._editorRuntimeOrThrow().modes[mode]?.toolbarGroups() ?? [];
-    return [this._editorRuntimeOrThrow()._roomsToolbarGroup(), {
-      id: 'opening',
-      label: this._t('markup.opening'),
-      icon: 'mdi:door',
-      activeItemId: this._tool === 'skylight' ? 'skylight' : this._tool === 'opening' ? this._openingPreset?.type : undefined,
-      items: [
-        {
-          id: 'window', label: this._t('opening.window'), icon: 'mdi:window-closed-variant',
-          role: 'tool', invoke: () => this._activateOpeningPlacement('window'),
-        },
-        {
-          id: 'skylight', label: this._t('roof.title'), icon: 'mdi:window-closed',
-          role: 'tool', invoke: () => this._roofWindows.activate(),
-        },
-        {
-          id: 'door', label: this._t('opening.door'), icon: 'mdi:door-open',
-          role: 'tool', invoke: () => this._activateOpeningPlacement('door'),
-        },
-        {
-          id: 'passage', label: this._t('opening.passage'), icon: 'mdi:arch',
-          role: 'tool', invoke: () => this._activateOpeningPlacement('passage'),
-        },
-        {
-          id: 'gate', label: this._t('opening.gate'), icon: 'mdi:gate',
-          role: 'tool', invoke: () => this._activateOpeningPlacement('gate'),
-        },
-      ],
-    }, this._editorRuntimeOrThrow().stairs.toolbarGroup()];
-  }
+  private get _editorToolbarGroups(): readonly EditorToolbarGroup[] { return this._modeEditor?.toolbarGroups() ?? []; }
 
   /** Stable target identity + current config epoch + operation revision. */
   private get _editorSecondaryContextId(): string {
     const base = `editor:${this._mode}:${this._space}:${this._cfgEpoch}`;
     const group = this._editorSecondary?.activeGroup(this._editorToolbarGroups);
     if (group) return `${base}:group:${group.id}:${this._editorSecondary?.groupGeneration}`;
-    if (this._mode === 'plan') {
-      const props = this._editorRuntime?.properties;
-      const room = props?.roomSelection;
-      if (room) return `${base}:room:${room.id}:${room.label}`;
-      if (this._tool === 'resize') return `${base}:resize:${this._resize.selectedRoomId}`;
-      if (this._roofWindows.selected) return `${base}:roof:${this._roofWindows.selected.id}`;
-      if (this._ledEditor?.sel) return `${base}:led:${this._ledEditor.sel}`;
-      if (props?.identity?.kind === 'contour') return `${base}:contour:${props.identity.objectId}`;
-      const opening = this._editorRuntime?.properties.selectedOpening;
-      if (opening) return `${base}:selection:opening:${opening.id}`;
-      const sel = this._physicalSel;
-      if (sel) return `${base}:selection:${sel.kind}:${sel.id}`;
-      const stairKey = this._editorRuntime?.stairs.selectionKey();
-      if (stairKey) return `${base}:${stairKey}`;
-      return `${base}:tool:${this._tool}:${this._path.length}`;
-    }
     return this._modeEditor?.contextId(base) ?? `${base}:none`;
   }
 
@@ -12309,10 +11987,6 @@ export class HouseplanCard extends LitElement {
 
   private _renderEditorSecondary(): TemplateResult | typeof nothing | typeof noChange {
     return this._editorRuntimeOrThrow()._renderEditorSecondary();
-  }
-
-  private _renderDecorBar(): TemplateResult {
-    return this._editorRuntimeOrThrow()._renderDecorBar();
   }
 
   private _renderDecorEraseConfirm(): TemplateResult {
@@ -13025,13 +12699,6 @@ export class HouseplanCard extends LitElement {
     return this._path.length >= 4
       && this._samePt(this._path[0], this._path[this._path.length - 1])
       && (this._closingWallCm != null || !this._activeWallChainId);
-  }
-
-  private _markupMove(ev: MouseEvent): void {
-    if (!this._markup || !this._editorRuntime) return;
-    // DOM clears composedPath after dispatch; retain the object owner until rAF.
-    const path = ev.composedPath();
-    this._editorRuntimeOrThrow()._queuePointerMove('markup-hover', () => this._editorRuntime!._markupMove(ev, path));
   }
 
   /** One resolved architectural candidate shared by hover and click. */
@@ -14555,11 +14222,7 @@ export class HouseplanCard extends LitElement {
               <div class="editorchrome-inner"
                 style=${modeVisual ? `opacity:${modeVisual.toolbarContentOpacity}` : nothing}>
                 ${this._editorRuntime
-                  ? editorChromeMode === 'plan'
-                    ? this._renderMarkupBar()
-                    : editorChromeMode === 'devices'
-                      ? this._renderDevicesBar()
-                      : this._renderDecorBar()
+                  ? this._editorRuntime.modes[editorChromeMode].toolbar()
                   : nothing}
               </div>
             </div>`
@@ -17049,18 +16712,6 @@ export class HouseplanCard extends LitElement {
 
   /** The point being drawn/dragged right now, or null (per editor context). */
   private get _alignPoint(): number[] | null {
-    if (this._markup) {
-      if (this._tool === 'draw' && this._path.length && !this._contourClosed && this._cursorPt)
-        return this._cursorPt;
-      if (this._tool === 'split' && this._splitSel?.pts?.length && this._cursorPt)
-        return this._cursorPt;
-      if (this._drag?.id.startsWith('rl_') && this._drag.moved) {
-        const roomId = this._drag.id.slice(3);
-        const room = this._spaceModel()?.rooms.find((r) => r.id === roomId);
-        return room ? (() => { const p = this._labelPos(room, this._space); return [p.x, p.y]; })() : null;
-      }
-      return null;
-    }
     return this._modeEditor?.alignPoint ?? null;
   }
 
@@ -17476,14 +17127,6 @@ export class HouseplanCard extends LitElement {
 
   private _renderPhysicalDialog(): TemplateResult {
     return this._editorRuntimeOrThrow()._renderPhysicalDialog();
-  }
-
-  private _renderMarkupBar(): TemplateResult {
-    return this._editorRuntimeOrThrow()._renderMarkupBar();
-  }
-
-  private _renderDevicesBar(): TemplateResult {
-    return this._editorRuntimeOrThrow()._renderDevicesBar();
   }
 
   private _renderDeviceInbox(): TemplateResult {

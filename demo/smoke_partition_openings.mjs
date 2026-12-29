@@ -214,7 +214,7 @@ const out = await page.evaluate(async () => {
     && Math.abs(movedOpening.y - 0.525) < 1e-9;
 
   await physicalInput(pointAfterOpening(card._spaceModel().partitions.find(partition => partition.id === 'host')));
-  card._deletePhysicalSelection();
+  card._editorRuntime._deletePhysicalSelection();
   await update();
   result.deleteRequiresAccessibleListDialog = !!card._partitionDeleteDialog
     && root().querySelectorAll('hp-dialog li').length === 1
@@ -224,17 +224,17 @@ const out = await page.evaluate(async () => {
   await update();
   result.deleteCancelIsMutationFree = !!space.partitions?.length && !!space.openings?.length;
   await physicalInput(pointAfterOpening(card._spaceModel().partitions.find(partition => partition.id === 'host')));
-  card._deletePhysicalSelection();
+  card._editorRuntime._deletePhysicalSelection();
   card._confirmPartitionDelete();
   await update();
   space = card._curSpaceCfg;
   result.deleteConfirmCascadesHostAndOpening = !(space.partitions?.length) && !(space.openings?.length);
-  card._undoGeometry();
+  card._editorRuntime._undoGeometry();
   await update();
   space = card._curSpaceCfg;
   result.deleteUndoRestoresHostAndOpening = space.partitions?.[0]?.id === 'host'
     && space.openings?.[0]?.host?.id === 'host';
-  card._redoGeometry();
+  card._editorRuntime._redoGeometry();
   await update();
   space = card._curSpaceCfg;
   result.deleteRedoCascadesAgain = !(space.partitions?.length) && !(space.openings?.length);

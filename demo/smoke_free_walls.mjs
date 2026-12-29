@@ -218,7 +218,7 @@ const out = await page.evaluate(async () => {
   }];
   c.requestUpdate(); await c.updateComplete;
   await nativePhysical(partitionPoint(sp.partitions.find(partition => partition.id === partitionId)));
-  const hostedDelete = c._deletePhysicalSelection();
+  const hostedDelete = c._editorRuntime._deletePhysicalSelection();
   o.hostedPartitionDeleteReturnsPromise = typeof hostedDelete?.then === 'function';
   await hostedDelete;
   o.hostedPartitionWaitsForDecision = !!c._partitionDeleteDialog
@@ -227,7 +227,7 @@ const out = await page.evaluate(async () => {
   delete sp.openings;
 
   await nativePhysical(partitionPoint(sp.partitions.find(partition => partition.id === partitionId)));
-  const partitionDelete = c._deletePhysicalSelection();
+  const partitionDelete = c._editorRuntime._deletePhysicalSelection();
   o.partitionDeleteReturnsPromise = typeof partitionDelete?.then === 'function';
   await partitionDelete;
   o.deleteRemovesOnlySelectedPartition = !c._serverCfg.spaces[0].partitions
@@ -237,14 +237,14 @@ const out = await page.evaluate(async () => {
   const columnId = c._serverCfg.spaces[0].wall_columns[0].id;
   const column = c._serverCfg.spaces[0].wall_columns.find(item => item.id === columnId);
   await nativePhysical(column.center.map(value => value * 1000));
-  const columnDelete = c._deletePhysicalSelection();
+  const columnDelete = c._editorRuntime._deletePhysicalSelection();
   o.columnDeleteReturnsPromise = typeof columnDelete?.then === 'function';
   await columnDelete;
   o.deleteRemovesColumn = !c._serverCfg.spaces[0].wall_columns;
 
   const stageRect = stage.getBoundingClientRect();
   await window.__physicalNativeInput({ from: { x: stageRect.right - 10, y: stageRect.bottom - 10 } });
-  const emptyDelete = c._deletePhysicalSelection();
+  const emptyDelete = c._editorRuntime._deletePhysicalSelection();
   o.emptyDeleteReturnsPromise = typeof emptyDelete?.then === 'function';
   await emptyDelete;
 

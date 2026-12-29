@@ -1,3 +1,4 @@
+import type { TemplateResult } from 'lit';
 import type { EditorToolbarGroup } from '../../editor-secondary';
 import type { DevItem } from '../../types';
 
@@ -42,7 +43,11 @@ export interface ModeEditor {
   readonly alignPoint: number[] | null;
   /** Identity of the tool or selection shown in the tray and in Properties. */
   contextId(base: string): string;
+  /** The tool row under the header. */
+  toolbar(): TemplateResult;
   toolbarGroups(): readonly EditorToolbarGroup[];
+  /** Called before the floor changes. `false`: the user has to answer first, then `resume` runs. */
+  finishDrawing?(resume: () => void): boolean;
   key(press: EditorKeyPress): void;
   /** Escape ends an object being dragged before it closes the tool tray. */
   escapeGesture?(): boolean;

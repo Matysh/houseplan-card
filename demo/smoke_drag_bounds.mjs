@@ -108,7 +108,7 @@ const out = await evaluateRetainedAction(page, async () => {
   await window.__hpTest.setMode('decor'); await c.updateComplete;
   c._decorTool = 'rect';
   c._decorDraft = { kind: 'rect', a: [2.6 * NORM_W, 2.6 * NORM_W], b: [2.9 * NORM_W, 2.8 * NORM_W], pid: 1 };
-  c._decorCommitDraft(); await c.updateComplete;
+  c._editorRuntime._decorCommitDraft(); await c.updateComplete;
   const sh = c._decorList[c._decorList.length - 1];
   o.decorBornFarOut = near(sh.x, 2.6) && near(sh.y, 2.6);
   // the decor mover works in ABSOLUTE svg points, so the gesture is built the
@@ -124,7 +124,7 @@ const out = await evaluateRetainedAction(page, async () => {
   const press = atUnits(2.6 * NORM_W, 2.6 * NORM_W);
   c._decorTool = 'select';
   c._editorRuntime._decorShapeDown(press, sh);
-  c._decorMoveUpdate(atUnits(3.2 * NORM_W, 3.1 * NORM_W));
+  c._editorRuntime._decorMoveUpdate(atUnits(3.2 * NORM_W, 3.1 * NORM_W));
   await c.updateComplete;
   const sh2 = c._decorList.find((x) => x.id === sh.id);
   o.decorMovedFurtherOut = near(sh2.x, 3.2) && near(sh2.y, 3.1);
