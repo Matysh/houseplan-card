@@ -61,7 +61,8 @@ export interface LightCatalog {
 export interface LampSize { height: number; elevation: number; from: 'user' | 'own' | 'support' | 'floor'; support?: string }
 
 const SEAT_CATEGORIES = new Set(['chair', 'armchair', 'sofa', 'bench']);
-const EPS = .001;
+/** Feet and plinths of floor furniture are lower than this; what hangs starts above it. */
+const HANGS_CM = 10;
 
 /** What a lamp without its own height stands on: never something that hangs, and never another lamp. */
 function supportUnder(shape: DecorFurniture, items: readonly DecorShape[], catalog: LightCatalog, width: number, depth: number) {
@@ -69,7 +70,7 @@ function supportUnder(shape: DecorFurniture, items: readonly DecorShape[], catal
     const entry = catalog.variant(candidate);
     if (entry?.light || candidate.light) return null;
     const size = furnitureStackSize(candidate, item => catalog.renderedVerticalSize(item));
-    if (!size || size.nominalElevation > EPS) return null;
+    if (!size || size.nominalElevation > HANGS_CM) return null;
     if (!isSeat(candidate.symbol) && !SEAT_CATEGORIES.has(entry?.category ?? '')) return size;
     // The full height of a seat is its back. An older catalog does not know the seat, so the lamp stays on the floor.
     return entry?.surface_cm ? { ...size, surfaceTop: size.elevation + entry.surface_cm * size.height / entry.height } : null;

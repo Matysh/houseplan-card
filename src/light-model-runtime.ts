@@ -7,6 +7,7 @@ import { html, nothing, svg, type TemplateResult } from 'lit';
 import { renderDeviceShadowFace } from './device-face';
 import type { ResolvedDevicePresentation } from './device-presentation';
 import type { DecorFurniture, DecorShape } from './editors/decor/types';
+import { FURNITURE_VOLUME_RUNTIME } from './furniture-volume-runtime';
 import { fixtureEmission, lampSize, modelToPlan, type CatalogLight, type FixtureEmission, type LampAlert, type LampSize,
   type LightCatalog, type LightItem } from './light-fixture';
 import { lightModelsByMarker } from './light-model-gate';
@@ -30,6 +31,7 @@ export interface Fixture {
 
 /** What the lamps read from the card. */
 export interface LightModelHost {
+  isConnected: boolean;
   hass: unknown;
   _mode: string;
   _space: string;
@@ -88,9 +90,11 @@ export class LightModelView {
   /** One pass over the plan per change of the plan, the catalog or the decoded models. */
   private get scene() {
     const { host } = this, assets = host._lampAssets(), space = host._spaceModel(), decor = host._decorList;
-    const key = [space, decor, host._furnitureCatalog.revision, assets.revision, host._space];
+    const key = [space, decor, host._furnitureCatalog.revision, assets.revision, host._space, FURNITURE_VOLUME_RUNTIME.state()];
     if (this.cache && key.every((value, i) => value === this.cache!.key[i])) return this.cache;
     const linked = lightModelsByMarker(space, decor), fixtures = new Map<string, Fixture>(), carriers = new Set<string>();
+    // The tops of built-in tables come with their volumes.
+    if (linked.size) void FURNITURE_VOLUME_RUNTIME.ensure(host);
     for (const [marker, item] of linked) {
       const entry = host._furnitureCatalog.variant(item), size = entry?.light && this.size(item), place = size && this.place(item, size);
       if (!entry?.light || !size || !place) continue;

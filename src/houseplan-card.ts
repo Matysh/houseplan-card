@@ -11160,6 +11160,8 @@ export class HouseplanCard extends LitElement {
       }
       if(contactLayout || response?.layout_changes)this._adoption.refreshLayoutFingerprint();
       this._cacheSnapshot();
+      // The server settled a lamp link this write got wrong; its plan is the truth.
+      if ((response as { light_models?: { changed?: number } })?.light_models?.changed) void this._reloadConfigOnly(true);
     } finally {finish();}
   }
 

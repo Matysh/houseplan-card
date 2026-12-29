@@ -255,6 +255,7 @@
   "marker.height.help.aria": "Help: height above floor",
   "marker.height.help": "Measure from the floor to the bottom of the marker or LED strip. Leave empty to keep its top level with the walls. Enter 0 to place it on the floor. The 2D plan and the light source stay in place.",
   "marker.height.hint": "Allowed range: 0–{max} {unit}. Empty uses the wall height.",
+  "marker.height.hint_model": "Allowed range: 0–{max} {unit}. Empty uses the automatic height of the model.",
   "marker.height.error": "Enter a number from 0 to {max} {unit}.",
   "marker.height.auto": "Auto",
   "marker.height.cm": "cm",

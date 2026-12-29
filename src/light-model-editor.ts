@@ -71,6 +71,8 @@ export interface LightEditorHost extends LightModelHost {
     _openMarkerDialog(device?: DevItem): void;
   } | null;
   _livePos(device: DevItem): { x: number; y: number };
+  _zoom: number;
+  _applyView(zoom: number, cx?: number, cy?: number): boolean;
   _ledSectionConvert(id: string): void;
   _confirmDanger(request: HpConfirmRequest): Promise<boolean>;
   _rollbackOptimistic(attempt: OptimisticAttempt<ServerConfig>): boolean;
@@ -197,6 +199,20 @@ export class LightModelEditor implements LampInput {
     }
     const home = (form === 'model' ? model : form === 'strip' ? strip : model?.item.light?.active ? model : strip)!.space.id;
     if (await this.write(this.t('led.history_view'), home, space => showLightForm(space, id, form))) this.select(id);
+  }
+  /** What an empty height field means for the device while it is shown as a lamp. */
+  automaticHeight(id: string): number | undefined {
+    const found = this.owned(id);
+    return found?.item.light?.active ? this.size({ ...found.item, elevation_cm: undefined })?.elevation : undefined;
+  }
+  /** Bring the lamp to the middle of the screen at the current scale. */
+  private locate(id: string) {
+    const found = this.owned(id);
+    if (found && found.space.id === this.host._space) {
+      const [x, y] = this.view.sourceOf(found.item);
+      this.host._applyView(this.host._zoom, x, y);
+    }
+    this.select(id);
   }
   private select(id: string) {
     const device = this.device(id);
@@ -383,7 +399,7 @@ export class LightModelEditor implements LampInput {
         <div class="lm-text"><b>${this.nameOf(model.item)}</b><span>${this.heightText(model.item)}</span></div>
         <div class="lm-actions">
           ${this.lamps.length ? this.button('change', 'mdi:swap-horizontal', this.t('light.change'), () => { this.picker = { device: id, item: model.item.id }; this.host.requestUpdate(); }) : nothing}
-          ${this.button('locate', 'mdi:crosshairs-gps', this.t('light.locate'), () => this.select(id))}
+          ${this.button('locate', 'mdi:crosshairs-gps', this.t('light.locate'), () => this.locate(id))}
           ${this.button('unlink', 'mdi:link-variant-off', this.t('light.unlink'), () => this.unlink(id))}
         </div></div>` : nothing}
       ${model && form !== 'model' ? hidden('model', 'mdi:ceiling-light', this.nameOf(model.item), () => this.unlink(id), () => this.removeModel(id)) : nothing}

@@ -255,6 +255,7 @@
   "marker.height.help.aria": "Hulp: hoogte boven vloer",
   "marker.height.help": "Meet van de vloer tot de onderkant van de markering of ledstrip. Laat leeg om de bovenkant gelijk te houden met de muren. Voer 0 in om hem op de vloer te plaatsen. De 2D-plattegrond en de lichtbron blijven op hun plaats.",
   "marker.height.hint": "Toegestaan bereik: 0–{max} {unit}. Leeg gebruikt de muurhoogte.",
+  "marker.height.hint_model": "Toegestaan bereik: 0–{max} {unit}. Leeg gebruikt de automatische hoogte van het model.",
   "marker.height.error": "Voer een getal in van 0 tot {max} {unit}.",
   "marker.height.auto": "Auto",
   "marker.height.cm": "cm",

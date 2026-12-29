@@ -255,6 +255,7 @@
   "marker.height.help.aria": "Ayuda: altura sobre el suelo",
   "marker.height.help": "Mide desde el suelo hasta la parte inferior del marcador o de la tira LED. Déjalo vacío para que su parte superior quede al nivel de las paredes. Introduce 0 para colocarlo en el suelo. El plano 2D y la fuente de luz no cambian.",
   "marker.height.hint": "Rango permitido: 0–{max} {unit}. Vacío usa la altura de las paredes.",
+  "marker.height.hint_model": "Rango permitido: 0–{max} {unit}. Vacío usa la altura automática del modelo.",
   "marker.height.error": "Introduce un número de 0 a {max} {unit}.",
   "marker.height.auto": "Auto",
   "marker.height.cm": "cm",

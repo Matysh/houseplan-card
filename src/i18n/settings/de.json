@@ -247,6 +247,7 @@
   "marker.height.help.aria": "Hilfe: Höhe über dem Boden",
   "marker.height.help": "Abstand vom Boden bis zur Unterkante des Symbols oder LED-Streifens. Bleibt das Feld leer, liegt die Oberkante auf Höhe der Wände. 0 platziert das Objekt auf dem Boden. Der 2D-Plan und die Lichtquelle bleiben unverändert.",
   "marker.height.hint": "Zulässiger Bereich: 0–{max} {unit}. Leer bedeutet Wandhöhe.",
+  "marker.height.hint_model": "Zulässiger Bereich: 0–{max} {unit}. Leer bedeutet die automatische Höhe des Modells.",
   "marker.height.error": "Geben Sie eine Zahl zwischen 0 und {max} {unit} ein.",
   "marker.height.auto": "Auto",
   "marker.height.cm": "cm",

@@ -247,6 +247,7 @@
   "marker.height.help.aria": "Aide : hauteur au-dessus du sol",
   "marker.height.help": "Distance du sol à la face inférieure du marqueur ou du ruban LED. Laissez vide pour aligner le haut sur les murs. Saisissez 0 pour le poser au sol. Le plan 2D et la source lumineuse restent en place.",
   "marker.height.hint": "Plage autorisée : 0–{max} {unit}. Vide correspond à la hauteur des murs.",
+  "marker.height.hint_model": "Plage autorisée : 0–{max} {unit}. Vide correspond à la hauteur automatique du modèle.",
   "marker.height.error": "Saisissez un nombre entre 0 et {max} {unit}.",
   "marker.height.auto": "Auto",
   "marker.height.cm": "cm",
