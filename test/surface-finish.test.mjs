@@ -130,16 +130,24 @@ test('#2057 two unequal wall finishes meet at the outside mitre of the actual sh
   const outerPlanes = [p => p[1] === -10, p => p[0] === 105];
   const apex = ([x, y]) => x === 105 && y === -10;
 
+  const fitted = ['a', 'b'].map(id => ({
+    material: 'image', image: { asset_id: id.repeat(64), fit: 'cover' },
+  }));
   for (const [reverse, finishes] of [
     [false, [{ material: 'brick' }, { material: 'stone' }]],
     [true, [{ material: 'paint', color: '#aa0000' }, { material: 'paint', color: '#ffffff' }]],
+    [false, fitted],
+    [true, fitted],
   ]) {
     const face = reverse ? 'right' : 'left';
     const partitions = walls.map((wall, index) => ({
       ...wall, ...(reverse && { a: wall.b, b: wall.a }), finish: { [face]: finishes[index], top: cap },
     }));
     const allWalls = [...partitions, divider];
-    const space = { partitions: allWalls };
+    const nodes = [node('a', 0), node('corner', 100), node('b', 100, 100)];
+    const edges = [edge('thick', 'a', 'corner', 20), edge('thin', 'corner', 'b', 10)]
+      .map(row => reverse ? { ...row, from: row.to, to: row.from } : row);
+    const space = { partitions: allWalls, plan_graph: { version: 1, nodes, edges, rooms: [], dependencies: [] } };
     const { geometry } = physicalBodySet(space, 1);
     const shell = plan3dWallShell(geometry, [], 40);
     const faces = plan3dWallSideFaces(shell.bands).map(ring => [ring]);
@@ -152,6 +160,8 @@ test('#2057 two unequal wall finishes meet at the outside mitre of the actual sh
       assert.ok(projection.faces.flat(2).every(plane), 'finish stays on its own plane');
       assert.ok(projection.faces.flat(2).some(apex), 'both finishes reach the common outside edge');
       assert.ok(parts.plain.every(([ring]) => !ring.every(plane)), 'no bare strip on either outside plane');
+      if (finishes === fitted) assert.deepEqual(projection.basis.frame.map(value => value + 0),
+        index === 0 ? [0, -40, 105, 0] : [-10, -40, 100, 0], 'the image spans the extended physical face');
     }
     const caps = shell.bands[0].polygons.map(polygon => polygon.map(ring => ring.map(([x, y]) => [x, y, 40])));
     const paintedCaps = masonry.splitCaps(caps).painted;

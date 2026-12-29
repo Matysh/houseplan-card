@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased\n\n- Wall finishes in 3D reach the outer edge where two walls meet at a right angle, including walls of different thicknesses. [#2057](https://github.com/Matysh/houseplan-card/issues/2057)
+## Unreleased
+
+- Wall finishes in 3D reach the outer edge where two walls meet at a right angle, including walls of different thicknesses. [#2057](https://github.com/Matysh/houseplan-card/issues/2057)
 
 ## v2.3.0-beta.3 — 2026-12-29
 
