@@ -33,6 +33,9 @@ const clone = <T>(value: T): T => structuredClone(value);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const TOUCH = 44, DRAG_PX = 4;
 
+/** The device icon beside a lamp in flat View, relative to an ordinary device icon. */
+export const LAMP_TAG_SCALE = .55;
+
 export class LightModelEditor {
   private picker: { devId?: string; itemId?: string } | null = null;
   private linking: string | null = null;
@@ -425,7 +428,7 @@ export class LightModelEditor {
   layer(space: SpaceModel): TemplateResult | typeof nothing {
     const editing = this.host._mode === 'devices', view = this.host._mode === 'view';
     const lab = lightLab();
-    if (!editing && !(view && !lab.icon2d)) return nothing;
+    if (!editing && !(view && this.host._renderProjection !== 'iso')) return nothing;
     const lamps = [...fixturesByMarker(space, this.host._decorList)].flatMap(([id, item]) => {
       const device = this.device(id);
       return device && !device.hidden ? [{ device, item: this.drag?.id === item.id ? this.drag.next : item }] : [];
@@ -439,6 +442,13 @@ export class LightModelEditor {
   private box(item: DecorFurniture) {
     const W = NORM_W, H = this.host._decorH, w = item.w * W, h = item.h * H;
     return { cx: item.x * W + w / 2, cy: item.y * H + h / 2, w, h, angle: Number(item.angle) || 0 };
+  }
+  /** Centre of the small device icon: it only touches the corner, so the model stays visible. */
+  corner(item: DecorFurniture, rotation: number, radius: number) {
+    const { cx, cy, w, h, angle } = this.box(item), a = (angle + rotation) * Math.PI / 180, back = -rotation * Math.PI / 180;
+    const dx = Math.abs(w * Math.cos(a)) / 2 + Math.abs(h * Math.sin(a)) / 2 + radius * .4;
+    const dy = -(Math.abs(w * Math.sin(a)) / 2 + Math.abs(h * Math.cos(a)) / 2 + radius * .4);
+    return { x: cx + dx * Math.cos(back) - dy * Math.sin(back), y: cy + dx * Math.sin(back) + dy * Math.cos(back) };
   }
   private lamp(device: DevItem, item: DecorFurniture, editing: boolean) {
     const { cx, cy, w, h, angle } = this.box(item), per = this.per, look = lightLab().alert, alert = this.alertOf(device);
@@ -455,7 +465,7 @@ export class LightModelEditor {
         @pointerdown=${(e: PointerEvent) => editing && this.down(e, 'move')} @pointermove=${this.move} @pointerup=${this.up} @pointercancel=${this.cancel}
         @click=${(e: MouseEvent) => this.click(e, device)}
         @contextmenu=${(e: MouseEvent) => editing && this.rt?.deviceCopy?.open(e, device)}><title>${device.name}</title></rect>
-      ${alert && look !== 'shimmer' ? this.badge2d(cx, cy, w, h, angle, alert, per) : nothing}
+      ${alert && look !== 'shimmer' && (editing || !lightLab().icon2d) ? this.badge2d(cx, cy, w, h, angle, alert, per) : nothing}
     </g>`;
   }
   private badge2d(cx: number, cy: number, w: number, h: number, angle: number, alert: LampAlert, per: number) {

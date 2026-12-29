@@ -4,7 +4,7 @@ import type { FinishChange } from './finishes/draft';
 import type { OpeningPart, SurfaceFinish, WallFace } from './surface-finish';
 import { finishAssetIds } from './surface-finish';
 import { fixtureEmission, fixturesByMarker, lightLab, linkedSize, modelToPlan, stillMotion, type CatalogLight } from './light-fixture';
-import { LightModelEditor } from './light-model-editor';
+import { LAMP_TAG_SCALE, LightModelEditor } from './light-model-editor';
 import { lightModelStyles } from './light-model-styles';
 import { firstPlan, firstPlanStyles, loadFirstPlanExample } from './first-plan';
 import { SnapPreference, snapOptions } from './snap-step';
@@ -8643,9 +8643,17 @@ export class HouseplanCard extends LitElement {
 
   /** Keep the flat DOM correction and the initial marker render on the same draft position. */
   private _markerPaintPosition(device: DevItem, draft?: PropertiesPlanPreview['device']): { x: number; y: number } {
-    const saved = this._pos(device);
+    const saved = this._lampCorner(device) ?? this._pos(device);
     return draft?.id === device.id ? { x: draft.x ?? saved.x, y: draft.y ?? saved.y } : saved;
   }
+
+  /** Flat View: the icon of a lamp is a small tag at the top right corner of the model, as seen on screen. */
+  private _lampCorner(device: DevItem): { x: number; y: number } | undefined {
+    if (this._mode !== 'view' || this._renderProjection === 'iso' || device.space !== this._space) return;
+    const item = this._fixture(device.id)?.item;
+    return item && this._lightModels.corner(item, this._rotation, this._lampTagRadius);
+  }
+  private _lampTagRadius = 0;
 
   private get _isoFloorMarkerPlane(): readonly number[] | undefined {
     const camera = this._isoFloorCamera;
@@ -15830,6 +15838,7 @@ export class HouseplanCard extends LitElement {
     const deviceBasePct = effectiveDeviceBaseSize(iconPct);
     const contactBaseDiameter = deviceBasePct * iconUnit(space) / 100
       * (this._mode === 'view' ? this._effectiveKioskScale.icon : 1);
+    this._lampTagRadius = contactBaseDiameter * LAMP_TAG_SCALE / 2;
     let isoScene = iso ? this._renderIsoScene : null;
     this._adoptViewPlane(isoScene?.camera ?? null);
     const pendingFit = this._instantProjectionFit, stageSize = this._lastValidStageSize;
@@ -17519,15 +17528,17 @@ export class HouseplanCard extends LitElement {
     draft?: PropertiesPlanPreview['device'],
   ): TemplateResult {
     const saved = this._devicePresentation(d, showLqi);
-    const resolved = draft ? { ...saved, scale: draft.size ?? saved.scale, angle: draft.angle ?? saved.angle } : saved;
-    const effectiveDiameter = draft?.size === undefined ? this._deviceContacts?.diameter(d.id, this._pos(d, false)) : undefined;
+    const lampTag = !isoPlacement && !!this._lampCorner(d);
+    const resolved = lampTag ? { ...saved, scale: LAMP_TAG_SCALE }
+      : draft ? { ...saved, scale: draft.size ?? saved.scale, angle: draft.angle ?? saved.angle } : saved;
+    const effectiveDiameter = lampTag ? undefined : draft?.size === undefined ? this._deviceContacts?.diameter(d.id, this._pos(d, false)) : undefined;
     const requestedDiameter = contactBaseDiameter * resolved.scale;
     const limitedSize = effectiveDiameter !== undefined && Math.abs(effectiveDiameter - requestedDiameter) > 1e-6
       ? (effectiveDiameter / view.w * 100).toFixed(3) : null;
     return html`${guard([this._modeSceneRevision, resolved, limitedSize,
       d.id, d.name, d.primary, d.area, d.virtual, d.hidden, d.userHidden, d.bindingStatus?.kind,
       ...(isoPlacement ? [view.x, view.y, view.w, view.h] : []),
-      showLqi, isoPlacement, isoPlacement?.wallMask, this._rotation, flatRotation, this._selId,
+      lampTag, this._mode, showLqi, isoPlacement, isoPlacement?.wallMask, this._rotation, flatRotation, this._selId,
       this._mode === 'devices' && this._selId === d.id], () => {
     this._modeSceneBuilds['device-shells'] = (this._modeSceneBuilds['device-shells'] || 0) + 1;
     const pos = this._markerPaintPosition(d, draft);
