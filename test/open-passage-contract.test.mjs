@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { readAllStylesSource } from './styles-source.mjs';
 import { readHouseplanProductionSource } from './houseplan-source.mjs';
 
+const planMode = readFileSync(new URL('../src/editors/mode/plan.ts', import.meta.url), 'utf8');
 const card = readHouseplanProductionSource();
 const styles = readAllStylesSource();
 const backend = readFileSync(new URL('../custom_components/houseplan/core/plan_commands.py', import.meta.url), 'utf8');
@@ -12,7 +13,7 @@ const en = JSON.parse(readFileSync(new URL('../src/i18n/en.json', import.meta.ur
 const ru = JSON.parse(readFileSync(new URL('../src/i18n/ru.json', import.meta.url)));
 
 test('passage is exposed in the agreed toolbar and dialog order', () => {
-  const toolbar = card.slice(card.indexOf("id: 'opening'"), card.indexOf('private _renderEditorGroupLauncher'));
+  const toolbar = planMode.slice(planMode.indexOf("id: 'opening'"), planMode.indexOf('stairs.toolbarGroup()'));
   const order = ['window', 'door', 'passage', 'gate'].map((id) => toolbar.indexOf(`id: '${id}'`));
   assert.equal(order.every((offset) => offset >= 0), true);
   assert.deepEqual([...order].sort((a, b) => a - b), order);

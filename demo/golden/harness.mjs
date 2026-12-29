@@ -2195,7 +2195,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
           configurable: true,
           get: () => [group],
         });
-        Object.defineProperty(card, '_editorToolbarGroupsFor', { configurable:true, value:()=>[group] });
+        Object.defineProperty(card._editorRuntime.modes[card._mode], 'toolbarGroups', { configurable:true, value:()=>[group] });
         card.requestUpdate();
         await card.updateComplete;await frame();
         const groupTrigger=card.renderRoot.querySelector('[data-editor-group="golden-group"]');
