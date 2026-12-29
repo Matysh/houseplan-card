@@ -243,7 +243,8 @@
    0
   ],
   "glow": [
-   "furn.lights"
+   "furn.lights",
+   "furn.body"
   ]
  },
  "light_table": {
@@ -374,7 +375,8 @@
    0
   ],
   "glow": [
-   "furn.lights"
+   "furn.lights",
+   "furn.body"
   ]
  }
 }

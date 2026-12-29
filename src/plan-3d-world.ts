@@ -955,6 +955,7 @@ export class Plan3dWorld {
   presentLights(lights: readonly Plan3dLight[], sky?: import('./plan-3d-sky').SkyRGB): void {
     this.light.setSky(sky);
     this.light.set(lights);
+    this.labModels.setGlow(lights);
   }
 
   get loading(): boolean { return this.backdropLoading || this.floorInkLoading || this.furnitureLoading; }
@@ -2199,7 +2200,6 @@ export class Plan3dWorld {
     this.labModels.present(placements, decorWidth, decorHeight, RENDER_UNITS_PER_CM,
       input.modelAssets, input.modelAssetRevision, contrastColors?.ink, this.paintPick);
     if (this.labModels.shadowKey !== previousModels) this.registerModels();
-    this.labModels.setGlow(new Map(input.lights.flatMap(light => light.owner && light.intensity > 0 ? [[light.owner, { color: String(light.color), intensity: light.intensity }] as const] : [])));
     this.labModels.setAlerts(new Map(Object.entries(input.lampAlerts ?? {})), !!input.lampStill);
     this.updateBackdrop(input.backdrop);
     this.updateFloorInk(input.floorInk);

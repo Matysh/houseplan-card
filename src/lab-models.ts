@@ -399,14 +399,20 @@ export class LabModelWorld {
     if (this.coating) for (const material of Object.values(this.coats)) material.uniforms.time.value = time / 1000;
     return this.coating;
   }
-  /** Power, brightness and colour never rebuild or re-batch a model. */
-  setGlow(lit: ReadonlyMap<string, { color: string; intensity: number }>): void {
-    for (const [marker, materials] of this.glow) for (const material of materials) {
-      const lamp = lit.get(marker);
-      material.emissive.set(lamp?.color ?? 0);
-      material.emissiveIntensity = lamp ? .35 + .65 * lamp.intensity : 0;
+  /** Power, brightness and colour never rebuild or re-batch a model. The shades read the very
+   * sources that light the room in this frame, so a fade cannot leave them a state behind. */
+  setGlow(lights: readonly { owner?: string; color: unknown; intensity: number }[]): void {
+    this.lit = lights;
+    for (const [marker, materials] of this.glow) {
+      const lamp = lights.find(light => light.owner === marker && light.intensity > 0);
+      for (const material of materials) {
+        // A lit shade must read brighter than an unlit one, whatever the colour of the lamp or the fabric.
+        if (lamp) material.emissive.set(String(lamp.color)).lerp(new Color(0xffffff), .35).multiply(material.color); else material.emissive.set(0);
+        material.emissiveIntensity = lamp ? Math.min(1, lamp.intensity * 6) * .35 + .65 * lamp.intensity : 0;
+      }
     }
   }
+  private lit: Parameters<LabModelWorld['setGlow']>[0] = [];
   private key = '';
   shadows:LabModelFloorShadow[]=[];
   private assetOwners: (() => void)[] = [];
@@ -595,6 +601,7 @@ export class LabModelWorld {
         for (const material of ambientMaterials) LabModelAmbient.baseLight(material);
       }
     }
+    this.setGlow(this.lit);
     this.group.updateMatrixWorld(true);
     for (const proxy of [...this.fixturePicks.children, ...this.fixtureCoats.children]) {
       proxy.matrixAutoUpdate = false;
