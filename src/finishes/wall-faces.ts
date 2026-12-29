@@ -1,7 +1,7 @@
 import { difference, intersection, type Geom } from 'polyclip-ts';
 import { edgeKey, type EdgeRef, type PlanGraph } from '../plan-graph';
 import { faceRooms } from '../wall-finish-binding';
-import { exteriorCornerTop, exteriorWallCorners, straightWall, type WallSide } from './wall-selection';
+import { cornerTopAtHeight, exteriorCornerTop, exteriorWallCorners, straightWall, type CornerTopLevel, type WallSide } from './wall-selection';
 import { BOOLEAN_COORD_QUANTUM, columnBody, normalizeBooleanBody } from '../physical-geometry';
 import type { Plan3dVertex } from '../plan-3d-mesh';
 import { columnFinishOf, type SurfaceFinish } from '../surface-finish';
@@ -32,10 +32,9 @@ interface Plane {
   pigment: () => SurfaceFinish;
 }
 
-interface Top {
+interface Top extends CornerTopLevel {
   ring: readonly (readonly number[])[];
   pigment: () => SurfaceFinish;
-  height?: number;
 }
 
 export type PaintedWall = (WallSegmentEntry | PartitionCfg) & { finishKind?: EdgeRef['kind'] };
@@ -192,11 +191,8 @@ export class MasonryFinishFaces {
         for (const point of [wall.a, wall.b]) {
           const corner = corners.at(point), arm = corners.arm(wall, point);
           if (!corner || !arm) continue;
-          // The two arms share this patch only up to the lower cap. Above
-          // that there is no two-wall exterior joint to coat.
-          const cornerHeight = Math.min(height, ...corner.arms.map(({ wall }) => (wall.height_cm ?? Infinity) * unitsPerCm));
-          const ring = exteriorCornerTop(corner, arm);
-          if (ring) this.cornerCaps.push({ ring, height: cornerHeight, pigment: top });
+          for (const region of exteriorCornerTop(corner, arm, unitsPerCm))
+            this.cornerCaps.push({ ...region, pigment: top });
         }
       }
       for (const side of ['left', 'right'] as const) {
@@ -264,7 +260,7 @@ export class MasonryFinishFaces {
       let split = false;
       for (const cap of regions) {
         if (!remaining.length) break;
-        if (cap.height !== undefined && Math.abs(height - cap.height) > BOOLEAN_COORD_QUANTUM) continue;
+        if (!cornerTopAtHeight(cap, height)) continue;
         const ring: Geom = [cap.ring.map(([x, y]): [number, number] => [x, y])];
         try {
           const shared = intersection(remaining, ring);

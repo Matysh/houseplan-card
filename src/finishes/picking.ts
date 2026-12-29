@@ -1,4 +1,4 @@
-import { exteriorCornerTop, exteriorWallCorners } from './wall-selection';
+import { cornerTopAtHeight, exteriorCornerTop, exteriorWallCorners } from './wall-selection';
 import { columnBody, pointInPhysicalBody, pointInPhysicalGeometry } from '../physical-geometry';
 import type { EdgeRef } from '../plan-graph';
 import type { WallFace } from '../surface-finish';
@@ -92,9 +92,9 @@ export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, r
     for (const [kind, walls] of wallGroups) for (const wall of walls) {
       for (const point of [wall.a, wall.b]) {
         const corner = corners.at(point), arm = corners.arm(wall, point);
-        if (!corner || !arm || corner.arms.some(({ wall }) => height > (wall.height_cm ?? Infinity) * unitsPerCm + epsilon)) continue;
-        const triangle = exteriorCornerTop(corner, arm);
-        if (triangle && pointInPhysicalBody([x, y], triangle))
+        if (!corner || !arm) continue;
+        if (exteriorCornerTop(corner, arm, unitsPerCm).some(region =>
+          cornerTopAtHeight(region, height) && pointInPhysicalBody([x, y], region.ring)))
           return { kind: 'wall', edge: { kind, id: wall.id }, face: 'top' };
       }
     }

@@ -3,7 +3,7 @@ import { cross, dot, pointSub } from '../plan-exact';
 import { edgeKey, graphIndex, type EdgeRef, type GraphEdge, type PlanGraph } from '../plan-graph';
 import { faceRooms } from '../wall-finish-binding';
 import { exteriorWallPairMitre } from '../wall-thickness';
-import { normalizeBooleanBody } from '../physical-geometry';
+import { BOOLEAN_COORD_QUANTUM, normalizeBooleanBody } from '../physical-geometry';
 
 export type WallSide = 'left' | 'right';
 export interface WallSideTarget { edge: EdgeRef; side: WallSide }
@@ -50,6 +50,7 @@ type Point = readonly [number, number];
 type CornerWall = {
   a: readonly number[]; b: readonly number[]; cm: number;
   id?: string; finishKind?: EdgeRef['kind'];
+  height_cm?: number;
 };
 
 interface CornerArm<T> {
@@ -143,8 +144,32 @@ export function exteriorWallCorners<T extends CornerWall>(walls: readonly T[], u
   return { at, arm, extension };
 }
 
-/** Split the exterior patch on the shared node-to-apex diagonal. Each wall
- * owns the half adjacent to its exterior face, regardless of paint or order. */
-export function exteriorCornerTop<T>(corner: ExteriorCorner<T>, arm: CornerArm<T>): number[][] | null {
-  return normalizeBooleanBody([[...corner.node], [...arm.offset], [...corner.apex]]);
+export interface CornerTopLevel {
+  splitHeight?: number;
+  above?: true;
+}
+
+type CornerTopRegion = CornerTopLevel & { ring: number[][] };
+
+export function cornerTopAtHeight({ splitHeight, above }: CornerTopLevel, height: number): boolean {
+  return splitHeight === undefined || (height > splitHeight + BOOLEAN_COORD_QUANTUM) === (above === true);
+}
+
+/** The shell determines which caps are actually exposed. On a shared cut the
+ * diagonal splits the two owners; above one wall only the taller wall owns
+ * the corner, just as in the physical height footprints. */
+export function exteriorCornerTop<T extends CornerWall>(
+  corner: ExteriorCorner<T>, arm: CornerArm<T>, unitsPerCm: number,
+): CornerTopRegion[] {
+  const other = corner.arms[0] === arm ? corner.arms[1] : corner.arms[0];
+  const h = (arm.wall.height_cm ?? Infinity) * unitsPerCm;
+  const otherH = (other.wall.height_cm ?? Infinity) * unitsPerCm;
+  const splitHeight = h === otherH ? undefined : Math.min(h, otherH);
+  const half = normalizeBooleanBody([[...corner.node], [...arm.offset], [...corner.apex]]);
+  const regions: CornerTopRegion[] = half ? [{ ring: half, splitHeight }] : [];
+  if (h > otherH) {
+    const whole = normalizeBooleanBody([[...corner.node], [...arm.offset], [...corner.apex], [...other.offset]]);
+    if (whole) regions.push({ ring: whole, splitHeight, above: true });
+  }
+  return regions;
 }
