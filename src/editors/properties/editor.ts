@@ -676,6 +676,12 @@ export class PropertiesEditor {
       position: d => { const raw=host._livePos(d),p=host._deviceContacts?.position(d.id,raw)??raw; return { x: p.x / NORM_W, y: p.y / NORM_W }; },
       textBox: shape => host._dtBox?.id === shape.id ? { w: host._dtBox.w / NORM_W, h: host._dtBox.h / NORM_W } : { w: 0, h: 0 },
       fontCm: shape => host._decorTextSizeCm(shape), imageName: id => host._decorAssets.get(id)?.name ?? '',
+      lamp: device => {
+        const item = host._lightModels?.shown(device.id), size = item && host._lightModels?.size(item);
+        return item && size ? { item, elevation: size.elevation, text: host._lightModels?.heightText(size) } : undefined;
+      },
+      lampRow: shape => shape.kind === 'furniture' ? { ...host._lightModels?.decorRow(shape),
+        elevation: shape.light?.active ? host._lightModels?.size(shape)?.elevation : undefined } : undefined,
       furnitureItem: shape => host._furnitureCatalog?.baseVariant(shape),
       textName: shape => {
         if (shape.kind !== 'text') return '';
@@ -702,6 +708,7 @@ export class PropertiesEditor {
     const target = this.target(owner);
     if (!target) return;
 
+    if (target.kind === 'device' && this.host._lightModels?.shown(target.value.id)) return;
     if (target.kind === 'device') {
       const device: NonNullable<PropertiesPlanPreview['device']> = { id: target.value.id };
       let changed = false;
@@ -865,6 +872,8 @@ export class PropertiesEditor {
         return failure('opening_sections_dont_fit');
       }
     }
+    if (target.kind === 'device' && host._lightModels?.shown(target.value.id))
+      return await host._lightModels?.commitFields(target.value.id, changes) ? ok : failure('save_error');
     if (target.kind === 'device') return this.commitDevice(identity, target.value, target.marker, changes, current);
     if (target.kind === 'led') {
       const [{ field, value }] = changes;
@@ -1178,6 +1187,11 @@ export class PropertiesEditor {
   }
   private async action(key: string): Promise<void> {
     const target = this.target(); if (!target) return;
+    if (key.startsWith('light-')) {
+      const lamp = target.kind === 'decor' ? target.value : target.kind === 'device' ? this.host._lightModels?.shown(target.value.id) : undefined;
+      if (lamp?.kind === 'furniture') await this.host._lightModels?.decorAction(key, lamp);
+      return;
+    }
     if (target.kind === 'led' && this.host._mode === 'devices'
         && (key === 'delete' || key === 'led-bind' || key === 'led-unbind')) {
       const command = key === 'delete' ? key : key.slice(4);

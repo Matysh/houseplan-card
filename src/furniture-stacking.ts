@@ -116,6 +116,12 @@ function supportFor(item: Candidate, items: readonly DecorShape[], width: number
   return best;
 }
 
+/** #1778 prototype: the live support of a linked lamp. Recomputed on every read, never stored. */
+export function supportTopFor(item: DecorFurniture, items: readonly DecorShape[], width: number, depth: number,
+  dimensions: Dimensions): Support | undefined {
+  return supportFor(item, items, width, depth, dimensions, 0);
+}
+
 /** One placement edit. No persistent support relation or movement on subsequent renders. */
 export function raiseDecorOntoSupport<T extends DecorShape>(item: T, previous: DecorShape | undefined,
   items: readonly DecorShape[], width: number, depth: number, dimensions = defaultDimensions): T {

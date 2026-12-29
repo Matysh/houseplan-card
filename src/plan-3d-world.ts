@@ -175,6 +175,9 @@ export interface Plan3dWorldInput {
   decorWidth: number;
   decorHeight: number;
   lights: readonly Plan3dLight[];
+  /** #1778 prototype: how a linked lamp says that something is wrong. */
+  lampAlerts?: Record<string, 'alarm' | 'unavailable'>;
+  lampStill?: boolean;
 }
 
 function polygons(value: unknown): readonly Polygon[] {
@@ -718,7 +721,7 @@ export class Plan3dWorld {
     );
     this.labModels = new LabModelWorld(changed, params => this.light.material(params),
       source => this.light.modelMaterial(source));
-    this.scene.add(this.labModels.group, this.labModels.stockBatches, this.roofWindows.group);
+    this.scene.add(this.labModels.group, this.labModels.stockBatches, this.labModels.fixturePicks, this.labModels.fixtureCoats, this.roofWindows.group);
     lightFields.set(this.scene, this.light);
     modelFallbacks.set(this.scene, () => {
       if (!this.labModels.useSimpleMaterials()) return false;
@@ -1115,6 +1118,7 @@ export class Plan3dWorld {
     return { faces: projections, objects: objects.length ? objects : wholeObject };
   }
 
+  animateLampAlerts(time: number): boolean { return this.labModels.tickAlerts(time); }
   animatePaintOutline(time: number): boolean { return this.architecturalFinishes?.outline.tick(time) ?? false; }
 
   paintPickMeshes(): Mesh[] {
@@ -2195,6 +2199,8 @@ export class Plan3dWorld {
     this.labModels.present(placements, decorWidth, decorHeight, RENDER_UNITS_PER_CM,
       input.modelAssets, input.modelAssetRevision, contrastColors?.ink, this.paintPick);
     if (this.labModels.shadowKey !== previousModels) this.registerModels();
+    this.labModels.setGlow(new Map(input.lights.flatMap(light => light.owner && light.intensity > 0 ? [[light.owner, { color: String(light.color), intensity: light.intensity }] as const] : [])));
+    this.labModels.setAlerts(new Map(Object.entries(input.lampAlerts ?? {})), !!input.lampStill);
     this.updateBackdrop(input.backdrop);
     this.updateFloorInk(input.floorInk);
     this.updateWallBase(input.wallBase, display);

@@ -14,7 +14,7 @@ const IDENTITY = new Matrix4();
 const SOLAR_FLOOR_MAX_Y = Math.sin(20 * Math.PI / 180);
 const SOLAR_FLOOR_ALIGNMENT_END_Y = Math.sin(24 * Math.PI / 180);
 type ShadowTile = readonly [column: number, row: number, span: number];
-type Shot = { key: string; camera: Camera; sun?: boolean };
+type Shot = { key: string; camera: Camera; sun?: boolean; owner?: string };
 
 // Keep the original eight-decimal GLSL samples, then round to the float32
 // values the shader sees. Uploading the shared kernel as a uniform avoids
@@ -155,7 +155,7 @@ export class Plan3dPhysicalShadows {
     // reserve a slot, but changes to their optical state don't affect depth.
     const allocation = this.stripsOnly && (this.active || sources.some(source => source.ribbon && source.intensity > 0)) ? ledShadowBudget(sources) : new Map<number,number>();
     const recipes = sources.map((s,i) => activeCaster(s,this.stripsOnly) && (!this.stripsOnly || allocation.has(i)) ?
-      [s.points, s.height, allocation.get(i), s.levels, s.surfaces?.map(part => part.center), s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
+      [s.points, s.height, allocation.get(i), s.levels, s.surfaces?.map(part => part.center), s.owner, s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
     const key = recipes.some(Boolean) ? JSON.stringify(recipes) : '';
     if (key === this.sourceKey) return;
     this.sourceKey = key;
@@ -224,6 +224,7 @@ export class Plan3dPhysicalShadows {
       if (mesh === this.floor || mesh.userData.hpStripCaster) copy.layers.set(1);
       copy.matrixAutoUpdate = false;
       copy.matrix.copy(mesh.matrixWorld);
+      copy.userData.owner = mesh.userData.hpFixtureOwner;
       this.scene.add(copy);
     };
     for (const mesh of meshes) {
@@ -366,7 +367,7 @@ export class Plan3dPhysicalShadows {
             if (source.ribbon) camera.layers.enable(1);
             camera.position.copy(position); camera.up.fromArray(UPS[i]);
             camera.lookAt(position.clone().add(new Vector3().fromArray(AXES[i]))); camera.updateMatrixWorld(true);
-            shots.push({key: `${recipe}:${copy}:${i}`, camera});
+            shots.push({key: `${recipe}:${copy}:${i}`, camera, owner: source.owner});
           }
         }
       }
@@ -450,7 +451,7 @@ export class Plan3dPhysicalShadows {
         }
         renderer.autoClear=false; renderer.setScissorTest(true);
         renderer.setClearColor(0xffffff,1);
-        for (const [i,{camera}] of shots.entries()) {
+        for (const [i,{camera,owner}] of shots.entries()) {
           if (!update[i]) continue;
           if (this.stripsOnly && this.lastFaceCount >= LED_SHADOW_FACES_PER_FRAME) {
             pending = true;
@@ -461,7 +462,10 @@ export class Plan3dPhysicalShadows {
           // A reused physical slot must start with an empty depth buffer.
           // Clearing the whole target would discard still-current neighbours.
           renderer.clear(true,true,true);
+          const own = owner ? this.scene.children.filter(child => child.userData.owner === owner) : [];
+          for (const child of own) child.visible = false;
           renderer.render(this.scene,camera);
+          for (const child of own) child.visible = true;
           this.lastFaceCount++;
           rendered.set(shots[i].key,tiles[i]);
         }

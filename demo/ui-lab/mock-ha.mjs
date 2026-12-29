@@ -146,5 +146,13 @@ export async function createMockHa(notify) {
   };
   return { hass, snapshot, identity, sessionKey: KEY, datasetId: identity.datasetId, capturedAt: fixture.capturedAt,
     attach(p) { panel = p; },
+    /** #1778: the lamp panel changes local states only. */
+    patchStates(patches) {
+      const next = { ...runtime.states };
+      for (const [id, { state, attributes }] of Object.entries(patches)) if (next[id])
+        next[id] = { ...next[id], ...(state ? { state } : {}), attributes: { ...next[id].attributes, ...attributes }, last_updated: new Date().toISOString() };
+      runtime.states = next; hass.states = next; if (panel) panel.hass = { ...hass };
+      return persist();
+    },
     setDarkMode(value) { hass.themes = { ...hass.themes, darkMode: value }; if (panel) panel.hass = { ...hass }; }, persist };
 }

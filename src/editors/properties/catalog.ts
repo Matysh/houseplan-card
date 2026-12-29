@@ -90,6 +90,9 @@ export interface PropertiesCatalogContext {
   textBox(shape: DecorShape): { w: number; h: number };
   fontCm(shape: DecorShape): number;
   imageName(asset: string): string;
+  /** #1778 prototype: the lamp a device is shown as, and what its automatic height is now. */
+  lamp?(device: DevItem): { item: Extract<DecorShape, { kind: 'furniture' }>; elevation: number; text: string } | undefined;
+  lampRow?(shape: DecorShape): { linked?: DevItem; can: boolean; elevation?: number } | undefined;
   furnitureItem?(shape: Extract<DecorShape, { kind: 'furniture' }>): CatalogItem | undefined;
   textName?(shape: DecorShape): string;
   openingReference: OpeningDimension | null;
@@ -117,6 +120,21 @@ const choice = (key: string, label: PropertiesString, value: string | boolean,
 /** All families keep the same three groups; only non-empty type groups exist. */
 export function propertiesCatalog(target: PropertiesTarget | null, context: PropertiesCatalogContext): PropertiesSurface {
   const { t, space } = context, factor = CM_PER_PLAN_UNIT;
+  const lamp = target?.kind === 'device' ? context.lamp?.(target.value) : undefined;
+  if (target?.kind === 'device' && lamp) {
+    // The device is the lamp: same fields, same patches as the background editor.
+    const model = propertiesCatalog({ kind: 'decor', value: lamp.item }, context);
+    const groups = model.groups.map(group => ({ ...group, fields: group.fields.flatMap(field =>
+      ['w', 'h'].includes(field.key) ? [{ ...field, mode: 'readonly' as const }]
+        : ['stroke', 'width_cm', 'light_device', 'light_unlink', 'light_settings', 'furniture_height'].includes(field.key) ? []
+          : field.key === 'furniture_elevation' ? [{ ...field, placeholder: Math.round(lamp.elevation), label: 'light_elevation' as PropertiesString }] : [field]) }))
+      .map(group => group.key === 'appearance' ? { ...group, title: 'appearance' as PropertiesString, hint: undefined, initiallyCollapsed: false }
+        : group.key === 'features' ? { ...group, title: 'light_lamp' as PropertiesString, fields: [...group.fields,
+          { key: 'light_change', label: 'light_change' as PropertiesString, value: '', control: 'action' as const, wide: true, action: 'light-change', icon: 'swap' },
+          { key: 'settings', label: 'device_settings' as PropertiesString, value: '', control: 'action' as const, wide: true, action: 'settings' }] } : group);
+    return { title: target.value.name, meta: `${model.title} · ${lamp.text}`, groups,
+      actions: [action('copy', 'copy', 'copy'), action('delete', 'delete', 'delete')] };
+  }
   const finishRows=(slots:readonly ModelFinish[],shape:Extract<DecorShape,{kind:'model3d'|'furniture'}>)=>
     slots.map((slot):PropertiesField=>({key:'surface_'+slot.key,label:('finish_'+slot.key.split('.')[1]) as PropertiesString,
       value:'', control:'material',wide:true,material:{slot,maps:{material_colors:shape.material_colors,
@@ -374,9 +392,15 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
               {key:'furniture_height',label:'model_height',value:shape.height_cm ?? null,unit:'cm',
                 min:.1,max:10000,placeholder:vertical.height,wide:true},
               {key:'furniture_elevation',label:'model_elevation',value:shape.elevation_cm ?? null,unit:'cm',
-                min:0,max:10000,placeholder:vertical.elevation,wide:true},
+                min:0,max:10000,placeholder:context.lampRow?.(shape)?.elevation ?? vertical.elevation,wide:true},
             );
           }
+          const row = context.lampRow?.(shape);
+          if (row?.can) features.push(...(row.linked ? [
+            { key: 'light_device', label: 'light_device', value: row.linked.name, wide: true, control: 'text' as const, mode: 'readonly' as const },
+            { key: 'light_settings', label: 'device_settings', value: '', control: 'action' as const, wide: true, action: 'light-device' },
+            { key: 'light_unlink', label: 'light_unlink', value: '', control: 'action' as const, wide: true, action: 'light-unlink', icon: 'unlink' },
+          ] : [{ key: 'light_link', label: 'light_link', value: '', control: 'action' as const, wide: true, action: 'light-link', icon: 'link', section: 'light_device' }]) as PropertiesField[]);
         }
       }
       const atFront = space.decor?.[space.decor.length - 1]?.id === shape.id, atBack = space.decor?.[0]?.id === shape.id;

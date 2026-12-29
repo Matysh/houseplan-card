@@ -85,6 +85,7 @@ async function commitDeletion(runtime: HouseplanEditorRuntime, targets: readonly
     return;
   }
   const { candidate, cleanupIds } = markerDeletionCandidate(cfg, targets, host._layout);
+  host._lightModels?.onMarkersDeleted(candidate, cleanupIds);
   const attempt = runtime._stageOptimisticConfig(cfg, runtime._prepareConfigCandidate(candidate));
   const restoreDeferred = supersedeDeferredWrite(host._saveConfigDebounced);
   try {

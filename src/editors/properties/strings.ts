@@ -12,7 +12,7 @@ const reused = {wall_scope:'editor.quick_wall_entire_room',title:'btn.properties
   swing_center:'opening.features.swing_center', placement_side:'opening.features.placement_side',
   light_transparent:'opening.light_transparent',fill:'decor.fill',line:'decor.line',rect:'decor.rect',ellipse:'decor.ellipse',furniture:'decor.furniture',
   stair_shape:'stairs.shape_3d',stair_solid:'stairs.solid',stair_undercut:'stairs.undercut'} as const satisfies Record<string,I18nKey>;
-const en = {tv_diagonal: 'Screen diagonal', tv_current: 'Current size ({value}″)', furniture_plan_color:'Color and opacity',stair_railing:'Handrail going up',rail_left:'Left',rail_right:'Right',rail_both:'Both sides',rail_none:'No handrail',pattern:'Surface',pattern_default:'Catalog default',pattern_solid:'Smooth',pattern_oak:'Oak',pattern_linen:'Linen',pattern_felt:'Felt',pattern_stone:'Limestone',
+const en = {light_device:'Device', light_link:'Link to a device', light_unlink:'Unlink from the device', light_change:'Change model', light_lamp:'Lamp', light_elevation:'Height above the floor', tv_diagonal: 'Screen diagonal', tv_current: 'Current size ({value}″)', furniture_plan_color:'Color and opacity',stair_railing:'Handrail going up',rail_left:'Left',rail_right:'Right',rail_both:'Both sides',rail_none:'No handrail',pattern:'Surface',pattern_default:'Catalog default',pattern_solid:'Smooth',pattern_oak:'Oak',pattern_linen:'Linen',pattern_felt:'Felt',pattern_stone:'Limestone',
   furniture_plan: 'Plan view', furniture_outline_width: 'Outline width',
   furniture_outline_hint: 'Outlines appear in PDFs and when there is no catalog image.',
   finish_frame:'Frame', finish_headboard:'Headboard', finish_linen:'Sheet', finish_cover:'Bedcover',
@@ -104,7 +104,7 @@ const en = {tv_diagonal: 'Screen diagonal', tv_current: 'Current size ({value}�
    variable_search: 'Search entities', none: '—',
 };
 type Key = keyof typeof en;
-const ru: Record<Key, string> = {tv_diagonal: 'Диагональ экрана', tv_current: 'Текущий размер ({value}″)', furniture_plan_color:'Цвет и прозрачность',stair_railing:'Перила по ходу подъёма',rail_left:'Слева',rail_right:'Справа',rail_both:'С обеих сторон',rail_none:'Без перил',pattern:'Фактура',pattern_default:'Из каталога',pattern_solid:'Гладкая',pattern_oak:'Дуб',pattern_linen:'Лён',pattern_felt:'Войлок',pattern_stone:'Известняк',
+const ru: Record<Key, string> = {light_device:'Устройство', light_link:'Связать с устройством', light_unlink:'Отвязать от устройства', light_change:'Сменить модель', light_lamp:'Светильник', light_elevation:'Высота над полом', tv_diagonal: 'Диагональ экрана', tv_current: 'Текущий размер ({value}″)', furniture_plan_color:'Цвет и прозрачность',stair_railing:'Перила по ходу подъёма',rail_left:'Слева',rail_right:'Справа',rail_both:'С обеих сторон',rail_none:'Без перил',pattern:'Фактура',pattern_default:'Из каталога',pattern_solid:'Гладкая',pattern_oak:'Дуб',pattern_linen:'Лён',pattern_felt:'Войлок',pattern_stone:'Известняк',
   furniture_plan: 'Вид на плане', furniture_outline_width: 'Толщина обводки',
   furniture_outline_hint: 'Обводка видна в PDF и у мебели без изображения из каталога.',
   finish_frame:'Каркас', finish_headboard:'Изголовье', finish_linen:'Простыня', finish_cover:'Покрывало',

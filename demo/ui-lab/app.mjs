@@ -30,6 +30,8 @@ try {
   document.querySelector('#product').replaceChildren(panel); mock.attach(panel);
   await panel.updateComplete;
   const card = panel.shadowRoot.querySelector('houseplan-card');
+  const { mountLampPanel } = await import('./lamps.mjs');
+  mountLampPanel(card, mock);
   window.__lab = { panel, card, mock, notify, safety: window.__labSafety };
   const provenance = await (await fetch('/provenance.json')).json();
   document.querySelector('#lab-provenance').textContent = `House Plan ${provenance.productVersion}\nCommit ${provenance.productCommit}\nFingerprint ${provenance.productFingerprint}\nHA Frontend ${provenance.frontendVersion}\nFurniture catalog ${provenance.furnitureCatalog?.version ?? 'unavailable'}\nDataset ${provenance.datasetId}\n${provenance.privateDataset ? 'Частный локальный снимок' : 'Синтетический демонстрационный план'}\nПодключение к HA отсутствует`;

@@ -513,6 +513,8 @@ export class LedStripEditor {
     else strips.splice(index, 1);
     space.led_strips = strips;
     const markerId = after?.marker;
+    if (markerId && after.active !== false) for (const item of (space as { decor?: { light?: { marker: string; active: boolean } }[] }).decor ?? [])
+      if (item.light?.marker === markerId) item.light = { marker: markerId, active: false }; // #1778: one form at a time
     if (markerId) {
       // ТЗ §5: the link creates or reuses the live marker and writes its explicit space.
       let marker = candidate.markers?.find((item) => item.id === markerId && !item.removed);

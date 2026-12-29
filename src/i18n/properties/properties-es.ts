@@ -4,6 +4,7 @@ import type { PropertiesDictionary } from '../properties';
 export const fingerprint = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
 
 export const dictionary: PropertiesDictionary = {
+  light_device: 'Dispositivo', light_link: 'Vincular a un dispositivo', light_unlink: 'Desvincular', light_change: 'Cambiar modelo', light_lamp: 'Lámpara', light_elevation: 'Altura sobre el suelo',
   tv_diagonal: 'Diagonal de pantalla', tv_current: 'Tamaño actual ({value}″)', furniture_plan_color: 'Color y opacidad',
   stair_railing: 'Pasamanos en la subida', rail_left: 'Izquierda', rail_right: 'Derecha', rail_both: 'Ambos lados', rail_none: 'Sin pasamanos',
   pattern: 'Superficie', pattern_default: 'Del catálogo', pattern_solid: 'Lisa', pattern_oak: 'Roble', pattern_linen: 'Lino',

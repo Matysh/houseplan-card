@@ -98,6 +98,11 @@ export function createFixtureStore(config, layout, emit = () => {}, {
           const strips = target.spaces?.find(space => space.id === marker.space)?.led_strips;
           const sourceStrip = strips?.find(strip => strip.marker === m.source_id && strip.active !== false);
           if (sourceStrip) strips.push(copyStripAtPosition(sourceStrip, marker.id, m.position));
+          // #1778: a copy looks the way its source looks now.
+          const decor = target.spaces?.find(space => space.id === marker.space)?.decor;
+          const lamp = decor?.find(item => item.light?.marker === m.source_id && item.light.active);
+          if (lamp) decor.push({ ...structuredClone(lamp), id: `lamp-copy-${marker.id}`, x: m.position.x - lamp.w / 2, y: m.position.y - lamp.h / 2,
+            light: { marker: marker.id, active: true } });
           target.markers.push(marker);
           cfg = target; positions = { ...positions, [marker.id]: structuredClone(m.position) };
           configRev++; layoutRev++; changed('config'); changed('layout');

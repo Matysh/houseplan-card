@@ -588,6 +588,7 @@ export interface HouseplanEditorHostPort {
   _panelHeaderNaturalHeight(mode: HouseplanMode): number | null;
   /** #780: the LED tool lives in its own lazy chunk; the card owns its loader. */
   _ledEditor: import('./led-strip-editor').LedStripEditor | null;
+  _lightModels: import('./light-model-editor').LightModelEditor;
   _ledButton(): TemplateResult;
   _planLedAtStair?(event: MouseEvent): { id: string; marker: string; node?: number } | null;
   _editorDeviceHits(x: number, y: number): import('./device-hit-owner').DeviceHitCandidate[];
@@ -8562,7 +8563,7 @@ public _openMarkerDialog(d?: DevItem, currentTarget?: () => DevItem | null): voi
         autoIcon: this.host._autoIconForBinding(d.bindingKind === 'virtual' ? 'virtual' : d.bindingKind + ':' + d.bindingRef),
         display: normalizeDeviceDisplay(d.marker?.display),
         rippleColor: safeStoredColor(d.marker?.ripple_color, ''),
-        originalHeightCm: d.marker?.height_cm,
+        originalHeightCm: this.host._lightModels?.shown(d.id) ? this.host._lightModels?.shown(d.id)!.elevation_cm : d.marker?.height_cm,
         rippleSize: Number(d.marker?.ripple_size) > 0 ? Number(d.marker!.ripple_size) : 1.5,
         size: Number(d.marker?.size) > 0 ? Number(d.marker!.size) : 1,
         angle: Number(d.marker?.angle) || 0,
@@ -8838,6 +8839,7 @@ public _markerToggleEntityFields(
   }
 
 public _markerHeightLimit(draft: MarkerHeightDraft & { devId?: string; room?: string; roomTouched?: boolean }): number {
+    if (draft.devId && this.host._lightModels?.shown(draft.devId)) return 600; // the wall cut does not limit a lamp
     const device = draft.devId ? this.host._devices.find(item => item.id === draft.devId) : undefined;
     const target = draft.roomTouched || !device ? parseRoomRef(draft.room ?? '')?.space : undefined;
     const space = this.host._serverCfg?.spaces.find(item => item.id === (target ?? device?.space));
@@ -8927,6 +8929,7 @@ public async _saveMarker(): Promise<void> {
     const targetSpaceId = targetSpaceModel.id;
     if (dlg.binding === 'virtual' && !space) space = targetSpaceId;
     if (this.host._ledEditor?.markerMoveBlocked(oldId, space || targetSpaceId)) return; // #780 §5
+    if (this.host._lightModels?.moveBlocked(oldId, space || targetSpaceId)) return;
     let radarField: Pick<Marker, 'radar'> | Record<string, never> = {};
     if (dlg.radarTouched) {
       if (dlg.radarRemove) {
@@ -9058,6 +9061,7 @@ public async _saveMarker(): Promise<void> {
       );
       candidate.markers.push(marker);
       this.host._ledEditor?.linkMarker(candidate, oldId, id);
+      this.host._lightModels?.onMarkerSave(candidate, oldId, id);
       const obsoleteAreaSnapshotIds = new Set(replacedRemovedIds);
       if (oldId && oldId !== id) obsoleteAreaSnapshotIds.add(oldId);
       obsoleteAreaSnapshotIds.delete(id);

@@ -71,6 +71,8 @@ export interface DecorFurniture extends DecorBoxBase {
   material_patterns?: Record<string,string>;
   material_modes?: Record<string,string>;
   kind: 'furniture';
+  /** #1795 prototype: this model is one appearance of the device. */
+  light?: import('../../light-fixture').FixtureLink;
   symbol: string;
   /** Physical 3D dimensions; absent values preserve the library volume. */
   height_cm?: number;
@@ -106,6 +108,8 @@ export interface DecorModel3d extends Omit<DecorImage, 'kind'> {
 
 /** Presentation-only attributes for stock models synthesized from a furniture record. */
 export interface StockFurnitureModel extends DecorModel3d {
+  /** #1795 prototype. */
+  fixture?: { marker: string; glow: readonly string[] };
   stock: { opacity: number; finishes?: readonly import('../../model-finishes').ModelFinish[]; spiral?: 'up' | 'down'; spiralFloor?: string };
 }
 
