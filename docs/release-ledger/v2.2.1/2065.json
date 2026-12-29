@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2065,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "In v2.2.1 two walls of clearly different thickness that meet at a moderate obtuse angle get a tooth and a notch on their outer contour instead of one clean edge."
+}

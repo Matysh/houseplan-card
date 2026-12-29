@@ -1,7 +1,8 @@
 import { difference, intersection, type Geom } from 'polyclip-ts';
 import { edgeKey, type EdgeRef, type PlanGraph } from '../plan-graph';
 import { faceRooms } from '../wall-finish-binding';
-import { cornerTopAtHeight, exteriorCornerTop, exteriorWallCorners, straightWall, type CornerTopLevel, type WallSide } from './wall-selection';
+import { exteriorCornerTop, exteriorWallCorners, inHeightRange, raisedWallEnds, straightWall, wallFinishHeight, wallRing,
+  type HeightRange, type WallSide } from './wall-selection';
 import { BOOLEAN_COORD_QUANTUM, columnBody, normalizeBooleanBody } from '../physical-geometry';
 import type { Plan3dVertex } from '../plan-3d-mesh';
 import { columnFinishOf, type SurfaceFinish } from '../surface-finish';
@@ -29,12 +30,22 @@ interface Plane {
   height?: number;
   frame?: FittedFrame;
   rounded?: boolean;
+  upTo?: number;
   pigment: () => SurfaceFinish;
 }
 
-interface Top extends CornerTopLevel {
+/** A stretch of a plane. Without an owner it keeps the ordinary material. */
+interface Zone extends HeightRange {
+  plane: Pick<Plane, 'normal' | 'offset' | 'tangent'>;
+  lo: number;
+  hi: number;
+  owner?: Plane;
+}
+
+interface Top extends HeightRange {
   ring: readonly (readonly number[])[];
-  pigment: () => SurfaceFinish;
+  /** Without a pigment the area keeps the ordinary material. */
+  pigment?: () => SurfaceFinish;
 }
 
 export type PaintedWall = (WallSegmentEntry | PartitionCfg) & { finishKind?: EdgeRef['kind'] };
@@ -50,7 +61,7 @@ export interface FinishFaceParts {
   painted: FinishProjection[];
 }
 
-function onPlane(ring: Ring, region: Plane): boolean {
+function onPlane(ring: Ring, region: Zone['plane']): boolean {
   return ring.every(vertex => Math.abs(dot(point(vertex), region.normal) - region.offset) <= intersectEpsilon);
 }
 
@@ -75,12 +86,15 @@ const dot = (a: readonly number[], b: Point): number => a[0] * b[0] + a[1] * b[1
 const point = (vertex: Plan3dVertex): Point => [vertex[0], vertex[1]];
 const intersectEpsilon = .001;
 
-function clip(ring: Ring, tangent: Point, limit: number, sign: -1 | 1): Ring {
+type Measure = (vertex: Plan3dVertex) => number;
+const elevation: Measure = vertex => vertex[2];
+
+function clip(ring: Ring, measure: Measure, limit: number, sign: -1 | 1): Ring {
   const polygon: Plan3dVertex[] = [];
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length];
-    const left = (dot(point(a), tangent) - limit) * sign;
-    const right = (dot(point(b), tangent) - limit) * sign;
+    const left = (measure(a) - limit) * sign;
+    const right = (measure(b) - limit) * sign;
     if (left >= 0) polygon.push(a);
     if ((left >= 0) === (right >= 0)) continue;
     const t = left / (left - right);
@@ -100,12 +114,36 @@ function visibleRing(ring: Ring): boolean {
   });
 }
 
+function widerThanGrid(ring: Ring): boolean {
+  if (normalizeBooleanBody(ring.map(([x, y]) => [x, y])) === null) return false;
+  const [[x, y]] = ring;
+  let area = 0, extent = 0;
+  ring.forEach((a, index) => {
+    const b = ring[(index + 1) % ring.length];
+    area += (a[0] - x) * (b[1] - y) - (a[1] - y) * (b[0] - x);
+    extent = Math.max(extent, Math.hypot(a[0] - x, a[1] - y));
+  });
+  return Math.abs(area) > 4 * BOOLEAN_COORD_QUANTUM * extent;
+}
+
+/** Take one interval out of a face; what is left goes on to the next owner. */
+function cut(ring: Ring, measure: Measure, lo: number, hi: number): { inside?: Ring; rest: Ring[] } {
+  const interval = ring.map(measure), min = Math.min(...interval), max = Math.max(...interval);
+  if (max <= lo || min >= hi) return { rest: [ring] };
+  const inside = clip(clip(ring, measure, lo, 1), measure, hi, -1);
+  if (!visibleRing(inside)) return { rest: [ring] };
+  return { inside, rest: [clip(ring, measure, lo, -1), clip(ring, measure, hi, 1)].filter(visibleRing) };
+}
+
 /** Use the same planes as the existing wall shell. A coating changes only
  * those faces, never the light blockers or the size of the aperture. */
 export class MasonryFinishFaces {
   private readonly sides: Plane[] = [];
   private readonly caps: Top[] = [];
   private readonly cornerCaps: Top[] = [];
+  /** The column of a joint above its lower wall, after every wall's own faces. */
+  private readonly raisedSides: Zone[] = [];
+  private readonly raisedCaps: Top[] = [];
   private wallsById = new Map<string, PaintedWall>();
   private columnsById = new Map<string, WallColumnCfg>();
 
@@ -123,6 +161,15 @@ export class MasonryFinishFaces {
     let resolved: Map<string, PaintedWall> | undefined;
     const corners = exteriorWallCorners(allWalls, unitsPerCm, graph);
     const extendCorner = corners.extension;
+    const raised = (wall: PaintedWall) => raisedWallEnds(wall, allWalls, unitsPerCm, sectionHeight);
+    const joints = new Map<PaintedWall, ReturnType<typeof raised>>();
+    const raisedAt = (wall: PaintedWall) => {
+      let ends = joints.get(wall);
+      if (!ends) joints.set(wall, ends = raised(wall));
+      return ends;
+    };
+    const extendRaised = (wall: PaintedWall, face: 'start' | 'end', side: WallSide) =>
+      Math.max(0, ...raisedAt(wall).filter(end => end.face === face).map(end => end.reach[side]));
     const fittedWall = (wall: PaintedWall, side: WallSide, axis: Point, style?: SurfaceFinish): FittedFrame | undefined => {
       if (!graph || !wall.finishKind || !style?.image || !style.image.fit || style.image.fit === 'tile') return;
       rooms ??= faceRooms(graph);
@@ -141,11 +188,11 @@ export class MasonryFinishFaces {
         const start = dot(part.a, axis), end = dot(part.b, axis);
         nominalMin = Math.min(nominalMin, start, end);
         nominalMax = Math.max(nominalMax, start, end);
-        const a = start - facing * extendCorner(part, part.a, partSide);
-        const b = end + facing * extendCorner(part, part.b, partSide);
+        const a = start - facing * Math.max(extendCorner(part, part.a, partSide), extendRaised(part, 'start', partSide));
+        const b = end + facing * Math.max(extendCorner(part, part.b, partSide), extendRaised(part, 'end', partSide));
         min = Math.min(min, a, b);
         max = Math.max(max, a, b);
-        height = Math.max(height, Math.min(sectionHeight, (part.height_cm ?? Infinity) * unitsPerCm));
+        height = Math.max(height, wallFinishHeight(part, unitsPerCm, sectionHeight));
       }
       return Number.isFinite(min) ? { bounds: [min, -height, max, 0], nominal: [nominalMin, nominalMax] } : undefined;
     };
@@ -179,7 +226,8 @@ export class MasonryFinishFaces {
       const normal: Point = [tangent[1], -tangent[0]];
       const half = wall.cm * unitsPerCm / 2;
       const along = dot([x, y], tangent), across = dot([x, y], normal);
-      const height = Math.min(sectionHeight, (wall.height_cm ?? Infinity) * unitsPerCm);
+      const height = wallFinishHeight(wall, unitsPerCm, sectionHeight);
+      const ends = raisedAt(wall);
       if (finish.top) {
         const top = pigment('top');
         // Use the physical boolean grid for the cap and its adjoining pieces.
@@ -187,12 +235,18 @@ export class MasonryFinishFaces {
           [x + normal[0] * half, y + normal[1] * half], [u + normal[0] * half, v + normal[1] * half],
           [u - normal[0] * half, v - normal[1] * half], [x - normal[0] * half, y - normal[1] * half],
         ]);
-        if (ring) this.caps.push({ ring, pigment: top });
+        if (ring) this.caps.push({ ring, upTo: height, pigment: top });
         for (const point of [wall.a, wall.b]) {
-          const corner = corners.at(point), arm = corners.arm(wall, point);
-          if (!corner || !arm) continue;
-          for (const region of exteriorCornerTop(corner, arm, unitsPerCm, sectionHeight))
-            this.cornerCaps.push({ ...region, pigment: top });
+          for (const [corner, arm] of corners.tops(wall, point)) {
+            for (const region of exteriorCornerTop(corner, arm, unitsPerCm, sectionHeight))
+              this.cornerCaps.push({ ...region, pigment: top });
+          }
+        }
+        for (const { top: ring, above, upTo, peers } of ends) {
+          if (!ring) continue;
+          for (const peer of peers) this.raisedCaps.push({ ring: wallRing(peer, unitsPerCm), above,
+            upTo: wallFinishHeight(peer, unitsPerCm, sectionHeight) });
+          this.raisedCaps.push({ ring, above, upTo, pigment: top });
         }
       }
       for (const side of ['left', 'right'] as const) {
@@ -206,41 +260,71 @@ export class MasonryFinishFaces {
         const axis: Point = forward ? tangent : [-tangent[0], -tangent[1]];
         // The shell rounds its boolean operands. Give only the exterior mitre
         // ends one physical quantum, without moving the fitted image frame.
-        this.sides.push({ normal, offset: across + (forward ? half : -half), tangent: axis, lo, hi,
+        const plane: Plane = { normal, offset: across + (forward ? half : -half), tangent: axis, lo, hi, upTo: height,
           clipLo: (forward ? startExtension : endExtension) > 0 ? lo - BOOLEAN_COORD_QUANTUM : undefined,
           clipHi: (forward ? endExtension : startExtension) > 0 ? hi + BOOLEAN_COORD_QUANTUM : undefined,
-          start: 0, height, frame: fittedWall(wall, side, axis, style), pigment: pigment(side) });
+          start: 0, height, frame: fittedWall(wall, side, axis, style), pigment: pigment(side) };
+        this.sides.push(plane);
+        for (const end of ends) {
+          const from = end.face === 'start' ? along - end.reach[side] : along + length;
+          const to = end.face === 'start' ? along : along + length + end.reach[side];
+          this.raise(end, forward ? from : -to, forward ? to : -from, plane, unitsPerCm, sectionHeight);
+        }
       }
-      if (finish.start) this.sides.push({ normal: tangent, offset: along, tangent: normal, lo: across - half,
-        hi: across + half, start: 0, pigment: pigment("start") });
-      if (finish.end) this.sides.push({ normal: tangent, offset: along + length, tangent: normal, lo: across - half,
-        hi: across + half, start: 0, pigment: pigment("end") });
+      for (const face of ['start', 'end'] as const) {
+        if (!finish[face]) continue;
+        const own = pigment(face);
+        this.sides.push({ normal: tangent, offset: face === 'start' ? along : along + length, tangent: normal,
+          lo: across - half, hi: across + half, start: 0, upTo: height, pigment: own });
+        for (const end of ends) if (end.face === face) for (const plane of end.planes)
+          this.raise(end, plane.lo, plane.hi, { ...plane, start: 0, pigment: own }, unitsPerCm, sectionHeight);
+      }
     }
+  }
+
+  private raise({ above, upTo, peers }: ReturnType<typeof raisedWallEnds<PaintedWall>>[number], lo: number, hi: number,
+    owner: Plane, unitsPerCm: number, sectionHeight: number): void {
+    // A neighbour of the same joint keeps its own coplanar face, painted or not.
+    for (const peer of peers) {
+      const ring = wallRing(peer, unitsPerCm);
+      for (const [a, b] of [[ring[0], ring[1]], [ring[3], ring[2]]]) {
+        if ([a, b].some(p => Math.abs(dot(p, owner.normal) - owner.offset) > intersectEpsilon)) continue;
+        const from = dot(a, owner.tangent), to = dot(b, owner.tangent);
+        this.raisedSides.push({ plane: owner, lo: Math.min(from, to), hi: Math.max(from, to), above,
+          upTo: wallFinishHeight(peer, unitsPerCm, sectionHeight) });
+      }
+    }
+    if (hi > lo) this.raisedSides.push({ plane: owner, lo: lo - BOOLEAN_COORD_QUANTUM, hi: hi + BOOLEAN_COORD_QUANTUM, above, upTo, owner });
   }
 
   splitSides(faces: readonly Face[]): FinishFaceParts {
     const plain: Face[] = [];
     const painted = new Map<Plane, FinishProjection>();
+    const zones: Zone[] = [...this.sides.map((plane): Zone => ({ plane, lo: plane.clipLo ?? plane.lo, hi: plane.clipHi ?? plane.hi,
+      upTo: plane.upTo, owner: plane })), ...this.raisedSides];
     for (const face of faces) {
       let uncoated = [face[0]];
-      for (const region of this.sides) {
+      for (const { plane, lo, hi, above, upTo, owner } of zones) {
         if (!uncoated.length) break;
         // Only the region's native plane can receive its finish.
-        if (!onPlane(face[0], region)) continue;
-        const lo = region.clipLo ?? region.lo, hi = region.clipHi ?? region.hi;
+        if (!onPlane(face[0], plane)) continue;
         uncoated = uncoated.flatMap(ring => {
-          const interval = ring.map(vertex => dot(point(vertex), region.tangent));
-          if (Math.max(...interval) <= lo || Math.min(...interval) >= hi) return [ring];
-          const section = clip(clip(ring, region.tangent, lo, 1), region.tangent, hi, -1);
-          if (!visibleRing(section)) return [ring];
-          let projection = painted.get(region);
-          if (!projection) {
-            const frame = visibleFrame(region, faces);
-            projection = { get finish() { return region.pigment(); }, basis: { tangent: region.tangent, start: region.start, frame }, faces: [], rounded: region.rounded };
-            painted.set(region, projection);
+          const span = cut(ring, vertex => dot(point(vertex), plane.tangent), lo, hi);
+          if (!span.inside) return span.rest;
+          const level = cut(span.inside, elevation,
+            (above ?? -Infinity) - BOOLEAN_COORD_QUANTUM, (upTo ?? Infinity) + BOOLEAN_COORD_QUANTUM);
+          if (!level.inside) return [ring];
+          if (!owner) plain.push([level.inside]);
+          else {
+            let projection = painted.get(owner);
+            if (!projection) {
+              const frame = visibleFrame(owner, faces);
+              projection = { get finish() { return owner.pigment(); }, basis: { tangent: owner.tangent, start: owner.start, frame }, faces: [], rounded: owner.rounded };
+              painted.set(owner, projection);
+            }
+            projection.faces.push([level.inside]);
           }
-          projection.faces.push([section]);
-          return [clip(ring, region.tangent, lo, -1), clip(ring, region.tangent, hi, 1)].filter(visibleRing);
+          return [...span.rest, ...level.rest];
         });
       }
       for (const ring of uncoated) plain.push([ring]);
@@ -250,27 +334,37 @@ export class MasonryFinishFaces {
 
   splitCaps(faces: readonly Face[]): FinishFaceParts {
     const plain: Face[] = [];
-    const painted = new Map<Top['pigment'], FinishProjection>();
-    const regions = [...this.caps, ...this.cornerCaps];
+    const painted = new Map<NonNullable<Top['pigment']>, FinishProjection>();
+    const regions = [...this.caps, ...this.cornerCaps, ...this.raisedCaps];
     for (const face of faces) {
       const height = face[0][0][2];
       const elevate = (polygons: Geom): Face[] => (polygons as number[][][][]).map(polygon =>
         polygon.map(ring => ring.map(([x, y]): Plan3dVertex => [x, y, height])));
-      let remaining: Geom = [face.map(ring => ring.map(vertex => [vertex[0], vertex[1]]))];
+      // Both operands stay on the physical grid at every step. Off it, an
+      // almost coincident edge can make the boolean lose the whole overlap.
+      const snap = (value: number) => Math.round(value / BOOLEAN_COORD_QUANTUM) * BOOLEAN_COORD_QUANTUM;
+      const grid = (polygons: readonly (readonly (readonly (readonly number[])[])[])[]): Geom => polygons.map(polygon =>
+        polygon.map(ring => ring.map((point): [number, number] => [snap(point[0]), snap(point[1])])));
+      let remaining = grid([face]);
       let split = false;
       for (const cap of regions) {
         if (!remaining.length) break;
-        if (!cornerTopAtHeight(cap, height)) continue;
-        const ring: Geom = [cap.ring.map(([x, y]): [number, number] => [x, y])];
+        if (!inHeightRange(cap, height)) continue;
+        const { pigment } = cap;
+        const ring: Geom = [cap.ring.map(([x, y]): [number, number] => [snap(x), snap(y)])];
         try {
           const shared = intersection(remaining, ring);
           if (!shared.length) continue;
-          remaining = difference(remaining, ring);
+          remaining = grid(difference(remaining, ring) as number[][][][]);
           split = true;
-          let projection = painted.get(cap.pigment);
+          if (!pigment) {
+            plain.push(...elevate(shared));
+            continue;
+          }
+          let projection = painted.get(pigment);
           if (!projection) {
-            projection = { get finish() { return cap.pigment(); }, basis: 'flat', faces: [] };
-            painted.set(cap.pigment, projection);
+            projection = { get finish() { return pigment(); }, basis: 'flat', faces: [] };
+            painted.set(pigment, projection);
           }
           projection.faces.push(...elevate(shared));
         } catch {
@@ -278,10 +372,9 @@ export class MasonryFinishFaces {
         }
       }
       // Intersection/difference can leave zero-width rings at a shared
-      // diagonal. Keep every remainder representable on the physical grid.
-      const uncovered = elevate(remaining);
-      plain.push(...(split ? uncovered.filter(([ring]) =>
-        normalizeBooleanBody(ring.map(([x, y]) => [x, y])) !== null) : uncovered));
+      // diagonal. Keep every remainder wider than the physical grid.
+      // The shell itself can hand over such a ring at a sharp corner.
+      plain.push(...(split ? elevate(remaining) : [face]).filter(([ring]) => widerThanGrid(ring)));
     }
     return { plain, painted: [...painted.values()] };
   }

@@ -142,7 +142,7 @@ for (const { title, points, thickness, independent, partition, buttTrim } of pro
       assert.ok(outside, 'the physical shell includes a face beyond the fallback picking radius');
       const lo = Math.min(...outside[0].map(p => p[0]));
       const hi = Math.max(...outside[0].map(p => p[0]));
-      if (title.includes('45°')) assert.ok(lo > points[1][0] + 1, 'this trim face does not touch the end of the base wall');
+      if (title.includes('45°')) assert.ok(close(hi, 159.14213562373095) && lo <= points[1][0] + 1e-6, '#2065: one unbroken face up to the thick wall');
       const pos = [(Math.max(lo, beyond) + hi) / 2, 20, -thickness[0] / 2];
       assert.deepEqual(resolveSurfaceSelection({ kind: 'wall', point: pos, normal: [0, 0, -1] }, space, [], 1),
         { kind: 'wall', edge: { kind: 'wall', id: 'w0' }, face: 'left' });
@@ -151,3 +151,50 @@ for (const { title, points, thickness, independent, partition, buttTrim } of pro
     if (title.startsWith('bounded') || title.startsWith('nearly')) assert.equal(candidate, undefined);
   });
 }
+
+/** The outer contour near the node, between two points well away from it. */
+function outerContour(a, middle, b, thickness) {
+  const points = [a, middle, b];
+  const graph = { version: 1, dependencies: [], rooms: [], nodes: points.map((p, i) => node(String(i), p)),
+    edges: thickness.map((cm, i) => ({ id: 'w' + i, kind: 'partition', from: String(i), to: String(i + 1), cm })) };
+  const partitions = thickness.map((cm, i) => ({ id: 'w' + i, a: points[i], b: points[i + 1], cm }));
+  const rooms = [];
+  registerWallGraph(rooms, partitions, graph, 1);
+  const { status, geom } = wallBodiesGeometry(rooms, [], [], [], 1, 1);
+  assert.equal(status, 'ok');
+  assert.equal(geom.length, 1);
+  const clean = [];
+  for (const p of geom[0][0].slice(0, -1)) {
+    if (!clean.length || Math.hypot(p[0] - clean.at(-1)[0], p[1] - clean.at(-1)[1]) > 1e-6) clean.push(p);
+  }
+  return clean.filter((p, i) => {
+    const before = clean.at(i - 1), after = clean[(i + 1) % clean.length];
+    return Math.abs((p[0] - before[0]) * (after[1] - p[1]) - (p[1] - before[1]) * (after[0] - p[0])) > 1e-6;
+  });
+}
+
+for (const [thin, thick, degrees] of [[10, 20, 10], [10, 20, 45], [5, 20, 30], [15, 20, 30], [10, 12, 10], [10, 12, 30]]) {
+  for (const mirror of [false, true]) {
+    test(`#2065 walls ${thin} and ${thick} cm turning ${degrees}° close with one outer corner (mirrored: ${mirror})`, () => {
+      const r = degrees * Math.PI / 180, end = [300 + 300 * Math.cos(r), 300 * Math.sin(r)];
+      const ring = mirror
+        ? outerContour(end, [300, 0], [0, 0], [thick, thin])
+        : outerContour([0, 0], [300, 0], end, [thin, thick]);
+      const ha = thin / 2, hb = thick / 2;
+      // Outer faces: y = -ha, and the thick wall's line at hb from its axis.
+      const x = 300 + (hb - ha * Math.cos(r)) / Math.sin(r);
+      const outward = p => (p[0] - 300) * Math.sin(r) - p[1] * Math.cos(r);
+      const near = ring.filter(p => Math.abs(p[0] - 300) < 120);
+      const outer = near.filter(p => p[1] < 1e-6 && (p[0] < 300 || outward(p) > ha * .9));
+      assert.ok(outer.some(p => close(p[0], x) && close(p[1], -ha)), `corner at ${x}: ${JSON.stringify(outer)}`);
+      assert.deepEqual(outer.filter(p => !(close(p[0], x) && close(p[1], -ha))), [], 'neither a tooth nor a notch');
+    });
+  }
+}
+
+test('#2065 a nearly straight step keeps the full thick wall instead of a long taper', () => {
+  const r = 3 * Math.PI / 180;
+  const ring = outerContour([0, 0], [300, 0], [300 + 300 * Math.cos(r), 300 * Math.sin(r)], [10, 20]);
+  const corner = [300 + 10 * Math.sin(r), -10 * Math.cos(r)];
+  assert.ok(ring.some(p => close(p[0], corner[0]) && close(p[1], corner[1])), JSON.stringify(ring));
+});

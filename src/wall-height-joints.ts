@@ -61,10 +61,18 @@ function strip(arm:Arm) {
   return {arm,faces};
 }
 
+const hair=(poly:A.Polygon)=>{
+  if(!poly.length)return true;
+  const points=poly.map(A.pointNumbers), [x,y,X,Y]=A.bounds(poly);
+  const area=points.reduce((sum,a,i)=>{ const b=points[(i+1)%points.length]; return sum+(a[0]-x)*(b[1]-y)-(a[1]-y)*(b[0]-x); },0)/2;
+  return Math.abs(area)<=1e-7*Math.max(X-x,Y-y);
+};
+
 type Cell = { poly:A.Polygon; covering:Arm[] };
 const crosses=(a:Arm,b:Arm)=>Math.abs(dot(a.u,b.u))<.999999;
 
 function splitOverlap(piece:HeightPiece, strips:ReturnType<typeof strip>[], links:Set<string>):HeightPiece[] {
+  if(hair(piece.poly))return [piece];
   let cells:Cell[]=[{poly:piece.poly,covering:[]}];
   for(const {arm,faces} of strips){
     const next:Cell[]=[];
@@ -72,12 +80,14 @@ function splitOverlap(piece:HeightPiece, strips:ReturnType<typeof strip>[], link
       let poly=cell.poly;
       for(const face of faces){
         const inside=A.clip(poly,...face,false);
-        if(inside!==poly){
-          const outside=A.clip(poly,...face,true);
-          if(outside.length)next.push({poly:outside,covering:cell.covering});
-        }
+        if(inside===poly)continue;
+        const outside=A.clip(poly,...face,true);
+        // An edge along the strip differs from it only by rounding. The hair
+        // cut off there would rise as a separate fin beside the joint.
+        if(hair(outside))continue;
+        if(hair(inside)){ next.push({poly,covering:cell.covering}); poly=[]; break; }
+        next.push({poly:outside,covering:cell.covering});
         poly=inside;
-        if(!poly.length)break;
       }
       if(poly.length)next.push({poly,covering:[...cell.covering,arm]});
     }
@@ -91,6 +101,12 @@ function splitOverlap(piece:HeightPiece, strips:ReturnType<typeof strip>[], link
   let shared=original.length!==piece.owners.length;
   const parts=cells.map(({poly,covering})=>{
     if(!covering.some(arm=>crosses(arm,covering[0]))){
+      // A fan part inside one wall's strip alone is that wall's own body.
+      const own=covering.flatMap(arm=>arm.owners).filter(id=>original.includes(id));
+      if(own.length && own.length<original.length){
+        shared=true;
+        return {poly,owners:own};
+      }
       const owners=original.length ? original : covering.flatMap(arm=>arm.owners);
       return {poly,owners:owners.length ? owners : piece.owners};
     }

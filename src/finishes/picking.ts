@@ -1,4 +1,4 @@
-import { cornerTopAtHeight, exteriorCornerTop, exteriorWallCorners, wallFinishHeight } from './wall-selection';
+import { exteriorCornerTop, exteriorWallCorners, inHeightRange, raisedWallEnds, wallFinishHeight } from './wall-selection';
 import { isoWallSectionHeightCm } from '../iso-projection';
 import { columnBody, pointInPhysicalBody, pointInPhysicalGeometry } from '../physical-geometry';
 import type { EdgeRef } from '../plan-graph';
@@ -43,12 +43,12 @@ export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, r
   let match: SurfaceSelection | undefined;
   let best = Infinity;
   const wallGroups = [['wall', space.wall_segments ?? []], ['partition', space.partitions ?? []]] as const;
-  const makeCornerIndex = () => exteriorWallCorners(wallGroups.flatMap(([kind, walls]) =>
-    walls.map(wall => ({ ...wall, finishKind: kind }))), unitsPerCm, space.plan_graph);
+  const allWalls = wallGroups.flatMap(([kind, walls]) => walls.map(wall => ({ ...wall, finishKind: kind })));
+  const makeCornerIndex = () => exteriorWallCorners(allWalls, unitsPerCm, space.plan_graph);
   let corners: ReturnType<typeof makeCornerIndex> | undefined;
   const cornerIndex = () => corners ??= makeCornerIndex();
   const fromAbove = Math.abs(up) > .9;
-  let insideWallTop = false;
+  let insideWallTop = false, exactSide = false;
   for (const [kind, walls] of wallGroups) {
     for (const wall of walls) {
       const [ax, ay] = wall.a, [bx, by] = wall.b;
@@ -85,6 +85,7 @@ export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, r
         best = distance;
         match = { kind: 'wall', edge: { kind, id: wall.id }, face };
       }
+      exactSide ||= !fromAbove && distance <= epsilon;
     }
   }
   if (fromAbove && !insideWallTop) {
@@ -93,12 +94,33 @@ export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, r
     const corners = cornerIndex();
     for (const [kind, walls] of wallGroups) for (const wall of walls) {
       for (const point of [wall.a, wall.b]) {
-        const corner = corners.at(point), arm = corners.arm(wall, point);
-        if (!corner || !arm) continue;
-        if (exteriorCornerTop(corner, arm, unitsPerCm, sectionHeight).some(region =>
-          cornerTopAtHeight(region, height) && pointInPhysicalBody([x, y], region.ring)))
+        if (corners.tops(wall, point).some(([corner, arm]) => exteriorCornerTop(corner, arm, unitsPerCm, sectionHeight).some(region =>
+          inHeightRange(region, height) && pointInPhysicalBody([x, y], region.ring))))
           return { kind: 'wall', edge: { kind, id: wall.id }, face: 'top' };
       }
+    }
+  }
+  if (fromAbove ? !insideWallTop : !exactSide) {
+    // Above a lower partner the column of a joint belongs to the taller wall.
+    for (const wall of allWalls) for (const end of raisedWallEnds(wall, allWalls, unitsPerCm, sectionHeight)) {
+      if (!inHeightRange(end, height)) continue;
+      const select = (face: WallFace): SurfaceSelection => ({ kind: 'wall', edge: { kind: wall.finishKind, id: wall.id }, face });
+      if (fromAbove) {
+        if (end.top && pointInPhysicalBody([x, y], end.top)) return select('top');
+        continue;
+      }
+      if (end.planes.some(({ normal, offset, tangent, lo, hi }) => {
+        const position = x * tangent[0] + y * tangent[1];
+        return Math.abs(nx * normal[0] + ny * normal[1]) > .999 && Math.abs(x * normal[0] + y * normal[1] - offset) <= epsilon
+          && position >= lo - epsilon && position <= hi + epsilon;
+      })) return select(end.face);
+      const length = Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]);
+      const tx = (wall.b[0] - wall.a[0]) / length, ty = (wall.b[1] - wall.a[1]) / length;
+      const node = end.face === 'start' ? wall.a : wall.b, out = end.face === 'start' ? -1 : 1;
+      const past = ((x - node[0]) * tx + (y - node[1]) * ty) * out;
+      const across = (x - node[0]) * ty - (y - node[1]) * tx, side = across >= 0 ? 'left' : 'right';
+      if (Math.abs(nx * ty - ny * tx) > .999 && Math.abs(Math.abs(across) - wall.cm * unitsPerCm / 2) <= epsilon
+          && past >= -epsilon && past <= end.reach[side] + epsilon) return select(side);
     }
   }
   return match;

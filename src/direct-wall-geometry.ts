@@ -66,8 +66,10 @@ export function directWallPairTrims(
 ): boolean {
   const den=numericCross(a.u,b.u);
   if(den===0)return false;
-  const numerator=numericCross([pB[0]-pA[0],pB[1]-pA[1]],b.u),limit=4*Math.max(a.h,b.h);
-  return independentPair&&dot(a.u,b.u)>0||Math.abs(numerator)<=Math.abs(den)*(limit+a.h);
+  const delta=[pB[0]-pA[0],pB[1]-pA[1]],limit=4*Math.max(a.h,b.h),span=Math.abs(den);
+  // Both distances: the answer must not depend on which wall comes first.
+  return independentPair&&dot(a.u,b.u)>0||Math.abs(numericCross(delta,b.u))<=span*(limit+a.h)
+    &&Math.abs(numericCross(delta,a.u))<=span*(limit+b.h);
 }
 /** The same offset-line intersection and bounds for the shell and its coatings. */
 export function directWallSectorMitre(
@@ -86,6 +88,20 @@ export function directWallSectorMitre(
     const inSector=reflex?numericCross(a.u,v)>=0||numericCross(v,b.u)>=0:numericCross(a.u,v)>=0&&numericCross(v,b.u)>=0;
     if(inSector&&(independentPair&&reflex||Math.hypot(...v)<=limit))return apex;
   }
+}
+/** On an obtuse step of unequal walls the thinner outer face runs straight on
+ * into the trimmed side of the thicker wall: the two lines meet along that wall
+ * and not behind its end. Returns the meeting point while the trim reaches it. */
+export function directWallButtTip(
+  ea: number[], eb: number[],
+  a: Pick<Ray, 'u' | 'h' | 'thickLength'>, b: Pick<Ray, 'u' | 'h' | 'thickLength'>,
+  independentPair: boolean,
+): [number, number] | undefined {
+  const den=numericCross(a.u,b.u);
+  if(den===0||!directWallPairTrims(a,b,ea,eb,independentPair))return;
+  const delta=[eb[0]-ea[0],eb[1]-ea[1]],ta=numericCross(delta,b.u)/den,tb=numericCross(delta,a.u)/den;
+  if(!Number.isFinite(ta)||!Number.isFinite(tb)||ta>0===tb>0||ta>a.thickLength||tb>b.thickLength)return;
+  return[ea[0]+a.u[0]*ta,ea[1]+a.u[1]*ta];
 }
 function chamfer(p:number[],ea:number[],apex:number[],eb:number[],limit:number):number[][] {
   const delta=[apex[0]-p[0],apex[1]-p[1]],length=Math.hypot(...delta);
@@ -202,8 +218,10 @@ function buildStructure(source:WallGraphSource,unitsPerCm:number):Structure {
         const sign=cross<0?1:-1,nA=[-a.u[1],a.u[0]],nB=[-b.u[1],b.u[0]];
         const pA=[p[0]+nA[0]*a.h*sign,p[1]+nA[1]*a.h*sign],pB=[p[0]-nB[0]*b.h*sign,p[1]-nB[1]*b.h*sign];
         if(directWallPairTrims(a,b,pA,pB,independentPair)){
+        const tip=sign>0?directWallButtTip(pA,pB,a,b,independentPair):directWallButtTip(pB,pA,b,a,independentPair);
         for(const[self,face,normal]of [[a,pB,nB.map(x=>-sign*x)],[b,pA,nA.map(x=>sign*x)]] as const){
-          const reach=Math.min(2*self.h,self.thickLength),ex=[-self.u[1]*self.h,self.u[0]*self.h];
+          const along=tip?dot([tip[0]-p[0],tip[1]-p[1]],self.u):0;
+          const reach=Math.min(Math.max(2*self.h,along),self.thickLength),ex=[-self.u[1]*self.h,self.u[0]*self.h];
           const rect=A.polygon([[p[0]+ex[0],p[1]+ex[1]],[p[0]+self.u[0]*reach+ex[0],p[1]+self.u[1]*reach+ex[1]],[p[0]+self.u[0]*reach-ex[0],p[1]+self.u[1]*reach-ex[1]],[p[0]-ex[0],p[1]-ex[1]]]);
           const origin=A.numericPoint(face),line=Q.pointAdd(origin,[A.binary64(normal[1]),Q.neg(A.binary64(normal[0]))]);
           const wedge=A.clip(rect,origin,line,true);
@@ -222,7 +240,9 @@ function buildStructure(source:WallGraphSource,unitsPerCm:number):Structure {
         // An obtuse, almost straight thickness step closes at the offset
         // origins. Forward bevel reaches would create a finite horn as the
         // exact angle tends to pi, and disappear discontinuously at pi.
-        if(reflex||!cross.n||dot(a.u,b.u)<0)fan=[p,ea,eb];
+        const tip=reflex&&rays.length===2?directWallButtTip(ea,eb,a,b,independentPair):undefined;
+        if(tip)fan=dot([tip[0]-p[0],tip[1]-p[1]],a.u)>0?[p,tip,eb]:[p,ea,tip];
+        else if(reflex||!cross.n||dot(a.u,b.u)<0)fan=[p,ea,eb];
         else{
           const reach=(r:Ray)=>Math.min(r.thickLength,Math.sqrt(Math.max(0,limit*limit-r.h*r.h)),2*maxH);
           const ra=reach(a),rb=reach(b);

@@ -737,9 +737,17 @@ limits; fitted wall images extend only to the part of the exterior face the
 shell actually exposes. Picking follows that same side; no wall or opening
 geometry changes.
 At a shared top cut, including lowered walls, a diagonal from the node to
-the apex gives each half its own wall's top finish. Above the shorter wall,
-the taller wall owns the exposed corner. An unpainted owner keeps its area
-unpainted.
+the apex gives each half its own wall's top finish. Without an apex the
+diagonal ends at the closing tip of the shell or at the middle of its chord.
+An unpainted owner keeps its area unpainted.
+
+The shell raises the shared part of a joint to its tallest wall. A wall's
+finish ends at its own height; above it, the taller wall owns the whole
+raised part, both its top and its sides, also inside the lower wall's
+rectangle (#2069, #2070). A raised side takes the taller wall's face that
+looks the same way: a side or an end. Painting and picking read the same
+regions from `wall-selection.ts`. The frame of a fitted image uses the real
+wall height, which may exceed the section (#2071).
 
 Paint uses a temporary, evenly lit 3D scene. It enables picking the
 current visible floor, masonry and opening surfaces and reserves the

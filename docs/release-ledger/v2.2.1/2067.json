@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2067,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "In Paint, top finishes cover the outer corner of a joint whose mitre apex was rejected and are selectable there. This fixes a defect in the current beta cycle."
+}

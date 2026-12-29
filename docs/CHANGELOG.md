@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Walls of clearly different thickness meet at an obtuse angle with one clean outer edge, without a tooth and a notch. [#2065](https://github.com/Matysh/houseplan-card/issues/2065)
+- 3D wall-top finishes also cover an outer corner without a mitre point. [#2067](https://github.com/Matysh/houseplan-card/issues/2067)
+- Where walls of different heights meet, the raised corner takes the finish of the taller wall and can be selected in Paint. [#2069](https://github.com/Matysh/houseplan-card/issues/2069), [#2070](https://github.com/Matysh/houseplan-card/issues/2070)
+- A fitted image covers the full height of a wall above the section without stretched pixels at the top. [#2071](https://github.com/Matysh/houseplan-card/issues/2071)
 - Wall finishes in 3D reach the outer edge where two walls meet at a right angle, including walls of different thicknesses. [#2057](https://github.com/Matysh/houseplan-card/issues/2057)
 - In 3D, wall finishes and fitted images now reach the exterior edge of acute and obtuse corners. [#2058](https://github.com/Matysh/houseplan-card/issues/2058)
 - In 3D, top finishes cover the exterior corner without leaving a patch of the default material. [#2059](https://github.com/Matysh/houseplan-card/issues/2059)

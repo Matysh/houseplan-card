@@ -573,6 +573,13 @@ invisible to `junctionContractHoles` (the node map requires 3+ canonical
 rays), so their no-holes contract is a grid probe in the unit suite: masonry
 inside the node neighbourhood equals (strips ∪ patch) − wedges.
 
+**Obtuse step of unequal walls (#2065).** When the outer lines of an exact-graph
+pair meet along the thicker wall rather than behind its end, the thinner face
+runs straight on to that meeting point. The node closes there, not with the
+chord between the two offset points, and the butt trim reaches the same point
+even beyond 2·halfDepth. An almost straight step, where the trim is off, keeps
+its chord.
+
 **Hatch density is physical (#230).** The pattern step is a distance on the
 plan, not a count of coordinate units: `wallHatchStepUnits(cellCm)` returns
 `8 × (5 / cell_cm)`, which is 9.6 cm at every grid scale and exactly the
