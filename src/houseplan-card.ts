@@ -1740,7 +1740,6 @@ export class HouseplanCard extends LitElement {
     if (this._mode === 'view') return true;
     if (this._editorSecondaryDialogBlocked) return false;
     if (this._mode === 'plan') return this._tool === 'select';
-    if (this._mode === 'decor') return this._decorTool === 'select';
     return !!this._modeEditor?.fitsOnDoubleTap;
   }
 
@@ -5000,9 +4999,6 @@ export class HouseplanCard extends LitElement {
     // Delete/Backspace there must never fall through to the selected object.
     const inEditorSecondary = eventPath.some((node: any) =>
       node?.classList?.contains?.('editor-secondary') || node?.classList?.contains?.('hp-properties'));
-    if (!inField && e.key === 'Escape' && this._editorRuntime?.decorLine.active) {
-      e.preventDefault(); this._editorRuntime.decorLine.reset(); return;
-    }
     if (!inField && e.key === 'Escape' && this._modeEditor?.escapeDrawing?.(e)) { e.preventDefault(); return; }
     if (!inField && this._editorRuntime?.properties.escape(e)) return;
     const mod = e.ctrlKey || e.metaKey;
@@ -5014,8 +5010,6 @@ export class HouseplanCard extends LitElement {
     const latinLetter = /^[a-z]$/.test(key);
     const isZ = key === 'z' || (!latinLetter && e.code === 'KeyZ');
     const isY = key === 'y' || (!latinLetter && e.code === 'KeyY');
-    const selectAll = key === 'a' || (!latinLetter && e.code === 'KeyA');
-    const selectFurniture = key === 'm' || (!latinLetter && e.code === 'KeyM');
     const redo = mod && ((isZ && e.shiftKey) || isY);
     const undo = mod && isZ && !e.shiftKey;
     const screenArrow = e.key === 'ArrowLeft' ? [-this._snapPitch, 0]
@@ -5027,58 +5021,8 @@ export class HouseplanCard extends LitElement {
       this._modeEditor.key({ event: e, inField, inTray: inEditorSecondary, undo, redo, arrow });
       return;
     }
-    if (arrow && this._mode !== 'decor' && this._editorRuntime?.keyboardNudge.handle(e, arrow[0], arrow[1])) {
+    if (arrow && this._editorRuntime?.keyboardNudge.handle(e, arrow[0], arrow[1])) {
       e.preventDefault(); return;
-    }
-    if (this._mode === 'decor') {
-      if (mod && !e.altKey && !e.shiftKey && (selectAll || selectFurniture) && !inField
-        && !inEditorSecondary && !this._editorSecondaryDialogBlocked && !this._editorRuntime?.properties.colorPickerOpen && this._canEdit && !this._kiosk) {
-        e.preventDefault(); this._editorRuntime?._selectDecorShortcut(selectFurniture); return;
-      }
-      if ((undo || redo) && inField) return;
-      if (redo) { e.preventDefault(); this._redoGeometry(); return; }
-      if (undo) {
-        e.preventDefault();
-        if (this._decorDraft && !this._editorRuntime?.decorLine.active) { this._decorDraft = null; return; }
-        if (this._decorMove || this._dtDrag || this._editorRuntime?.backdropGesture.active) {
-          this._cancelDecorGesture();
-          return;
-        }
-        this._undoGeometry();
-        return;
-      }
-      if ((e.key === 'Delete' || e.key === 'Backspace') && this._decorSel && (this._editorRuntime?.properties.decorSelectionCount ?? 0) <= 1 &&
-          !inField && !inEditorSecondary) {
-        e.preventDefault();
-        this._decorDeleteSel();
-        return;
-      }
-      if (arrow && !e.defaultPrevented && !mod && !e.altKey && this._decorTool === 'select' && this._decorSel
-          && (this._editorRuntime?.properties.decorSelectionCount ?? 0) <= 1
-          && this._decorList.some((shape) => shape.id === this._decorSel)
-          && !this._decorDraft && !this._decorMove && !this._dtDrag && !this._editorRuntime?.backdropGesture.active
-          && !inField && !inEditorSecondary && !this._editorSecondaryDialogBlocked) {
-        e.preventDefault();
-        this._decorNudge(arrow[0], arrow[1]);
-        return;
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        if (this._editorRuntime?.backdropGesture.calibration) this._editorRuntime.backdropGesture.cancelDistance();
-        else if (this._decorDraft) this._decorDraft = null;
-        else if (this._decorMove || this._dtDrag || this._editorRuntime?.backdropGesture.active) this._cancelDecorGesture();
-        else if (this._decorTool === 'furniture') {
-          this._editorRuntime?._clearFurniturePreview();
-          this._editorRuntime?._furnShiftDetach(); // #369(д) r2-H1
-          this._furnPalette = null;
-          this._furnCategory = null;
-          this._decorTool = 'select';
-        }
-        else if (this._decorSel) this._decorSel = null;
-        else if (this._decorTool !== 'select') this._decorTool = 'select';
-        else this._setMode('view');
-      }
-      return;
     }
     if (!this._markup) return;
     if ((undo || redo) && inField) return; // keep native text-field history
@@ -10101,7 +10045,7 @@ export class HouseplanCard extends LitElement {
     if (!sceneGestureFromPath(ev.composedPath())) return;
     if (this._navigation3d && ev.pointerType === 'mouse' && ev.button === 1) return;
     this._editorRuntime?._clearRoomFaceHover();
-    if (!cameraOnly && (this._mode === 'decor' || this._mode === 'plan') && ev.button === 2) return;
+    if (!cameraOnly && (this._modeEditor?.rightPressIsMenu || this._mode === 'plan') && ev.button === 2) return;
     this._editorSessions.pointerDown(ev);
     this._bootSoftCancel();
     const sessionOpen = !!this._editorSessions.session;
@@ -10157,7 +10101,6 @@ export class HouseplanCard extends LitElement {
       if (this._editorRuntime?.stairs.stagePointerDown(ev)) return; // #676: drag-to-draw owns the press
     }
     if (!cameraOnly && this._modeEditor?.press(ev)) return;
-    if (!cameraOnly && this._mode === 'decor' && this._decorPointerDown(ev)) return;
     this._measureGestureStage();
     this._pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     const v = this._cameraView(this._baseVb());
@@ -10236,7 +10179,7 @@ export class HouseplanCard extends LitElement {
     if (!this._pointers.has(ev.pointerId) && !sceneInput) {
       this._editorRuntime?.stairs.clearPlacementPreview(); return;
     }
-    this._editorRuntime?.decorLine.pointerMove(ev);
+    if (this._modeEditor?.move(ev)) return;
     if (this._editorRuntime?.stairs.pointerMove(ev)) return;
     if (this._editorRuntime?.physicalGesture.rotation?.pid === ev.pointerId) {
       this._editorRuntime?.physicalGesture.rotateMove(ev);
@@ -10245,38 +10188,6 @@ export class HouseplanCard extends LitElement {
     if (this._editorRuntime?.physicalGesture.drag?.pid === ev.pointerId) {
       this._editorRuntime?.physicalGesture.move(ev);
       return;
-    }
-    if (this._dtDrag?.pid === ev.pointerId) {
-      this._dtMove(ev);
-      return;
-    }
-    if (this._editorRuntime?.backdropGesture.owns(ev.pointerId)) {
-      this._editorRuntime?.backdropGesture.move(ev);
-      return;
-    }
-    if (this._decorDraft?.pid === ev.pointerId) {
-      const draft = this._decorDraft;
-      let b = this._decorSnap(this._svgPoint(ev), ev.pointerType);
-      if (ev.shiftKey && (draft.kind === 'rect' || draft.kind === 'ellipse')) {
-        const dx = b[0] - draft.a[0], dy = b[1] - draft.a[1];
-        const side = Math.max(Math.abs(dx), Math.abs(dy));
-        b = [
-          clampCanvasR(draft.a[0] + (dx < 0 ? -side : side)),
-          clampCanvasR(draft.a[1] + (dy < 0 ? -side : side)),
-        ];
-      }
-      this._decorDraft = { ...draft, b };
-      return;
-    }
-    if (this._decorMove?.pid === ev.pointerId) {
-      this._decorMoveUpdate(ev);
-      return;
-    }
-    if (this._mode === 'decor'
-        && (this._decorTool === 'furniture' || this._decorTool === 'image')
-        && this._editorRuntime) {
-      this._notePointer(ev);
-      if (this._editorRuntime._furnPointerMove(ev, this._pointerModality.hoverEnabled)) return;
     }
     if (!this._pointers.has(ev.pointerId)) {
       this._markupMove(ev);
@@ -10388,7 +10299,7 @@ export class HouseplanCard extends LitElement {
     this._editorRuntime?.stairs.clearPlacementPreview();
     this._editorRuntime?._cancelPointerMove('markup-hover');
     this._editorRuntime?._clearRoomFaceHover();
-    if (this._mode === 'decor') this._editorRuntime?._furnPointerLeave(ev);
+    this._modeEditor?.leave(ev);
     if (!this._markup) return;
     if (this._tool === 'opening') {
       this._cursorPt = null;
@@ -10400,7 +10311,7 @@ export class HouseplanCard extends LitElement {
 
   private _stagePointerUp(ev: PointerEvent): void {
     this._viewHold.cancel(ev.pointerId);
-    this._editorRuntime?.decorLine.pointerUp(ev);
+    this._modeEditor?.releasing?.(ev);
     this._deviceHits.release(ev.pointerId);
     this._flushHa();
     this._editorRuntime?._cancelPointerMove('markup-hover');
@@ -10413,7 +10324,7 @@ export class HouseplanCard extends LitElement {
       ev, this._roomPointer, this._space, this._doubleFitEnabled, blockedRoomTap,
     );
     if (this._roomPointer?.pointerId === ev.pointerId) this._roomPointer = null;
-    this._editorRuntime?.decorEmptyRelease(ev, !blockedRoomTap);
+    this._modeEditor?.released?.(ev, !blockedRoomTap);
     if (this._kiosk) {
       this._kioskHold.cancel();
       const ss = this._swipeStart;
@@ -10439,6 +10350,7 @@ export class HouseplanCard extends LitElement {
       }
     }
     this._stairsView.pointerUp(ev);
+    if (this._modeEditor?.release(ev)) return;
     if (this._editorRuntime?.stairs.pointerUp(ev)) return;
     if (this._editorRuntime?.physicalGesture.drag?.pid === ev.pointerId) {
       this._editorRuntime?.physicalGesture.end(ev);
@@ -10448,23 +10360,6 @@ export class HouseplanCard extends LitElement {
       this._editorRuntime?.physicalGesture.rotateEnd(ev);
       return;
     }
-    if (this._dtDrag?.pid === ev.pointerId) {
-      this._dtUp();
-      return;
-    }
-    if (this._editorRuntime?.backdropGesture.owns(ev.pointerId)) {
-      this._editorRuntime?.backdropGesture.end();
-      return;
-    }
-    if (this._decorDraft?.pid === ev.pointerId) {
-      this._decorCommitDraft();
-      return;
-    }
-    if (this._decorMove?.pid === ev.pointerId) {
-      this._editorRuntimeOrThrow()._dmUp();
-      return;
-    }
-    if (this._editorRuntime?._furnPointerUp(ev)) return;
     const drawingPress = this._drawingPanPointer === ev.pointerId && this._pointers.has(ev.pointerId);
     const drawMenu = drawingPress && ev.button === 2 && !this._suppressClick && !this._pinchStart
       && this._panLock === null && !!this._panStart
@@ -11905,30 +11800,6 @@ export class HouseplanCard extends LitElement {
       this._editorRuntimeOrThrow()._decorMoveUpdate(ev));
   }
 
-  private _decorNudge(renderDx: number, renderDy: number): boolean {
-    if (this._mode !== 'decor' || this._decorTool !== 'select'
-        || !this._decorSel || this._decorDraft || this._decorMove || this._dtDrag || this._editorRuntime?.backdropGesture.active)
-      return false;
-    const selected = this._decorList.find((shape) => shape.id === this._decorSel);
-    const sp = this._curSpaceCfg;
-    if (!selected || !sp) return false;
-    const properties = this._editorRuntime?.properties;
-    const draft = properties?.beginDraftMove(selected);
-    if (properties?.fields.draft && !draft) return false;
-    const start = draft?.decor.get(selected.id) ?? selected;
-    const moved = nudgeDecorShape(
-      start, renderDx, renderDy, NORM_W, this._decorH, CANVAS_LIMIT,
-    );
-    if (!moved) return false;
-    if (draft) { properties!.finishDraftMove(draft, start, moved); return true; }
-    const before = this._geometrySnapshot();
-    sp.decor = this._decorList.map((shape) => shape.id === selected.id ? moved : shape);
-    this._recordGeometry(this._t('history.decor_move'), before);
-    this._saveConfig();
-    this.requestUpdate();
-    return true;
-  }
-
   /** Select tool: every decor object has a double-click properties dialog. */
   private _decorShapeDbl(ev: MouseEvent, shape: DecorShape): void {
     if (!this._editorRuntime) return;
@@ -12006,10 +11877,6 @@ export class HouseplanCard extends LitElement {
    */
   private _dtMeasure(): void {
     return this._editorRuntimeOrThrow()._dtMeasure();
-  }
-
-  private _decorDeleteSel(): void {
-    return this._editorRuntimeOrThrow()._decorDeleteSel();
   }
 
   private _confirmDecorErase(): void {
@@ -12366,7 +12233,6 @@ export class HouseplanCard extends LitElement {
 
   private get _editorToolbarGroups(): readonly EditorToolbarGroup[] { return this._editorToolbarGroupsFor(this._mode); }
   public _editorToolbarGroupsFor(mode:HouseplanMode): readonly EditorToolbarGroup[] {
-    if (mode === 'decor') return [this._editorRuntimeOrThrow()._shapesToolbarGroup()];
     if (mode !== 'plan') return mode === 'view' ? [] : this._editorRuntimeOrThrow().modes[mode]?.toolbarGroups() ?? [];
     return [this._editorRuntimeOrThrow()._roomsToolbarGroup(), {
       id: 'opening',
@@ -12418,17 +12284,6 @@ export class HouseplanCard extends LitElement {
       const stairKey = this._editorRuntime?.stairs.selectionKey();
       if (stairKey) return `${base}:${stairKey}`;
       return `${base}:tool:${this._tool}:${this._path.length}`;
-    }
-    if (this._mode === 'decor') {
-      if (this._decorTool === 'furniture')
-        return `${base}:palette:furniture:${this._furnPalette?.symbol || 'none'}`;
-      if (this._decorTool === 'image')
-        return `${base}:palette:image:${this._decorImagePalette?.asset_id || 'none'}`;
-      if (this._decorTool === 'select' && this._decorSel)
-        return `${base}:selection:decor:${this._decorSel}`;
-      const ids = this._editorRuntime?.properties.decorSelectionIds;
-      if (ids && ids.length > 1) return `${base}:group:${JSON.stringify(ids)}`;
-      return `${base}:tool:${this._decorTool}:${this._editorRuntime?.backdropGesture.transformed ? 1 : 0}:${this._editorRuntime?.backdropGesture.active ? 1 : 0}`;
     }
     return this._modeEditor?.contextId(base) ?? `${base}:none`;
   }
@@ -17203,18 +17058,6 @@ export class HouseplanCard extends LitElement {
         const roomId = this._drag.id.slice(3);
         const room = this._spaceModel()?.rooms.find((r) => r.id === roomId);
         return room ? (() => { const p = this._labelPos(room, this._space); return [p.x, p.y]; })() : null;
-      }
-      return null;
-    }
-    if (this._mode === 'decor') {
-      if (this._decorDraft) return this._decorDraft.b;
-      if (this._decorMove) {
-        const sh = this._decorMove.draft?.decor.get(this._decorMove.id)
-          ?? this._decorList.find((x) => x.id === this._decorMove!.id);
-        if (!sh) return null;
-        const W = NORM_W, H = this._decorH;
-        if (sh.kind === 'line') return [sh.x1 * W, sh.y1 * H];
-        return [sh.x * W, sh.y * H];
       }
       return null;
     }

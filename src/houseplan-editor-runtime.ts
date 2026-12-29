@@ -540,6 +540,7 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   /** No argument: strips through walls for «Optimize plans»; an import preview: its unbound-strip line. */
   _ledNote(importPreview?: { unbound_led_strips?: number }): TemplateResult | typeof nothing;
   _syncLiveHover(): void;
+  _notePointer(ev: PointerEvent): void;
   _droppedDeviceId: string | null;
   readonly _viewHold: { cancel(pointerId?: number): void };
   _setMode(mode: 'view' | 'plan' | 'devices' | 'decor', animate?: boolean, warm?: boolean): void;
