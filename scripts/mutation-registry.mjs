@@ -12443,8 +12443,8 @@ const MUTANT_DEFINITIONS = [
     patches: [
   {
     "file": "src/houseplan-card.ts",
-    "find": "                  </button>${this._mode === m ? editorClose : nothing}`",
-    "replace": "                  ${this._mode === m ? html`<ha-icon class=\"closex\" icon=\"mdi:close\"></ha-icon>` : nothing}</button>${this._mode === m ? editorClose : nothing}`"
+    "find": "                  </button>${active && entry.surface === 'mode' ? editorClose : nothing}`",
+    "replace": "                  ${active ? html`<ha-icon class=\"closex\" icon=\"mdi:close\"></ha-icon>` : nothing}</button>${active && entry.surface === 'mode' ? editorClose : nothing}`"
   }
 ],
   },
@@ -12490,7 +12490,7 @@ const MUTANT_DEFINITIONS = [
     because: '#660 AC2: the one fixed X reserve belongs inside the segmented mode group, after the active button',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '                  </button>${this._mode === m ? editorClose : nothing}`',
+      find: '                  </button>${active && entry.surface === \'mode\' ? editorClose : nothing}`',
       replace: '                  </button>`',
     }, {
       file: 'src/houseplan-card.ts',

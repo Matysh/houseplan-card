@@ -17,7 +17,7 @@ function harness(projection,dayCycle,hasPreview=true){
     exports,html,nothing,x=>x,1000,()=>{calls.preview++;return html`<path></path>`;},
     (...args)=>{calls.environment.push(args);return nothing;},(owner,settings)=>{assert.equal(settings,space);return moon;});
   const card=new exports.Fixture();
-  Object.assign(card,{_desiredProjection:projection,_mode:'view',_modeTransitionVisual:null,_containerOwnedHeight:false,_kiosk:false,_hdrH:80,
+  Object.assign(card,{_desiredProjection:projection,_mode:'view',_editorSessions:{},_modeTransitionVisual:null,_containerOwnedHeight:false,_kiosk:false,_hdrH:80,
     _floorPreparation:{preview:hasPreview?{fit:{base:[0,0,1000,1000],projection}}:null},
     _spatial:{recovering:false,statusVisible:false},
     _presentedViewPlane:p=>p,_adoptViewPlane(){},_viewOr:()=>({x:0,y:0,w:1000,h:1000}),
