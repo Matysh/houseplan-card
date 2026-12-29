@@ -19,7 +19,8 @@ const plan = () => evaluate(() => {
   return { form: space.led_strips.some(s => s.marker === 'a' && s.active !== false) ? 'strip' : lamp?.light.active ? 'model' : 'icon', lamp, strip: space.led_strips[0],
     marker: __card._serverCfg.markers.find(m => m.id === 'a'), layout: __card._layout.a, writes: __lamps.writes };
 });
-const settled = async () => { await evaluate(() => __hpTest.waitForWrites()); await page.waitForTimeout(250); };
+// A write that this scenario refuses on purpose rejects its queue as well.
+const settled = async () => { await evaluate(() => __hpTest.waitForWrites().catch(error => { if (!__lamps.fail) throw error; })); await page.waitForTimeout(250); };
 const dialog = async id => {
   await evaluate(id => __card._editorRuntime._openMarkerDialog(__card._devices.find(device => device.id === id)), id);
   await settingsSection(page.locator('houseplan-card hp-dialog[data-kind=marker]'), 'appearance');

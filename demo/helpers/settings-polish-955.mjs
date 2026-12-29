@@ -106,10 +106,10 @@ try{
      }));
      if(kind==='marker'&&id==='appearance')out[prefix+'_led_single_separator']=await d.locator('.light-representation').filter({visible:true}).evaluateAll(groups=>groups.every(group=>{
       const row=group.querySelector('.hpf-seg'),button=row;if(!row||!button)return false;
-      // The explicit section owns the divider; neither the LED group nor its
-      // internal row may add a second one. Keep checking the visible result.
+      // The explicit section owns the divider; the representation group may not
+      // add a second one. Its segmented control has a frame of its own.
       const section=group.closest('.hpf-section');if(!section)return false;
-      const separators=[section,group,row].filter(n=>parseFloat(getComputedStyle(n).borderTopWidth)>0).length;
+      const separators=[section,group].filter(n=>parseFloat(getComputedStyle(n).borderTopWidth)>0).length;
       return separators===1&&Math.abs(button.getBoundingClientRect().left-section.getBoundingClientRect().left)<=.25;
      }));
      if(name==='general'&&id==='zigbee')out[prefix+'_zigbee_wrap']=await toggles.first().evaluate(el=>{

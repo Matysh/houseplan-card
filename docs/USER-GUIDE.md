@@ -1176,7 +1176,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Device height in 3D
 
-&emsp;&emsp;Open **Display on plan → Height above floor (3D only)**. Enter the distance from the floor to the underside of the marker or LED strip. Zero places it on the floor. Leave the field empty for automatic placement, with the top at the wall cut. The field shows the allowed range in your selected units. In 3D, a lamp emits at the height you enter and an LED strip emits at its top face. In Auto, both emit at the wall cut. Height has no effect on flat lighting.
+&emsp;&emsp;Open **Display on plan → Height above floor (3D only)**. Enter the distance from the floor to the underside of the marker or LED strip. Zero places it on the floor. Leave the field empty for automatic placement, with the top at the wall cut. A [lamp model](#lamp-models-1778) has its own automatic height. The field shows the allowed range in your selected units. In 3D, a lamp emits at the height you enter and an LED strip emits at its top face. In Auto, both emit at the wall cut. Height has no effect on flat lighting.
 
 &emsp;&emsp;In 2D and on the Static card, Glow radius sets the size of the light pool. In 3D, it controls light output. Increase it to brighten nearby surfaces and bring out distant details. Light fades gradually with distance. For example, a lamp 1.4 m above the floor with a radius of 1 m lights the floor below it. Raising the lamp makes the floor dimmer.
 
@@ -2150,13 +2150,32 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 | A click on the first point (at least three vertices) | Closes the strip |
 | After finishing | The device picker opens: lights first, devices bound to another strip are disabled with an explanation, **New device…** creates one and binds it in the same write, **Later** keeps an unbound strip (grey dashes, visible in the Devices editor only) |
 | A click on a strip | Selects it and shows its vertices; they can be dragged, and walls stop them even on a fast drag. The tray offers **Device settings**, **Bind / Change device**, **Unbind**, **Show as icon**, **Delete strip**. `Esc` or a clean click on free space drops the selection |
-| In the device dialog | **Show as LED strip** draws a shape for the same marker (or brings a saved one back at once); **Show as icon** returns the ordinary icon, the shape is kept hidden and comes back without redrawing. The usual unsaved-changes question comes first |
+| In the device dialog | **Appearance on the plan → LED strip** draws a shape for the same marker (or brings a saved one back at once); **Icon** returns the ordinary icon, the shape is kept hidden and comes back without redrawing. The usual unsaved-changes question comes first |
 
 &emsp;&emsp;The strip uses the existing Home Assistant device, its light settings and tap actions. The badge sits halfway along the strip. When the device is on, the core uses the selected colour even with Glow off. With Glow on, the strip adds a band of light in 2D and lights nearby surfaces along its length in 3D. The radius defaults to 30 cm and can be overridden in device settings. An off strip has a white inner fill with 30% transparency and an opaque outline.
 
 &emsp;&emsp;Light does not pass through walls or closed doors. In View the whole strip is one tap target, like an icon. Every finished shape change and every switch of the representation is one **Undo/Redo** step.
 
 &emsp;&emsp;«Unbind» keeps an unbound shape, «Delete strip» deletes the shape but not the device. Deleting the device leaves the strip unbound. Up to 50 points per strip and 50 strips per space (hidden shapes included). «Optimize plans» reports strips passing through walls and changes nothing in them.
+
+### Lamp models (#1778)
+
+&emsp;&emsp;A light can stand on the plan as a lamp from the furniture catalog instead of its icon. The device, its light settings and its actions stay the same. The model needs the official furniture catalog with lamp data; until it is installed, **3D model** explains what to update.
+
+| Action | Result |
+|---|---|
+| Devices editor → device settings → **Appearance on the plan → 3D model** | Opens the lamp list: ceiling, wall, floor and table. The chosen lamp takes the place of the icon in its real size |
+| **Change model**, **Show on plan**, **Unlink** under the choice | Another lamp in the same place, a jump to it, or an ordinary item without a device |
+| **Icon** or **LED strip** | Hides the model and keeps it. Choosing **3D model** again brings it back at once |
+| Background editor → a lamp → **Link to device** | Makes a lamp that is already on the plan represent a light |
+
+&emsp;&emsp;The model is the handle of the device: a tap, a long press and the context menu act as on its icon, in 2D and in 3D. In the Devices editor it is dragged and turned like furniture. In 2D a small icon stays at its top right corner.
+
+&emsp;&emsp;Ceiling and wall lamps hang at their own height. A floor lamp stands on the floor and a desk lamp on the furniture under it. A value in **Height above floor in 3D** has priority; clear it to return to the automatic height. Lowering the wall cut does not move the lamp.
+
+&emsp;&emsp;In 3D the light leaves the shade of the model, and a spot shines the way it points. Brightness and colour come from the device. During an alarm, or while the device is unavailable, the whole model shimmers and a small icon appears beside it.
+
+&emsp;&emsp;Deleting the device leaves the lamp on the plan as an ordinary item. A copied device gets its own copy of the lamp. A copied space keeps the lamps but not their devices.
 
 ### Presence radars
 

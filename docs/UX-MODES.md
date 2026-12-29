@@ -510,8 +510,9 @@ layer you cannot see is a layer you cannot edit.
   shows vertex handles and the LED branch of the secondary tray. An ordinary
   icon clicked while a strip is selected selects the icon on a wide card (or
   opens its own dialog on a narrow card). The
-  device dialog switches the representation («Show as LED strip» / «Show as
-  icon»). Geometry and representation changes are LED commands of the same
+  device dialog switches the representation («Appearance on the plan»: icon,
+  LED strip or 3D model, #1778). A shown lamp model replaces the icon as the
+  handle of its device: it is dragged, turned and nudged in Devices. Geometry and representation changes are LED commands of the same
   device history; the stack still never absorbs unrelated marker settings or
   Plan/Background edits. Plan and Background show strips as a passive
   translucent mark only — no tool, handles or targets.

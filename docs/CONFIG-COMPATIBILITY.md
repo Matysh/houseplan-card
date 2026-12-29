@@ -15,6 +15,18 @@ it with `houseplan/export/create`, `kind: "full"`, `migration_source: true`,
 supports its data if reverting. House transfer v4 with `required_api.plan_lighting_api: 1`
 requires a version that understands independent space lighting.
 
+## Lamp models (#1778)
+
+A furniture item of `spaces[].decor[]` may carry `light: {marker, active}` and
+`elevation_auto: true`. Both are optional and do not bump the plan model.
+`config/get` advertises `light_models_api: 1`; without it the card does not
+offer models. On every write the server keeps at most one link per marker and
+one shown form (icon, strip or model), drops a link to a missing marker and
+leaves the item. When it had to change something, the response carries
+`light_models.changed` and the card re-reads the plan. An older card that
+switches a device to an LED strip therefore hides its model.
+An older integration ignores `light` in the furniture catalog.
+
 ## Desk-computer workstation (#1451)
 
 Optional `spaces[].decor[]` fields do not bump plan model11, Store or a ZIP

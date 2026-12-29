@@ -2766,6 +2766,20 @@ build fingerprint; a failed load is fail-dark for the strips only and retried
 on the next explicit entry. Module sizes are diagnostic inputs to the release
 measurements described in PROCESS.md.
 
+A lamp model (#1778) is an ordinary furniture item of `space.decor` with
+`light: {marker, active}`; the link is again one-way, item → marker, and the
+server keeps one shown form per device (`core/light_models.py`). Modules:
+
+| Module | Graph | Holds |
+|---|---|---|
+| `light-model-gate.ts` | initial | which markers a space shows as a model, the loader of the runtime |
+| `light-model-runtime.ts` (+ `light-fixture.ts`) | lazy | size, automatic height, emitters, 2D view, hit and alarm look |
+| `light-model-editor.ts` (+ `light-model-links.ts`) | lazy | the dialog block, pickers, dragging, undo commands |
+
+A plan without a lamp that is or was linked loads neither lazy chunk. The catalog item's
+`light` field is the only description of emitters: no lamp geometry or name
+is known to the code.
+
 ## Settings presentation and retained product contracts
 
 Room settings (#946) use the shared settings shell in its single-section mode. The single fill select maps directly to the existing empty inherited value or own mode. Source pickers and optimistic save ownership are unchanged. The size sample uses independent Space bases and Room multipliers; sample values never enter persistence.

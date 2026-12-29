@@ -23,6 +23,7 @@ export { resetGoldenStability } from './static-stability.mjs';
 import { makeBatteryBoardFixture, prepareBatteryBoard, makeBatteryZigbeeFixture,
   prepareBatteryZigbeeOverlap, batteryZigbeeProbe, batteryZigbeeClip } from './device-battery.mjs';
 import { makeZigbeeLedFixture, prepareZigbeeLed } from './zigbee-led.mjs';
+import { makeLightModelsFixture, prepareLightModels } from './light-models.mjs';
 import { addDecorMultiselectFixture, prepareDecorMultiselect } from './decor-multiselect.mjs';
 import { addUiLab1081Fixture, prepareUiLab1081 } from './ui-lab-1081.mjs';
 import { makeDeviceOfflineFixture } from '../fixtures/device-offline.mjs';
@@ -109,6 +110,7 @@ const fixtureFor = (scenario) => scenario.directPerspective ? makeDirectPerspect
   : scenario.closedDoor ? makeClosedDoorFixture(scenario.closedDoor)
   : scenario.sunTransparent ? makeSunTransparentFixture(scenario.sunTransparent)
   : scenario.zigbeeLed ? makeZigbeeLedFixture()
+  : scenario.lightModels ? makeLightModelsFixture(scenario.lightModels)
   : scenario.fixture === 'large'
   ? makeLargeHouseFixture({ includeStairs: false })
   : makeVisualMatrixFixture({
@@ -1366,6 +1368,9 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
           fixture.config=structuredClone(message.config);return {ok:true,rev:++decorStyleRevision};
         }
         if (message.type === 'zha/devices' && fixture.zhaDevices) return structuredClone(fixture.zhaDevices);
+        // The catalog objects are served by fetchWithAuth below, under their own paths.
+        if (fixture.furnitureCatalog && message.type === 'houseplan/content/sign')
+          return { urls: Object.fromEntries(message.paths.map(path => [path, path])) };
         if (message.type === 'houseplan/config/get' && scenario.firstSpace === 'no-storage') throw Error('Integration unavailable');
         if (message.type === 'houseplan/config/get') return {
           config: structuredClone(fixture.config), rev: (scenario.decorGroupStyle||scenario.resizeJunction)?decorStyleRevision:1,
@@ -1380,6 +1385,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
           ...((scenario.externalScreens || scenario.deviceContactResize)
             ? { external_screens_api: scenario.externalScreens ? 3 : 2, summary_panel_api: 1 } : {}),
           ...(scenario.directLqi ? { zigbee_lqi_api: 1 } : {}),
+          ...(fixture.furnitureCatalog ? { light_models_api: 1, model_assets_api: 1 } : {}),
           ...(Object.prototype.hasOwnProperty.call(scenario, 'integrationVersion')
             ? { integration_version: scenario.integrationVersion } : {}),
         };
@@ -1421,6 +1427,11 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
         return { ok: true };
       },
       callService: async () => undefined,
+      ...(fixture.furnitureCatalog ? { fetchWithAuth: async path => path.startsWith('/api/houseplan/furniture/catalog')
+        ? Response.json({ automatic: true, loading: false, error: null, manifest: fixture.furnitureCatalog.manifest,
+          reference: { format: 1, version: fixture.furnitureCatalog.manifest.version, sha256: 'c'.repeat(64) } })
+        : path.includes('.glb') ? new Response(Uint8Array.from(fixture.furnitureCatalog.glb), { headers: { 'Content-Type': 'model/gltf-binary' } })
+          : new Response('', { status: 404 }) } : {}),
       connection: {
         subscribeEvents: async () => () => undefined,
         subscribeMessage: async (callback, message) => {
@@ -3639,6 +3650,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
   if (scenario.menu1608) result.menu1608 = await prepareContextMenu1608(page, scenario);
   if (scenario.batteryZigbeeOverlap) result.batteryZigbeeOverlap = await prepareBatteryZigbeeOverlap(page);
   if (scenario.zigbeeLed) result.zigbeeLed = await prepareZigbeeLed(page);
+  if (scenario.lightModels) result.lightModels = await prepareLightModels(page, scenario);
   if (scenario.vacuumHistory) result.vacuumHistory = await prepareVacuumHistoryGolden(page,scenario);
   if (scenario.decorMultiselect) result.decorMultiselect = await prepareDecorMultiselect(page,scenario);
   if (scenario.uiLab1081) result.uiLab1081 = await prepareUiLab1081(page, scenario);

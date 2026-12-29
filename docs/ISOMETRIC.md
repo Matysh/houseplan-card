@@ -95,6 +95,10 @@ furniture, LED strips and device markers for one world-space scene. All eight
 presets use the same tilted perspective. Pan and zoom crop its image. The saved
 orientation remains compatible with existing profiles.
 
+A lamp model (#1778) takes the place of the device marker in the scene. It
+keeps its height above a lowered wall cut and answers the identifier pass with
+the id of its device. An alarm animates only the material of that model.
+
 Each document shares one WebGL2 context. Each card retains its own displayed
 canvas and updates it when a frame is needed. Walls, surfaces and device
 marker bodies share the depth buffer. Opaque catalog furniture and imported

@@ -4,6 +4,7 @@
 
 - Wall finishes in 3D reach the outer edge where two walls meet at a right angle, including walls of different thicknesses. [#2057](https://github.com/Matysh/houseplan-card/issues/2057)
 - Find related settings together in the General, Space, Room and Device dialogs. Preview room labels and turn off 3D device-icon shadows for a single floor. [#2053](https://github.com/Matysh/houseplan-card/issues/2053)
+- Show a light as a 3D model from the furniture catalog: a pendant, a sconce, a floor lamp, a desk lamp or a track. The model stands on the plan instead of the icon, takes its height and shines from its own shade. Choosing a model needs a furniture catalog that describes lamps. [#1778](https://github.com/Matysh/houseplan-card/issues/1778)
 
 ## v2.3.0-beta.3 — 2026-12-29
 
