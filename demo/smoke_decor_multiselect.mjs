@@ -2,7 +2,8 @@
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
 
 requirePinnedBrowser();
-const {page,browser}=await launch({width:1600,height:1100});
+// #1779 added a fourth mode tab: 1600 px no longer fits the zoom buttons in the header.
+const {page,browser}=await launch({width:1840,height:1100});
 const card=page.locator('houseplan-card'),panel=card.locator('[data-hp="properties-panel"]');
 const settle=()=>page.evaluate(async()=>{
   await window.__hpTest.waitForWrites();await window.__card.updateComplete;
@@ -312,7 +313,7 @@ try{
   check('group.compact.invalid_hidden_field_no_move',(await state()).decor,hiddenDraft.decor);
   check('group.compact.invalid_hidden_field_keeps_set',(await state()).ids,hiddenDraft.ids);
   check('group.compact.invalid_hidden_field_no_write',(await state()).writes,hiddenDraft.writes);
-  await page.setViewportSize({width:1600,height:1100});await settle();
+  await page.setViewportSize({width:1840,height:1100});await settle();
   await hex().press('Escape');
 
   await seed(records());await select(['rect','ellipse']);const selection=await state();
@@ -331,7 +332,7 @@ try{
   await page.setViewportSize({width:850,height:1100});await settle();
   check('group.compact.no_second_properties',await panel.count(),0);check('group.compact.individual_contours',await card.locator('.hp-prop-group-contour').count(),records().length);
   await empty();await shortcut('m');check('group.compact.shortcuts_work',(await state()).ids,['furniture']);
-  await page.setViewportSize({width:1600,height:1100});await settle();
+  await page.setViewportSize({width:1840,height:1100});await settle();
   await empty();await shortcut('a');
   await page.evaluate(()=>window.__hpTest.setServerConfig(cfg=>({...cfg,settings:{...cfg.settings,external1038:true}})));
   check('group.external_revision_retires_selection',(await state()).ids,[]);

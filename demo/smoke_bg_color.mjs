@@ -1,8 +1,8 @@
 import {installScenePaintProbe} from './helpers/scene-paint-probe.mjs';
-// New setting "background color around the plan": global (config.settings.bg_color,
-// gear dialog) with a per-space override (space dialog, empty = inherit), applied
-// to the stage in view and kiosk modes and to the static space-card. Editors keep
-// their own canvas; the open dialogs preview the pending color live.
+// "Background color around the plan" belongs to a space (#2036): its dialog saves
+// it, and a cleared color means the theme. A space nobody has saved since still
+// inherits the retired global config.settings.bg_color. Applied to the stage in
+// view and kiosk modes and to the static space-card. Editors keep their own canvas.
 import { launch, checkAll, finish } from './serve.mjs';
 const { page, browser } = await launch({ width: 900, height: 900 }, 1);
 await installScenePaintProbe(page);
@@ -63,49 +63,60 @@ const res = await page.evaluate(async () => {
   out.garbageIgnored = (await stageBg()) === themeBg;
   await setColors();
 
-  // 6) the settings dialog previews its pending color live + saves it
+  // 6) the general dialog no longer owns the color (#2036)
   let saved = null;
   const origWS = c.hass.callWS;
   c.hass.callWS = async (m) => {
     if (m.type === 'houseplan/config/set') { saved = m.config; return { rev: (c._cfgRev || 0) + 1 }; }
     return origWS.call(c.hass, m);
   };
+  const bgPickerOf = (dialog, key) => [...dialog.querySelectorAll('hp-color-opacity')]
+    .find((picker) => picker.label === c._t(key));
   c._openSettingsDialog();
   await c.updateComplete;
-  const settingsDialog = sr().querySelector('hp-dialog');
-  const bgPicker = [...settingsDialog.querySelectorAll('hp-color-opacity')]
-    .find((picker) => picker.label === c._t('gs.bg_color'));
-  out.dialogHasBgRow = !!bgPicker && bgPicker.showOpacity === false
-    && !settingsDialog.querySelector('input[type=color]');
-  c._settingsDialog = { ...c._settingsDialog, bgColor: '#0a2a4a' };
-  out.dialogPreviews = (await stageBg()) === rgb('#0a2a4a');
-  await c._saveSettingsDialog();
-  out.dialogSaves = saved?.settings?.bg_color === '#0a2a4a';
-  out.savedApplies = (await stageBg()) === rgb('#0a2a4a');
+  const settingsDialog = sr().querySelector('hp-dialog[data-kind="general"]') || sr().querySelector('hp-dialog');
+  out.generalDialogOpened = !!settingsDialog;
+  out.generalDialogHasNoBgRow = !!settingsDialog && !bgPickerOf(settingsDialog, 'space.bg_color')
+    && !settingsDialog.querySelector('select[name="space-bg-mode"]');
+  c._settingsDialog = null;
+  await c.updateComplete;
+  await setColors('#0a2a4a');
+  const legacySettings = JSON.parse(JSON.stringify(
+    c._serverCfg.spaces.find((s) => s.id === c._space).settings || {}));
 
-  // 7) the space dialog previews and saves the override
+  // 7) the space dialog saves the override; an unsaved draft leaves the plan alone (#2036)
   c._openSpaceDialog('edit', c._space);
   await c.updateComplete;
+  const bgPicker = bgPickerOf(sr().querySelector('hp-dialog'), 'space.bg_color');
+  out.dialogHasBgRow = !!bgPicker && bgPicker.showOpacity === false
+    && !sr().querySelector('hp-dialog input[type=color]');
   c._spaceDialog = { ...c._spaceDialog, bgColor: '#4a0a2a' };
-  out.spaceDialogPreviews = (await stageBg()) === rgb('#4a0a2a');
+  out.spaceDraftWaitsForSave = (await stageBg()) === rgb('#0a2a4a');
   saved = null;
   await c._saveSpaceDialog();
   const savedSp = saved?.spaces?.find((s) => s.id === c._space);
   out.spaceDialogSaves = savedSp?.settings?.bg_color === '#4a0a2a';
   out.spaceSavedApplies = (await stageBg()) === rgb('#4a0a2a');
 
-  // ...and clearing it in the dialog inherits the global again
+  // ...and clearing it in the dialog returns the theme, not the retired global color
   c._openSpaceDialog('edit', c._space);
   await c.updateComplete;
   out.spaceDialogPrefilled = c._spaceDialog.bgColor === '#4a0a2a';
-  const inherit = sr().querySelector('select[name="space-bg-mode"]');
-  inherit.value=''; inherit.dispatchEvent(new Event('change',{bubbles:true})); await c.updateComplete;
+  const themeReset = [...sr().querySelectorAll('hp-dialog button')]
+    .find((button) => button.textContent.trim() === c._t('gs.bg_default'));
+  out.themeResetOffered = !!themeReset;
+  themeReset?.click(); await c.updateComplete;
   await c._saveSpaceDialog();
   // over the wire `undefined` keys vanish — check the JSON form, like the backend sees it
   const wire = JSON.parse(JSON.stringify(saved));
   const savedSp2 = wire?.spaces?.find((s) => s.id === c._space);
-  out.spaceDialogClears = !('bg_color' in (savedSp2?.settings || {}));
-  out.backToGlobal = (await stageBg()) === rgb('#0a2a4a');
+  out.spaceDialogClears = !!savedSp2 && !('bg_color' in (savedSp2.settings || {}));
+  out.clearedUsesTheme = (await stageBg()) === themeBg;
+  // The sections below read the global color through a space not saved since #2036.
+  c._serverCfg.settings = { ...c._serverCfg.settings, bg_color: '#0a2a4a' };
+  c._serverCfg.spaces.find((s) => s.id === c._space).settings = legacySettings;
+  c._cfgRev = (c._cfgRev || 0) + 1;
+  out.unsavedSpaceInheritsGlobal = (await stageBg()) === rgb('#0a2a4a');
   c.hass.callWS = origWS;
 
   // 8) editors keep their own canvas (inline bg only in view/kiosk)

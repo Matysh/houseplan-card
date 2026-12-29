@@ -24,9 +24,9 @@ const res = await page.evaluate(async () => {
   };
   const settleLive = () => c._editorRuntime?._whenLiveEditorSettled() ?? c.updateComplete;
   const esc = async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await c.updateComplete; };
-  // 1) третья вкладка есть
+  // 1) вкладки режимов: «Подложка» третья, «Покраска» четвёртая (#1779)
   const tabs = [...sr().querySelectorAll('.modetab')];
-  out.threeTabs = tabs.length === 3;
+  out.modeTabs = tabs.map((tab) => tab.dataset.mode).join() === 'plan,devices,decor,paint';
   tabs[2].click(); await settleMode();
   out.decorMode = c._mode === 'decor';
   const stepCm = 5;

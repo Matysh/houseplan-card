@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2055,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "Four browser checks follow the fourth mode tab and the per-space background settings, both unreleased. The product code does not change."
+}
