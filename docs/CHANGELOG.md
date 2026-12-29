@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The camera checks in Home Assistant now cover the combinations of transitions that have failed: a new floor after a closer look, a window resized on the way to 3D or an editor, and leaving Paint. [#2052](https://github.com/Matysh/houseplan-card/issues/2052)
 - Walls of clearly different thickness meet at an obtuse angle with one clean outer edge, without a tooth and a notch. [#2065](https://github.com/Matysh/houseplan-card/issues/2065)
 - 3D wall-top finishes also cover an outer corner without a mitre point. [#2067](https://github.com/Matysh/houseplan-card/issues/2067)
 - Where walls of different heights meet, the raised corner takes the finish of the taller wall and can be selected in Paint. [#2069](https://github.com/Matysh/houseplan-card/issues/2069), [#2070](https://github.com/Matysh/houseplan-card/issues/2070)
