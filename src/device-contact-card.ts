@@ -38,7 +38,7 @@ interface ContactCard extends FloorKeySource {
   _deviceDrag?: {id:string;pointerId:number;moved:boolean;lastPointer?:{clientX:number;clientY:number;altKey:boolean}} | null;
   _devicePositionBusy?: boolean;
   _droppedDeviceId?: string | null;
-  _pointerMoveNow(ev:PointerEvent,d:DevItem):void;
+  _editorRuntime?: {modes:{devices:{dragDevice(ev:PointerEvent,d:DevItem):void}}} | null;
   requestUpdate(): void;
 }
 /** Keep ordinary HA ticks deferred during gestures. Only values consumed by
@@ -117,7 +117,7 @@ export function syncHouseplanDeviceContacts(value: object, renderer: DeviceConta
   if (changed) {
     host._invalidateDeviceHitGeometry();
     const drag=host._deviceDrag,d=drag&&host._renderDevices.find(d=>d.id===drag.id);
-    if(drag?.moved&&drag.lastPointer&&d)host._pointerMoveNow(new PointerEvent('pointermove',{
+    if(drag?.moved&&drag.lastPointer&&d)host._editorRuntime?.modes.devices.dragDevice(new PointerEvent('pointermove',{
       ...drag.lastPointer,pointerId:drag.pointerId,
     }),d);
     // Painting a contour alone must not interrupt another editor's live layer.

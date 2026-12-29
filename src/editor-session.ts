@@ -78,6 +78,8 @@ interface EditorEntryBase {
 export interface ModeEditorEntry extends EditorEntryBase {
   readonly id: 'plan' | 'devices' | 'decor';
   readonly surface: 'mode';
+  /** Device icons are selected and moved here; in other modes they are landmarks. */
+  readonly ownsMarkers?: boolean;
 }
 
 /** An editor working on top of the 3D View. */

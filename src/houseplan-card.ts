@@ -1,6 +1,8 @@
+import { capturePointer } from './capture-pointer';
 import { stairFinishes, type Stair } from './stairs';
 import { EditorSessions, type EditorSessionsHost } from './editor-session';
-import { EDITORS } from './editor-registry';
+import { EDITORS, modeEditorOwnsMarkers } from './editor-registry';
+import type { ModeEditor } from './editors/mode/mode-editor';
 import { bindEditorState } from './editors/state/bind';
 import { DecorEditorState, decorReactiveState } from './editors/state/decor';
 import { DevicesEditorState, devicesReactiveState } from './editors/state/devices';
@@ -624,22 +626,6 @@ const debounce = <T extends (...a: any[]) => void>(fn: T, ms: number): Debounced
   };
   wrapped.pending = () => t !== undefined;
   return wrapped;
-};
-
-/**
- * Capture the pointer for a drag, tolerating an inactive pointerId.
- *
- * `setPointerCapture` throws for synthetic events and for pointers some
- * browsers consider gone; that killed a drag outright. The opening pipeline
- * was hardened for this, the device/label/resize ones were not (audit
- * follow-up L4 sub-item) — now they all go through here.
- */
-const capturePointer = (ev: PointerEvent): void => {
-  try {
-    (ev.target as Element | null)?.setPointerCapture?.(ev.pointerId);
-  } catch {
-    /* an inactive pointerId must never kill the drag */
-  }
 };
 
 type FixedFloorState = FixedFloorSelection | { kind: 'pending'; value: unknown };
@@ -1743,6 +1729,11 @@ export class HouseplanCard extends LitElement {
     return this._modeTransitionPreparing || this._modeTransition.active;
   }
 
+  /** Editor of the current mode; absent in View and until the editor chunk is loaded. */
+  private get _modeEditor(): ModeEditor | undefined {
+    return this._mode === 'view' ? undefined : this._editorRuntime?.modes[this._mode];
+  }
+
   private get _doubleFitEnabled(): boolean {
     if (this._vacFit || this._modeTransitionBusy || this._touchSequenceMultitouch
         || this._continuity.state !== 'steady' || this._continuity.overlayBlocksInteraction) return false;
@@ -1750,7 +1741,7 @@ export class HouseplanCard extends LitElement {
     if (this._editorSecondaryDialogBlocked) return false;
     if (this._mode === 'plan') return this._tool === 'select';
     if (this._mode === 'decor') return this._decorTool === 'select';
-    return !this._ledEditor?.tool && !this._ledEditor?.dragging;
+    return !!this._modeEditor?.fitsOnDoubleTap;
   }
 
   private _cameraState(): CameraState {
@@ -2072,15 +2063,18 @@ export class HouseplanCard extends LitElement {
     }
   }
   private _modeMarkerInputState: readonly unknown[] | null = null;
+  /** Devices are objects in View and in an editor that owns them; elsewhere they are landmarks. */
+  private get _markersInteractive(): boolean { return this._mode === 'view' || modeEditorOwnsMarkers(this._mode); }
+
   private _syncModeMarkerInput(): void {
     if (this._modeTransitionBusy) return; // The stage owns effective inertness until the final commit.
-    const inputs = [this._mode === 'view' || this._mode === 'devices', this._modeSceneRevision,
+    const markerInteractive = this._markersInteractive;
+    const inputs = [markerInteractive, this._modeSceneRevision,
       this.renderRoot.querySelector('.devlayer')];
     if (this._modeMarkerInputState?.every((value,index)=>value===inputs[index])) return;
     this._modeMarkerInputState = inputs;
     // Interactivity belongs to the mode, independently of memoized marker ink.
     // The stage remains inert throughout the visual transition.
-    const markerInteractive = this._mode === 'view' || this._mode === 'devices';
     for (const marker of this._modePresenter.nodes('.devlayer .dev:not(.iso-tile-shadow):not(.led-badge)')) {
       if ((marker as HTMLElement).inert !== !markerInteractive) (marker as HTMLElement).inert = !markerInteractive;
       if (markerInteractive) {
@@ -3554,7 +3548,7 @@ export class HouseplanCard extends LitElement {
   private _editorDrawingPan(ev: PointerEvent): boolean {
     if (ev.pointerType !== 'mouse' || ev.button !== 2 || !this._stageEl || this._pointers.size
         || this._modeTransitionBusy || this._editorSecondaryDialogBlocked || !this._canEdit) return false;
-    if (!(this._mode === 'plan' && this._tool === 'draw' || this._mode === 'devices' && this._ledEditor?.tool)) return false;
+    if (!(this._mode === 'plan' && this._tool === 'draw' || this._modeEditor?.pansWhileDrawing)) return false;
     const path = ev.composedPath();
     return path.includes(this._stageEl) && sceneGestureFromPath(path)
       && !path.some(node => node instanceof Element && node.matches('button,.editor-tray,.hpf-context-menu'));
@@ -5009,12 +5003,7 @@ export class HouseplanCard extends LitElement {
     if (!inField && e.key === 'Escape' && this._editorRuntime?.decorLine.active) {
       e.preventDefault(); this._editorRuntime.decorLine.reset(); return;
     }
-    // A selected device can remain behind the LED drawing tool during conversion.
-    // Finish the active tool before Escape can clear the underlying selection.
-    if (!inField && e.key === 'Escape' && this._mode === 'devices'
-        && this._ledEditor?.tool && this._ledEditor.key(e, false)) {
-      e.preventDefault(); return;
-    }
+    if (!inField && e.key === 'Escape' && this._modeEditor?.escapeDrawing?.(e)) { e.preventDefault(); return; }
     if (!inField && this._editorRuntime?.properties.escape(e)) return;
     const mod = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
@@ -5034,6 +5023,10 @@ export class HouseplanCard extends LitElement {
         : e.key === 'ArrowUp' ? [0, -this._snapPitch]
           : e.key === 'ArrowDown' ? [0, this._snapPitch] : null;
     const arrow = screenArrow ? this._planScreenDelta(screenArrow[0], screenArrow[1]) : null;
+    if (this._modeEditor) {
+      this._modeEditor.key({ event: e, inField, inTray: inEditorSecondary, undo, redo, arrow });
+      return;
+    }
     if (arrow && this._mode !== 'decor' && this._editorRuntime?.keyboardNudge.handle(e, arrow[0], arrow[1])) {
       e.preventDefault(); return;
     }
@@ -5083,26 +5076,6 @@ export class HouseplanCard extends LitElement {
         }
         else if (this._decorSel) this._decorSel = null;
         else if (this._decorTool !== 'select') this._decorTool = 'select';
-        else this._setMode('view');
-      }
-      return;
-    }
-    if (this._mode === 'devices') {
-      if ((undo || redo) && inField) return;
-      if (this._ledEditor?.key(e, undo)) { e.preventDefault(); return; }
-      if (redo) {
-        e.preventDefault();
-        this._redoDevicePosition();
-        return;
-      }
-      if (undo) {
-        e.preventDefault();
-        this._undoDevicePosition();
-        return;
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        if (this._deviceDrag) this._cancelDeviceDrag();
         else this._setMode('view');
       }
       return;
@@ -8511,7 +8484,7 @@ export class HouseplanCard extends LitElement {
 
   /** Exposed only as a runtime diagnostic for the real-browser #564 witness. */
   private _deviceHitOwnerAt(clientX: number, clientY: number): DevItem | null {
-    if (this._mode !== 'view' && this._mode !== 'devices') return null;
+    if (!this._markersInteractive) return null;
     return this._deviceHits.at(
       this.renderRoot, this._renderDevices, this._space, clientX, clientY,
     );
@@ -8573,7 +8546,8 @@ export class HouseplanCard extends LitElement {
     if (!picked) return;
     d = this._nativeDeviceTarget(ev.currentTarget)
       ? picked : this._deviceForPointerEvent(ev as PointerEvent, picked);
-    if (this._mode === 'devices') { this._editorRuntime?.deviceCopy.open(ev, d); return; }
+    const markers = this._modeEditor?.markers;
+    if (markers) { markers.deviceMenu(ev, d); return; }
     if (this._mode !== 'view') return;
     ev.preventDefault();
     ev.stopPropagation();
@@ -8600,20 +8574,14 @@ export class HouseplanCard extends LitElement {
     // Devices are passive landmarks in Plan/Background. Guard before stopping
     // propagation so a Background tool still owns the same canvas point even
     // if a future CSS change accidentally makes a marker a hit target again.
-    if (this._mode !== 'view' && this._mode !== 'devices') return;
+    if (!this._markersInteractive) return;
     if (this._deviceDragRetirement.blocksClick(ev as PointerEvent)) return;
     const picked = this._nativeDeviceForAction(ev, d);
     if (!picked) return;
     ev.stopPropagation();
     d = pickedRibbon || this._nativeDeviceTarget(ev.currentTarget) ? picked : this._deviceForClickEvent(ev, picked);
     if (this._deviceDrag?.moved || this._suppressClick || this._holdFired) return;
-    if (this._mode === 'devices') {
-      const properties = this._editorRuntime?.properties;
-      if (properties) {
-        if (properties.selectDevice(d) && (ev as MouseEvent).detail >= 2) this._openMarkerDialog(d);
-      } else this._openMarkerDialog(d);
-      return;
-    }
+    if (this._mode !== 'view') { this._modeEditor?.markers?.clickDevice(ev as MouseEvent, d); return; }
     // The renderer may deliberately keep an older, complete visual snapshot
     // on screen while a new HA/config frame is being committed (#73). Actions
     // must never inherit that visual staleness: resolve the current DevItem by
@@ -8784,7 +8752,7 @@ export class HouseplanCard extends LitElement {
 
   private _keyDevice(ev: KeyboardEvent, d: DevItem): void {
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
-    if (this._mode !== 'view' && this._mode !== 'devices') return;
+    if (!this._markersInteractive) return;
     ev.preventDefault();
     this._clickDevice(ev, d);
   }
@@ -10188,7 +10156,7 @@ export class HouseplanCard extends LitElement {
       if ((ev.target as HTMLElement).closest?.('.roomlabel, .rlhandle, .rszhandle, .dev, .oplock, .op-hit, button')) return;
       if (this._editorRuntime?.stairs.stagePointerDown(ev)) return; // #676: drag-to-draw owns the press
     }
-    if (!cameraOnly && this._mode === 'devices' && (ev.target as HTMLElement).closest('.dev')) return;
+    if (!cameraOnly && this._modeEditor?.press(ev)) return;
     if (!cameraOnly && this._mode === 'decor' && this._decorPointerDown(ev)) return;
     this._measureGestureStage();
     this._pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
@@ -10532,7 +10500,7 @@ export class HouseplanCard extends LitElement {
         const rect = this._stageEl?.getBoundingClientRect();
         if (rect && ev.clientX >= rect.left && ev.clientX < rect.right && ev.clientY >= rect.top && ev.clientY < rect.bottom) {
           if (this._mode === 'plan' && this._tool === 'draw') this._markupMove(ev);
-          if (this._mode === 'devices' && this._ledEditor?.tool) this._ledEditor.previewAt(ev);
+          this._modeEditor?.drawingMoved(ev);
         }
       }
     }
@@ -10561,7 +10529,7 @@ export class HouseplanCard extends LitElement {
     // Only View and the Devices editor own device input. In Background the
     // event must keep bubbling to the active decor tool; do not prevent it,
     // capture it or create a layout drag.
-    if (this._mode !== 'view' && this._mode !== 'devices') return;
+    if (!this._markersInteractive) return;
     if (ev.button !== 0) return; // context-menu input must not arm a drag or hold
     const picked = this._nativeDeviceForAction(ev, d);
     if (!picked) { ev.preventDefault(); return; }
@@ -10570,7 +10538,8 @@ export class HouseplanCard extends LitElement {
     d = this._nativeDeviceTarget(ev.currentTarget) ? picked : this._deviceHits.begin(
       this.renderRoot, this._renderDevices, this._space, ev, picked,
     );
-    if (this._mode === 'devices' && this._editorRuntime && !this._editorRuntime.properties.selectDevice(d)) {
+    const markers = this._modeEditor?.markers;
+    if (markers && !markers.selectDevice(d)) {
       this._deviceHits.cancel(ev.pointerId);
       ev.preventDefault(); ev.stopPropagation(); return;
     }
@@ -10588,149 +10557,23 @@ export class HouseplanCard extends LitElement {
       });
       return;
     }
-    // A disabled ghost is a service entry point, not a movable plan object.
-    // Leave the click intact so the settings dialog still opens.
-    if (d.bindingStatus?.kind === 'ha_disabled' || this._devicePositionBusy) return;
-    if (this._deviceDrag) {
-      if (this._deviceDrag.pointerId !== ev.pointerId) this._cancelDeviceDrag();
-      return;
-    }
-    ev.preventDefault();
-    // Preventing the drag default also suppresses the browser's focus transfer.
-    // The selected canvas marker must own subsequent keys, not an old toolbar control.
-    const source = ev.currentTarget as HTMLElement | null;
-    const owner = source?.dataset.id === d.id ? source : this.renderRoot.querySelector<HTMLElement>(
-      '.dev[data-id=' + CSS.escape(d.id) + ']');
-    owner?.focus({ preventScroll: true });
-    const p = this._pos(d);
-    this._deviceDrag = {
-      id: d.id,
-      spaceId: d.space,
-      displayName: d.name,
-      pointerId: ev.pointerId,
-      source: ev.currentTarget as Element | null,
-      sx: ev.clientX,
-      sy: ev.clientY,
-      ox: p.x,
-      oy: p.y,
-      moved: false,
-      before: devicePlacement(this._layout, d.id),
-      contactMembers:this._deviceContacts?.scene?.component(d.id),
-      start: this._devicePlacementForCanvas(d, p.x, p.y, true),
-      spacing: this._editorRuntime?._deviceSpacing(d, (x, y) => this._devicePlacementForCanvas(d, x, y)) ?? null, // #873
-      contact: this._editorRuntime?._deviceContact(d, (x, y) => {
-        const saved = this._devicePlacementForCanvas(d, x, y, true), k = this._norm ? NORM_W : 1;
-        return { x: saved.x * k, y: saved.y * k };
-      }) ?? null,
-    };
-    capturePointer(ev);
-    this._tip = null;
-    this._syncLiveHover();
+    markers?.pressDevice(ev, d);
   }
 
   private _pointerMove(ev: PointerEvent, d: DevItem): DevItem | null {
-    if (this._mode !== 'view' && this._mode !== 'devices') return null;
+    if (!this._markersInteractive) return null;
     d = this._deviceForPointerEvent(ev, d);
-    if (this._mode !== 'devices') return d;
-    const drag = this._deviceDrag;
-    if (!drag || drag.id !== d.id || drag.pointerId !== ev.pointerId) return d;
-    this._editorRuntimeOrThrow()._queuePointerMove('device', () => this._pointerMoveNow(ev, d));
+    this._modeEditor?.markers?.moveDevice(ev, d);
     return d;
   }
 
-  private _pointerMoveNow(ev: PointerEvent, d: DevItem): void {
-    if (this._mode !== 'devices') return;
-    const drag = this._deviceDrag;
-    if (!drag || drag.id !== d.id || drag.pointerId !== ev.pointerId) return;
-    drag.lastPointer = { clientX: ev.clientX, clientY: ev.clientY, altKey: ev.altKey };
-    const stage = this.renderRoot.querySelector('.stage') as HTMLElement;
-    if (!stage) return;
-    const vb = this._baseVb();
-    const rect = stage.getBoundingClientRect();
-    const v = this._viewOr(vb);
-    const [dx, dy] = this._planScreenDelta(
-      ((ev.clientX - drag.sx) / rect.width) * v.w, ((ev.clientY - drag.sy) / rect.height) * v.h);
-    if (Math.abs(ev.clientX - drag.sx) + Math.abs(ev.clientY - drag.sy) > 3) {
-      drag.moved = true;
-      this._viewHold.cancel();
-    }
-    if (!drag.moved) return;
-    if (!dx && !dy) {
-      if (drag.spacing) drag.spacing.hint = [];
-      if (drag.contact) drag.contact.hint = null;
-      this._previewDevicePlacement(d.id, drag.start);
-      return;
-    }
-    // DEV-B58-01. This used to be clamped into `vb` — the CONTENT FRAME — with
-    // a 0.8 % margin, which is exactly the "old canvas border" the owner ran
-    // into: a marker could never be dragged past the outline of whatever was
-    // already drawn, so a plan could not be extended by moving a device out to
-    // where the new room was going to be. The plan has no edges any more
-    // (docs/CANVAS.md §9); the only bound is the garbage limit the backend
-    // enforces, and it is the SAME ±5000 on both sides of the wire.
-    const nx = clampCanvasR(drag.ox + dx);
-    const ny = clampCanvasR(drag.oy + dy);
-    const px = rect.width / v.w, py = rect.height / v.h;
-    const fallback = drag.spacing?.resolve(nx, ny, px, py) ?? this._devicePlacementForCanvas(d, nx, ny);
-    const contact = drag.contact?.resolve(nx, ny, px, py, this._deviceMagnets && !ev.altKey);
-    if (contact && drag.spacing) drag.spacing.hint = drag.spacing.hint.filter((t) => Math.hypot(t.x - contact.x, t.y - contact.y) <= 2e-6);
-    this._previewDevicePlacement(d.id, contact ? this._devicePlacementForCanvas(d, contact.x, contact.y, true) : fallback);
-  }
   private _pointerUp(ev: PointerEvent, d: DevItem): void {
-    const showToast = this._captureToast();
     d = this._deviceForPointerEvent(ev, d);
     this._deviceHits.release(ev.pointerId);
     this._viewHold.cancel(ev.pointerId);
-    if (this._mode !== 'devices') return;
-    const drag = this._deviceDrag;
-    if (!drag || drag.id !== d.id || drag.pointerId !== ev.pointerId) return;
-    this._editorRuntimeOrThrow()._flushPointerMove('device');
-    // Revalidate at the released pointer's actual coordinates and modifiers.
-    if(drag.moved&&Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY))this._pointerMoveNow(ev,d);
-    this._deviceDrag = null;
-    const after = devicePlacement(this._layout, d.id);
-    if (!drag.moved || after === null || sameDevicePlacement(after, drag.start)) {
-      this._previewDevicePlacement(d.id, drag.before);
-      return;
-    }
-
-    this._selId = d.id;
-    this._suppressClick = true;
-    window.setTimeout(() => { this._suppressClick = false; }, 0);
-    this._devicePositionBusy = true;
-    this._droppedDeviceId = d.id;
-    this.requestUpdate();
-    const isCurrent = this._layoutIO.guard();
-    const ownsPending = this._layoutIO.guard(true);
-    void this._editorRuntimeOrThrow()._visualCommand(async () => {
-      if (!isCurrent() || !ownsPending()) return;
-      let movement:{before:DevicePositionState;after:DevicePositionState}={
-        before:{deviceId:drag.id,spaceId:drag.spaceId,placement:drag.before},
-        after:{deviceId:drag.id,spaceId:drag.spaceId,placement:after},
-      };
-      try {
-        if(this._deviceContacts?.scene?.shapes.has(d.id)) {
-          const {prepareContactMove}=await import('./device-contact-write');
-          if(!isCurrent()||!ownsPending())return;
-          movement=prepareContactMove(this,drag,after);
-        }
-        for(const s of [movement.after,...movement.after.related??[]])this._previewDevicePlacement(s.deviceId,s.placement);
-        await this._persistDevicePlacement(d.id, movement.after.placement,movement.after.related);
-        if (!isCurrent()) return;
-        const name = this._t('history.device_move', { name: drag.displayName });
-        this._devicePositionHistory.push({
-          name,
-          before:movement.before,after:movement.after,
-        });
-      } catch (error: unknown) {
-        if (!isCurrent()) return;
-        for(const s of [movement.before,...movement.before.related??[]])this._previewDevicePlacement(s.deviceId,s.placement);
-        showToast(this._t('toast.pos_save_failed', { err: this._errText(error) }), 'toast.pos_save_failed');
-      } finally {
-        if (ownsPending()) { this._devicePositionBusy = false; this._droppedDeviceId = null; this.requestUpdate(); }
-      }
-    });
+    this._modeEditor?.markers?.releaseDevice(ev, d);
   }
+
   private _pointerCancel(ev: PointerEvent, d: DevItem): void {
     this._viewHold.cancel(ev.pointerId);
     d = this._deviceForPointerEvent(ev, d);
@@ -12524,7 +12367,7 @@ export class HouseplanCard extends LitElement {
   private get _editorToolbarGroups(): readonly EditorToolbarGroup[] { return this._editorToolbarGroupsFor(this._mode); }
   public _editorToolbarGroupsFor(mode:HouseplanMode): readonly EditorToolbarGroup[] {
     if (mode === 'decor') return [this._editorRuntimeOrThrow()._shapesToolbarGroup()];
-    if (mode !== 'plan') return [];
+    if (mode !== 'plan') return mode === 'view' ? [] : this._editorRuntimeOrThrow().modes[mode]?.toolbarGroups() ?? [];
     return [this._editorRuntimeOrThrow()._roomsToolbarGroup(), {
       id: 'opening',
       label: this._t('markup.opening'),
@@ -12587,9 +12430,7 @@ export class HouseplanCard extends LitElement {
       if (ids && ids.length > 1) return `${base}:group:${JSON.stringify(ids)}`;
       return `${base}:tool:${this._decorTool}:${this._editorRuntime?.backdropGesture.transformed ? 1 : 0}:${this._editorRuntime?.backdropGesture.active ? 1 : 0}`;
     }
-    if (this._ledEditor?.sel) return `${base}:led:${this._ledEditor.sel}`;
-    if (this._selId) return `${base}:device:${this._selId}`;
-    return `${base}:none`;
+    return this._modeEditor?.contextId(base) ?? `${base}:none`;
   }
 
   private _runEditorContext<T>(contextId: string, action: () => T): T | undefined {
@@ -16901,13 +16742,13 @@ export class HouseplanCard extends LitElement {
       @focusout=${() => this._hideDeviceFocusTip(d.id)}
       @contextmenu=${(e: MouseEvent) => this._ctxDevice(e, d)}
       @pointerover=${(e: PointerEvent) => {
-        if (this._mode !== 'view' && this._mode !== 'devices') return;
+        if (!this._markersInteractive) return;
         if (!this._deferCameraHover(e)) this._showDeviceTip(e, this._deviceForPointerEvent(e, d));
       }}
       @pointerleave=${() => { if (!this._cameraGestureActive) this._clearPointerHover(); }}
       @pointerdown=${(e: PointerEvent) => this._pointerDown(e, d)}
       @pointermove=${(e: PointerEvent) => {
-        if (this._mode !== 'view' && this._mode !== 'devices') return;
+        if (!this._markersInteractive) return;
         if (this._mode === 'view' && this._deferCameraHover(e)) return;
         const owner = this._pointerMove(e, d);
         if (owner) this._showDeviceTip(e, owner);
@@ -17365,12 +17206,6 @@ export class HouseplanCard extends LitElement {
       }
       return null;
     }
-    if (this._mode === 'devices' && this._deviceDrag?.moved) {
-      const d = this._devices.find((x) => x.id === this._deviceDrag!.id);
-      // #521: live, not `_pos` — during a gesture `_pos` answers from the last
-      // settled snapshot, i.e. where the marker stood before the drag began.
-      return d ? (() => { const p = this._livePos(d); return [p.x, p.y]; })() : null;
-    }
     if (this._mode === 'decor') {
       if (this._decorDraft) return this._decorDraft.b;
       if (this._decorMove) {
@@ -17383,7 +17218,7 @@ export class HouseplanCard extends LitElement {
       }
       return null;
     }
-    return null;
+    return this._modeEditor?.alignPoint ?? null;
   }
 
   /** Alignment candidates for the current context (owner's matrix). */

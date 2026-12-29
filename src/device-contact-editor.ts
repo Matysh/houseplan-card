@@ -16,7 +16,7 @@ interface ContactEditor {
   _devices: DevItem[]; _model: SpaceModel[]; _layout: DeviceLayout; _mode: string;
   _deviceDrag: DeviceDragState | null; _deviceContacts?: DeviceContactRenderer;
   _devicePresentation(d: DevItem): ResolvedDevicePresentation;
-  _pointerMoveNow(e: PointerEvent, d: DevItem): void;
+  _editorRuntime?: { modes: { devices: { dragDevice(e: PointerEvent, d: DevItem): void } } } | null;
 }
 export function deviceContactAlt(value: object, e: KeyboardEvent, flush: () => void): void {
   const host = value as ContactEditor, drag = host._deviceDrag;
@@ -25,7 +25,7 @@ export function deviceContactAlt(value: object, e: KeyboardEvent, flush: () => v
   if (target?.isContentEditable || target?.closest?.('input,textarea,select')) return;
   flush(); // queued old-modifier moves may not repaint after this transition
   const d = host._devices.find((item) => item.id === drag.id);
-  if (d && drag.lastPointer) host._pointerMoveNow(new PointerEvent('pointermove', {
+  if (d && drag.lastPointer) host._editorRuntime?.modes.devices.dragDevice(new PointerEvent('pointermove', {
     ...drag.lastPointer, pointerId: drag.pointerId, altKey: e.type === 'keydown',
   }), d);
 }

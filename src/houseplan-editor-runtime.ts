@@ -1,9 +1,11 @@
+import { capturePointer } from './capture-pointer';
 import { retainOpeningFinish } from './surface-finish';
 import { jsonValueEqual } from './json-value-equal';
 import { hasCoarseEditorPointer, touchEditorHints } from './editor-touch-hints';
 import { EditorInteraction, type EditorTarget } from './editor-interaction';
 import { EditorTargets } from './editor-targets';
 import { EditorContextCommands } from './editor-context-commands';
+import { createModeEditors, type ModeEditors } from './editors/mode';
 import type { DecorEditorState } from './editors/state/decor';
 import type { DeviceInboxDialogState, DevicesEditorState } from './editors/state/devices';
 import type {
@@ -511,22 +513,6 @@ interface Debounced<T extends (...a: any[]) => void> {
   pending(): boolean;
 }
 
-/**
- * Capture the pointer for a drag, tolerating an inactive pointerId.
- *
- * `setPointerCapture` throws for synthetic events and for pointers some
- * browsers consider gone; that killed a drag outright. The opening pipeline
- * was hardened for this, the device/label/resize ones were not (audit
- * follow-up L4 sub-item) — now they all go through here.
- */
-const capturePointer = (ev: PointerEvent): void => {
-  try {
-    (ev.target as Element | null)?.setPointerCapture?.(ev.pointerId);
-  } catch {
-    /* an inactive pointerId must never kill the drag */
-  }
-};
-
 export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorState, DecorEditorState {
   _renderAgentFloorEntry?(): TemplateResult | typeof nothing;
   _renderAgentEditEntry?(spaceId: string): TemplateResult | typeof nothing;
@@ -553,6 +539,9 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   _ledSection(devId?: string): TemplateResult | typeof nothing;
   /** No argument: strips through walls for «Optimize plans»; an import preview: its unbound-strip line. */
   _ledNote(importPreview?: { unbound_led_strips?: number }): TemplateResult | typeof nothing;
+  _syncLiveHover(): void;
+  _droppedDeviceId: string | null;
+  readonly _viewHold: { cancel(pointerId?: number): void };
   _setMode(mode: 'view' | 'plan' | 'devices' | 'decor', animate?: boolean, warm?: boolean): void;
   _ackNewDevice: (id: string) => void;
   _activePlanSnapCandidate: PlanSnapCandidate | null;
@@ -891,6 +880,8 @@ export const EDITOR_RUNTIME_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
 export { EDITOR_LANGUAGE_RUNTIME }; // #627: see src/i18n/editor-language.ts
 
 export class HouseplanEditorRuntime {
+  /** The part of each editor the stage talks to. */
+  public readonly modes: ModeEditors;
   private readonly chromeLayouts=new ModeChromeLayouts();
   private cancelChromeIdle:(()=>void)|null=null;
   public modeLayoutFor(mode:HouseplanMode){return this.chromeLayouts.get(this.host._modeChromeKey(this.properties.cardWidth),mode);}
@@ -1063,6 +1054,7 @@ export class HouseplanEditorRuntime {
   public readonly optimizePlans: LazyOptimizePlansDialog;
   public readonly optimizationUndo: PlanOptimizationUndo;
   public constructor(public readonly host: HouseplanEditorHostPort) {
+    this.modes = createModeEditors(host, this);
     ensureSettingsDialogStyles(host);
     this.chainExit = new EditorChainExit(request => host._confirmDanger(request), () => host._cancelDangerConfirm());
     // #805: editor-only CSS, adopted at the loader's create() — before install, so before any editor frame.
