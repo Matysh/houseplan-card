@@ -28,6 +28,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const summary = { candidate: process.env.HP_RELEASE_CANDIDATE, published: result.published,
       status: result.completion?.status, pending: result.completion?.pending ?? [] };
     const announcement = result.completion?.candidate?.announcement;
+    if (result.archive) summary.archive = result.archive;
     if (announcement?.status === 'sent') summary.announcement = { status: announcement.status,
       messageId: announcement.messageId, publicNotesSha256: announcement.publicNotesSha256 };
     console.log(JSON.stringify(summary, null, 2));

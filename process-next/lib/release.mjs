@@ -6,6 +6,7 @@ import { publishedChangelogsMatch, repairReturnChangelogs } from './return-chang
 import { membershipIssueNumbers } from './release-data.mjs';
 import { SITE_RELEASE_STEP } from './site-release.mjs';
 import { previousEvidence, releaseEvidence } from './evidence.mjs';
+import { archivedIn, unknownCandidate } from './release-archive.mjs';
 
 const sha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const copy = value => structuredClone(value);
@@ -82,7 +83,7 @@ export function reduceRelease(previous, event) {
   state.shipReviews ??= {};
   const candidate = () => {
     const item = state.candidates[event.candidate];
-    if (!item) throw Error('Unknown candidate');
+    if (!item) throw Error(unknownCandidate(state, event.candidate));
     return item;
   };
   const editable = item => {
@@ -91,7 +92,7 @@ export function reduceRelease(previous, event) {
   switch (event.type) {
     case 'create': {
       if (state.active) throw Error(event.kind === 'hotfix' ? 'Stop the current release run and put the fix into that release' : 'A release is already being prepared');
-      if (!['beta', 'stable', 'hotfix'].includes(event.kind) || !event.candidate || state.candidates[event.candidate]
+      if (!['beta', 'stable', 'hotfix'].includes(event.kind) || !event.candidate || state.candidates[event.candidate] || archivedIn(state, event.candidate)
         || !sha(event.sourceSha)) throw Error('Invalid candidate');
       checkedRef(event.branch);
       const source = event.kind === 'stable' ? state.published.beta : event.kind === 'hotfix' ? state.published.stable : null;
@@ -99,6 +100,7 @@ export function reduceRelease(previous, event) {
       const sourceReview = source?.shipReview ?? state.candidates[source?.id]?.shipReview;
       state.candidates[event.candidate] = { id: event.candidate, kind: event.kind, branch: event.branch,
         sourceSha: event.sourceSha, sha: event.sourceSha, runner: null, running: null, status: 'prepared',
+        createdRevision: previous.revision,
         membership: event.membership ? copy(event.membership) : null,
         includedIssues: event.membership ? membershipIssueNumbers(event.membership, event.sourceSha) : [], reviewRequired: event.kind === 'hotfix', review: null,
         metrics: null, metricsAcceptedSha: null, portToDev: [], diagnostics: [],

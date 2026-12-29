@@ -472,11 +472,12 @@ export function reduceQueue(previous, event, { now = Date.now(), leaseMs = 60 * 
 }
 
 export class MemoryQueueStore {
-  constructor(state = initialQueueState()) { this.state = copy(state); this.version = 0; }
+  constructor(state = initialQueueState(), path = 'state.json') { this.state = copy(state); this.version = 0; this.path = path; this.files = {}; }
   async read() { return { state: copy(this.state), version: this.version }; }
-  async compareAndSwap(version, state) {
+  async readFile(path) { return copy(this.files[path]); }
+  async compareAndSwap(version, state, files = {}) {
     if (version !== this.version) throw new StateConflict();
-    this.state = copy(state); return ++this.version;
+    this.state = copy(state); Object.assign(this.files, copy(files)); return ++this.version;
   }
 }
 

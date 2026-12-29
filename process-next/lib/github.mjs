@@ -17,7 +17,18 @@ export function checkedRef(value) {
 }
 const component = value => encodeURIComponent(value);
 export class GitHubError extends Error {
-  constructor(status, message) { super(message); this.name = 'GitHubError'; this.status = status; }
+  constructor(status, message, detail = '') { super(message); this.name = 'GitHubError'; this.status = status; this.detail = detail; }
+  /** GitHub answers 422 both to a lost race and to content above its size limit. */
+  get tooLarge() { return this.status === 413 || this.status === 422 && /too[ _]large/i.test(this.detail); }
+}
+/** What GitHub said about a refused write; the status alone hides the reason. */
+async function refusalDetail(response) {
+  if (![409, 413, 422].includes(response.status)) return '';
+  try {
+    const body = await response.json();
+    return [body?.message, ...(body?.errors ?? []).map(row => row?.message ?? row?.code)].filter(value => typeof value === 'string')
+      .join('; ').replace(/[\x00-\x1f\x7f]/g, ' ').slice(0, 300);
+  } catch { return ''; }
 }
 
 /** Contents omits inline bytes above 1 MiB. Read that exact immutable blob,
@@ -56,7 +67,7 @@ export class GitHubClient {
         'X-GitHub-Api-Version': '2022-11-28', ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}),
         ...(body ? { 'Content-Type': 'application/json' } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}) });
-    if (!response.ok) throw new GitHubError(response.status, `GitHub ${method} failed (${response.status})`);
+    if (!response.ok) throw new GitHubError(response.status, `GitHub ${method} failed (${response.status})`, await refusalDetail(response));
     if (response.status === 204) return null;
     return binary ? Buffer.from(await response.arrayBuffer()) : response.json();
   }
@@ -200,6 +211,7 @@ export class GitHubClient {
 /** State files are read by programs only. Indentation was 43% of the release
  * state and pushed it over the size GitHub accepts for one contents write. */
 const serializedState = state => JSON.stringify(state) + '\n';
+const megabytes = text => (Buffer.byteLength(text) / 1e6).toFixed(1);
 
 /** One dedicated state file/branch. Never creates a missing branch as a side effect of reading. */
 export class GitHubQueueStore {
@@ -226,14 +238,38 @@ export class GitHubQueueStore {
       }
     }
   }
-  async compareAndSwap(version, state) {
+  /** A JSON file of this branch at one exact commit. */
+  async readFile(path, headSha) { return JSON.parse((await readRepositoryFile(this.client, path, headSha)).text); }
+  /** `files` (path -> JSON value) join the state in the same commit. */
+  async compareAndSwap(version, state, files = {}) {
     if (!this.client.activated) throw Error('Remote queue writes are disabled; use LocalQueueStore for a draft');
     try {
       if ((await this.client.getRef(this.branch)).object.sha !== version.headSha) throw new StateConflict();
+      if (Object.keys(files).length) return await this.commitFiles(version, { ...files, [this.path]: state });
       const result = await this.client.putContents(this.path, { branch: this.branch, previousSha: version.blobSha,
         content: serializedState(state), message: 'process-next: queue state' });
       return { blobSha: result.content.sha, headSha: result.commit.sha };
-    } catch (error) { if ([409, 422].includes(error.status)) throw new StateConflict(); throw error; }
+    } catch (error) {
+      if (error.tooLarge) throw Object.assign(Error(`GitHub refused to store ${this.path}: the data is too large for one write `
+        + `(state ${megabytes(serializedState(state))} MB). This is not a version conflict and a retry cannot help; `
+        + 'move finished releases out with "release archive"', { cause: error }), { code: 'STATE_TOO_LARGE' });
+      if ([409, 422].includes(error.status)) throw new StateConflict(error.detail ? `GitHub ${error.status}: ${error.detail}` : undefined);
+      throw error;
+    }
+  }
+  /** Several files, one commit: readers see either the old set or the new one. */
+  async commitFiles({ headSha }, files) {
+    const { client } = this, parent = await client.request('GET', `${client.root}/git/commits/${headSha}`), tree = [];
+    for (const [path, value] of Object.entries(files)) {
+      const blob = await client.request('POST', `${client.root}/git/blobs`, { content: serializedState(value), encoding: 'utf-8' });
+      tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+    const next = await client.request('POST', `${client.root}/git/trees`, { base_tree: parent.tree.sha, tree });
+    const commit = await client.request('POST', `${client.root}/git/commits`, {
+      message: 'process-next: archive finished releases', tree: next.sha, parents: [headSha] });
+    // A concurrent writer moved the branch: the update is not a fast-forward and is refused.
+    await client.request('PATCH', `${client.root}/git/refs/heads/${this.branch}`, { sha: commit.sha, force: false });
+    return { blobSha: tree.at(-1).sha, headSha: commit.sha };
   }
   async initialize({ baseSha, confirmed = false } = {}) {
     if (!confirmed || !this.client.activated) throw Error('State initialization needs explicit activation and confirmation');

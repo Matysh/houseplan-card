@@ -29,6 +29,7 @@ import { ensureShipReview } from './lib/ship-review-host.mjs';
 import { preparePublicationShipReviewArtifacts } from './lib/ship-review-artifacts.mjs';
 import { publishCiStatus } from './lib/ci-status.mjs';
 import { previousEvidence, renderEvidence } from './lib/evidence.mjs';
+import { archiveReleases, readReleaseRecord, unknownCandidate } from './lib/release-archive.mjs';
 import { frameAnnouncementProblem, missingReleaseEntry, userImpactProblem } from './lib/release-data.mjs';
 
 const sha = value => /^[a-f0-9]{40}$/.test(value ?? '');
@@ -53,7 +54,7 @@ export async function readReleaseMetrics({ root, sha: materialSha, path }) {
 }
 const commands = new Set(['initialize-queue', 'initialize-release', 'owner-decision', 'label', 'ready', 'enqueue',
   'admit', 'heartbeat', 'synchronized', 's6-complete', 'return', 'expire', 'review-complete', 'reconcile', 'merge',
-  'reconcile-merged', 'reconcile-completions', 'dev-webhook', 'release-event', 'review-release', 'publish-prepared', 'complete-release', 'verify-delivery', 'close-included', 'status', 'finish', 'dev-build-complete', 'return-to-dev', 'measurement-baseline', 'ci-status']);
+  'reconcile-merged', 'reconcile-completions', 'dev-webhook', 'release-event', 'review-release', 'publish-prepared', 'complete-release', 'verify-delivery', 'close-included', 'status', 'finish', 'dev-build-complete', 'return-to-dev', 'measurement-baseline', 'ci-status', 'archive-releases', 'release-record']);
 
 export const help = `Houseplan process-next remote (disabled by default)
 node process-next/remote.mjs COMMAND --config config.json --event event.json [--plan | --execute]
@@ -61,7 +62,8 @@ node process-next/remote.mjs COMMAND --config config.json --event event.json [--
 Queue: initialize-queue, owner-decision, label, ready (alias enqueue), admit,
        heartbeat, synchronized, s6-complete, return, expire, reconcile,
        review-complete, merge, reconcile-merged
-Release: initialize-release, release-event, review-release, publish-prepared, complete-release, verify-delivery, close-included, ci-status
+Release: initialize-release, release-event, review-release, publish-prepared, complete-release, verify-delivery, close-included, ci-status,
+         archive-releases, release-record
 Bookkeeping: reconcile-completions, dev-webhook (no tests or model calls)
 
 Default --plan is OFFLINE: no API, Git, environment probes or remote writes.
@@ -86,6 +88,8 @@ publish-prepared: {id,candidate,tag,reportPath?,packagePath?,expectedMain?}; use
 review-release: {id,candidate}; reviews pending ship changes of a beta without tests or publication.
 complete-release: {id,candidate,approvedTelegramRuSha256?}; resumes bookkeeping without publishing or testing again.
 An explicit approvedTelegramRuSha256 pins the updated Russian text on the published release page.
+archive-releases: {id}; moves cycles older than the two last stables out of the release state. Every completed stable does this itself.
+release-record: {id,candidate}; reads one candidate with its reviews from the state or its archive.
 ci-status: {id}; refreshes public CI evidence for the latest published stable, without running tests.
 verify-delivery: {id,candidate,assetName}; close-included: {id,candidate}.
 `;
@@ -287,13 +291,14 @@ export class WorkflowReviewAdapter {
   }
 }
 async function releaseDispatch(store, event) {
+  let refusal;
   for (let retry = 0; retry < 8; retry++) {
     const { state, version } = await store.read(), next = reduceRelease(state, event);
     if (next.revision === state.revision) return next;
     try { await store.compareAndSwap(version, next); return next; }
-    catch (error) { if (!(error instanceof StateConflict)) throw error; }
+    catch (error) { if (!(error instanceof StateConflict)) throw error; refusal = error; }
   }
-  throw new StateConflict('Release state remained busy; retry the same event ID');
+  throw new StateConflict(`Release state remained busy; retry the same event ID (${refusal.message})`);
 }
 
 function activation(config, execute, env) {
@@ -735,6 +740,8 @@ export async function executeRemoteCommand({ command, config = {}, event = {}, e
   };
   const owner = config.ownerLogin ?? config.owner;
   if (command === 'ci-status') return refreshCiStatus();
+  if (command === 'archive-releases') return archiveReleases(releaseStore);
+  if (command === 'release-record') return readReleaseRecord(releaseStore, event.candidate);
   if (command === 'status') { const state = (await queue.store.read()).state; return { summary: queueSummary(state), task: event.issue ? state.tasks[event.issue] ?? null : undefined }; }
   if (command === 'finish') return finishTask({ config, event, queue, api, git, review, dependencies, signal, onProgress });
   if (command === 'reconcile-completions') return finishBookkeeping({ queue, api, git, review, eventId: event.id, issue: event.issue, publishReviews: true });
@@ -807,7 +814,7 @@ export async function executeRemoteCommand({ command, config = {}, event = {}, e
     }
     if (event.type === 'fix') {
       const { state } = await releaseStore.read(), candidate = state.candidates[event.candidate];
-      if (!candidate) throw Error('Unknown release candidate');
+      if (!candidate) throw Error(unknownCandidate(state, event.candidate));
       const data = await (dependencies.prepareReleaseData ?? prepareReleaseData)({ git, candidateSha: event.sha,
         baseSha: candidate.membership?.base ?? state.published.stable?.sha ?? null, kind: candidate.kind, texts: false,
         previousMembership: candidate.membership,
@@ -829,7 +836,7 @@ export async function executeRemoteCommand({ command, config = {}, event = {}, e
     return { status: 'downloaded', tag: stable.tag, sha: stable.sha, path };
   }
   let state = (await releaseStore.read()).state, candidate = state.candidates[event.candidate];
-  if (!candidate) throw Error('Unknown release candidate');
+  if (!candidate) throw Error(unknownCandidate(state, event.candidate));
   const observeDelivery = async ({ candidate: item, assetName = 'houseplan.zip' }) => {
     let verifier = dependencies.verifier;
     if (!verifier && config.hacs?.mode === 'instance') {
@@ -871,7 +878,14 @@ export async function executeRemoteCommand({ command, config = {}, event = {}, e
       try { ciStatus = await refreshCiStatus(); }
       catch (error) { ciStatus = { status: 'unavailable', diagnostic: true, reason: String(error?.message ?? error).slice(0, 1200) }; }
     }
-    return { published: true, completion, ...(ciStatus ? { ciStatus } : {}),
+    let archive;
+    if (item.kind === 'stable' && completion.status === 'completed') {
+      // The release is already complete: a refused move waits for the next stable or for "release archive".
+      try { archive = await archiveReleases(releaseStore); }
+      catch (error) { archive = { status: 'unavailable', diagnostic: true, reason: String(error?.message ?? error).slice(0, 1200) }; }
+      onProgress?.({ phase: 'archive', status: archive.status, tag: item.tag });
+    }
+    return { published: true, completion, ...(archive ? { archive } : {}), ...(ciStatus ? { ciStatus } : {}),
       ...(item.evidence ? { evidence: renderEvidence(item.evidence) } : {}), state: (await releaseStore.read()).state };
   };
   if (command === 'complete-release' || command === 'close-included'
