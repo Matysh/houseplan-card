@@ -10,6 +10,7 @@ from typing import Any
 import voluptuous as vol
 
 from .core.led_strips import CANVAS_LIMIT, polyline_length
+from .core.light_models import LINK
 
 
 def _translated_strip(strip: dict[str, Any], marker_id: str, x: float, y: float) -> dict[str, Any]:
@@ -29,6 +30,27 @@ def _translated_strip(strip: dict[str, Any], marker_id: str, x: float, y: float)
     suffix = hashlib.sha256(marker_id.encode()).hexdigest()[:32]
     return {**strip, "id": f"led-copy-{suffix}", "marker": marker_id,
             "points": [[point[0] + dx, point[1] + dy] for point in points]}
+
+
+def _shown_model(space: dict[str, Any], marker_id: str) -> dict[str, Any] | None:
+    return next((item for item in space.get("decor") or []
+                 if item.get("kind") == "furniture" and (item.get(LINK) or {}).get("marker") == marker_id
+                 and item[LINK].get("active") is True), None)
+
+
+def _placed_model(item: dict[str, Any], marker_id: str, x: float, y: float) -> dict[str, Any]:
+    """The same lamp for the new device, centred on its position. Its height rule stays."""
+    suffix = hashlib.sha256(marker_id.encode()).hexdigest()[:32]
+    return {**copy.deepcopy(item), "id": f"lamp-copy-{suffix}",
+            "x": x - item["w"] / 2, "y": y - item["h"] / 2,
+            LINK: {"marker": marker_id, "active": True}}
+
+
+def _finite_position(position: dict[str, Any], what: str) -> tuple[float, float]:
+    x, y = position.get("x"), position.get("y")
+    if any(type(value) not in (int, float) or not -CANVAS_LIMIT <= value <= CANVAS_LIMIT for value in (x, y)):
+        raise vol.Invalid(f"Copy {what} needs a valid position")
+    return x, y  # type: ignore[return-value]
 
 
 def marker_copy_candidate(
@@ -67,26 +89,30 @@ def marker_copy_candidate(
             if marker.get("is_light") is not True:
                 raise vol.Invalid("A copy with incoming controls must be a light source")
             controller["controls"] = [*refs, "marker:" + marker_id]
+    destination = next(item for item in target["spaces"] if item.get("id") == space)
+    model = _shown_model(destination, source_id)
     copied = copy.deepcopy(marker)
-    if source and "height_cm" in source:
+    if model is not None:
+        # The lamp owns the height; the stored one belongs to an icon that is not shown.
+        copied.pop("height_cm", None)
+    elif source and "height_cm" in source:
         copied["height_cm"] = source["height_cm"]
     target["markers"].append(copied)
-    for destination in target.get("spaces") or []:
-        if destination.get("id") != space:
-            continue
+    # Only the form that is shown now is copied, never a hidden one.
+    if model is not None:
+        placed = _placed_model(model, marker_id, *_finite_position(position, "light model"))
+        if any(item.get("id") == placed["id"] for item in destination["decor"]):
+            raise vol.Invalid("Copy light model id already exists")
+        destination["decor"].append(placed)
+    else:
         strips = destination.get("led_strips") or []
         strip = next((item for item in strips if item.get("marker") == source_id
                       and item.get("active") is not False), None)
         if strip is not None:
-            x, y = position.get("x"), position.get("y")
-            if any(type(value) not in (int, float) or not -CANVAS_LIMIT <= value <= CANVAS_LIMIT
-                   for value in (x, y)):
-                raise vol.Invalid("Copy LED strip needs a valid position")
-            translated = _translated_strip(strip, marker_id, x, y)
+            translated = _translated_strip(strip, marker_id, *_finite_position(position, "LED strip"))
             if any(item["id"] == translated["id"] for item in strips):
                 raise vol.Invalid("Copy LED strip id already exists")
             destination["led_strips"].append(translated)
-        break
     target_layout = copy.deepcopy(layout)
     target_layout[marker_id] = copy.deepcopy(position)
     return target, target_layout

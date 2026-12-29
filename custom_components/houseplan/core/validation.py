@@ -38,6 +38,13 @@ from .input_policy import charge_work
 from .led_strips import LED_STRIPS_SCHEMA as LED_STRIPS_SCHEMA
 from .led_strips import config_led_strip_links as config_led_strip_links
 from .led_strips import preserve_led_strips as preserve_led_strips
+from .light_models import (
+    LINK_SCHEMA,
+    elevation_auto,
+    normalize_light_models,
+    resolve_light_models,
+    validate_light_model_shape,
+)
 from .lighting_settings import (
     LIGHTING_VERSION,
     MOVED_COLORS,
@@ -46,13 +53,6 @@ from .lighting_settings import (
     lighting_settings_version,
 )
 from .marker_alerts import valid_marker_alerts as valid_marker_alerts
-from .light_models import (
-    LINK_SCHEMA,
-    elevation_auto,
-    normalize_light_models,
-    resolve_light_models,
-    validate_light_model_shape,
-)
 from .marker_height import marker_height_number, validate_marker_height_representations
 from .opening_features import OPENING_FEATURES_SCHEMA as OPENING_FEATURES_SCHEMA
 from .opening_features import SWING_POSITION_SCHEMA, validate_opening_section_widths

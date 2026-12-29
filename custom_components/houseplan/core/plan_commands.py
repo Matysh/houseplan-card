@@ -61,12 +61,12 @@ from .import_export import live_layout
 from .input_policy import HA_INPUT_POLICY, STRICT_INPUT_POLICY, InputLimit
 from .junction_limits import JunctionLimitError, validate_junction_limits
 from .led_strips import led_strip_link_report, preserve_led_strips
-from .lighting_settings import LIGHTING_API, prepare_lighting_write
 from .light_models import (
     LIGHT_MODELS_API,
     light_model_changes,
     light_model_links,
 )
+from .lighting_settings import LIGHTING_API, prepare_lighting_write
 from .marker_height import validate_marker_height_changes
 from .marker_placement import repair_marker_spaces
 from .model_asset_features import MODEL_ASSETS_API, guard_model_assets_write
