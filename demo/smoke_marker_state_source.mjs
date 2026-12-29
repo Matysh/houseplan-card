@@ -124,8 +124,8 @@ try {
   });
   await open();
   out.sourceAfterDisplay = await dialog.locator('#marker-display').evaluate(node => {
-    // #1007 owns spacing with section wrappers; keep immediate order AND paint.
-    const source = node.closest('.hpf-section')?.nextElementSibling?.querySelector('[data-state-source]');
+    // #2053 keeps both controls in the device face; keep immediate order AND paint.
+    const source = node.closest('.hpf-field')?.nextElementSibling?.closest('[data-state-source]');
     const picker = source?.querySelector('#marker-state-source');
     return !!picker && picker.getBoundingClientRect().top >= node.getBoundingClientRect().bottom;
   });
@@ -240,7 +240,7 @@ try {
   out.unknownNoFallback = await page.evaluate(() => [window.__card, window.__mini977].every(c => !c.renderRoot.querySelector('[data-id="d_light1"].on')));
   await open(); out.unknownExplained = /Activity unknown/.test(await explanation());
   await page.evaluate(() => window.__card.setConfig({ ...window.__card._config, language: 'ru' })); await settle();
-  await page.waitForFunction(() => window.__card.renderRoot.querySelector('label[for="marker-state-source"]')?.textContent === 'Источник состояния значка');
+  await page.waitForFunction(() => window.__card.renderRoot.querySelector('label[for="marker-state-source"]')?.textContent === 'Состояние');
   out.ruExplained = /Активность неизвестна/.test(await explanation());
   await page.screenshot({ path: 'demo/out/marker-state-source-977/unknown-ru.png' });
   // Editing a sibling setting/Cancel must not reset accepted custom state.

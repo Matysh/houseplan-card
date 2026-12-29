@@ -983,13 +983,15 @@ check('#899 cold Devices is ready and interactive before opening the marker',
   readyDevices.state === 'ready' && readyDevices.mode === 'devices' && !readyDevices.inert
     && !readyDevices.stage.includes('mode-transition'));
 console.log('#899 cold-scene public timeline', await evaluate(async () => {
-  await window.__hpTest.openMarkerDialog('d_tv');
+  await window.__hpTest.openMarkerDialog('d_lamp');
   window.__899ColdTrace.push({ phase: 'dialog-open', ...window.__899ColdCamera() });
   return window.__899ColdTrace;
 }));
 await page.waitForTimeout(200);
 check('#899 cold LED conversion starts with the intended device dialog',
-  await evaluate(() => window.__card._markerDialog?.devId), 'd_tv');
+  await evaluate(() => window.__card._markerDialog?.devId), 'd_lamp');
+// #2053 offers the forms to light sources only; the TV of this scene is not one.
+await page.waitForSelector('[data-light-form="icon"]', { state: 'attached' });
 check('the LED strip form without the tool chunk', await evaluate(() =>
   !!window.__card.shadowRoot.querySelector('[data-light-form="icon"] [data-field="light-form"][data-value="strip"]')),
   true);
@@ -1007,7 +1009,7 @@ console.log('#899 LED tool-entry observation', await evaluate(() => {
 }));
 check('the press loads the tool and draws for the same marker', await evaluate(() => {
   const led = window.__card._ledEditor;
-  return !!led?.tool && led.chain?.convert === 'd_tv' && !window.__card._markerDialog;
+  return !!led?.tool && led.chain?.convert === 'd_lamp' && !window.__card._markerDialog;
 }));
 
 // A fresh document makes both lazy imports genuinely cold. Hold each network

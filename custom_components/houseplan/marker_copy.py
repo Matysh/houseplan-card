@@ -47,10 +47,12 @@ def _placed_model(item: dict[str, Any], marker_id: str, x: float, y: float) -> d
 
 
 def _finite_position(position: dict[str, Any], what: str) -> tuple[float, float]:
-    x, y = position.get("x"), position.get("y")
-    if any(type(value) not in (int, float) or not -CANVAS_LIMIT <= value <= CANVAS_LIMIT for value in (x, y)):
-        raise vol.Invalid(f"Copy {what} needs a valid position")
-    return x, y  # type: ignore[return-value]
+    def finite(value: object) -> float:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not -CANVAS_LIMIT <= value <= CANVAS_LIMIT:
+            raise vol.Invalid(f"Copy {what} needs a valid position")
+        return value
+
+    return finite(position.get("x")), finite(position.get("y"))
 
 
 def marker_copy_candidate(

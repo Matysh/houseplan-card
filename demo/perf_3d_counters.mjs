@@ -161,6 +161,12 @@ row('команд на предмет мебели', +(scene.furnitureDraws / sc
 }
 
 // 2. Пустое обновление и тик числового датчика.
+// Небо меняется с каждой минутой часов: первое обновление после её смены законно
+// рисует кадр. Счёт начинается в начале минуты, после обновления, которое её учло.
+await run(async () => { const { card, ready } = window.__t;
+  const left = 60000 - Date.now() % 60000;
+  if (left < 15000) await new Promise(r => setTimeout(r, left + 50));
+  card.requestUpdate(); await card.updateComplete; await ready(); });
 const empty = await run(async () => { const { card, frame } = window.__t; window.__c.take();
   card.requestUpdate(); await card.updateComplete; await frame(); await frame(); return window.__c.take(); });
 row('пустое обновление: кадров / getComputedStyle / getBoundingClientRect', `${empty.frames ?? 0} / ${empty.getComputedStyle ?? 0} / ${empty.getBoundingClientRect ?? 0}`, '0 / 0 / 0');
