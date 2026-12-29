@@ -9,6 +9,7 @@ import { chromium, expect } from 'playwright/test';
 import { createLabServer } from './server.mjs';
 import { attestLaunchedBrowser } from '../../scripts/browser-attestation.mjs';
 import { assertFreshDemoBundle } from '../bundle-freshness.mjs';
+import { clickHeaderAction } from '../helpers/header-actions.mjs';
 
 const { values } = parseArgs({ options: { 'ha-cache': { type: 'string' }, 'device-scale-factor': { type: 'string', default: '1' } } });
 const deviceScaleFactor = Number(values['device-scale-factor']);
@@ -144,7 +145,7 @@ try {
 
   await check('UI-003: dirty Continue preserves the same live form; Discard closes both shells', async () => {
     const shell = await open('settings');
-    const input = shell.locator('#gs-show-lqi');
+    const input = shell.locator('#gs-room-tooltip');
     const before = await input.isChecked();
     await input.setChecked(!before);
     await page.keyboard.press('Escape');
@@ -162,7 +163,7 @@ try {
     await input.setChecked(before);
     await close(shell);
     const second = await open('settings');
-    await second.locator('#gs-show-lqi').setChecked(!before);
+    await second.locator('#gs-room-tooltip').setChecked(!before);
     await page.keyboard.press('Escape');
     await dialog('confirm').locator('[data-hp="dialog-confirm"]').click();
     await expect(dialog('confirm')).toHaveCount(0);
@@ -249,8 +250,8 @@ try {
     await expect(shell.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true');
     await shell.getByRole('tab').first().click();
     const menu = shell.locator('.device-inbox-menu').first();
-    await menu.locator('summary').click();
-    const item = menu.locator('.device-inbox-menu-items .btn').first();
+    await menu.locator('[data-action="device-catalog-menu"]').click();
+    const item = menu.locator('.hpf-context-menu button').first();
     await expect(item).toBeVisible();
     assert.equal(await item.evaluate(element => {
       const r = element.getBoundingClientRect();
@@ -265,9 +266,10 @@ try {
     await bar.locator('[data-tool="device-inbox"]').click();
     const shell = dialog('device-inbox');
     const menu = shell.locator('.device-inbox-menu').last();
-    await menu.locator('summary').scrollIntoViewIfNeeded();
-    await menu.locator('summary').click();
-    await expect.poll(() => menu.locator('.device-inbox-menu-items button').evaluateAll(elements => elements.every(element => {
+    const trigger = menu.locator('[data-action="device-catalog-menu"]');
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.click();
+    await expect.poll(() => menu.locator('.hpf-context-menu button').evaluateAll(elements => elements.length > 0 && elements.every(element => {
       const r = element.getBoundingClientRect();
       return element.getRootNode().elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button') === element;
     }))).toBe(true);
@@ -302,15 +304,21 @@ try {
     assert.deepEqual(buttons, [{ width: 44, height: 44 }, { width: 44, height: 44 }]);
     const toggle = group.locator('button').last();
     if (await toggle.getAttribute('aria-pressed') !== 'true') await toggle.click();
-    assert.equal(await toggle.evaluate(element => getComputedStyle(element).backgroundColor), 'rgba(0, 0, 0, 0)');
+    // A hovered button has its own tint; the pressed state itself has none.
+    await page.mouse.move(640, 600);
+    await expect(toggle).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     const hidden = page.locator('[data-hp="hidden-devices"]');
     if (await hidden.getAttribute('aria-pressed') !== 'true') await hidden.click();
-    assert.equal(await hidden.evaluate(element => getComputedStyle(element).backgroundColor), 'rgba(0, 0, 0, 0)');
+    await page.mouse.move(640, 600);
+    await expect(hidden).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   });
 
   await check('UI-005/012: sun radios have one contour; failed Save retains the draft; retry saves once', async () => {
-    const shell = await open('settings');
-    await shell.locator('[data-section-target="sun"]').click();
+    const shell = await open('space', 'space-settings');
+    await shell.locator('[data-section-target="lighting"]').click();
+    await expect(shell.locator('.hpf-north-dial')).toBeVisible();
+    const rays = shell.locator('#space-sun-rays');
+    if (!await rays.isChecked()) await rays.click();
     const radios = shell.locator('input[name="gs-sun-ray-origin"]');
     await expect(radios).toHaveCount(2);
     const selected = await radios.evaluateAll(elements => elements.find(input => input.checked).value);
@@ -347,17 +355,14 @@ try {
         await page.setViewportSize({ width, height: 900 });
         for (const [kind, wide] of [['support', 610], ['pdf', 560], ['device-inbox', 920], ['rules', 860]]) {
           if (kind === 'rules' || kind === 'device-inbox') {
-            if (width < 481) {
-              await page.locator('[data-hp="header-menu"]').click();
-              await page.locator('[data-hp="header-menu-item"][data-id="mode-devices"]').click();
-            } else await page.locator('[data-hp="mode-tab"][data-mode="devices"]').click();
+            if (width < 481) await clickHeaderAction(page.locator('houseplan-card'), 'mode-devices');
+            else await page.locator('[data-hp="mode-tab"][data-mode="devices"]').click();
             await page.locator(`[data-hp="tool"][data-tool="${kind === 'rules' ? 'icon-rules' : kind}"]`).click();
             await expect(dialog(kind)).toBeVisible();
           }
-          // At phone width these actions live in the ordinary header menu.
+          // At phone width these actions live in the header actions menu.
           else if (width < 481) {
-            await page.locator('[data-hp="header-menu"]').click();
-            await page.locator(`[data-hp="header-menu-item"][data-id="${kind}"]`).click();
+            await clickHeaderAction(page.locator('houseplan-card'), kind);
             await expect(dialog(kind)).toBeVisible();
           } else await open(kind);
           await dialog(kind).locator('dialog').evaluate(async element => {
@@ -369,7 +374,7 @@ try {
           if (width === 1280 && kind === 'pdf') assert.ok(bounds.height < 500, 'PDF stretched to settings height');
           await page.screenshot({ path: fileURLToPath(new URL(`${kind}-${theme}-${width}.png`, output)) });
           await close(dialog(kind));
-          if (kind === 'rules' || kind === 'device-inbox') await page.locator('[data-hp="editor-close"]').first().click();
+          if (kind === 'rules' || kind === 'device-inbox') await page.locator('[data-hp="editor-close"]:visible').first().click();
         }
       }
       await page.setViewportSize({ width: 1280, height: 900 });

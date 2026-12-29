@@ -1,5 +1,5 @@
 // Screenshots for docs/SUN.md: evening wedges over the glow fill + the compass
-// dial in the general settings. Usage: node demo/shot_sun.mjs <outdir>
+// dial in the lighting settings of the space. Usage: node demo/shot_sun.mjs <outdir>
 import { launch } from './serve.mjs';
 const outDir = process.argv[2] || '/tmp';
 const { page, browser } = await launch({ width: 900, height: 860 }, 2);
@@ -39,11 +39,13 @@ await stage.asElement().screenshot({ path: outDir + '/sun_rays.png' });
 
 await page.evaluate(async () => {
   const c = window.__card;
-  c._openSettingsDialog();
-  c._settingsDialog = { ...c._settingsDialog, northDeg: 330 };
-  c.requestUpdate();
+  c._openSpaceDialog('edit', 'f1');
   await c.updateComplete;
-  c.shadowRoot.querySelector('.compass').scrollIntoView({ block: 'center' });
+  await window.__hpTest.settled();
+  c._spaceDialog = { ...c._spaceDialog, northDeg: 330, northDegInput: '330' };
+  c.shadowRoot.querySelector('[data-section-target="lighting"]').click();
+  await c.updateComplete;
+  c.shadowRoot.querySelector('.hpf-north-dial').scrollIntoView({ block: 'center' });
 });
 await page.waitForTimeout(200);
 const dlg = await page.evaluateHandle(() => window.__card.shadowRoot
