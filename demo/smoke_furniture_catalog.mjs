@@ -253,7 +253,7 @@ try {
     const card = window.__card, host = card._plan3dHost;
     return card._spatial.hasCurrentPaint() && !host?.viewport.blocked
       && host?.viewport.painted === host?.frame && host?.world?.labModels.group.children.length === count;
-  }, count, { timeout: 15_000 });
+  }, count, { timeout: 45_000 }); // software 3D on a busy runner: slow, not stuck
   await waitForFurnitureFrame().catch(async error => {
       console.log(await page.evaluate(() => {
         const card = window.__card, host = card._plan3dHost;

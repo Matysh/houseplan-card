@@ -52,7 +52,9 @@ async function scenario(name, sameSnapshot, fastRead) {
       }, changedWidth);
       await page.waitForFunction(revision => {
         const c = window.__card;
-        return c?._loadOk && !c._booting && c._cfgRev === revision && c._space === 'topology';
+        // A mode command before the remembered mode is back cancels the warm
+        // restore (#762) and is an ordinary View -> Plan entry, not this scene.
+        return c?._loadOk && !c._booting && !c._warmModeRequest && c._cfgRev === revision && c._space === 'topology';
       }, store.configRev);
       await page.evaluate(async () => {
         await window.__hpTest.setMode('plan'); await window.__hpTest.setTool('select');
