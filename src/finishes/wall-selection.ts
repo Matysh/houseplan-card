@@ -1,4 +1,4 @@
-import { directWallSectorMitre } from '../direct-wall-geometry';
+import { directWallPairTrims, directWallSectorMitre } from '../direct-wall-geometry';
 import { cross, dot, pointSub } from '../plan-exact';
 import { edgeKey, graphIndex, type EdgeRef, type GraphEdge, type PlanGraph } from '../plan-graph';
 import { faceRooms } from '../wall-finish-binding';
@@ -66,8 +66,8 @@ export interface ExteriorCorner<T> {
 
 const pointKey = (point: readonly number[]) => point[0] + ',' + point[1];
 
-/** Index accepted two-wall mitres only. Even an accepted apex can be
- * partly hidden by the shell, which remains the final clip. */
+/** Index the physical join candidates separately: the upper corner requires
+ * an accepted apex, but trimming a neighbouring butt can also expose a side. */
 export function exteriorWallCorners<T extends CornerWall>(walls: readonly T[], unitsPerCm: number, graph?: PlanGraph) {
   const owned = graph && new Set(graph.rooms.flatMap(room => room.edges.map(edgeKey)));
   const endpoints = new Map<string, T[]>();
@@ -80,8 +80,9 @@ export function exteriorWallCorners<T extends CornerWall>(walls: readonly T[], u
       endpoints.set(key, incident);
     }
   }
-  const corners = new Map<string, ExteriorCorner<T> | undefined>();
-  const at = (point: readonly number[]): ExteriorCorner<T> | undefined => {
+  type Join = Omit<ExteriorCorner<T>, 'apex'> & { apex?: Point };
+  const corners = new Map<string, Join | undefined>();
+  const joinAt = (point: readonly number[]): Join | undefined => {
     const key = pointKey(point);
     if (corners.has(key)) return corners.get(key);
     const incident = endpoints.get(key);
@@ -95,8 +96,11 @@ export function exteriorWallCorners<T extends CornerWall>(walls: readonly T[], u
       return { wall, starts, length, u: [dx / length, dy / length] as [number, number],
         halfDepth: wall.cm * unitsPerCm / 2 };
     };
-    const [a, b] = incident.map(ray).sort((a, b) => Math.atan2(a.u[1], a.u[0]) - Math.atan2(b.u[1], b.u[0])
-      || a.halfDepth - b.halfDepth);
+    const [a, b] = incident.map(ray).sort((a, b) => {
+      // Same ray order as the shell (positive X first, then CCW).
+      const half = ([x, y]: readonly number[]) => y > 0 || y === 0 && x >= 0 ? 0 : 1;
+      return half(a.u) - half(b.u) || a.u[1] * b.u[0] - a.u[0] * b.u[1] || a.halfDepth - b.halfDepth;
+    });
     corners.set(key, undefined);
     if (!(a.length > 1e-9 && b.length > 1e-9 && a.halfDepth > 0 && b.halfDepth > 0)) return undefined;
     const mitre = exteriorWallPairMitre(node, a, b);
@@ -109,20 +113,26 @@ export function exteriorWallCorners<T extends CornerWall>(walls: readonly T[], u
       ? (a.u[0] * b.u[1] - a.u[1] * b.u[0] < 0
         ? directWallSectorMitre(node, mitre.pA, mitre.pB, sectorRay(a), sectorRay(b), true, independent)
         : directWallSectorMitre(node, mitre.pB, mitre.pA, sectorRay(b), sectorRay(a), true, independent))
-      : mitre.hit && [mitre.hit[0], mitre.hit[1]] as const;
-    if (!apex?.every(Number.isFinite)) return undefined;
+      : mitre.hit ? [mitre.hit[0], mitre.hit[1]] as const : undefined;
+    const tip = apex ?? (graph && directWallPairTrims(sectorRay(a), sectorRay(b), mitre.pA, mitre.pB, independent)
+      ? mitre.hit : undefined);
+    if (!tip?.every(Number.isFinite)) return undefined;
     const arm = (ray: typeof a, p: number[]): CornerArm<T> => {
       const [x, y] = ray.u;
       const offsetDirection = (p[0] - node[0]) * y - (p[1] - node[1]) * x;
       return { wall: ray.wall, offset: [p[0], p[1]],
         side: offsetDirection * (ray.starts ? 1 : -1) > 0 ? 'left' : 'right',
-        extension: Math.max(0, -((apex[0] - node[0]) * x + (apex[1] - node[1]) * y)) };
+        extension: Math.max(0, -((tip[0] - node[0]) * x + (tip[1] - node[1]) * y)) };
     };
-    const corner: ExteriorCorner<T> = { node, apex, arms: [arm(a, mitre.pA), arm(b, mitre.pB)] };
+    const corner: Join = { node, apex, arms: [arm(a, mitre.pA), arm(b, mitre.pB)] };
     corners.set(key, corner);
     return corner;
   };
-  return { at, arm: (wall: CornerWall, point: readonly number[]) => at(point)?.arms.find(({ wall: source }) =>
+  const at = (point: readonly number[]): ExteriorCorner<T> | undefined => {
+    const join = joinAt(point);
+    return join?.apex ? { ...join, apex: join.apex } : undefined;
+  };
+  return { at, arm: (wall: CornerWall, point: readonly number[]) => joinAt(point)?.arms.find(({ wall: source }) =>
     source === wall || (source.cm === wall.cm && pointKey(source.a) === pointKey(wall.a)
       && pointKey(source.b) === pointKey(wall.b))) };
 }

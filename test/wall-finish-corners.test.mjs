@@ -74,6 +74,12 @@ const productCorners = [
   { title: 'bounded acute room', points: [[0, 0], [300, 0], [100, 54], [0, 220]], thickness: [20, 20] },
   { title: 'ordinary acute room', points: [[0, 0], [150, 0], [70, 80]], thickness: [20, 16] },
   { title: 'ordinary obtuse room', points: [[0, 0], [150, 0], [230, 80], [0, 120]], thickness: [20, 16] },
+  { title: 'obtuse 45° with exposed butt trim', points: [[0, 0], [150, 0], [230, 80], [0, 120]],
+    thickness: [10, 20], buttTrim: true },
+  { title: 'shallow 10° with exposed butt trim', points: [[0, 0], [150, 0], [250, 18], [0, 120]],
+    thickness: [10, 20], buttTrim: true },
+  { title: 'independent 45° with exposed butt trim', points: [[0, 0], [150, 0], [230, 80]],
+    thickness: [10, 20], independent: true, buttTrim: true },
   { title: 'independent unequal walls one degree from straight',
     points: [[0, 0], [300, 0], [810, 9]], thickness: [10, 20], independent: true },
   { title: 'full acute independent mitre',
@@ -82,7 +88,7 @@ const productCorners = [
     points: [[0, 0], [150, 0], [150, 130], [0, 130], [80, 60]], thickness: [10, 0], partition: true },
 ];
 
-for (const { title, points, thickness, independent, partition } of productCorners) {
+for (const { title, points, thickness, independent, partition, buttTrim } of productCorners) {
   test(`#2058 fitted image uses the visible direct shell: ${title}`, () => {
     const roomCount = partition ? points.length - 1 : points.length;
     const finish = { material: 'image', image: { asset_id: 'a'.repeat(64), fit: 'stretch' } };
@@ -128,6 +134,19 @@ for (const { title, points, thickness, independent, partition } of productCorner
       const masonry = new MasonryFinishFaces(scene.walls, [], 1, 40, scene.graph, scene.allWalls);
       const [paint] = masonry.splitSides([clipped]).painted;
       assert.deepEqual(paint.basis.frame, [0, -40, 190, 0]);
+    }
+    if (buttTrim) {
+      assert.equal(candidate, undefined, 'a visible butt trim does not imply a mitre apex');
+      const beyond = points[1][0] + thickness[0] / 2;
+      const outside = physical.find(([ring]) => ring.some(p => p[0] > beyond));
+      assert.ok(outside, 'the physical shell includes a face beyond the fallback picking radius');
+      const lo = Math.min(...outside[0].map(p => p[0]));
+      const hi = Math.max(...outside[0].map(p => p[0]));
+      if (title.includes('45°')) assert.ok(lo > points[1][0] + 1, 'this trim face does not touch the end of the base wall');
+      const pos = [(Math.max(lo, beyond) + hi) / 2, 20, -thickness[0] / 2];
+      assert.deepEqual(resolveSurfaceSelection({ kind: 'wall', point: pos, normal: [0, 0, -1] }, space, [], 1),
+        { kind: 'wall', edge: { kind: 'wall', id: 'w0' }, face: 'left' });
+      assert.ok(!parts.plain.some(([ring]) => ring.every(plane)), 'the thin wall no longer shows uncoated strips');
     }
     if (title.startsWith('bounded') || title.startsWith('nearly')) assert.equal(candidate, undefined);
   });

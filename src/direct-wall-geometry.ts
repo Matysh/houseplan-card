@@ -59,6 +59,16 @@ function unit(d:Q.ExactPoint):[number,number]{
   const x=R.toNumber(R.div(d[0],magnitude)),y=R.toNumber(R.div(d[1],magnitude)),length=Math.hypot(x,y);
   return[x/length,y/length];
 }
+/** A nearly straight thickness step must not trim towards a remote intersection. */
+export function directWallPairTrims(
+  a: Pick<Ray, 'u' | 'h'>, b: Pick<Ray, 'u' | 'h'>,
+  pA: number[], pB: number[], independentPair: boolean,
+): boolean {
+  const den=numericCross(a.u,b.u);
+  if(den===0)return false;
+  const numerator=numericCross([pB[0]-pA[0],pB[1]-pA[1]],b.u),limit=4*Math.max(a.h,b.h);
+  return independentPair&&dot(a.u,b.u)>0||Math.abs(numerator)<=Math.abs(den)*(limit+a.h);
+}
 /** The same offset-line intersection and bounds for the shell and its coatings. */
 export function directWallSectorMitre(
   p: readonly number[], ea: number[], eb: number[],
@@ -191,10 +201,7 @@ function buildStructure(source:WallGraphSource,unitsPerCm:number):Structure {
       if(cross!==0){
         const sign=cross<0?1:-1,nA=[-a.u[1],a.u[0]],nB=[-b.u[1],b.u[0]];
         const pA=[p[0]+nA[0]*a.h*sign,p[1]+nA[1]*a.h*sign],pB=[p[0]-nB[0]*b.h*sign,p[1]-nB[1]*b.h*sign];
-        const numerator=numericCross([pB[0]-pA[0],pB[1]-pA[1]],b.u),limit=4*Math.max(a.h,b.h);
-        // An almost straight thickness step has no local outer mitre. Never
-        // remove a finite cap for an intersection tending to infinity.
-        if(independentPair&&dot(a.u,b.u)>0||Math.abs(numerator)<=Math.abs(cross)*(limit+a.h)){
+        if(directWallPairTrims(a,b,pA,pB,independentPair)){
         for(const[self,face,normal]of [[a,pB,nB.map(x=>-sign*x)],[b,pA,nA.map(x=>sign*x)]] as const){
           const reach=Math.min(2*self.h,self.thickLength),ex=[-self.u[1]*self.h,self.u[0]*self.h];
           const rect=A.polygon([[p[0]+ex[0],p[1]+ex[1]],[p[0]+self.u[0]*reach+ex[0],p[1]+self.u[1]*reach+ex[1]],[p[0]+self.u[0]*reach-ex[0],p[1]+self.u[1]*reach-ex[1]],[p[0]-ex[0],p[1]-ex[1]]]);

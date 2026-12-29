@@ -58,15 +58,15 @@ function visibleFrame(region: Plane, faces: readonly Face[]): Frame | undefined 
   if (!region.frame) return region.height ? [region.lo - region.start, -region.height, region.hi - region.start, 0] : undefined;
   const { bounds: [wantedLo, bottom, wantedHi, top], nominal: [baseLo, baseHi] } = region.frame;
   if (wantedLo >= baseLo && wantedHi <= baseHi) return region.frame.bounds;
-  // Accept an overhang only where the actual shell continues from the
-  // nominal wall end. An opening or wall occlusion must not shrink the base.
+  // Match the physical intervals within the candidate join, including a
+  // disjoint trim face beyond a short bevel. Never shrink the nominal span.
   let lo = baseLo, hi = baseHi;
   for (const [ring] of faces) {
     if (!onPlane(ring, region)) continue;
     const interval = ring.map(vertex => dot(point(vertex), region.tangent));
     const min = Math.min(...interval), max = Math.max(...interval);
-    if (max >= baseLo - BOOLEAN_COORD_QUANTUM) lo = Math.min(lo, Math.max(wantedLo, min));
-    if (min <= baseHi + BOOLEAN_COORD_QUANTUM) hi = Math.max(hi, Math.min(wantedHi, max));
+    if (min < baseLo && max >= wantedLo - BOOLEAN_COORD_QUANTUM) lo = Math.min(lo, Math.max(wantedLo, min));
+    if (max > baseHi && min <= wantedHi + BOOLEAN_COORD_QUANTUM) hi = Math.max(hi, Math.min(wantedHi, max));
   }
   return [lo, bottom, hi, top];
 }
@@ -118,12 +118,14 @@ export class MasonryFinishFaces {
   constructor(walls: readonly PaintedWall[], columns: readonly WallColumnCfg[], unitsPerCm: number, sectionHeight: number,
     graph?: PlanGraph, allWalls: readonly PaintedWall[] = walls) {
     this.restyle(walls, columns);
-    const rooms = graph && faceRooms(graph);
+    let rooms: ReturnType<typeof faceRooms> | undefined;
+    let resolved: Map<string, PaintedWall> | undefined;
     const extendCorner = exteriorCornerExtensions(allWalls, unitsPerCm, graph);
-    const resolved = new Map(allWalls.filter(wall => !!wall.finishKind)
-      .map(wall => [edgeKey({ id: wall.id, kind: wall.finishKind! }), wall]));
     const fittedWall = (wall: PaintedWall, side: WallSide, axis: Point, style?: SurfaceFinish): FittedFrame | undefined => {
       if (!graph || !wall.finishKind || !style?.image || !style.image.fit || style.image.fit === 'tile') return;
+      rooms ??= faceRooms(graph);
+      resolved ??= new Map(allWalls.filter(wall => !!wall.finishKind)
+        .map(wall => [edgeKey({ id: wall.id, kind: wall.finishKind! }), wall]));
       const run = straightWall(graph, { edge: { kind: wall.finishKind, id: wall.id }, side }, rooms);
       let min = Infinity, max = -Infinity, height = 0;
       let nominalMin = Infinity, nominalMax = -Infinity;

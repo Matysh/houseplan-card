@@ -727,10 +727,11 @@ the authored floor coating. Standard appearance and the content
 fallback are used if a configured material or image cannot be drawn.
 
 For exactly two masonry arms, the exterior side finish follows the accepted
-physical mitre at right, acute and obtuse angles. Room and mixed joins keep
-the shell's apex limits; fitted wall images extend only to the part of the
-exterior face the shell actually exposes. Picking follows that same side;
-no wall or opening geometry changes.
+physical mitre at right, acute and obtuse angles, including side faces exposed
+by trimming the adjoining butt. Room and mixed joins keep the shell's apex
+limits; fitted wall images extend only to the part of the exterior face the
+shell actually exposes. Picking follows that same side; no wall or opening
+geometry changes.
 
 Paint uses a temporary, evenly lit 3D scene. It enables picking the
 current visible floor, masonry and opening surfaces and reserves the
