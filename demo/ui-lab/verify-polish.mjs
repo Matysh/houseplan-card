@@ -74,6 +74,13 @@ try {
     else await shell.locator('[data-hp="dialog-cancel"]').first().click();
     await expect(shell).toHaveCount(0);
   };
+  // The header menu closes by itself when a mode change or a new width replaces
+  // the commands it lists, so a press during that change is lost.
+  const headerIdle = () => page.waitForFunction(() => {
+    const card = window.__lab.card;
+    return !card._modeTransitionBusy && !card._modeTransitionPreparing && !card._modeSceneFinishPending
+      && !card._cameraTransition.active && !card._refitRaf && !card._pendingRefitSize;
+  });
   const open = async (kind, selector = kind) => {
     await page.locator(`[data-hp="${selector}"]`).first().click();
     await expect(dialog(kind)).toBeVisible();
@@ -354,6 +361,7 @@ try {
       for (const width of [1280, 390, 360]) {
         await page.setViewportSize({ width, height: 900 });
         for (const [kind, wide] of [['support', 610], ['pdf', 560], ['device-inbox', 920], ['rules', 860]]) {
+          await headerIdle();
           if (kind === 'rules' || kind === 'device-inbox') {
             if (width < 481) await clickHeaderAction(page.locator('houseplan-card'), 'mode-devices');
             else await page.locator('[data-hp="mode-tab"][data-mode="devices"]').click();
