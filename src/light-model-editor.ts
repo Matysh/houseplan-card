@@ -339,14 +339,15 @@ export class LightModelEditor implements LampInput {
   get pendingSpace(): string | undefined { return this.waiting?.spaceId; }
   /**
    * The save of that dialog, on its candidate. The new icon is stored at the
-   * point of light, ready for a return to it.
+   * point of light, ready for a return to it. The lamp waits as long as the
+   * dialog is open: a refused write is saved again. A write whose answer was
+   * lost has linked it already.
    */
   linkPending(candidate: ServerConfig, id: string): { s: string; x: number; y: number } | null {
     const pending = this.waiting;
-    this.pending = null;
     const space = pending && (candidate.spaces as Space[]).find(item => item.id === pending.spaceId);
     const item = space?.decor?.find(shape => shape.id === pending!.item);
-    if (!space || item?.kind !== 'furniture' || item.light || lightModelOf(candidate, id)) return null;
+    if (!space || item?.kind !== 'furniture' || (item.light ? item.light.marker !== id : lightModelOf(candidate, id))) return null;
     this.adopt(space, item.id, id);
     pinDeviceMarker(candidate, undefined, id, space.id);
     const point = this.view.sourceOf(space.decor!.find(shape => shape.id === item.id) as DecorFurniture);

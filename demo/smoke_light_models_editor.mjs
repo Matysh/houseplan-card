@@ -86,7 +86,7 @@ await evaluate(async () => { await __hpTest.setServerConfig(cfg => { cfg.spaces[
 check('AC12: and on the floor when the table is gone', await evaluate(() => { const f = __card._fixture('b'); return [f.size.from, f.size.elevation].join(); }), 'floor,0');
 
 // ---------------------------------------------------------------- "New device…" and the height of the lamp
-for (const [what, typed, expected] of [['an untouched field keeps the height', null, 120], ['a typed height wins', '95', 95], ['an emptied field is automatic', '', 'auto']]) {
+for (const [what, typed, expected, refused] of [['an untouched field keeps the height', null, 120], ['a refused write is saved again with its lamp', null, 120, true], ['a typed height wins', '95', 95], ['an emptied field is automatic', '', 'auto']]) {
   await evaluate(async () => { await __hpTest.setServerConfig(cfg => {
     cfg.markers = cfg.markers.filter(marker => ['a', 'b', 'c'].includes(marker.id));
     cfg.spaces[0].decor = [...cfg.spaces[0].decor.filter(item => item.id !== 'wall'),
@@ -98,6 +98,12 @@ for (const [what, typed, expected] of [['an untouched field keeps the height', n
   check('AC6: the dialog shows the height of the lamp and the automatic one', [await height.inputValue(), await height.getAttribute('placeholder')].join(), '120,150');
   await settingsSection(form, 'basics'); await form.locator('#marker-name').fill('New sconce');
   if (typed !== null) { await settingsSection(form, 'appearance'); await height.fill(typed); }
+  if (refused) {
+    await evaluate(() => { __lamps.fail = true; });
+    await form.locator('[data-hp="dialog-confirm"]').click(); await settled();
+    check('AC6: a refused write leaves the dialog open and the lamp free', await evaluate(() => [!!__card._markerDialog && !__card._markerDialog.busy, !!__card._serverCfg.spaces[0].decor.find(row => row.id === 'wall').light].join()), 'true,false');
+    await evaluate(() => { __lamps.fail = false; });
+  }
   await form.locator('[data-hp="dialog-confirm"]').click(); await settled();
   check(`AC6: ${what}`, await evaluate(() => { const item = __card._serverCfg.spaces[0].decor.find(row => row.id === 'wall'), marker = __card._serverCfg.markers.find(row => row.id === item.light?.marker);
     return [item.light?.active, item.elevation_cm ?? 'auto', marker?.name, marker?.height_cm ?? 'none'].join(); }), [true, expected, 'New sconce', 'none'].join());

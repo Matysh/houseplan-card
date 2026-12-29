@@ -281,6 +281,10 @@ test('ТЗ §5: "New device…" binds the pending strip in the dialog’s own wr
   led.linkMarker(candidate, undefined, 'v_1');
   assert.equal(candidate.spaces[0].led_strips[0].marker, 'v_1');
   assert.equal(candidate.markers[0].space, 's');
+  const again = JSON.parse(JSON.stringify(host._serverCfg));
+  again.markers.push({ id: 'v_1', binding: 'virtual' });
+  led.linkMarker(again, undefined, 'v_1');
+  assert.deepEqual(again, candidate, 'a refused write is saved again');
   led.newDevice('a');
   host._markerDialog = null;
   led.chrome();

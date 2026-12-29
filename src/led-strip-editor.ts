@@ -640,12 +640,13 @@ export class LedStripEditor {
   /**
    * The marker dialog's save, on its candidate — one transaction (ТЗ §5): a
    * rebinding renames the strip link, "New device…" binds its pending strip.
+   * The strip waits until that dialog closes: a refused write is saved again.
    */
   linkMarker(candidate: ServerConfig, oldId: string | undefined, id: string): void {
     for (const space of spacesOf(candidate)) {
       for (const strip of space.led_strips || []) if (oldId && oldId !== id && strip.marker === oldId) strip.marker = id;
     }
-    this.bindPending(candidate, id);
+    if (!oldId) this.bindPending(candidate, id);
   }
 
   /** A deleted marker leaves an unbound, visible strip in the same write (ТЗ §5). */
@@ -659,7 +660,6 @@ export class LedStripEditor {
 
   private bindPending(candidate: ServerConfig, id: string): void {
     const pending = this.pendingBind;
-    this.pendingBind = null;
     const strip = pending && spacesOf(candidate).find((space) => space.id === pending.spaceId)
       ?.led_strips?.find((item) => item.id === pending.stripId);
     if (!pending || !strip || ownerOf(candidate, id)) return;

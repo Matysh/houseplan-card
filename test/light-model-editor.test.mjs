@@ -142,7 +142,11 @@ test('3.3 #1778 a new device made from an item is bound in the write of its dial
   const place = lights.linkPending(candidate, 'n');
   assert.equal(place.s, 's'); assert.ok(Math.abs(place.x - .42) < 1e-9 && Math.abs(place.y - .42) < 1e-9);
   assert.deepEqual(candidate.spaces[0].decor[0].light, { marker: 'n', active: true }); assert.equal(candidate.markers[0].space, 's');
-  assert.equal(lights.linkPending(structuredClone(host._serverCfg), 'n'), null);
+  const again = structuredClone(host._serverCfg); again.markers.push({ id: 'n', binding: 'virtual' });
+  assert.deepEqual(lights.linkPending(again, 'n'), place, 'a refused write is saved again');
+  assert.deepEqual(again, candidate);
+  assert.deepEqual(lights.linkPending(candidate, 'n'), place, 'a write whose answer was lost has linked it already');
+  assert.equal(lights.linkPending(candidate, 'other'), null, 'the lamp of another device');
   lights.newDevice('l'); host._markerDialog = null;
   assert.equal(lights.pendingSpace, undefined, 'a closed dialog binds nothing');
 });
