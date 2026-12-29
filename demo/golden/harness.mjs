@@ -162,15 +162,14 @@ async function stableEnvironment(page, scenario) {
   await page.evaluate(installStaticStability);
   await page.evaluate(({
     variables, panelVariableNames, theme, panelHost, attemptedTarget, attemptKey, disableIsoFilters,
-    moonClock, wideTabs,
+    sceneClock, wideTabs,
   }) => {
-    // #661: a moon scene reads the browser clock. The scenario shifts it to
-    // its instant (time keeps flowing, so the card's timers behave); every
-    // other scenario gets the native clock back, like CSS.supports below.
+    // Moon scenes supply their own instant. Other 3D scenes share a daytime
+    // clock so the fallback sky is independent of when the test runs.
     window.__hpGoldenNativeDate ||= Date;
     const NativeDate = window.__hpGoldenNativeDate;
-    if (moonClock) {
-      const offset = Date.parse(moonClock) - NativeDate.now();
+    if (sceneClock) {
+      const offset = Date.parse(sceneClock) - NativeDate.now();
       window.Date = class GoldenDate extends NativeDate {
         constructor(...args) { super(...(args.length ? args : [NativeDate.now() + offset])); }
         static now() { return NativeDate.now() + offset; }
@@ -235,7 +234,8 @@ async function stableEnvironment(page, scenario) {
       ? String(scenario.integrationVersion || '').trim() : null,
     attemptKey: VERSION_RELOAD_ATTEMPT_KEY,
     disableIsoFilters: scenario.disableIsoFilters === true,
-    moonClock: scenario.moon?.clock || null,
+    sceneClock: scenario.moon?.clock ||
+      (scenario.projection === 'iso' || scenario.stage3Golden ? '2026-03-20T12:00:00Z' : null),
   });
 }
 
@@ -974,6 +974,11 @@ export function prepareGoldenFixture(scenario) {
         attributes: { ...(current.attributes || {}), ...(override.attributes || {}) },
       };
     }
+  }
+  if (scenario.projection === 'iso' || scenario.stage3Golden) {
+    const solar = fixture.states['sun.sun'];
+    if (solar?.attributes && typeof solar.attributes.rising !== 'boolean')
+      solar.attributes = { ...solar.attributes, rising: false };
   }
   if (scenario.markerOverrides) {
     const ids = new Set(scenario.markerOverrides.map((marker) => marker.id));
@@ -2190,7 +2195,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
           configurable: true,
           get: () => [group],
         });
-        Object.defineProperty(card, '_editorToolbarGroupsFor', { configurable:true, value:()=>[group] });
+        Object.defineProperty(card._editorRuntime.modes[card._mode], 'toolbarGroups', { configurable:true, value:()=>[group] });
         card.requestUpdate();
         await card.updateComplete;await frame();
         const groupTrigger=card.renderRoot.querySelector('[data-editor-group="golden-group"]');

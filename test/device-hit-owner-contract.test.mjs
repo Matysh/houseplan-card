@@ -18,7 +18,7 @@ test('#564 wires one semantic owner through pointer, click and hover paths', () 
 });
 
 test('#564 keeps pointermove on cached screen geometry', () => {
-  const move = card.match(/private _pointerMove\([\s\S]*?\n  }\n\n  private _pointerMoveNow/)?.[0] || '';
+  const move = card.match(/private _pointerMove\([\s\S]*?\n  }\n\n  private _pointerUp/)?.[0] || '';
   assert.match(move, /_deviceForPointerEvent/);
   assert.doesNotMatch(move, /getBoundingClientRect|getComputedStyle|querySelector/);
   assert.match(owner, /private indexFor[\s\S]*?new DeviceHitIndex/);

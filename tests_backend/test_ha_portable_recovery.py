@@ -228,6 +228,7 @@ def test_native_wire_fixture_is_real_backend_recovery_not_an_invented_success(tm
         assert response["preview"]["counts"] == fixture["response"]["preview"]["counts"]
         assert response["preview"]["recovery"] == fixture["response"]["preview"]["recovery"]
         from custom_components.houseplan.core.historical.scale_migration import normalize_pair
+        from custom_components.houseplan.core.lighting_settings import materialize_plan_lighting
         config, layout = normalize_pair(fixture["config"], fixture["layout"])
-        assert candidate["target_config"] == normalize_room_appearance(config)
+        assert candidate["target_config"] == materialize_plan_lighting(normalize_room_appearance(config))
         assert candidate["target_layout"] == layout

@@ -20,6 +20,11 @@ export function finishCellDimensions(finish?: SurfaceFinish): [number, number] |
   return finish?.cell_cm;
 }
 
+/** Imported columns could carry a text finish before Paint used this field. */
+export function columnFinishOf(value?: SurfaceFinish | string): SurfaceFinish | undefined {
+  return typeof value === 'string' ? undefined : value;
+}
+
 export type WallFace = 'left' | 'right' | 'top' | 'start' | 'end';
 export type OpeningPart = 'frame' | 'sill' | 'leaf_a' | 'leaf_b' | 'reveal';
 export type WallFinish = Partial<Record<WallFace, SurfaceFinish>>;

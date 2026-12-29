@@ -69,7 +69,10 @@ try {
     });
     c._commitSpace('creation');await window.__hpTest.setMode('decor');
   });
-  await panel.waitFor(); await card.locator('[data-hp="zoom-fit"]').click(); await settle();
+  await panel.waitFor();
+  // Prepare the empty fixture's camera. The checks below use real creation gestures.
+  await card.evaluate(host => host._fitAll());
+  await settle();
   for (const kinds of [['line','line','line'],['rect','rect','rect'],['ellipse','ellipse','ellipse'],['line','rect','ellipse']]) {
     let armed;
     for (const [index,kind] of kinds.entries()) {

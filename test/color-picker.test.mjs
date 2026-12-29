@@ -80,11 +80,16 @@ test('the shared component keeps its API and contains no nested native color pic
   assert.match(defaultPicker, /\.opacity=\$\{this\._decorStyle\.opacity\}/);
   // #377: the default-style picker routes through the persisting updater
   assert.match(defaultPicker, /this\._updateDecorStyle\(\{ \.\.\.this\._decorStyle, \.\.\.e\.detail \}\)/);
-  assert.equal((card.match(/\.showOpacity=\$\{false\}/g) || []).length, 4,
-    'Glow, ripple and both background pickers stay color-only');
-  // #948 separates the default light plate from the room-fill tiles.
-  assert.equal((card.match(/\.showOpacity=\$\{true\}/g) || []).length, 2,
-    'general fill tiles and default light explicitly retain opacity; wall fill is now space-local');
+  const pickers = [...card.matchAll(/<hp-color-opacity\b[\s\S]*?<\/hp-color-opacity>/g)]
+    .map(match => match[0]);
+  for (const field of ['marker-glow-color', 'marker-activity-color', 'space-bg-color']) {
+    const picker = pickers.find(source => source.includes('data-field="' + field + '"'));
+    assert.match(picker ?? '', /\.showOpacity=\$\{false\}/, field + ' is color-only');
+  }
+  for (const field of ['gs-fill-', "id('glow-color')"]) {
+    const picker = pickers.find(source => source.includes(field));
+    assert.match(picker ?? '', /\.showOpacity=\$\{true\}/, field + ' retains opacity');
+  }
   const space = readFileSync(new URL('../src/editors/space-form.ts', import.meta.url), 'utf8');
   assert.match(space, /\.opacity=\$\{value.a\}/, 'space colour helper retains resolved alpha for all four colours');
   assert.match(card, /confirm:\s*this\._t\('color_picker\.confirm'\)/);

@@ -36,14 +36,14 @@ const chainHistory = await page.evaluate(async (chainIds) => {
     card._alignDialog = null;
     return changed === false;
   };
-  card._undoGeometry();
+  card._editorRuntime._undoGeometry();
   await card.updateComplete;
   const afterUndo = {
     optimizeNoop: await optimizeNoop(),
     partitions: (card._curSpaceCfg.partitions || [])
       .filter((partition) => chainIds.includes(partition.id)).length,
   };
-  card._redoGeometry();
+  card._editorRuntime._redoGeometry();
   await card.updateComplete;
   const afterRedo = {
     optimizeNoop: await optimizeNoop(),
@@ -73,10 +73,10 @@ const references = await page.evaluate(async () => {
   card._confirmRoomDelete(false);
   await card.updateComplete;
   const deleted = state();
-  card._undoGeometry();
+  card._editorRuntime._undoGeometry();
   await card.updateComplete;
   const undone = state();
-  card._redoGeometry();
+  card._editorRuntime._redoGeometry();
   await card.updateComplete;
   const redone = state();
   return { deleted, undone, redone };

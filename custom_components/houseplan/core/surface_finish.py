@@ -104,7 +104,7 @@ def _finish_records(space: dict) -> Iterator[tuple[str, dict]]:
 
 
 def space_has_surface_finish(space: dict) -> bool:
-    return any("finish" in record for _, record in _finish_records(space))
+    return any(isinstance(record.get("finish"), dict) for _, record in _finish_records(space))
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,7 +137,8 @@ class SurfaceFinishClientOutdated(vol.Invalid):
 
 
 def _saved_finishes(space: dict) -> dict:
-    return {location: record["finish"] for location, record in _finish_records(space) if "finish" in record}
+    return {location: record["finish"] for location, record in _finish_records(space)
+            if isinstance(record.get("finish"), dict)}
 
 
 def guard_surface_finish_write(candidate: dict, previous: dict | None, capability: Any) -> None:

@@ -124,7 +124,7 @@ const out = await page.evaluate(async () => {
   sr().querySelector('.stage').dispatchEvent(at(300 + OFF, 300 + OFF, 'pointerdown', { pointerId: 21 }));
   o.decorDraftStartsOnANode = onGridR(c._decorDraft.a[0]) && onGridR(c._decorDraft.a[1]);
   c._decorDraft = { ...c._decorDraft, b: c._snap([420 + OFF, 380 + OFF]) };
-  c._decorCommitDraft(); await c.updateComplete;
+  c._editorRuntime._decorCommitDraft(); await c.updateComplete;
   const dsh = c._decorList[c._decorList.length - 1];
   o.decorShapeIsOnNodes = onGridN(dsh.x) && onGridN(dsh.y)
     && onGridN(dsh.x + dsh.w) && onGridN(dsh.y + dsh.h);
@@ -150,7 +150,7 @@ const out = await page.evaluate(async () => {
   const start = decorPointer(301.3, 401.7), end = decorPointer(301.3 + decorDelta, 401.7 + decorDelta);
   c._decorMove = { id: 'dcOff', screen: [start.clientX,start.clientY], start: c._svgPoint(start),
     orig: JSON.parse(JSON.stringify(off)), pid: 9, moved: false };
-  c._decorMoveUpdate(end);
+  c._editorRuntime._queuePointerMove('decor-move', () => c._editorRuntime._decorMoveUpdate(end));
   await c.updateComplete;
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const off2 = c._decorList.find((x) => x.id === 'dcOff');

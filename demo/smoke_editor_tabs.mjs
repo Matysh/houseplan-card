@@ -95,7 +95,7 @@ const res = await page.evaluate(async () => {
   // pin the generic launcher/keyboard/restore contract independently of any
   // one editor tool's business logic.
   let groupInvokes = 0;
-  Object.defineProperty(c, '_editorToolbarGroupsFor', { configurable: true, value: () => [{
+  Object.defineProperty(c._editorRuntime.modes.plan, 'toolbarGroups', { configurable: true, value: () => [{
     id: 'smoke-group', label: 'Smoke group', icon: 'mdi:dots-grid', items: [{
       id: 'smoke-command', label: 'Smoke command', icon: 'mdi:check',
       role: 'command', invoke: () => { groupInvokes += 1; },
@@ -162,7 +162,7 @@ const res = await page.evaluate(async () => {
     && c._editorSecondary.hasOpenGroup === false;
   await settleMode();
   tabs()[0].click(); await settleMode();
-  delete c._editorToolbarGroupsFor;
+  delete c._editorRuntime.modes.plan.toolbarGroups;
   c._tool = 'select'; c.requestUpdate(); await c.updateComplete;
   // 4) прямое переключение План → Устройства
   // Deliberately make the outgoing bar taller: the editor transition must
@@ -284,12 +284,12 @@ const res = await page.evaluate(async () => {
   // Russian «я», while an input keeps its native browser history.
   tabs()[0].click(); await settleMode();
   c._tool = 'draw'; c.requestUpdate(); await c.updateComplete;
-  const realUndo = c._undoGeometry;
-  const realRedo = c._redoGeometry;
+  const realUndo = c._editorRuntime._undoGeometry;
+  const realRedo = c._editorRuntime._redoGeometry;
   let undoCalls = 0;
   let redoCalls = 0;
-  c._undoGeometry = () => { undoCalls += 1; };
-  c._redoGeometry = () => { redoCalls += 1; };
+  c._editorRuntime._undoGeometry = () => { undoCalls += 1; };
+  c._editorRuntime._redoGeometry = () => { redoCalls += 1; };
   window.dispatchEvent(new KeyboardEvent('keydown', {
     key: 'я', code: 'KeyZ', ctrlKey: true, bubbles: true, composed: true,
   }));
@@ -315,8 +315,8 @@ const res = await page.evaluate(async () => {
     key: 'w', code: 'KeyZ', ctrlKey: true, bubbles: true, composed: true,
   }));
   out.azertyCtrlWIsNotUndo = undoCalls === 2 && redoCalls === 1;
-  c._undoGeometry = realUndo;
-  c._redoGeometry = realRedo;
+  c._editorRuntime._undoGeometry = realUndo;
+  c._editorRuntime._redoGeometry = realRedo;
 
   // Ctrl+click closes a valid active chain without adding an arbitrary point;
   // the same gesture must refuse a chain with fewer than two existing edges.

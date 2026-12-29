@@ -10,6 +10,7 @@ from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.houseplan.const import DOMAIN
 from custom_components.houseplan.core.historical.scale_migration import normalize_pair
+from custom_components.houseplan.core.lighting_settings import materialize_plan_lighting
 from custom_components.houseplan.store import get_data
 
 
@@ -39,12 +40,13 @@ async def test_issue_1061_runtime_room_candidates_are_server_accepted(
     hass: HomeAssistant, hass_ws_client: WebSocketGenerator, case: dict,
 ) -> None:
     entry, runtime = await _setup(hass)
-    await runtime.config_store.async_save({"config": copy.deepcopy(case["source"]), "rev": 7})
+    await runtime.config_store.async_save({"config": materialize_plan_lighting(case["source"]), "rev": 7})
     original_layout = {"unrelated": {"s": "remote", "x": 0.875, "y": 0.5}}
     await runtime.store.async_save({"layout": original_layout, "rev": 4})
     client = await hass_ws_client(hass)
     old_room = case["source"]["spaces"][0]["rooms"][0]
-    for index, candidate in enumerate(case["candidates"]):
+    for index, captured in enumerate(case["candidates"]):
+        candidate = materialize_plan_lighting(captured)
         await client.send_json_auto_id({
             "type": "houseplan/config/set", "config": candidate, "expected_rev": 7 + index,
         })
@@ -95,11 +97,11 @@ async def test_issue_1061_align_real_writer_and_reload(
         case = copy.deepcopy(case)
         case["source"], case["layout"] = normalize_pair(case["source"], case["layout"])
         case["candidate"], case["candidateLayout"] = normalize_pair(case["candidate"], case["candidateLayout"])
-    await runtime.config_store.async_save({"config": copy.deepcopy(case["source"]), "rev": 7})
+    await runtime.config_store.async_save({"config": materialize_plan_lighting(case["source"]), "rev": 7})
     await runtime.store.async_save({"layout": copy.deepcopy(case["layout"]), "rev": 4})
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize", "config": case["candidate"],
+        "type": "houseplan/plan/optimize", "config": materialize_plan_lighting(case["candidate"]),
         "layout": case["candidateLayout"], "expected_config_rev": 7, "expected_layout_rev": 4,
         **({"coordinate_api": 1} if current else {"graph_change": case["graph_change"]}),
     })
@@ -261,13 +263,13 @@ async def test_issue_1061_created_room_then_full_optimize_reload_and_undo(
     assert sha256(fixture_path.read_bytes()).hexdigest() == ROOM_OPTIMIZE["sourceFixtureSha256"]
     case = ROOM_CASES[recipe["caseIndex"]]
     entry, runtime = await _setup(hass)
-    await runtime.config_store.async_save({"config": copy.deepcopy(case["source"]), "rev": 7})
+    await runtime.config_store.async_save({"config": materialize_plan_lighting(case["source"]), "rev": 7})
     await runtime.store.async_save({"layout": copy.deepcopy(ROOM_OPTIMIZE["layout"]), "rev": 4})
     client = await hass_ws_client(hass)
     config_rev = 7
     for candidate in case["candidates"][:recipe["candidateIndex"] + 1]:
         await client.send_json_auto_id({
-            "type": "houseplan/config/set", "config": copy.deepcopy(candidate), "expected_rev": config_rev,
+            "type": "houseplan/config/set", "config": materialize_plan_lighting(candidate), "expected_rev": config_rev,
         })
         created = await client.receive_json()
         assert created["success"], created
@@ -278,8 +280,8 @@ async def test_issue_1061_created_room_then_full_optimize_reload_and_undo(
     assert before_config["rev"] == config_rev
     assert before_layout["rev"] == 4
     # The cross-language join is exact, including unrelated spaces/records and
-    # identities. No canonicalizer/projection may hide a mismatched HA input.
-    assert before_config["config"] == case["candidates"][recipe["candidateIndex"]]
+    # identities. Materialize the separate lighting contract without normalizing geometry.
+    assert before_config["config"] == materialize_plan_lighting(case["candidates"][recipe["candidateIndex"]])
     assert before_layout["layout"] == ROOM_OPTIMIZE["layout"]
     target = _room_optimize_target(before_config["config"], before_layout["layout"], recipe["edits"])
 

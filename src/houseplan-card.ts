@@ -1,7 +1,13 @@
-import { STAIR_FINISHES, stairFinishes, type Stair } from './stairs';
-import type { PaintEditor } from './finishes/editor';
-import type { FinishChange } from './finishes/draft';
-import type { OpeningPart, SurfaceFinish, WallFace } from './surface-finish';
+import { capturePointer } from './capture-pointer';
+import { stairFinishes, type Stair } from './stairs';
+import { EditorSessions, type EditorSessionsHost } from './editor-session';
+import { EDITORS, modeEditorOwnsMarkers } from './editor-registry';
+import type { ModeEditor } from './editors/mode/mode-editor';
+import { bindEditorState } from './editors/state/bind';
+import { DecorEditorState, decorReactiveState } from './editors/state/decor';
+import { DevicesEditorState, devicesReactiveState } from './editors/state/devices';
+import { PlanEditorState, planReactiveState, type WallThickSource } from './editors/state/plan';
+import { architectureFinishScene } from './finishes/scene';
 import { finishAssetIds } from './surface-finish';
 import { fixtureEmission, fixturesByMarker, lightLab, linkedSize, modelToPlan, stillMotion, type CatalogLight } from './light-fixture';
 import { LAMP_TAG_SCALE, LightModelEditor } from './light-model-editor';
@@ -49,7 +55,6 @@ import { callout, field, rangeLine, ensureFormKitStyles } from './editors/form-k
 import { sendHouseplanWrite } from './large-write-transport';
 import { resolvedOpeningAmount, resolveOpeningVisual, openingWindowHandleSides, openingTransmissionIntervals } from './opening-features';
 import { offsetOpeningProjection } from './opening-optics';
-import type { OpeningDialogDraft } from './opening-dialog-model';
 import { annotateSpaceGraphOpeningRuns } from './graph-opening-run';
 import { ensureCompactDialogStyles } from './compact-dialog-styles';
 import { subscribeHouseplanEvent, type HouseplanEventName } from './houseplan-event-sync';
@@ -105,7 +110,7 @@ import {
 } from './danger-confirm';
 import type { SupportDialogState } from './support-feedback';
 import type { ColorPickerLabels } from './hp-color-opacity';
-import { compileIconRules, iconFor, type IconRule, type CompiledIconRule } from './rules';
+import { compileIconRules, iconFor, type CompiledIconRule } from './rules';
 import {
   snapToGrid, samePoint, pointInPolygon, segmentCm, formatLength, roomEdges, roomPoly,
   paperRoomShapes, islandsOf, distToSegment, outlineWithout, segmentAngle, is45, isExact45Vector,
@@ -113,10 +118,10 @@ import {
   roomFillModeOf, roomGlowOf,
   fitView, declump, safeUrl, floorsOf, type FloorInfo, stateIcon, diffNewDevices,
   isControllable, spaceDisplayOf, resolveEffectiveRoomFill, fillColorsOf, customFillOf,
-  roomCustomFillOf, DEFAULT_CUSTOM_FILL, type FillColors, type FillColorEntry,
+  roomCustomFillOf, DEFAULT_CUSTOM_FILL, type FillColors,
   type ResolvedRoomFill, runServiceFor, stageBgOf, showRoomTooltipOf, volumetricViewOf, type SpaceDisplay,
   referencedContentUrls, normalizeDeviceDisplay, isAlarmCapable, displayIsNeutral,
-  type DeviceDisplayMode, type SpaceSwipePointerStart, liveText, hassValue,
+  type SpaceSwipePointerStart, liveText, hassValue,
   decorTextLines,
   foregroundCutMode,
 } from './logic';
@@ -147,7 +152,7 @@ import {
   openingTunnelGeometriesFromIndex, openingWallIndex as buildOpeningWallIndex, drawWallPreviewD,
   DRAW_WALL_DEFAULT_CM, normalizeWallIntervals, intervalCmAt, wallBodyNeedsSolid,
   wallHatchNeedsSolid, wallHatchSceneStep, HATCH_BASE_STEP_UNITS, type OpeningTunnelGeometry,
-  type OpeningWallIndex, type WallEntry, type WallInterval,
+  type OpeningWallIndex, type WallEntry,
 } from './wall-thickness';
 import type { JunctionLimitViolation, JunctionSharedGeometry } from './junction-limits';
 import { ContentSigner } from './signing';
@@ -191,13 +196,13 @@ import { vacuumTrailSvg, type VacuumSvgFrame } from './vacuum-trail-render';
 import { VacuumHistory, type VacuumHistoryHost } from './vacuum-history';
 import { renderVacuumHistoryBanner } from './vacuum-history-banner';
 import { diagnoseVacuumTrail, type VacuumTrailDiagnostic } from './vacuum-trail-diagnostics';
-import type { HouseplanEditorHostPort, RoomMergeDialog } from './houseplan-editor-runtime';
+import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
 import {
   buildDevices, seedHiddenBindings, areaLqi, tempFor, climateTempFor, effectiveExcludedIntegrations,
   sourceValue, roomClimateKey, roomClimateMap, resolvedLightSources, resolvedLightState,
   resolvedLightStats, removedPlanBindings, isRemovedPlanEntity, autoIconForBinding, type AreaClimate,
 } from './devices';
-import type { DeviceInboxCategory, DeviceInboxRow } from './device-inbox';
+import type { DeviceInboxRow } from './device-inbox';
 import type { CreatedAreaRoom } from './room-device-discovery';
 import {
   formatToggleConfirmation, infoCardTapConfirmationRequired, projectedTapAction,
@@ -212,13 +217,11 @@ import {
 } from './virtual-light-state';
 import type { SpaceGeometryState } from './geometry-history-state';
 import type {
-  OpeningCfg, RoomCfg, SpaceModel, PdfRef,
-  Marker, ServerConfig, DevItem, CardConfig, MarkerValueBadge, ValueBadgePosition,
-  ValueBadgeSource,
+  OpeningCfg, RoomCfg, SpaceModel,
+  Marker, ServerConfig, DevItem, CardConfig,
 } from './types';
-import type { RadarEditorDraft } from './radar-editor';
 import {
-  adoptAuthoritativeGated, createConfigAdoption, preservesSpaceGeometry, isGeometryCleanupRefusal, supersedeDeferredWrite,
+  adoptAuthoritativeGated, createConfigAdoption, preservesSpaceGeometry, isGeometryCleanupRefusal,
   type ConfigAdoption, type ConfigAdoptionHostPort, type GatedAdoptionInput, type GatedAdoptionResult,
 } from './config-adoption';
 import { recoverConfigWriteConflict } from './config-write-conflict';
@@ -245,13 +248,12 @@ import {
 import { partitionOpeningFace, resolvePartitionOpeningCompat } from './partition-openings';
 import { openingSwingDepth, swingDoorPositionInBasis } from './opening-symbol-placement';
 import {
-  type HiddenWallDiagnosticGeometry, type PlanSnapCandidate, type PlanSnapEndpoint,
+  type PlanSnapCandidate, type PlanSnapEndpoint,
   type PlanSnapGeometry,
 } from './plan-snap-overlay';
 import {
-  type WallFaceGraph, type WallGraphFace, type WallGraphSourceSegment,
+  type WallGraphSourceSegment,
 } from './wall-face-graph';
-import { type WallFaceRepairProposal } from './wall-face-repair';
 import { LightSegment } from './light-visibility';
 import { cardStyles } from './styles';
 import { type EditorSecondaryCopy, type EditorToolbarGroup } from './editor-secondary';
@@ -269,7 +271,6 @@ import {
   canonicalizeConfigWrite, canonicalizeLayoutGeometry, canonicalizePosition,
 } from './coordinate-canonicalization';
 import { enqueueSerializedWrite } from './serialized-write-queue';
-import type { CalibrationProposal, VacuumFit } from './vacuum-calibration-write';
 import { langOf, t, type I18nKey } from './i18n';
 import { LANGUAGE_RUNTIME, subscribeLanguageLoadFailures } from './i18n/registry';
 import {
@@ -279,7 +280,6 @@ import { CommandStack } from './command-stack';
 import {
   applyDevicePlacement,
   devicePlacement,
-  sameDevicePlacement,
   type DeviceLayout,
   type DevicePlacement,
   type DevicePositionState,
@@ -356,7 +356,6 @@ import {
 } from './room-fit';
 import type { FreeCameraState } from './plan-3d-free-camera';
 import type { Plan3dHost } from './plan-3d-host';
-import type { FurniturePlacementPress } from './furniture-placement-press';
 import { authoredHouseplanViewport, liveGridBounds, scheduleHouseplanViewport, commitHouseplanViewport, cancelHouseplanViewportPaint } from './live-viewport';
 import { ENTRY_BUILD_FINGERPRINT, EditorRuntimeLoader, lazyLoadFailureMessage, safeRuntimeDiagnostic, type EditorRuntimeLoaderState } from './editor-runtime-loader';
 import { FURNITURE_ART_RUNTIME, composeUnsub, ensureFurnitureArtFor, furnitureArtBootPending, subscribeFurnitureArtLoadFailures } from './furniture-art-runtime';
@@ -364,7 +363,7 @@ import type { BackdropGuardState } from './backdrop-pick';
 import {
   expiredWarmViewport, lruRead, lruWrite, normalizeMarkupTool, strictNumber,
   warmBootKey, warmMatch, warmCameraUnchanged,
-  type DecorTool, type MarkupTool, type WarmDialog, type WarmDialogKind,
+  type MarkupTool, type WarmDialog, type WarmDialogKind,
   type WarmEntry, type WarmViewport,
 } from './card-runtime';
 import { animateDialogExit, restoreWarmDialogBaseline, warmDialogBaseline } from './editors/dialog-baseline';
@@ -418,7 +417,6 @@ import {
 } from './ha-binding-status';
 import type { DecorModel3d, DecorShape, DecorStyle } from './editors/decor/types';
 import type { PropertiesPlanPreview } from './editors/properties/editor';
-import type { DecorShapeDialog, FurniturePaletteSelection } from './decor-image-editor';
 import { StairViewRuntime, type StairViewHostPort } from './stairs-view';
 import { cleanFloorForRoom, type CleanFloorResult } from './clean-floor';
 import {
@@ -431,7 +429,7 @@ import {
 } from './decor-assets';
 import {
   DEFAULT_DECOR_STYLE, boxCorners, decorStrokeCm, decorStyleFromSettings, decorTextSizeCm,
-  decorStyleOf, normalizeAngle, nudgeDecorShape, type DecorBox, type SnapGeometry,
+  decorStyleOf, normalizeAngle, type DecorBox,
 } from './editors/decor/geometry';
 import { buildRoomFloorPaint, roomFloorGeometry, type RoomFloorPaint } from './room-floor-paint';
 import {
@@ -440,14 +438,13 @@ import {
 } from './render/opening-symbol';
 import { openingLockFloorPlacement, OPENING_LOCK_DIAMETER_RATIO, OPENING_LOCK_OUTLINE_RATIO } from './opening-symbol-placement';
 import {
-  sameOpeningPlacementInput, type OpeningPlacementPreset, type OpeningPlacementType,
+  sameOpeningPlacementInput, type OpeningPlacementType,
 } from './opening-placement';
-import { type OpeningDimensionContext } from './opening-dimensions';
 import { currentOpeningContext, openingInfoEligible, openingBindingsEqual, openingInfoNames } from './opening-context';
 import { WarmMarkerRestore } from './warm-marker-restore';
 import { kioskPlacementKey, nonCarouselKiosk, saveKioskViewport, takeKioskViewport, type KioskViewport } from './kiosk-viewport-recovery';
 import type {
-  DeviceDragState, OpeningPlacementCandidate, OpMeasure, RenderOpening,
+  OpeningPlacementCandidate, OpMeasure, RenderOpening,
 } from './interaction-types';
 import { wallThickHoverHalfUnits } from './grid-scale';
 import {backdropPaintBox} from './backdrop-paint';
@@ -465,7 +462,7 @@ import {
 } from './iso-floor-shadows';
 import { displayVersion } from './card-version';
 import { ConfigFingerprintPass } from './config-fingerprint-pass';
-const CARD_VERSION = '2.3.0-beta.2';
+const CARD_VERSION = '2.3.0-beta.3';
 const TOAST_DURATION_MS = 3500;
 const EDITOR_RETRY_ASSET = '__HOUSEPLAN_EDITOR_RETRY_ASSET__';
 const PDF_RETRY_ASSET = '__HOUSEPLAN_PDF_RETRY_ASSET__';
@@ -569,8 +566,7 @@ const unionRect = (a: Rect, b: Rect): Rect => {
 };
 
 /** #313: one Thickness-tool hit — a room interval or independent masonry. */
-type WallThickSource = { kind: 'room' }
-  | { kind: 'partition'; id: string };
+
 type WallThickHit = {
   a: number[]; b: number[]; roomId: string; segs: number[][];
   open: boolean; cm: number; source: WallThickSource;
@@ -580,30 +576,7 @@ type RoomFillFrame = {
   byRoom: Map<RoomCfg, ResolvedRoomFill | null>;
   byId: Map<string, ResolvedRoomFill | null>;
 };
-type WallFaceCandidate = WallGraphFace & {
-  split?: { roomId: string; mainPoly: number[][]; newPoly: number[][] };
-  consumeAllActive?: boolean;
-  /** Face existed before this click; rejecting it must be a true no-op. */
-  existing?: boolean;
-  repair?: WallFaceRepairProposal;
-};
-type WallFaceDecision = {
-  candidate: WallFaceCandidate;
-  create: boolean;
-  name?: string;
-  area?: string | null;
-  settings?: RoomCfg['settings'];
-};
-type WallFaceBatch = {
-  spaceId: string;
-  geometryFingerprint: string;
-  candidates: WallFaceCandidate[];
-  index: number;
-  decisions: WallFaceDecision[];
-  activePath: number[][];
-  activeCms: number[];
-  activePartitionIds: string[];
-};
+
 const fireEvent = (node: EventTarget, type: string, detail?: unknown) => {
   const ev = new Event(type, { bubbles: true, composed: true }) as any;
   ev.detail = detail ?? {};
@@ -657,34 +630,6 @@ const debounce = <T extends (...a: any[]) => void>(fn: T, ms: number): Debounced
   return wrapped;
 };
 
-/**
- * Capture the pointer for a drag, tolerating an inactive pointerId.
- *
- * `setPointerCapture` throws for synthetic events and for pointers some
- * browsers consider gone; that killed a drag outright. The opening pipeline
- * was hardened for this, the device/label/resize ones were not (audit
- * follow-up L4 sub-item) — now they all go through here.
- */
-const capturePointer = (ev: PointerEvent): void => {
-  try {
-    (ev.target as Element | null)?.setPointerCapture?.(ev.pointerId);
-  } catch {
-    /* an inactive pointerId must never kill the drag */
-  }
-};
-
-interface DeviceInboxDialogState {
-  tab: DeviceInboxCategory;
-  search: string;
-  showEntities: boolean;
-  onlyNew: boolean;
-  limit: number;
-  spaceFilter?: string;
-  /** Logical row restored after a nested marker dialog closes. */
-  anchor?: string;
-  busy?: string;
-}
-
 type FixedFloorState = FixedFloorSelection | { kind: 'pending'; value: unknown };
 
 interface FloorSwitchPresentation {
@@ -709,9 +654,13 @@ interface FloorSwitchPresentation {
  */
 const HANDLE_PAINT_ORDER = ['edges', 'corners'] as const;
 
+/** Fields of the editors live in their own state classes (#2049). */
+export interface HouseplanCard extends PlanEditorState, DevicesEditorState, DecorEditorState {}
 export class HouseplanCard extends LitElement {
   // First, so no later field initializer can reach a permission getter without it.
   private readonly _coordinateLock = new CoordinateWriteLock(this as unknown as CoordinateWriteLockHost);
+  /** Editors opened over View; each keeps its own state in its session (#2049). */
+  private readonly _editorSessions = new EditorSessions(this as unknown as EditorSessionsHost, EDITORS);
   private _roofWindows = new RoofWindowRuntime(this as unknown as RoofWindowHost);
   constructor() {
     super();
@@ -785,7 +734,6 @@ export class HouseplanCard extends LitElement {
   private _editorRuntimeLoadingTimer?: number;
   private _editorModeRequest = 0;
   private _warmModeRequest = 0;
-  private _markerDialogRequest = 0;
   private _viewDeviceMenuRequest = 0;
   private _settingsDialogRequest = 0;
   private readonly _warmMarker = new WarmMarkerRestore<WarmDialog & { context: object }>({
@@ -1368,8 +1316,7 @@ export class HouseplanCard extends LitElement {
         if (!this._editorRuntime._guardDraftNavigation(attempt, () => {
           if (generation === this._routeKioskGeneration) this._routeKioskPending = null;
         })) return;
-        if (this._mode === 'plan' && this._tool === 'draw'
-            && !this._editorRuntime._finishWallChainForNavigation(attempt)) return;
+        if (this._modeEditor?.finishDrawing?.(attempt) === false) return;
       }
       apply();
     };
@@ -1608,7 +1555,6 @@ export class HouseplanCard extends LitElement {
   );
   private _pointerHoverObserver?: MutationObserver;
   private _devicePressAnimations = new Map<string, Animation>();
-  private _selId: string | null = null;
   private _toast = '';
   private readonly _toastPresentation = new ToastPresentation();
   private _toastTimer?: number;
@@ -1622,14 +1568,6 @@ export class HouseplanCard extends LitElement {
   private _mode: 'view' | 'plan' | 'devices' | 'decor' = 'view';
   /** Editor mode from a same-route warm remount while can_write is unknown. */
   private _pendingNavMode: 'plan' | 'devices' | 'decor' | null = null;
-  // ---- decor (background) editor ----
-  private _decorTool: DecorTool = 'select';
-  private _decorStyle: DecorStyle = { ...DEFAULT_DECOR_STYLE };
-
-  /** #377: the persisted default style seeds _decorStyle once, from the first
-   * config that arrives (cache or server); later refreshes never overwrite a
-   * live editing session. */
-  private _decorStyleSeeded = false;
 
   private _seedDecorStyle(cfg: ServerConfig | null): void {
     ensureFurnitureArtFor(FURNITURE_ART_RUNTIME, cfg, furnitureArtIsLazy, this); // #474: plan intake starts the lazy artwork before the first frame
@@ -1639,68 +1577,8 @@ export class HouseplanCard extends LitElement {
       ?.decor_default_style;
     if (raw) this._decorStyle = decorStyleFromSettings(raw, DEFAULT_DECOR_STYLE);
   }
-  private _decorDraft: { kind: 'line' | 'rect' | 'ellipse'; a: number[]; b: number[]; pid: number } | null = null;
-  private _decorMove: HouseplanEditorHostPort['_decorMove'] = null;
-  private _decorSel: string | null = null;
-  /** Pending eraser-tool confirmation. Delete/Backspace remains the direct
-   *  command for an explicitly selected object. */
-  private _decorEraseConfirm: { id: string; kind: DecorShape['kind'] } | null = null;
-  /** The text dialog. Live references are part of `text`; `pickerEntity` is
-   *  only transient UI state and is never persisted (docs/DECOR-EDITOR.md §5). */
-  private _decorTextDialog: {
-    id?: string; x: number; y: number; text: string; color: string;
-    opacity: number; angle: string; sizeCm: number;
-    pickerEntity?: string;
-    /** Keep an old link when inline syntax cannot represent its attr/unit losslessly. */
-    preserveLegacy?: boolean;
-  } | null = null;
-  /** Style editor opened by double-clicking a non-text decor object. */
-  private _decorShapeDialog: DecorShapeDialog | null = null;
-  private _backdropDialog: { widthCm: number; heightCm: number; angle: string } | null = null;
-  /** Last textarea selection survives moving focus to the HA pickers. */
-  private _decorTextSelection: { start: number; end: number } = { start: 0, end: 0 };
-  /**
-   * The furniture palette (docs/FURNITURE.md §3): which symbol is armed and at
-   * what REAL size it will be placed. `w`/`h` are centimetres — the fields show
-   * them in metres or feet, but the model stores physical dimensions and
-   * a unit system is a display setting, never a stored one.
-   */
-  private _furnPalette: FurniturePaletteSelection | null = null;
-  private _decorImagePalette: DecorAsset | null = null;
   private _decorAssetCatalog: DecorAsset[] = [];
   private _decorAssets = new Map<string, DecorAsset>();
-  private _decorAssetBusy = false;
-  /** Category currently open in the two-level furniture palette. */
-  private _furnCategory: string | null = null;
-  /** Last fine-pointer location while one furniture stamp is armed. The final
-   * geometry is deliberately resolved on render from the live palette so a
-   * Width/Depth edit updates the ghost without another mouse move (#359). */
-  private _furnPreviewInput: { raw: [number, number]; free: boolean } | null = null;
-  /** Touch/pen has no hover. Delay its one-shot stamp until a clean pointerup
-   * so pointercancel or a second contact cannot save accidental geometry. */
-  private _furnTouchPending: FurniturePlacementPress | null = null;
-  /** The selected shape's own unrotated frame (text is measured from SVG). */
-  private _dtBox: { id: string; x: number; y: number; w: number; h: number } | null = null;
-  /**
-   * One live transform gesture for every selected decor kind. Lines use two
-   * endpoint handles; text uses one physical font size; box kinds use the
-   * same oriented resize/rotate controller.
-   */
-  private _dtDrag: {
-    id: string; kind: 'scale' | 'rotate'; pid: number;
-    pointerStart: number[];
-    /** the pivot the block is scaled and rotated about (render units) */
-    ax: number; ay: number;
-    /** distance / bearing of the pointer at the start, and the stored values */
-    r0: number; a0: number; textSizeCm0: number; angle0: number;
-    /** box shapes: the dragged local edge signs and the oriented box at drag start */
-    sgx?: number; sgy?: number;
-    orig?: DecorBox;
-    origShape: DecorShape;
-    before: SpaceGeometryState | null;
-    lineEnd?: 0 | 1;
-    moved: boolean;
-  } | null = null;
 
   /** Edit tabs are offered to admins only (hass.user missing → assume admin). */
   /**
@@ -1852,14 +1730,17 @@ export class HouseplanCard extends LitElement {
     return this._modeTransitionPreparing || this._modeTransition.active;
   }
 
+  /** Editor of the current mode; absent in View and until the editor chunk is loaded. */
+  private get _modeEditor(): ModeEditor | undefined {
+    return this._mode === 'view' ? undefined : this._editorRuntime?.modes[this._mode];
+  }
+
   private get _doubleFitEnabled(): boolean {
     if (this._vacFit || this._modeTransitionBusy || this._touchSequenceMultitouch
         || this._continuity.state !== 'steady' || this._continuity.overlayBlocksInteraction) return false;
     if (this._mode === 'view') return true;
     if (this._editorSecondaryDialogBlocked) return false;
-    if (this._mode === 'plan') return this._tool === 'select';
-    if (this._mode === 'decor') return this._decorTool === 'select';
-    return !this._ledEditor?.tool && !this._ledEditor?.dragging;
+    return !!this._modeEditor?.fitsOnDoubleTap;
   }
 
   private _cameraState(): CameraState {
@@ -2181,15 +2062,18 @@ export class HouseplanCard extends LitElement {
     }
   }
   private _modeMarkerInputState: readonly unknown[] | null = null;
+  /** Devices are objects in View and in an editor that owns them; elsewhere they are landmarks. */
+  private get _markersInteractive(): boolean { return this._mode === 'view' || modeEditorOwnsMarkers(this._mode); }
+
   private _syncModeMarkerInput(): void {
     if (this._modeTransitionBusy) return; // The stage owns effective inertness until the final commit.
-    const inputs = [this._mode === 'view' || this._mode === 'devices', this._modeSceneRevision,
+    const markerInteractive = this._markersInteractive;
+    const inputs = [markerInteractive, this._modeSceneRevision,
       this.renderRoot.querySelector('.devlayer')];
     if (this._modeMarkerInputState?.every((value,index)=>value===inputs[index])) return;
     this._modeMarkerInputState = inputs;
     // Interactivity belongs to the mode, independently of memoized marker ink.
     // The stage remains inert throughout the visual transition.
-    const markerInteractive = this._mode === 'view' || this._mode === 'devices';
     for (const marker of this._modePresenter.nodes('.devlayer .dev:not(.iso-tile-shadow):not(.led-badge)')) {
       if ((marker as HTMLElement).inert !== !markerInteractive) (marker as HTMLElement).inert = !markerInteractive;
       if (markerInteractive) {
@@ -2469,8 +2353,7 @@ export class HouseplanCard extends LitElement {
     const resume = () => { if (this._slideTo(id, dir, carousel)) this._saveNav(); };
     if (this._editorRuntime && !this._editorRuntime._guardDraftNavigation(resume)) return false;
     if (this._wallFaceBatch) this._roomDialogCancel();
-    if (this._mode === 'plan' && this._tool === 'draw'
-      && !this._editorRuntimeOrThrow()._finishWallChainForNavigation(resume)) return false;
+    if (this._modeEditor?.finishDrawing?.(resume) === false) return false;
     this._cancelModeTransition(true);
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const stage = this.renderRoot.querySelector('.stage');
@@ -2812,11 +2695,8 @@ export class HouseplanCard extends LitElement {
     }
   }
 
-  private _pickSpace(id: string, paintApproved = false): void {
-    if (id !== this._space && this._paint && !paintApproved) {
-      this._paint.beforeLeave(() => { this._paint?.abandon(); this._pickSpace(id, true); });
-      return;
-    }
+  private _pickSpace(id: string, sessionAsked = false): void {
+    if (id !== this._space && !sessionAsked && this._editorSessions.deferSpace(() => this._pickSpace(id, true))) return;
     if (id !== this._space && this._editorRuntime && !this._editorRuntime.properties.beforeIntent(() => this._pickSpace(id))) return;
     this._endTabDrag();
     if (id === this._space) return;
@@ -2848,45 +2728,13 @@ export class HouseplanCard extends LitElement {
   private get _markup(): boolean {
     return this._mode === 'plan';
   }
-  private _tool: MarkupTool = 'draw';
   private _stairsView = new StairViewRuntime(this as unknown as StairViewHostPort);
   /** UX-04: one named, 50-step command history for every plan-geometry tool. */
   private _geometryHistory = new CommandStack<SpaceGeometryState>(50);
   /** #74: independent session-local history for manual device placements. */
   private _devicePositionHistory = new CommandStack<DeviceEditorHistoryState>(50, () => this._editorRuntime?.deviceStructure.prune(), true);
-  private _devicePositionBusy = false;
   /** Dropped, but its contact basis is not saved yet. */
   private _droppedDeviceId: string | null = null;
-  /** Wall-thickness tool dialog (docs/WALL-THICKNESS.md). */
-  private _wallDialog: {
-    a: number[]; b: number[];
-    value: string; roomId: string | null;
-    // The Thickness tool serves independent masonry too. `room` keeps
-    // the historical shape (walls records + «apply to room»); the other two
-    // write partition.cm / draft.segments[i].cm. The switch in
-    // `_wallThickApply` applies the same `0..100` contract to every source.
-    source: WallThickSource;
-    sx: number; sy: number;
-  } | null = null;
-  /**
-   * Draw-toolbar thickness field (session). `null` until Plan is entered —
-   * then primed to DRAW_WALL_DEFAULT_CM. Empty string = no thickness on commit.
-   */
-  private _drawWallField: string | null = null;
-  /** Session-only identity and persisted partition IDs of the active wall chain. */
-  private _activeWallChainId: string | null = null;
-  private _activeWallChainPartitionIds: string[] = [];
-  private _wallChainRedo: Array<{ id: string; point: number[]; cm: number }> = [];
-  /** One-click/two-click physical-object selection in the Plan editor. */
-  private _physicalSel: {
-    kind: 'partition' | 'column'; id: string;
-  } | null = null;
-  private _physicalDialog: {
-    kind: 'partition' | 'column'; id: string; cm: string;
-    shape?: 'square' | 'circle'; angle?: string; length?: string;
-  } | null = null;
-  private _partitionDeleteDialog: { id: string; openings: OpeningCfg[] } | null = null;
-  private _roomDeleteDialog: { roomId: string; name: string } | null = null;
   private _wallUnionCacheValue: {
     key: string;
     value: ReturnType<typeof wallBodiesUnionPath>;
@@ -2944,16 +2792,6 @@ export class HouseplanCard extends LitElement {
    * frame. Keep a tiny keyed pool so hit-testing cannot evict placement data
    * (and vice versa) on every pointer move. */
   private _openingWallIndexCache = new Map<string, OpeningWallIndex>();
-  private _openingPlacementIntervalsCache: { key: string; value: WallInterval[] } | null = null;
-  private _openingDimensionContextCache: {
-    key: string;
-    value: OpeningDimensionContext;
-  } | null = null;
-  private _planSnapGeometryCache: { key: string; value: PlanSnapGeometry } | null = null;
-  private _planStructuralGeometryCache: { key: string; value: PlanSnapGeometry } | null = null;
-  private _hiddenWallDiagnosticCache: {
-    key: string; value: HiddenWallDiagnosticGeometry;
-  } | null = null;
   private _physicalBodiesEntry: {
     key: string; partitions: number[][][];
     columns: number[][][]; patches: number[][][]; all: number[][][]; readonly rawPatches?: number[][][];
@@ -3612,60 +3450,12 @@ export class HouseplanCard extends LitElement {
   private set _glowFeatherSuspendUntil(value: number) { this._glowRuntimeState.featherSuspendUntil = value; }
   /** Pending/false uses the exact historical normal-layer fallback. */
   private _glowScreenBlend = false;
-  private _duplicateColumnId: string | null = null;
-  private _duplicateColumnTimer = 0;
   // Room Resize orchestration is isolated from this Lit/config composition shell (#264).
   private declare _resize: import('./resize-controller').ResizeController<
     ResizePreview, ResizeLiveLabel[], SpaceGeometryState, ResizeWallUnion, ResizeWallArtifact
   >;
-  /** #329 AC7a: the limit the LAST projection broke, or null if it broke none. */
-  private _rszLimitViolation: JunctionLimitViolation | null = null;
-  private _path: number[][] = []; // current outline (render units, vertices snapped to the grid)
-  private _cursorPt: number[] | null = null;
-  private _planSnapHover: {
-    contextKey: string; candidate: PlanSnapCandidate | null; conflicts: PlanSnapEndpoint[];
-  } | null = null;
-  private _mergeSel: string | null = null;
-  /** Session-only explicit type/width chosen in the Opening sub-panel. */
-  private _openingPreset: OpeningPlacementPreset | null = null;
-  /** Existing orphan whose next valid placement replaces only its host. */
-  private _openingRebindId: string | null = null;
-  private _openingPresetRevision = 0;
-  /** Last painted hover candidate. Click may reuse it only for the same input epoch. */
-  private _openingHoverCandidate: OpeningPlacementCandidate | null = null;
-  /** Last pointer target rejected only because its independent-wall jamb was too small. */
-  private _openingJambBlockCm: number | null = null;
-  private _openingDialog: OpeningDialogDraft | null = null;
   private _openingInfo: OpeningCfg | null = null;
   private _openingInfoSpace: string | null = null;
-  private _opDrag: import('./interaction-types').OpeningDragState | null = null;
-  // live ruler badges + the "centered on the wall" tick while an opening is dragged
-  private _opMeasure: OpMeasure | null = null;
-  private _mergeDialog: RoomMergeDialog | null = null;
-  private _splitSel: { roomId: string; pts: number[][] } | null = null; // room being cut + the cut path so far
-  // a split is applied only when the new room's dialog is confirmed — cancel leaves the room intact
-  private _pendingSplit: { roomId: string; mainPoly: number[][]; newPoly: number[][] } | null = null;
-  /** Pending #173 face decisions. Config remains untouched until the last one. */
-  private _wallFaceBatch: WallFaceBatch | null = null;
-  private _wallRepairDiagnostic: WallFaceRepairProposal | null = null;
-  /** Four exact structural entries; never keyed by HA state, hover or theme. */
-  private _wallFaceGraphCache: Array<{ key: string; value: WallFaceGraph }> = [];
-  private _areaSel = '';
-  private _nameSel = '';
-  private _roomDialog = false;
-  private _roomEditId: string | null = null; // gear on a room card (edit mode)
-  private _roomFill: '' | 'none' | 'lqi' | 'light' | 'temp' | 'custom' = ''; // '' = inherit
-  /** null = inherit the space custom color; value = explicit room override. */
-  private _roomCustomFill: FillColorEntry | null = null;
-  private _roomNameColor: FillColorEntry | null = null;
-  private _roomTempMin = ''; private _roomTempMax = ''; private _roomTempSrc = ''; // blank inherits; zero is explicit
-  private _roomHumSrc = '';
-  private _roomCo2Src = '';
-  private _roomSunTransparent = false;
-  private _roomSrcOpen: 'temp' | 'hum' | 'co2' | null = null;
-  private _roomSrcFilter = '';
-  private _roomNameScale = 1;
-  private _roomLabelScale = 1;
   // plan zoom/pan (zoom is saved per space, locally)
   private _zoom = 1;
   private _view: { x: number; y: number; w: number; h: number } | null = null; // current SVG viewBox (vb coordinates)
@@ -3756,7 +3546,7 @@ export class HouseplanCard extends LitElement {
   private _editorDrawingPan(ev: PointerEvent): boolean {
     if (ev.pointerType !== 'mouse' || ev.button !== 2 || !this._stageEl || this._pointers.size
         || this._modeTransitionBusy || this._editorSecondaryDialogBlocked || !this._canEdit) return false;
-    if (!(this._mode === 'plan' && this._tool === 'draw' || this._mode === 'devices' && this._ledEditor?.tool)) return false;
+    if (!this._modeEditor?.pansWhileDrawing) return false;
     const path = ev.composedPath();
     return path.includes(this._stageEl) && sceneGestureFromPath(path)
       && !path.some(node => node instanceof Element && node.matches('button,.editor-tray,.hpf-context-menu'));
@@ -3975,9 +3765,6 @@ export class HouseplanCard extends LitElement {
       file: e => void this._pickEmptyBackupImport(e),
     });
   }
-
-
-  private _rulesDialog: { rules: IconRule[]; test: string; busy: boolean } | null = null;
   /** #295: integration version from houseplan/config/get; null on old backends. */
   private _haIntegrationVersion: string | null = null;
   /** #836: backend fingerprint and dev label from houseplan/config/get. */
@@ -4062,107 +3849,6 @@ export class HouseplanCard extends LitElement {
   private _infoCard: DevItem | null = null;
   /** Native HA more-info last opened by this card, for disabled mid-dialog cleanup. */
   private _nativeMoreInfoEntity: string | null = null;
-  private _deviceInbox: DeviceInboxDialogState | null = null;
-  private _deviceInboxReturn: DeviceInboxDialogState | null = null;
-  private _deviceInboxMemo: { key: string; rows: DeviceInboxRow[] } | null = null;
-  private _markerDialog: {
-    alertSources?: Marker['alert_sources'];
-    vacuumTrail?: import('./vacuum-trail-style').VacuumTrailStyle;
-    devId?: string;      // the icon being edited (if any)
-    /**
-     * Folder attachments are uploaded into while this dialog is open. For a NEW
-     * icon there is no marker id yet; every one of them used to upload into a
-     * shared `files/new/`, so two markers attaching `manual.pdf` ended up
-     * pointing at the same bytes (HP-1454-02). A per-dialog id keeps them
-     * apart, and the files are moved to the real marker id once the config
-     * write is accepted — the same copy→save→cleanup order as a rebind.
-     */
-    uploadId?: string;
-    name: string;
-    binding: string;     // 'device:<id>' | 'entity:<eid>' | 'virtual' | '' (not chosen yet)
-    bindingMode: 'virtual' | 'ha';
-    bindingOpen: boolean;   // the HA-list dropdown is expanded
-    showEntities: boolean;  // list entities of devices too
-    bindingFilter: string;
-    icon: string;        // '' = auto
-    autoIcon: string;    // the icon the rules would give — picker placeholder
-    display: DeviceDisplayMode;
-    stateSource?: Marker['state_source'];
-    stateSourceTouched?: boolean;
-    stateSourceOpen?: boolean;
-    stateSourceFilter?: string;
-    moreInfoEntity?: Marker['more_info_entity'];
-    moreInfoTouched?: boolean;
-    moreInfoOpen?: boolean;
-    moreInfoFilter?: string;
-    rippleColor: string; // '' = live/semantic automatic activity colour
-    heightText?: string;
-    originalHeightCm?: number | null;
-    heightTouched?: boolean;
-    heightBadInput?: boolean;
-    rippleSize: number;  // in icon diameters; package default 1.5
-    size: number;        // icon size multiplier
-    angle: number;       // icon rotation, degrees
-    /** UI projection. A legacy persisted `cover` is shown as `toggle`. */
-    tapAction: string;
-    tapActionTouched: boolean;
-    originalHasTapAction: boolean;
-    originalTapAction: string | null | undefined;
-    /** Snapshot announced only after a user edit; live HA ticks do not rewrite it. */
-    tapHintAnnouncement: string;
-    toggleEntity: string;
-    toggleEntityTouched: boolean;
-    originalHasToggleEntity: boolean;
-    originalToggleEntity: string | null | undefined;
-    tapTarget: string;    // 'run': automation./script./scene. entity id
-    tapConfirm: boolean;  // ask before toggle/run
-    runFilter: string;
-    controls: string[];  // entities this icon toggles as a group
-    controlsFilter: string;
-    glowRadius: string;  // per-device glow radius in display units; '' = global default
-    glowRadiusBadInput?: boolean;
-    lightRole: 'auto' | 'always' | 'never';
-    lightRoleTouched: boolean;
-    originalHasIsLight: boolean;
-    originalIsLight: boolean | null | undefined;
-    lightEntity: string;
-    lightEntityTouched: boolean;
-    originalHasLightEntity: boolean;
-    originalLightEntity: string | null | undefined;
-    glowMode: 'auto' | 'color' | 'fixed';
-    glowColor: string;
-    glowBrightness: number; // 1..100 for the fixed mode
-    glowColorDrafted: boolean;
-    glowBrightnessDrafted: boolean;
-    glowTouched: boolean;
-    originalHasGlowColor: boolean;
-    originalGlowColor: { c: string; bri?: number | null } | null | undefined;
-    valueBadgeEnabled: boolean;
-    valueBadgeSource: ValueBadgeSource | null;
-    valueBadgePosition: ValueBadgePosition;
-    valueBadgeTouched: boolean;
-    originalHasValueBadge: boolean;
-    originalValueBadge: MarkerValueBadge | null | undefined;
-    valueSource: ValueBadgeSource | null;
-    valueSourceTouched: boolean;
-    originalHasValueSource: boolean;
-    originalValueSource: ValueBadgeSource | null | undefined;
-    useClimateTemp: boolean; // badge + room-average vote from climate current_temperature
-    hideBattery: boolean; // per-marker override; global setting remains authoritative
-    hideSignal: boolean; // hides only this marker's system plan line
-    model: string;
-    link: string;
-    description: string;
-    pdfs: PdfRef[];
-    room: string;
-    roomTouched: boolean;
-    radar: RadarEditorDraft | null;
-    radarEligible: boolean;
-    radarTouched: boolean;
-    radarRemove: boolean;
-    hideFromPlan: boolean;        // 'space#area' for a virtual one
-    busy: boolean;
-  } | null = null;
   private _spaceDialog: SpaceDialogState | null = null;
   private _keyHandler = (e: KeyboardEvent) => this._onKey(e);
   private _editorModifierHandler = (e: KeyboardEvent) => {
@@ -4492,13 +4178,6 @@ export class HouseplanCard extends LitElement {
   };
   private _resumeSettling = false;
   private _viewportInvalidAt = 0;
-  private _vacFit: VacuumFit | null = null;
-  /** Marker whose lazy «All cameras» candidate section is expanded. */
-  private _vacAllCamerasFor: string | null = null;
-  /** One snapshot per currently open global-camera section; rebuilt on reopen. */
-  private _vacAllCameraCache: { devId: string; candidates: VacSourceCandidate[] } | null = null;
-  /** Proposed high-residual auto-calibration. Config remains untouched until Apply. */
-  private _vacCalConfirm: CalibrationProposal | null = null;
   private readonly _kioskNavigation = new KioskSpaceNavigation(() => this.requestUpdate());
   /** #813 F11: the empty-stage hold; firing ends the stage gesture, then opens the dialog. */
   private readonly _kioskHold = new KioskHoldGesture((pointerId) => {
@@ -4582,146 +4261,14 @@ export class HouseplanCard extends LitElement {
     return validPlanView(view) ? view : undefined;
   }
 
-  private _paint?: PaintEditor;
-  private _paintVersion = 0;
-  private _paintEntryRequest = 0;
-  private _paintReady = false;
-  private _paintViewBefore?: { floor: string; view: HouseplanCard['_view']; zoom: number; was3d: boolean };
-  private _paintRooms: Array<{ id: string; geometry: unknown }> = [];
-  private _paintHit?: typeof import('./finishes/picking').resolveSurfaceSelection;
-  private _paintTouch?: { pointerId: number; space: string; revision: number; editor: PaintEditor;
-    surface: import('./finishes/picking').SurfaceSelection | undefined };
-
-  private get _paintWide(): boolean { return this.clientWidth >= 1024; }
-
-  private async _enterPaint(): Promise<void> {
-    if (!this._canEdit || this._kiosk || !this._loadOk) return;
-    if (this._paint) {
-      this._paint.beforeLeave(() => this._exitPaint());
-      return;
-    }
-    const request = ++this._paintEntryRequest;
-    const floor = this._space, authority = this.planHost.authorityKey, mode = this._mode;
-    const [module, targets, picking] = await Promise.all([import('./finishes/editor'), import('./finishes/targets'),
-      import('./finishes/picking'), this._ensureEditorRuntime()]);
-    if (request !== this._paintEntryRequest || !this.isConnected || this._space !== floor || this._mode !== mode ||
-        this.planHost.authorityKey !== authority || !this._canEdit || this._kiosk) return;
-    if (this._mode !== 'view') {
-      this._setMode('view', false);
-      if ((this._mode as string) !== 'view') return;
-    }
-    if (!this._editorRuntime) return;
-    const runtime = this._editorRuntime;
-    this._clearTransientHover(true);
-    this._clearRoomFocus(true);
-    this._resetDeviceHitState();
-    this._paintViewBefore = { floor, view: this._view ? { ...this._view } : null, zoom: this._zoom,
-      was3d: this._renderProjection === 'iso' };
-    this._paintReady = false;
-    this._paintHit = picking.resolveSurfaceSelection;
-    this._paint = new module.PaintEditor({
-      language: () => langOf(this._presentation, this._config?.language),
-      units: () => ({ factor: this._imperial ? 2.54 : 1, label: this._imperial ? 'in' : 'cm' }),
-      baseline: () => {
-        const scope = this._space;
-        const space = this._serverCfg?.spaces.find(item => item.id === scope);
-        return space && { scope, space: structuredClone(space), revision: this._cfgRev };
-      },
-      enabled: () => this._haSurfaceFinishApi === 1,
-      failure: () => this._plan3dFailure?.space === this._space ? 'WebGL' : undefined,
-      selectTarget: selection => {
-        if (selection.kind === 'object') {
-          if (selection.id.startsWith('stair:')) {
-            const id = selection.id.slice('stair:'.length);
-            const stair = (this._curSpaceCfg?.stairs as Stair[] | undefined)?.find(item => item.id === id);
-            if (stair) return targets.paintObjectTarget(selection, 'stairs', id, Object.entries(STAIR_FINISHES)
-              .filter(([key]) => (stair.kind !== 'spiral' || key !== 'stair.riser') &&
-                ((stair.railing && stair.railing !== 'none') || key !== 'stair.posts' && key !== 'stair.handrail'))
-              .map(([key, color]) => ({ key, color })));
-          }
-          const shape = this._decorList.find(item => item.id === selection.id);
-          if (shape?.kind === 'furniture') {
-            const item = this._furnitureCatalog.variant(shape);
-            return targets.paintObjectTarget(selection, 'decor', selection.id, item?.finishes ?? [],
-              item?.name?.[langOf(this._presentation, this._config?.language) === 'ru' ? 'ru' : 'en']);
-          }
-        }
-        const space = this._spaceModel();
-        return space ? targets.paintTarget(space, this._openingsR, selection, RENDER_UNITS_PER_CM)
-          : { selection, sections: [] };
-      },
-      save: (scope, revision, edits) => this._savePaint(scope, revision, edits),
-      reload: () => this._reloadConfigOnly(true),
-      images: () => this._decorAssetCatalog.map(image => ({ id: image.asset_id, label: image.name,
-        url: this._display(image.url), width: image.width, height: image.height, allowed: image.bytes <= 2 * 1024 * 1024 && Math.max(image.width, image.height) <= 2048 })),
-      upload: file => runtime.uploadFinishImage(file),
-      close: () => this._exitPaint(),
-      undo: runtime._undoGeometry,
-      redo: runtime._redoGeometry,
-      history: () => ({ undo: this._geometryHistory.undoName ?? undefined, redo: this._geometryHistory.redoName ?? undefined }),
-      changed: () => { this._paintVersion++; this.requestUpdate(); },
-    });
-    this._isoProjectionSnapshot = null;
-    this._modeSceneRevision++;
-    this.requestUpdate();
-    const available = await this._ensureIsoSceneRuntime();
-    if (!available && this._paint && this._space === floor)
-      this._spatial.failure ??= { space: floor, key: 'paint-webgl' };
-    if (this.planHost.capabilities.decorAssets) void runtime.loadFinishImages();
-    this.requestUpdate();
-  }
-
-  private _exitPaint(): void {
-    ++this._paintEntryRequest;
-    this._paint = undefined;
-    this._paintHit = undefined;
-    this._paintTouch = undefined;
-    this._paintRooms = [];
-    const previous = this._paintViewBefore;
-    this._paintViewBefore = undefined;
-    if (previous?.floor === this._space && !previous.was3d) {
-      this._view = previous.view;
-      this._zoom = previous.zoom;
-    }
-    this._isoProjectionSnapshot = null;
-    this._modeSceneRevision++;
-    this.requestUpdate();
-  }
-
-  private async _savePaint(scope: string, revision: number, edits: readonly FinishChange[]): Promise<void> {
-    const current = this._configWriteGuard();
-    const paint = this._paint;
-    const runtime = this._editorRuntime;
-    const ownsDraft = () => current() && this._paint === paint && this._space === scope && this._haSurfaceFinishApi === 1;
-    const [{ updateFinishes }] = await Promise.all([import('./finishes/draft'), this._writeChain.catch(() => undefined)]);
-    const base = this._serverCfg;
-    if (!ownsDraft() || !runtime || !base)
-      throw Object.assign(new Error('config authority changed'), { code: 'context-changed' });
-    if (this._cfgRev !== revision) throw Object.assign(new Error('conflict'), { code: 'conflict' });
-
-    const before = runtime._geometrySnapshot(scope);
-    const candidate = { ...base, spaces: base.spaces.map(item => item.id === scope ? updateFinishes(item, edits) : item) };
-    const attempt = runtime._stageOptimisticConfig(base, candidate);
-    const restoreDeferred = supersedeDeferredWrite(this._saveConfigDebounced);
-    try {
-      await runtime._saveConfigNow(attempt, () => ownsDraft() && this._cfgRev === revision
-        && contentFingerprint(this._serverCfg) === attempt.attemptedFingerprint, ownsDraft);
-      if (ownsDraft()) runtime._recordGeometry(this._t('mode.paint'), before);
-    } catch (error) {
-      if (ownsDraft()) restoreDeferred(this._rollbackOptimistic(attempt));
-      this.requestUpdate();
-      throw error;
-    }
-  }
-
   private get _isoEnabled(): boolean {
-    if (this._paint) return true;
+    if (this._editorSessions.session) return true;
     const view = this._viewOverride;
     return view === undefined ? volumetricViewOf(this._settings) : view === 'iso';
   }
 
   private get _canToggle3dView(): boolean {
-    return this._canEdit && !this._kiosk && !this._paint && this._viewOverride === undefined;
+    return this._canEdit && !this._kiosk && !this._editorSessions.session && this._viewOverride === undefined;
   }
 
   private _view3dWriting = false;
@@ -4960,8 +4507,7 @@ export class HouseplanCard extends LitElement {
       history.replaceState(history.state, '', `${location.pathname}${location.search}${restoreHash}`);
       if (this._editorRuntime && !this._editorRuntime._guardDraftNavigation(resume)) return;
       if (this._wallFaceBatch) this._roomDialogCancel();
-      if (this._mode === 'plan' && this._tool === 'draw'
-        && !this._editorRuntimeOrThrow()._finishWallChainForNavigation(resume)) return;
+      if (this._modeEditor?.finishDrawing?.(resume) === false) return;
       history.replaceState(history.state, '', `${location.pathname}${location.search}${requestedHash}`);
       this._commitSpace(id);
       this._selId = null;
@@ -4979,11 +4525,8 @@ export class HouseplanCard extends LitElement {
   };
 
   private _drag: { id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean; labelGesture?: object } | null = null;
-  private _deviceDrag: DeviceDragState | null = null;
   private get _deviceContacts() { return this._liveRt?.contacts; }
-  private _deviceMagnets = true;
   private readonly _deviceDragRetirement = new DeviceDragRetirement();
-  private _rlResize: { id: string; space: string; k0: number; cx: number; cy: number; d0: number; labelGesture?: object } | null = null;
   private readonly _viewHold = new ViewHoldGesture();
   private _holdFired = false;
 
@@ -5028,66 +4571,12 @@ export class HouseplanCard extends LitElement {
     _config: { state: true },
     _space: { state: true },
     _devices: { state: true },
-    _selId: { state: true },
     _mode: { state: true },
-    _tool: { state: true },
-    _wallDialog: { state: true },
-    _drawWallField: { state: true },
-    _activeWallChainId: { state: true },
-    _physicalSel: { state: true },
-    _physicalDialog: { state: true },
-    _partitionDeleteDialog: { state: true },
-    _roomDeleteDialog: { state: true },
-    _duplicateColumnId: { state: true },
-    _opMeasure: { state: true },
-    _path: { state: true },
-    _cursorPt: { state: true },
-    _mergeSel: { state: true },
-    _openingPreset: { state: true },
-    _openingDialog: { state: true },
     _openingInfo: { state: true },
-    _mergeDialog: { state: true },
-    _splitSel: { state: true },
-    _decorTool: { state: true },
-    _decorStyle: { state: true },
-    _decorDraft: { state: true },
-    _decorSel: { state: true },
-    _decorEraseConfirm: { state: true },
-    _decorTextDialog: { state: true },
-    _decorShapeDialog: { state: true },
-    _backdropDialog: { state: true },
-    _furnPalette: { state: true },
-    _decorImagePalette: { state: true },
     _decorAssetCatalog: { state: true },
-    _decorAssetBusy: { state: true },
-    _furnCategory: { state: true },
-    _furnPreviewInput: { state: true },
-    _dtBox: { state: true },
-    _dtDrag: { state: true },
     _kioskDialog: { state: true },
-    _vacFit: { state: true },
-    _vacAllCamerasFor: { state: true },
-    _vacCalConfirm: { state: true },
-    _areaSel: { state: true },
-    _nameSel: { state: true },
-    _roomDialog: { state: true },
-    _roomEditId: { state: true },
-    _roomFill: { state: true },
-    _roomCustomFill: { state: true },
-    _roomNameColor: { state: true },
-    _roomTempMin: { state: true }, _roomTempMax: { state: true },
-    _roomTempSrc: { state: true },
-    _roomHumSrc: { state: true },
-    _roomCo2Src: { state: true },
-    _roomSunTransparent: { state: true },
-    _roomSrcOpen: { state: true },
-    _roomSrcFilter: { state: true },
-    _roomNameScale: { state: true },
-    _roomLabelScale: { state: true },
     _spaceDialog: { state: true },
     _infoCard: { state: true },
-    _deviceInbox: { state: true },
-    _rulesDialog: { state: true },
     _settingsDialog: { state: true },
     _pdfDialog: { state: true },
     _supportDialog: { state: true },
@@ -5096,7 +4585,6 @@ export class HouseplanCard extends LitElement {
     _backupExportDialog: { state: true },
     _backupImportDialog: { state: true },
     _importDialog: { state: true },
-    _markerDialog: { state: true },
   };
 
   public connectedCallback(): void {
@@ -5443,25 +4931,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _onKey(e: KeyboardEvent): void {
-    if (this._paint && !e.defaultPrevented) {
-      const path = e.composedPath();
-      const owned = path.includes(this) && !path.some(node =>
-        node instanceof Element && node.matches('dialog,[role="dialog"],[aria-modal="true"]'));
-      if (owned && e.key === 'Escape') {
-        e.preventDefault();
-        // Keep the command in this card when resetting removes the focused field.
-        this._stageEl?.focus({ preventScroll: true });
-        this._paint.escape();
-        return;
-      }
-      const key = e.key.toLowerCase();
-      if (owned && (e.ctrlKey || e.metaKey) && !e.altKey && (key === 'z' || key === 'y') &&
-          !path.some(node => node instanceof Element && node.matches('input,textarea,[contenteditable=true]'))) {
-        e.preventDefault();
-        this._paint.stepHistory(e.shiftKey || key === 'y' ? 'redo' : 'undo');
-        return;
-      }
-    }
+    if (this._editorSessions.key(e, this, () => this._stageEl?.focus({ preventScroll: true }))) return;
     if (e.key === 'Escape') this._editorRuntime?.interaction.dismissChoices();
     if (this._mode !== 'view' && this._revalidatingCoordinates) {
       if (e.key === 'Escape') this._coordinateLock.leave();
@@ -5506,11 +4976,7 @@ export class HouseplanCard extends LitElement {
         this._importTotal = 0;
         return;
       }
-      // A stair placement/transform owns Escape before its open tool tray or
-      // Properties selection; otherwise the later pointerup would still save.
-      if (this._editorRuntime?.stairs.dragging || this._editorRuntime?.stairs.live) {
-        if (this._editorRuntime.stairs.escape()) { e.preventDefault(); return; }
-      }
+      if (this._modeEditor?.escapeGesture?.()) { e.preventDefault(); return; }
       if (this._editorSecondary?.hasOpenGroup) {
         e.preventDefault();
         this._editorSecondary?.closeGroup(true);
@@ -5527,15 +4993,7 @@ export class HouseplanCard extends LitElement {
     // Delete/Backspace there must never fall through to the selected object.
     const inEditorSecondary = eventPath.some((node: any) =>
       node?.classList?.contains?.('editor-secondary') || node?.classList?.contains?.('hp-properties'));
-    if (!inField && e.key === 'Escape' && this._editorRuntime?.decorLine.active) {
-      e.preventDefault(); this._editorRuntime.decorLine.reset(); return;
-    }
-    // A selected device can remain behind the LED drawing tool during conversion.
-    // Finish the active tool before Escape can clear the underlying selection.
-    if (!inField && e.key === 'Escape' && this._mode === 'devices'
-        && this._ledEditor?.tool && this._ledEditor.key(e, false)) {
-      e.preventDefault(); return;
-    }
+    if (!inField && e.key === 'Escape' && this._modeEditor?.escapeDrawing?.(e)) { e.preventDefault(); return; }
     if (!inField && this._editorRuntime?.properties.escape(e)) return;
     const mod = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
@@ -5546,8 +5004,6 @@ export class HouseplanCard extends LitElement {
     const latinLetter = /^[a-z]$/.test(key);
     const isZ = key === 'z' || (!latinLetter && e.code === 'KeyZ');
     const isY = key === 'y' || (!latinLetter && e.code === 'KeyY');
-    const selectAll = key === 'a' || (!latinLetter && e.code === 'KeyA');
-    const selectFurniture = key === 'm' || (!latinLetter && e.code === 'KeyM');
     const redo = mod && ((isZ && e.shiftKey) || isY);
     const undo = mod && isZ && !e.shiftKey;
     const screenArrow = e.key === 'ArrowLeft' ? [-this._snapPitch, 0]
@@ -5555,245 +5011,10 @@ export class HouseplanCard extends LitElement {
         : e.key === 'ArrowUp' ? [0, -this._snapPitch]
           : e.key === 'ArrowDown' ? [0, this._snapPitch] : null;
     const arrow = screenArrow ? this._planScreenDelta(screenArrow[0], screenArrow[1]) : null;
-    if (arrow && this._mode !== 'decor' && this._editorRuntime?.keyboardNudge.handle(e, arrow[0], arrow[1])) {
-      e.preventDefault(); return;
-    }
-    if (this._mode === 'decor') {
-      if (mod && !e.altKey && !e.shiftKey && (selectAll || selectFurniture) && !inField
-        && !inEditorSecondary && !this._editorSecondaryDialogBlocked && !this._editorRuntime?.properties.colorPickerOpen && this._canEdit && !this._kiosk) {
-        e.preventDefault(); this._editorRuntime?._selectDecorShortcut(selectFurniture); return;
-      }
-      if ((undo || redo) && inField) return;
-      if (redo) { e.preventDefault(); this._redoGeometry(); return; }
-      if (undo) {
-        e.preventDefault();
-        if (this._decorDraft && !this._editorRuntime?.decorLine.active) { this._decorDraft = null; return; }
-        if (this._decorMove || this._dtDrag || this._editorRuntime?.backdropGesture.active) {
-          this._cancelDecorGesture();
-          return;
-        }
-        this._undoGeometry();
-        return;
-      }
-      if ((e.key === 'Delete' || e.key === 'Backspace') && this._decorSel && (this._editorRuntime?.properties.decorSelectionCount ?? 0) <= 1 &&
-          !inField && !inEditorSecondary) {
-        e.preventDefault();
-        this._decorDeleteSel();
-        return;
-      }
-      if (arrow && !e.defaultPrevented && !mod && !e.altKey && this._decorTool === 'select' && this._decorSel
-          && (this._editorRuntime?.properties.decorSelectionCount ?? 0) <= 1
-          && this._decorList.some((shape) => shape.id === this._decorSel)
-          && !this._decorDraft && !this._decorMove && !this._dtDrag && !this._editorRuntime?.backdropGesture.active
-          && !inField && !inEditorSecondary && !this._editorSecondaryDialogBlocked) {
-        e.preventDefault();
-        this._decorNudge(arrow[0], arrow[1]);
-        return;
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        if (this._editorRuntime?.backdropGesture.calibration) this._editorRuntime.backdropGesture.cancelDistance();
-        else if (this._decorDraft) this._decorDraft = null;
-        else if (this._decorMove || this._dtDrag || this._editorRuntime?.backdropGesture.active) this._cancelDecorGesture();
-        else if (this._decorTool === 'furniture') {
-          this._editorRuntime?._clearFurniturePreview();
-          this._editorRuntime?._furnShiftDetach(); // #369(д) r2-H1
-          this._furnPalette = null;
-          this._furnCategory = null;
-          this._decorTool = 'select';
-        }
-        else if (this._decorSel) this._decorSel = null;
-        else if (this._decorTool !== 'select') this._decorTool = 'select';
-        else this._setMode('view');
-      }
-      return;
-    }
-    if (this._mode === 'devices') {
-      if ((undo || redo) && inField) return;
-      if (this._ledEditor?.key(e, undo)) { e.preventDefault(); return; }
-      if (redo) {
-        e.preventDefault();
-        this._redoDevicePosition();
-        return;
-      }
-      if (undo) {
-        e.preventDefault();
-        this._undoDevicePosition();
-        return;
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        if (this._deviceDrag) this._cancelDeviceDrag();
-        else this._setMode('view');
-      }
-      return;
-    }
-    if (!this._markup) return;
-    if ((undo || redo) && inField) return; // keep native text-field history
-    if ((e.key === 'Delete' || e.key === 'Backspace')
-        && !inField && !inEditorSecondary && (this._roofWindows.remove() || this._editorRuntime?.stairs.deleteSelected())) {
-      e.preventDefault(); return;
-    }
-    if ((e.key === 'Delete' || e.key === 'Backspace') && this._physicalSel
-        && !inField && !inEditorSecondary) {
-      e.preventDefault();
-      this._deletePhysicalSelection();
-      return;
-    }
-    if (redo) {
-      e.preventDefault();
-      this._redoGeometry();
-      return;
-    }
-    if (undo) {
-      e.preventDefault();
-      if (this._editorRuntime?.stairs.undoActiveDrag()) return;
-      if (this._resize?.dragging) {
-        this._rszCancelDrag();
-        return;
-      }
-      if (this._wallFaceBatch) {
-        // The queue has not committed anything. Restore its terminal draft,
-        // then make Ctrl/Cmd+Z visibly remove that last accepted point.
-        this._roomDialogCancel();
-        if (this._activeWallChainId && this._path.length > 1) this._undoActiveWallPoint();
-        else this._undoPoint();
-        return;
-      }
-      // A crash-safe segment is a real geometry command, but Undo keeps the
-      // surviving draft active so the visible contract remains “one point back”.
-      if (this._tool === 'draw' && this._path.length) {
-        if (this._activeWallChainId && this._path.length > 1) this._undoActiveWallPoint();
-        else this._undoPoint();
-        return;
-      }
-      if (this._tool === 'split' && this._splitSel?.pts?.length) {
-        this._splitSel = { ...this._splitSel, pts: this._splitSel.pts.slice(0, -1) };
-        if (!this._splitSel.pts.length) this._cursorPt = null;
-        return;
-      }
-      this._undoGeometry();
-      return;
-    }
-    if (e.key !== 'Escape') return;
-    if (this._roofWindows.escape()) { e.preventDefault(); return; }
-    if (this._editorRuntime?._cancelOpeningDrag()) { e.preventDefault(); return; }
-    if (this._editorRuntime?.nodeMove?.cancel()) { e.preventDefault(); return; }
-    if (this._editorRuntime?.stairs.escape()) { e.preventDefault(); return; }
-    if (this._editorRuntime?.physicalGesture.drag || this._editorRuntime?.physicalGesture.rotation) {
-      e.preventDefault();
-      this._editorRuntime?.physicalGesture.cancel();
-      return;
-    }
-    if (this._roomDialog) {
-      e.preventDefault();
-      void this._editorRuntimeOrThrow()._requestRoomDialogClose();
-      return;
-    }
-    if (this._tool === 'draw' && this._path.length) {
-      e.preventDefault();
-      // Escape releases the active wall chain without making it destructive:
-      // Ctrl/Cmd+Z remains the one-point undo path (#294).  Reuse the exact
-      // finish transaction used by a tool change, but keep `draw` selected.
-      this._editorRuntimeOrThrow()._finishWallChainForNavigation(() => this._editorRuntimeOrThrow()._activateMarkupTool('select'));
-      return;
-    }
-    if (this._physicalSel) {
-      e.preventDefault();
-      this._physicalSel = null;
-      return;
-    }
-    if (this._tool === 'resize') {
-      e.preventDefault();
-      if (this._resize?.dragging) {
-        // Esc mid-drag: the immutable preview is simply discarded
-        this._rszCancelDrag();
-        return;
-      }
-      if (this._resize?.escapeIdle() === 'exit-tool') this._tool = 'draw';
-      this.requestUpdate();
-      return;
-    }
-    // Esc walks back out of merge/split: point by point, then the room pick,
-    // then the tool itself (back to the neutral draw tool)
-    if (this._tool === 'split') {
-      e.preventDefault();
-      if (this._splitSel?.pts?.length) {
-        this._splitSel = { ...this._splitSel, pts: this._splitSel.pts.slice(0, -1) };
-        if (!this._splitSel.pts.length) this._cursorPt = null;
-      } else if (this._splitSel) {
-        this._splitSel = null;
-      } else {
-        this._tool = 'draw';
-      }
-      return;
-    }
-    if (this._tool === 'merge') {
-      e.preventDefault();
-      if (this._mergeSel) this._mergeSel = null;
-      else this._tool = 'draw';
-      return;
-    }
-    if (this._wallDialog) {
-      e.preventDefault();
-      this._wallDialog = null;
-      return;
-    }
-    if (this._tool === 'opening' || this._tool === 'wallthick' || this._tool === 'delroom'
-        || this._tool === 'column') {
-      e.preventDefault();
-      if (this._tool === 'opening') this._clearOpeningPlacement(true);
-      this._tool = 'draw';
-      return;
-    }
-    e.preventDefault();
-    this._setMode('view');
-  }
-  /** Remove the last transient point or undo the terminal persisted wall. */
-  private _undoPoint(): void {
-    if (!this._path.length) return;
-    if (this._contourClosed) {
-      this._path = this._path.slice(0, -1);
-      this._closingWallCm = null;
-      return;
-    }
-    if (this._activeWallChainPartitionIds.length && this._path.length > 1) {
-      this._undoActiveWallPoint();
-      return;
-    }
-    this._path = this._path.slice(0, -1);
+    this._modeEditor?.key({ event: e, inField, inTray: inEditorSecondary, undo, redo, arrow });
   }
 
-  /** Undo one persisted wall while keeping the session-only chain coherent. */
-  private _undoActiveWallPoint(): void {
-    const chainId = this._activeWallChainId;
-    const ids = [...this._activeWallChainPartitionIds];
-    const terminalId = ids[ids.length - 1];
-    const terminal = this._spaceModel()?.partitions.find((item) => item.id === terminalId);
-    const terminalPoint = this._path[this._path.length - 1]?.slice();
-    const terminalCm = this._wallChainSegmentCms[ids.length - 1];
-    const start = this._path[0] ? [...this._path[0]] : null;
-    const nextPath = this._path.slice(0, -1).map((point) => [...point]);
-    const nextCms = this._wallChainSegmentCms.slice(0, -1);
-    const outcome = this._editorRuntimeOrThrow()._stepGeometryHistory('undo');
-    if (outcome === null) {
-      this._activeWallChainPartitionIds = [];
-      this._wallChainSegmentCms = [];
-      this._wallChainRedo = [];
-      this._path = start ? [start] : [];
-      return;
-    }
-    // #883: a temporary refusal keeps this ledger; an unfit step has already ended the chain.
-    if (outcome !== true) return;
-    this._activeWallChainId = chainId || `chain-${Date.now().toString(36)}`;
-    this._activeWallChainPartitionIds = ids.slice(0, -1);
-    this._path = nextPath.length ? nextPath : start ? [start] : [];
-    this._wallChainSegmentCms = nextCms;
-    if (terminal && terminalPoint) this._wallChainRedo.push({
-      id: terminal.id, point: terminalPoint, cm: terminalCm ?? terminal.cm,
-    });
-    this._clearPlanSnapHover();
-  }
+  private _undoPoint(): void { this._editorRuntimeOrThrow().modes.plan.undoPoint(); }
 
   public static async getConfigElement() {
     await import('./editor');
@@ -6776,14 +5997,6 @@ export class HouseplanCard extends LitElement {
   private readonly _viewProjection = new ViewPlanProjection();
   private readonly _cfgPass = new ConfigFingerprintPass(); // #725: one fingerprint per willUpdate→render pass
   private _emptySpaceStateActive = false;
-  private _decorSnapCache: {
-    epoch: number; space: string; height: number; exclude: string; geometry: SnapGeometry;
-  } | null = null;
-  /** Last unsaved marker projection; invalidated by the complete dialog draft. */
-  private _markerPreviewMemo: { key: string; device: DevItem | null } | null = null;
-  private _markerPreviewDevicesMemo: {
-    base: readonly DevItem[]; preview: DevItem; devices: readonly DevItem[];
-  } | null = null;
 
   /** Cheap structural fingerprint of the config (audit L1 cache key). */
   private _cfgFingerprint(): string {
@@ -9099,7 +8312,7 @@ export class HouseplanCard extends LitElement {
 
   /** Exposed only as a runtime diagnostic for the real-browser #564 witness. */
   private _deviceHitOwnerAt(clientX: number, clientY: number): DevItem | null {
-    if (this._mode !== 'view' && this._mode !== 'devices') return null;
+    if (!this._markersInteractive) return null;
     return this._deviceHits.at(
       this.renderRoot, this._renderDevices, this._space, clientX, clientY,
     );
@@ -9161,7 +8374,8 @@ export class HouseplanCard extends LitElement {
     if (!picked) return;
     d = this._nativeDeviceTarget(ev.currentTarget)
       ? picked : this._deviceForPointerEvent(ev as PointerEvent, picked);
-    if (this._mode === 'devices') { this._editorRuntime?.deviceCopy.open(ev, d); return; }
+    const markers = this._modeEditor?.markers;
+    if (markers) { markers.deviceMenu(ev, d); return; }
     if (this._mode !== 'view') return;
     ev.preventDefault();
     ev.stopPropagation();
@@ -9188,20 +8402,14 @@ export class HouseplanCard extends LitElement {
     // Devices are passive landmarks in Plan/Background. Guard before stopping
     // propagation so a Background tool still owns the same canvas point even
     // if a future CSS change accidentally makes a marker a hit target again.
-    if (this._mode !== 'view' && this._mode !== 'devices') return;
+    if (!this._markersInteractive) return;
     if (this._deviceDragRetirement.blocksClick(ev as PointerEvent)) return;
     const picked = this._nativeDeviceForAction(ev, d);
     if (!picked) return;
     ev.stopPropagation();
     d = pickedRibbon || this._nativeDeviceTarget(ev.currentTarget) ? picked : this._deviceForClickEvent(ev, picked);
     if (this._deviceDrag?.moved || this._suppressClick || this._holdFired) return;
-    if (this._mode === 'devices') {
-      const properties = this._editorRuntime?.properties;
-      if (properties) {
-        if (properties.selectDevice(d) && (ev as MouseEvent).detail >= 2) this._openMarkerDialog(d);
-      } else this._openMarkerDialog(d);
-      return;
-    }
+    if (this._mode !== 'view') { this._modeEditor?.markers?.clickDevice(ev as MouseEvent, d); return; }
     // The renderer may deliberately keep an older, complete visual snapshot
     // on screen while a new HA/config frame is being committed (#73). Actions
     // must never inherit that visual staleness: resolve the current DevItem by
@@ -9372,7 +8580,7 @@ export class HouseplanCard extends LitElement {
 
   private _keyDevice(ev: KeyboardEvent, d: DevItem): void {
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
-    if (this._mode !== 'view' && this._mode !== 'devices') return;
+    if (!this._markersInteractive) return;
     ev.preventDefault();
     this._clickDevice(ev, d);
   }
@@ -10721,20 +9929,14 @@ export class HouseplanCard extends LitElement {
     if (!sceneGestureFromPath(ev.composedPath())) return;
     if (this._navigation3d && ev.pointerType === 'mouse' && ev.button === 1) return;
     this._editorRuntime?._clearRoomFaceHover();
-    if (!cameraOnly && (this._mode === 'decor' || this._mode === 'plan') && ev.button === 2) return;
-    if (ev.pointerType === 'touch' && ev.isPrimary) {
-      // Navigation may replace its displayed frame as soon as the press starts.
-      // Keep the hit from the frame that was visible under the finger.
-      this._paintTouch = this._paint && this._paintReady && this._haSurfaceFinishApi === 1
-        ? { pointerId: ev.pointerId, space: this._space, revision: this._cfgRev,
-            editor: this._paint, surface: this._paintSelectionAt(ev) }
-        : undefined;
-    }
+    if (!cameraOnly && this._modeEditor?.rightPressIsMenu && ev.button === 2) return;
+    this._editorSessions.pointerDown(ev);
     this._bootSoftCancel();
-    const nativeVacuum = !this._paint && ev.isPrimary && ev.button === 0 && this._mode === 'view'
+    const sessionOpen = !!this._editorSessions.session;
+    const nativeVacuum = !sessionOpen && ev.isPrimary && ev.button === 0 && this._mode === 'view'
       && this._spatial.vacuumAt(ev.clientX, ev.clientY);
-    if (!this._paint && ev.isPrimary && ev.button === 0 && this._nativeStairAt(ev)) this._stairsView.pointerDown(ev);
-    const owner = !this._paint && this._mode === 'view' ? this._planGestureOwner(ev) : null;
+    if (!sessionOpen && ev.isPrimary && ev.button === 0 && this._nativeStairAt(ev)) this._stairsView.pointerDown(ev);
+    const owner = !sessionOpen && this._mode === 'view' ? this._planGestureOwner(ev) : null;
     const roomId = !nativeVacuum && ev.isPrimary && ev.button === 0 && owner?.kind === 'room' ? owner.roomId : null;
     this._roomPointer = roomId
       ? { pointerId: ev.pointerId, spaceId: this._space, roomId }
@@ -10772,18 +9974,15 @@ export class HouseplanCard extends LitElement {
       this._editorRuntime?.interaction.cameraChanged();
       this._editorRuntime?._cancelPointerMove('markup-hover');
       if (ev.isTrusted) this._stageEl?.setPointerCapture(ev.pointerId);
-    } else if (this._markup) {
+    } else if (this._modeEditor?.press(ev)) {
       // Drawing is CLICK-based, so gestures coexist with it: a finger that
       // MOVES pans, two fingers pinch, and _suppressClick keeps the release
       // from feeding the active tool. The editor used to opt out of gestures
       // entirely, which left a phone with no way to zoom or pan the plan
-      // (owner's report). Pointers that begin on interactive children still
-      // stay out — labels and handles run their own drags.
-      if ((ev.target as HTMLElement).closest?.('.roomlabel, .rlhandle, .rszhandle, .dev, .oplock, .op-hit, button')) return;
-      if (this._editorRuntime?.stairs.stagePointerDown(ev)) return; // #676: drag-to-draw owns the press
+      // (owner's report). Pointers that begin on an object the editor owns
+      // still stay out — it runs its own drag.
+      return;
     }
-    if (!cameraOnly && this._mode === 'devices' && (ev.target as HTMLElement).closest('.dev')) return;
-    if (!cameraOnly && this._mode === 'decor' && this._decorPointerDown(ev)) return;
     this._measureGestureStage();
     this._pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     const v = this._cameraView(this._baseVb());
@@ -10797,16 +9996,9 @@ export class HouseplanCard extends LitElement {
       this._suppressClick = false;
     } else if (this._pointers.size === 2) {
       this._clearRoomFocus(true);
-      // A second pointer turns the gesture into navigation. An Opening hover
-      // must never survive underneath that pinch. Keep the selected preset: lifting the
-      // fingers returns to the same placement session, just without a stale
-      // preview at the pre-gesture coordinate.
-      if (this._tool === 'opening') {
-        this._cursorPt = null;
-        this._clearOpeningPlacement(false);
-      } else if (this._tool === 'draw') {
-        this._clearPlanSnapHover();
-      }
+      // A second pointer turns the gesture into navigation. A placement hover
+      // must never survive underneath that pinch.
+      this._modeEditor?.cameraTook();
       const pts = [...this._pointers.values()];
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       this._pinchStart = { dist, zoom: this._zoom };
@@ -10868,66 +10060,20 @@ export class HouseplanCard extends LitElement {
       else this._clearSpatialRoomHover();
     }
     if (!this._pointers.has(ev.pointerId) && !sceneInput) {
-      this._editorRuntime?.stairs.clearPlacementPreview(); return;
+      this._modeEditor?.offScene?.(); return;
     }
-    this._editorRuntime?.decorLine.pointerMove(ev);
-    if (this._editorRuntime?.stairs.pointerMove(ev)) return;
-    if (this._editorRuntime?.physicalGesture.rotation?.pid === ev.pointerId) {
-      this._editorRuntime?.physicalGesture.rotateMove(ev);
-      return;
-    }
-    if (this._editorRuntime?.physicalGesture.drag?.pid === ev.pointerId) {
-      this._editorRuntime?.physicalGesture.move(ev);
-      return;
-    }
-    if (this._dtDrag?.pid === ev.pointerId) {
-      this._dtMove(ev);
-      return;
-    }
-    if (this._editorRuntime?.backdropGesture.owns(ev.pointerId)) {
-      this._editorRuntime?.backdropGesture.move(ev);
-      return;
-    }
-    if (this._decorDraft?.pid === ev.pointerId) {
-      const draft = this._decorDraft;
-      let b = this._decorSnap(this._svgPoint(ev), ev.pointerType);
-      if (ev.shiftKey && (draft.kind === 'rect' || draft.kind === 'ellipse')) {
-        const dx = b[0] - draft.a[0], dy = b[1] - draft.a[1];
-        const side = Math.max(Math.abs(dx), Math.abs(dy));
-        b = [
-          clampCanvasR(draft.a[0] + (dx < 0 ? -side : side)),
-          clampCanvasR(draft.a[1] + (dy < 0 ? -side : side)),
-        ];
-      }
-      this._decorDraft = { ...draft, b };
-      return;
-    }
-    if (this._decorMove?.pid === ev.pointerId) {
-      this._decorMoveUpdate(ev);
-      return;
-    }
-    if (this._mode === 'decor'
-        && (this._decorTool === 'furniture' || this._decorTool === 'image')
-        && this._editorRuntime) {
-      this._notePointer(ev);
-      if (this._editorRuntime._furnPointerMove(ev, this._pointerModality.hoverEnabled)) return;
-    }
+    if (this._modeEditor?.move(ev)) return;
     if (!this._pointers.has(ev.pointerId)) {
-      this._markupMove(ev);
+      this._modeEditor?.hover(ev);
       return;
     }
     this._pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (ev.pointerType === 'touch' && this._touchSequenceMultitouch && this._navigation3d) return;
     // the tool preview (snap dot, measure label) keeps following the finger
-    if (this._markup && this._pointers.size === 1 && this._drawingPanPointer !== ev.pointerId) this._markupMove(ev);
+    if (this._pointers.size === 1 && this._drawingPanPointer !== ev.pointerId) this._modeEditor?.hover(ev);
     if (this._pinchStart && this._pointers.size >= 2) {
       this._activateSafeDayCycleOutline(); this._clearRoomFocus(true);
-      if (this._tool === 'opening') {
-        this._cursorPt = null;
-        this._clearOpeningPlacement(false);
-      } else if (this._tool === 'draw') {
-        this._clearPlanSnapHover();
-      }
+      this._modeEditor?.cameraTook();
       const pts = [...this._pointers.values()];
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       const scale = dist / (this._pinchStart.dist || 1);
@@ -10950,12 +10096,7 @@ export class HouseplanCard extends LitElement {
         this._suppressClick = true;
         this._viewHold.cancel();
         if (ev.pointerType === 'touch') this._touchClickGuard.interrupt(ev.pointerId);
-        if (this._tool === 'opening') {
-          this._cursorPt = null;
-          this._clearOpeningPlacement(false);
-        } else if (this._tool === 'draw') {
-          this._clearPlanSnapHover();
-        }
+        this._modeEditor?.cameraTook();
       }
       // Which gesture is this? Decided once, on the first movement worth the
       // name, and kept for the rest of the drag so the plan cannot flip-flop
@@ -11019,37 +10160,27 @@ export class HouseplanCard extends LitElement {
     this._gestureHover = null;
     this._nativeHoverPointer = null;
     if (this._plan3dPresentation) this._clearSpatialRoomHover();
-    this._editorRuntime?.stairs.clearPlacementPreview();
     this._editorRuntime?._cancelPointerMove('markup-hover');
     this._editorRuntime?._clearRoomFaceHover();
-    if (this._mode === 'decor') this._editorRuntime?._furnPointerLeave(ev);
-    if (!this._markup) return;
-    if (this._tool === 'opening') {
-      this._cursorPt = null;
-      this._clearOpeningPlacement(false);
-    } else if (this._tool === 'draw') {
-      this._clearPlanSnapHover();
-    }
+    this._modeEditor?.leave(ev);
   }
 
   private _stagePointerUp(ev: PointerEvent): void {
     this._viewHold.cancel(ev.pointerId);
-    this._editorRuntime?.decorLine.pointerUp(ev);
+    this._modeEditor?.releasing?.(ev);
     this._deviceHits.release(ev.pointerId);
     this._flushHa();
     this._editorRuntime?._cancelPointerMove('markup-hover');
     const blockedRoomTap = this._suppressClick || !!this._pinchStart || this._panLock !== null
       || this._holdFired || this._touchSequenceMultitouch;
-    const paintTouch = this._paintTouch?.pointerId === ev.pointerId ? this._paintTouch : undefined;
-    if (paintTouch) this._paintTouch = undefined;
-    const paintTap = paintTouch && this._pointers.size === 1 && this._pointers.has(ev.pointerId)
-      && !blockedRoomTap && !this._touchClickGuard.clickBlocked && this._haSurfaceFinishApi === 1
-      && this._cfgRev === paintTouch.revision && this._space === paintTouch.space && !this._plan3dFailure;
+    const sessionTouch = this._editorSessions.releaseTouch(ev.pointerId);
+    const sessionTap = sessionTouch && this._pointers.size === 1 && this._pointers.has(ev.pointerId)
+      && !blockedRoomTap && !this._touchClickGuard.clickBlocked && !this._plan3dFailure;
     const acceptedRoom = this._planTaps.pointerUp(
       ev, this._roomPointer, this._space, this._doubleFitEnabled, blockedRoomTap,
     );
     if (this._roomPointer?.pointerId === ev.pointerId) this._roomPointer = null;
-    this._editorRuntime?.decorEmptyRelease(ev, !blockedRoomTap);
+    this._modeEditor?.released?.(ev, !blockedRoomTap);
     if (this._kiosk) {
       this._kioskHold.cancel();
       const ss = this._swipeStart;
@@ -11075,32 +10206,7 @@ export class HouseplanCard extends LitElement {
       }
     }
     this._stairsView.pointerUp(ev);
-    if (this._editorRuntime?.stairs.pointerUp(ev)) return;
-    if (this._editorRuntime?.physicalGesture.drag?.pid === ev.pointerId) {
-      this._editorRuntime?.physicalGesture.end(ev);
-      return;
-    }
-    if (this._editorRuntime?.physicalGesture.rotation?.pid === ev.pointerId) {
-      this._editorRuntime?.physicalGesture.rotateEnd(ev);
-      return;
-    }
-    if (this._dtDrag?.pid === ev.pointerId) {
-      this._dtUp();
-      return;
-    }
-    if (this._editorRuntime?.backdropGesture.owns(ev.pointerId)) {
-      this._editorRuntime?.backdropGesture.end();
-      return;
-    }
-    if (this._decorDraft?.pid === ev.pointerId) {
-      this._decorCommitDraft();
-      return;
-    }
-    if (this._decorMove?.pid === ev.pointerId) {
-      this._editorRuntimeOrThrow()._dmUp();
-      return;
-    }
-    if (this._editorRuntime?._furnPointerUp(ev)) return;
+    if (this._modeEditor?.release(ev)) return;
     const drawingPress = this._drawingPanPointer === ev.pointerId && this._pointers.has(ev.pointerId);
     const drawMenu = drawingPress && ev.button === 2 && !this._suppressClick && !this._pinchStart
       && this._panLock === null && !!this._panStart
@@ -11123,11 +10229,11 @@ export class HouseplanCard extends LitElement {
       if (this._suppressClick) setTimeout(() => (this._suppressClick = false), 0);
     }
     if (this._pointers.size === 0 && !acceptedRoom) this._finishViewportGesture();
-    if (paintTap && paintTouch.editor === this._paint) {
+    if (sessionTap && sessionTouch.session === this._editorSessions.session) {
       // Consume the synthetic click for the tap handled here.
       this._touchClickGuard.interrupt();
       this._stageEl?.focus({ preventScroll: true });
-      paintTouch.editor.pick(paintTouch.surface);
+      sessionTouch.session.pick(sessionTouch.target);
     }
     if (drawingPress) {
       // Decide on release even on platforms that send contextmenu on down.
@@ -11135,8 +10241,7 @@ export class HouseplanCard extends LitElement {
       else {
         const rect = this._stageEl?.getBoundingClientRect();
         if (rect && ev.clientX >= rect.left && ev.clientX < rect.right && ev.clientY >= rect.top && ev.clientY < rect.bottom) {
-          if (this._mode === 'plan' && this._tool === 'draw') this._markupMove(ev);
-          if (this._mode === 'devices' && this._ledEditor?.tool) this._ledEditor.previewAt(ev);
+          this._modeEditor?.drawingMoved(ev);
         }
       }
     }
@@ -11165,7 +10270,7 @@ export class HouseplanCard extends LitElement {
     // Only View and the Devices editor own device input. In Background the
     // event must keep bubbling to the active decor tool; do not prevent it,
     // capture it or create a layout drag.
-    if (this._mode !== 'view' && this._mode !== 'devices') return;
+    if (!this._markersInteractive) return;
     if (ev.button !== 0) return; // context-menu input must not arm a drag or hold
     const picked = this._nativeDeviceForAction(ev, d);
     if (!picked) { ev.preventDefault(); return; }
@@ -11174,7 +10279,8 @@ export class HouseplanCard extends LitElement {
     d = this._nativeDeviceTarget(ev.currentTarget) ? picked : this._deviceHits.begin(
       this.renderRoot, this._renderDevices, this._space, ev, picked,
     );
-    if (this._mode === 'devices' && this._editorRuntime && !this._editorRuntime.properties.selectDevice(d)) {
+    const markers = this._modeEditor?.markers;
+    if (markers && !markers.selectDevice(d)) {
       this._deviceHits.cancel(ev.pointerId);
       ev.preventDefault(); ev.stopPropagation(); return;
     }
@@ -11192,149 +10298,23 @@ export class HouseplanCard extends LitElement {
       });
       return;
     }
-    // A disabled ghost is a service entry point, not a movable plan object.
-    // Leave the click intact so the settings dialog still opens.
-    if (d.bindingStatus?.kind === 'ha_disabled' || this._devicePositionBusy) return;
-    if (this._deviceDrag) {
-      if (this._deviceDrag.pointerId !== ev.pointerId) this._cancelDeviceDrag();
-      return;
-    }
-    ev.preventDefault();
-    // Preventing the drag default also suppresses the browser's focus transfer.
-    // The selected canvas marker must own subsequent keys, not an old toolbar control.
-    const source = ev.currentTarget as HTMLElement | null;
-    const owner = source?.dataset.id === d.id ? source : this.renderRoot.querySelector<HTMLElement>(
-      '.dev[data-id=' + CSS.escape(d.id) + ']');
-    owner?.focus({ preventScroll: true });
-    const p = this._pos(d);
-    this._deviceDrag = {
-      id: d.id,
-      spaceId: d.space,
-      displayName: d.name,
-      pointerId: ev.pointerId,
-      source: ev.currentTarget as Element | null,
-      sx: ev.clientX,
-      sy: ev.clientY,
-      ox: p.x,
-      oy: p.y,
-      moved: false,
-      before: devicePlacement(this._layout, d.id),
-      contactMembers:this._deviceContacts?.scene?.component(d.id),
-      start: this._devicePlacementForCanvas(d, p.x, p.y, true),
-      spacing: this._editorRuntime?._deviceSpacing(d, (x, y) => this._devicePlacementForCanvas(d, x, y)) ?? null, // #873
-      contact: this._editorRuntime?._deviceContact(d, (x, y) => {
-        const saved = this._devicePlacementForCanvas(d, x, y, true), k = this._norm ? NORM_W : 1;
-        return { x: saved.x * k, y: saved.y * k };
-      }) ?? null,
-    };
-    capturePointer(ev);
-    this._tip = null;
-    this._syncLiveHover();
+    markers?.pressDevice(ev, d);
   }
 
   private _pointerMove(ev: PointerEvent, d: DevItem): DevItem | null {
-    if (this._mode !== 'view' && this._mode !== 'devices') return null;
+    if (!this._markersInteractive) return null;
     d = this._deviceForPointerEvent(ev, d);
-    if (this._mode !== 'devices') return d;
-    const drag = this._deviceDrag;
-    if (!drag || drag.id !== d.id || drag.pointerId !== ev.pointerId) return d;
-    this._editorRuntimeOrThrow()._queuePointerMove('device', () => this._pointerMoveNow(ev, d));
+    this._modeEditor?.markers?.moveDevice(ev, d);
     return d;
   }
 
-  private _pointerMoveNow(ev: PointerEvent, d: DevItem): void {
-    if (this._mode !== 'devices') return;
-    const drag = this._deviceDrag;
-    if (!drag || drag.id !== d.id || drag.pointerId !== ev.pointerId) return;
-    drag.lastPointer = { clientX: ev.clientX, clientY: ev.clientY, altKey: ev.altKey };
-    const stage = this.renderRoot.querySelector('.stage') as HTMLElement;
-    if (!stage) return;
-    const vb = this._baseVb();
-    const rect = stage.getBoundingClientRect();
-    const v = this._viewOr(vb);
-    const [dx, dy] = this._planScreenDelta(
-      ((ev.clientX - drag.sx) / rect.width) * v.w, ((ev.clientY - drag.sy) / rect.height) * v.h);
-    if (Math.abs(ev.clientX - drag.sx) + Math.abs(ev.clientY - drag.sy) > 3) {
-      drag.moved = true;
-      this._viewHold.cancel();
-    }
-    if (!drag.moved) return;
-    if (!dx && !dy) {
-      if (drag.spacing) drag.spacing.hint = [];
-      if (drag.contact) drag.contact.hint = null;
-      this._previewDevicePlacement(d.id, drag.start);
-      return;
-    }
-    // DEV-B58-01. This used to be clamped into `vb` — the CONTENT FRAME — with
-    // a 0.8 % margin, which is exactly the "old canvas border" the owner ran
-    // into: a marker could never be dragged past the outline of whatever was
-    // already drawn, so a plan could not be extended by moving a device out to
-    // where the new room was going to be. The plan has no edges any more
-    // (docs/CANVAS.md §9); the only bound is the garbage limit the backend
-    // enforces, and it is the SAME ±5000 on both sides of the wire.
-    const nx = clampCanvasR(drag.ox + dx);
-    const ny = clampCanvasR(drag.oy + dy);
-    const px = rect.width / v.w, py = rect.height / v.h;
-    const fallback = drag.spacing?.resolve(nx, ny, px, py) ?? this._devicePlacementForCanvas(d, nx, ny);
-    const contact = drag.contact?.resolve(nx, ny, px, py, this._deviceMagnets && !ev.altKey);
-    if (contact && drag.spacing) drag.spacing.hint = drag.spacing.hint.filter((t) => Math.hypot(t.x - contact.x, t.y - contact.y) <= 2e-6);
-    this._previewDevicePlacement(d.id, contact ? this._devicePlacementForCanvas(d, contact.x, contact.y, true) : fallback);
-  }
   private _pointerUp(ev: PointerEvent, d: DevItem): void {
-    const showToast = this._captureToast();
     d = this._deviceForPointerEvent(ev, d);
     this._deviceHits.release(ev.pointerId);
     this._viewHold.cancel(ev.pointerId);
-    if (this._mode !== 'devices') return;
-    const drag = this._deviceDrag;
-    if (!drag || drag.id !== d.id || drag.pointerId !== ev.pointerId) return;
-    this._editorRuntimeOrThrow()._flushPointerMove('device');
-    // Revalidate at the released pointer's actual coordinates and modifiers.
-    if(drag.moved&&Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY))this._pointerMoveNow(ev,d);
-    this._deviceDrag = null;
-    const after = devicePlacement(this._layout, d.id);
-    if (!drag.moved || after === null || sameDevicePlacement(after, drag.start)) {
-      this._previewDevicePlacement(d.id, drag.before);
-      return;
-    }
-
-    this._selId = d.id;
-    this._suppressClick = true;
-    window.setTimeout(() => { this._suppressClick = false; }, 0);
-    this._devicePositionBusy = true;
-    this._droppedDeviceId = d.id;
-    this.requestUpdate();
-    const isCurrent = this._layoutIO.guard();
-    const ownsPending = this._layoutIO.guard(true);
-    void this._editorRuntimeOrThrow()._visualCommand(async () => {
-      if (!isCurrent() || !ownsPending()) return;
-      let movement:{before:DevicePositionState;after:DevicePositionState}={
-        before:{deviceId:drag.id,spaceId:drag.spaceId,placement:drag.before},
-        after:{deviceId:drag.id,spaceId:drag.spaceId,placement:after},
-      };
-      try {
-        if(this._deviceContacts?.scene?.shapes.has(d.id)) {
-          const {prepareContactMove}=await import('./device-contact-write');
-          if(!isCurrent()||!ownsPending())return;
-          movement=prepareContactMove(this,drag,after);
-        }
-        for(const s of [movement.after,...movement.after.related??[]])this._previewDevicePlacement(s.deviceId,s.placement);
-        await this._persistDevicePlacement(d.id, movement.after.placement,movement.after.related);
-        if (!isCurrent()) return;
-        const name = this._t('history.device_move', { name: drag.displayName });
-        this._devicePositionHistory.push({
-          name,
-          before:movement.before,after:movement.after,
-        });
-      } catch (error: unknown) {
-        if (!isCurrent()) return;
-        for(const s of [movement.before,...movement.before.related??[]])this._previewDevicePlacement(s.deviceId,s.placement);
-        showToast(this._t('toast.pos_save_failed', { err: this._errText(error) }), 'toast.pos_save_failed');
-      } finally {
-        if (ownsPending()) { this._devicePositionBusy = false; this._droppedDeviceId = null; this.requestUpdate(); }
-      }
-    });
+    this._modeEditor?.markers?.releaseDevice(ev, d);
   }
+
   private _pointerCancel(ev: PointerEvent, d: DevItem): void {
     this._viewHold.cancel(ev.pointerId);
     d = this._deviceForPointerEvent(ev, d);
@@ -11929,11 +10909,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _setMode(mode: 'view' | 'plan' | 'devices' | 'decor', animate = true, warm = false): void {
-    if (this._paint) {
-      this._paint.beforeLeave(() => { this._exitPaint(); this._setMode(mode, animate, warm); });
-      return;
-    }
-    ++this._paintEntryRequest;
+    if (this._editorSessions.deferMode(() => this._setMode(mode, animate, warm))) return;
     if (!warm) this._cancelPendingWarmMode();
     if (mode !== 'view' && (!this._canEdit || this._kiosk)) return;
     if (mode !== 'view' && (!this._ensureFloorPreparation() || !this._loadOk)) {
@@ -12092,9 +11068,6 @@ export class HouseplanCard extends LitElement {
    */
   private _writesPending = 0;
   private _writeChain: Promise<void> = Promise.resolve();
-  private _pendingPhysicalWrites = new Map<string, {
-    fingerprint: string; before: SpaceGeometryState;
-  }>();
 
   /** Revalidate the synchronous rollback after every write already queued. */
   private async _reloadRejectedPhysicalWrite(showToast = this._captureToast()): Promise<void> {
@@ -12292,7 +11265,7 @@ export class HouseplanCard extends LitElement {
 
   /** Browser/OS cancellation is an aborted transaction, never a commit. */
   private _stagePointerCancel(ev: PointerEvent): void {
-    if (this._paintTouch?.pointerId === ev.pointerId) this._paintTouch = undefined;
+    this._editorSessions.pointerCancel(ev.pointerId);
     if (this._pointers.has(ev.pointerId)) this._navigation3d?.stopCameraMotion();
     this._freeDrag = null;
     if (this._pointers.size < 2) this._freePinch = null;
@@ -12316,14 +11289,6 @@ export class HouseplanCard extends LitElement {
       if (this._suppressClick) setTimeout(() => (this._suppressClick = false), 0);
     }
     if (this._pointers.size === 0) this._finishViewportGesture();
-  }
-
-  private _undoGeometry = (): void => {
-    return this._editorRuntimeOrThrow()._undoGeometry();
-  }
-
-  private _redoGeometry = (): void => {
-    return this._editorRuntimeOrThrow()._redoGeometry();
   }
 
   private _saveConfigDebounced = this._debounceToast((showToast) => {
@@ -12367,17 +11332,13 @@ export class HouseplanCard extends LitElement {
       && p[1] >= r.y! && p[1] <= r.y! + r.h!;
   }
 
-  private _paintSelectionAt(event: MouseEvent) {
-    const hit = this._plan3dHost?.paintPick(event.clientX, event.clientY), space = this._spaceModel();
-    return hit && space && this._paintHit?.(hit, space, this._paintRooms, RENDER_UNITS_PER_CM, this._openingsR);
-  }
-
   private _markupClick(ev: MouseEvent): void {
     if (!sceneGestureFromPath(ev.composedPath())) return;
-    if (this._paint) {
-      if (this._suppressClick || !this._paintReady || this._haSurfaceFinishApi !== 1) return;
+    const session = this._editorSessions.session;
+    if (session) {
+      if (this._suppressClick || !this._editorSessions.acceptsInput) return;
       this._stageEl?.focus({ preventScroll: true });
-      this._paint.pick(this._paintSelectionAt(ev));
+      session.pick(session.hit(ev));
       return;
     }
     if (!this._editorRuntime) return;
@@ -12393,9 +11354,6 @@ export class HouseplanCard extends LitElement {
     if (this._roofWindows.click(ev)) return;
     return this._editorRuntime._markupClick(ev);
   }
-
-  private _wallChainSegmentCms: number[] = [];
-  private _closingWallCm: number | null = null;
 
   /** Detect click-induced faces and open a mutation-free decision queue. */
   private _offerWallFaces(
@@ -12419,10 +11377,6 @@ export class HouseplanCard extends LitElement {
     kind: 'partition' | 'column', id: string,
   ): void {
     return this._editorRuntimeOrThrow()._openPhysicalDialog(kind, id);
-  }
-
-  private _deletePhysicalSelection = (): Promise<void> => {
-    return this._editorRuntimeOrThrow()._deletePhysicalSelection();
   }
 
   private _confirmPartitionDelete = (): void => {
@@ -12463,10 +11417,6 @@ export class HouseplanCard extends LitElement {
 
   private _rszUp(ev: PointerEvent): void {
     return this._editorRuntimeOrThrow()._rszUp(ev);
-  }
-
-  private _rszCancelDrag(pointerId?: number): void {
-    return this._editorRuntimeOrThrow()._rszCancelDrag(pointerId);
   }
 
   private _rszEdgeLabels(
@@ -12645,27 +11595,8 @@ export class HouseplanCard extends LitElement {
     };
   }
 
-  private _decorSnap(raw: number[], pointerType = 'mouse', excludeId?: string): number[] {
-    return this._editorRuntimeOrThrow()._decorSnap(raw, pointerType, excludeId);
-  }
-
   private _replaceDecor(id: string, patch: Partial<DecorShape>): void {
     return this._editorRuntimeOrThrow()._replaceDecor(id, patch);
-  }
-
-  /** Esc/Ctrl+Z during a live gesture restores its transaction start without creating history. */
-  private _cancelDecorGesture(): void {
-    return this._editorRuntimeOrThrow()._cancelDecorGesture();
-  }
-
-  /** Begin a decor gesture. Returns true when the event is consumed (no pan). */
-  private _decorPointerDown(ev: PointerEvent): boolean {
-    return this._editorRuntimeOrThrow()._decorPointerDown(ev);
-  }
-
-  /** Commit the dragged shape (ignore degenerate ones) and persist. */
-  private _decorCommitDraft(): void {
-    return this._editorRuntimeOrThrow()._decorCommitDraft();
   }
 
   /** Select tool: pointerdown on a shape starts moving it. */
@@ -12675,35 +11606,6 @@ export class HouseplanCard extends LitElement {
     // got this guard in #337 already).
     if (!this._editorRuntime) return;
     return this._editorRuntime._decorShapeDown(ev, shape);
-  }
-
-  private _decorMoveUpdate(ev: PointerEvent): void {
-    this._editorRuntimeOrThrow()._queuePointerMove('decor-move', () =>
-      this._editorRuntimeOrThrow()._decorMoveUpdate(ev));
-  }
-
-  private _decorNudge(renderDx: number, renderDy: number): boolean {
-    if (this._mode !== 'decor' || this._decorTool !== 'select'
-        || !this._decorSel || this._decorDraft || this._decorMove || this._dtDrag || this._editorRuntime?.backdropGesture.active)
-      return false;
-    const selected = this._decorList.find((shape) => shape.id === this._decorSel);
-    const sp = this._curSpaceCfg;
-    if (!selected || !sp) return false;
-    const properties = this._editorRuntime?.properties;
-    const draft = properties?.beginDraftMove(selected);
-    if (properties?.fields.draft && !draft) return false;
-    const start = draft?.decor.get(selected.id) ?? selected;
-    const moved = nudgeDecorShape(
-      start, renderDx, renderDy, NORM_W, this._decorH, CANVAS_LIMIT,
-    );
-    if (!moved) return false;
-    if (draft) { properties!.finishDraftMove(draft, start, moved); return true; }
-    const before = this._geometrySnapshot();
-    sp.decor = this._decorList.map((shape) => shape.id === selected.id ? moved : shape);
-    this._recordGeometry(this._t('history.decor_move'), before);
-    this._saveConfig();
-    this.requestUpdate();
-    return true;
   }
 
   /** Select tool: every decor object has a double-click properties dialog. */
@@ -12764,16 +11666,6 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._dtStart(ev, kind, corner, lineEnd);
   }
 
-  private _dtMove(ev: PointerEvent): void {
-    this._editorRuntimeOrThrow()._queuePointerMove('decor-transform', () =>
-      this._editorRuntimeOrThrow()._dtMove(ev));
-  }
-
-  private _dtUp(): void {
-    this._editorRuntimeOrThrow()._flushPointerMove('decor-transform');
-    return this._editorRuntimeOrThrow()._dtUp();
-  }
-
   /**
    * Measure the selected label's own box. SVG can only tell us how big a text
    * actually came out once it is in the DOM, so the frame is one render
@@ -12783,10 +11675,6 @@ export class HouseplanCard extends LitElement {
    */
   private _dtMeasure(): void {
     return this._editorRuntimeOrThrow()._dtMeasure();
-  }
-
-  private _decorDeleteSel(): void {
-    return this._editorRuntimeOrThrow()._decorDeleteSel();
   }
 
   private _confirmDecorErase(): void {
@@ -13142,75 +12030,14 @@ export class HouseplanCard extends LitElement {
 
   // ================= shared editor secondary surface =================
 
-  private get _editorToolbarGroups(): readonly EditorToolbarGroup[] { return this._editorToolbarGroupsFor(this._mode); }
-  public _editorToolbarGroupsFor(mode:HouseplanMode): readonly EditorToolbarGroup[] {
-    if (mode === 'decor') return [this._editorRuntimeOrThrow()._shapesToolbarGroup()];
-    if (mode !== 'plan') return [];
-    return [this._editorRuntimeOrThrow()._roomsToolbarGroup(), {
-      id: 'opening',
-      label: this._t('markup.opening'),
-      icon: 'mdi:door',
-      activeItemId: this._tool === 'skylight' ? 'skylight' : this._tool === 'opening' ? this._openingPreset?.type : undefined,
-      items: [
-        {
-          id: 'window', label: this._t('opening.window'), icon: 'mdi:window-closed-variant',
-          role: 'tool', invoke: () => this._activateOpeningPlacement('window'),
-        },
-        {
-          id: 'skylight', label: this._t('roof.title'), icon: 'mdi:window-closed',
-          role: 'tool', invoke: () => this._roofWindows.activate(),
-        },
-        {
-          id: 'door', label: this._t('opening.door'), icon: 'mdi:door-open',
-          role: 'tool', invoke: () => this._activateOpeningPlacement('door'),
-        },
-        {
-          id: 'passage', label: this._t('opening.passage'), icon: 'mdi:arch',
-          role: 'tool', invoke: () => this._activateOpeningPlacement('passage'),
-        },
-        {
-          id: 'gate', label: this._t('opening.gate'), icon: 'mdi:gate',
-          role: 'tool', invoke: () => this._activateOpeningPlacement('gate'),
-        },
-      ],
-    }, this._editorRuntimeOrThrow().stairs.toolbarGroup()];
-  }
+  private get _editorToolbarGroups(): readonly EditorToolbarGroup[] { return this._modeEditor?.toolbarGroups() ?? []; }
 
   /** Stable target identity + current config epoch + operation revision. */
   private get _editorSecondaryContextId(): string {
     const base = `editor:${this._mode}:${this._space}:${this._cfgEpoch}`;
     const group = this._editorSecondary?.activeGroup(this._editorToolbarGroups);
     if (group) return `${base}:group:${group.id}:${this._editorSecondary?.groupGeneration}`;
-    if (this._mode === 'plan') {
-      const props = this._editorRuntime?.properties;
-      const room = props?.roomSelection;
-      if (room) return `${base}:room:${room.id}:${room.label}`;
-      if (this._tool === 'resize') return `${base}:resize:${this._resize.selectedRoomId}`;
-      if (this._roofWindows.selected) return `${base}:roof:${this._roofWindows.selected.id}`;
-      if (this._ledEditor?.sel) return `${base}:led:${this._ledEditor.sel}`;
-      if (props?.identity?.kind === 'contour') return `${base}:contour:${props.identity.objectId}`;
-      const opening = this._editorRuntime?.properties.selectedOpening;
-      if (opening) return `${base}:selection:opening:${opening.id}`;
-      const sel = this._physicalSel;
-      if (sel) return `${base}:selection:${sel.kind}:${sel.id}`;
-      const stairKey = this._editorRuntime?.stairs.selectionKey();
-      if (stairKey) return `${base}:${stairKey}`;
-      return `${base}:tool:${this._tool}:${this._path.length}`;
-    }
-    if (this._mode === 'decor') {
-      if (this._decorTool === 'furniture')
-        return `${base}:palette:furniture:${this._furnPalette?.symbol || 'none'}`;
-      if (this._decorTool === 'image')
-        return `${base}:palette:image:${this._decorImagePalette?.asset_id || 'none'}`;
-      if (this._decorTool === 'select' && this._decorSel)
-        return `${base}:selection:decor:${this._decorSel}`;
-      const ids = this._editorRuntime?.properties.decorSelectionIds;
-      if (ids && ids.length > 1) return `${base}:group:${JSON.stringify(ids)}`;
-      return `${base}:tool:${this._decorTool}:${this._editorRuntime?.backdropGesture.transformed ? 1 : 0}:${this._editorRuntime?.backdropGesture.active ? 1 : 0}`;
-    }
-    if (this._ledEditor?.sel) return `${base}:led:${this._ledEditor.sel}`;
-    if (this._selId) return `${base}:device:${this._selId}`;
-    return `${base}:none`;
+    return this._modeEditor?.contextId(base) ?? `${base}:none`;
   }
 
   private _runEditorContext<T>(contextId: string, action: () => T): T | undefined {
@@ -13234,10 +12061,6 @@ export class HouseplanCard extends LitElement {
 
   private _renderEditorSecondary(): TemplateResult | typeof nothing | typeof noChange {
     return this._editorRuntimeOrThrow()._renderEditorSecondary();
-  }
-
-  private _renderDecorBar(): TemplateResult {
-    return this._editorRuntimeOrThrow()._renderDecorBar();
   }
 
   private _renderDecorEraseConfirm(): TemplateResult {
@@ -13487,7 +12310,7 @@ export class HouseplanCard extends LitElement {
       const persistedMode = this._roomDialog && room.id === this._roomEditId
         ? (this._roomFill || disp.fill)
         : roomFillModeOf(disp.fill, room);
-      const mode = this._paint && persistedMode !== 'custom' ? 'none' : persistedMode;
+      const mode = this._editorSessions.scene?.plainRooms && persistedMode !== 'custom' ? 'none' : persistedMode;
       // #581: the draft obeys the stored-settings rule — only the room's own `custom` mode carries its colour
       const customFill = roomCustomFillOf(disp.customFill, this._roomDialog && room.id === this._roomEditId
         ? { settings: { fill_mode: this._roomFill, custom_fill: this._roomCustomFill } } : room);
@@ -13526,8 +12349,8 @@ export class HouseplanCard extends LitElement {
   /** Pending space-dialog values projected through the production resolver. */
   private _spaceDisplayForRender(): SpaceDisplay {
     const current = spaceDisplayOf(this._curSpaceCfg, this._settings);
-    if (this._paint) return { ...current, showBorders: true, showNames: false, hideDecor: false, hideOpenings: false,
-      transparentWalls3d: false, lowerWalls3d: undefined, glow: false };
+    const session = this._editorSessions.scene;
+    if (session) return { ...current, ...session.display };
     const dialog = this._spaceDialog;
     if (!dialog || dialog.mode !== 'edit' || dialog.spaceId !== this._space) return current;
     return {
@@ -13950,13 +12773,6 @@ export class HouseplanCard extends LitElement {
     return this._path.length >= 4
       && this._samePt(this._path[0], this._path[this._path.length - 1])
       && (this._closingWallCm != null || !this._activeWallChainId);
-  }
-
-  private _markupMove(ev: MouseEvent): void {
-    if (!this._markup || !this._editorRuntime) return;
-    // DOM clears composedPath after dispatch; retain the object owner until rAF.
-    const path = ev.composedPath();
-    this._editorRuntimeOrThrow()._queuePointerMove('markup-hover', () => this._editorRuntime!._markupMove(ev, path));
   }
 
   /** One resolved architectural candidate shared by hover and click. */
@@ -15247,9 +14063,6 @@ export class HouseplanCard extends LitElement {
     }
     return ledRuntime(space.id, () => this.isConnected && this.requestUpdate());
   }
-
-  /** #780: the Devices-editor LED tool, its own lazy chunk (src/led-strip-card.ts). */
-  public _ledEditor: import('./led-strip-editor').LedStripEditor | null = null;
   private _ledEd(entry: string) { return ledEditorFor(this as never, entry); }
   public _planLedAtStair(event: MouseEvent) {
     if (!hasMarkers(this.planHost.capabilities) || this._mode !== 'plan' || this._tool !== 'select' || this._suppressClick) return null;
@@ -15414,7 +14227,7 @@ export class HouseplanCard extends LitElement {
           data-panel-flow=${this._panelHeaderChoice.phase}
           ?data-panel-phone=${this._panelHeaderChoice.phone}
           data-panel-mode=${this._mode} style=${warmHeaderHeight ? `min-height:${warmHeaderHeight}px` : nothing}>
-        <div class="head hpf-chrome-group" ?data-hp-properties-wide=${this._paint ? this._paintWide : this._editorRuntime?.properties.wide} style=${modeVisual ? `height:${modeVisual.headerHeight}px;overflow:hidden` : nothing}>
+        <div class="head hpf-chrome-group" ?data-hp-properties-wide=${this._editorSessions.session ? this._editorSessions.wide : this._editorRuntime?.properties.wide} style=${modeVisual ? `height:${modeVisual.headerHeight}px;overflow:hidden` : nothing}>
           ${this._renderPanelMenu()}
           <button type="button" class="btn hpf-icon-action header-actions-trigger" data-hp="header-actions-trigger"
             aria-haspopup="menu" aria-expanded=${this._headerActionsMenu?.open ? 'true' : 'false'}
@@ -15434,24 +14247,18 @@ export class HouseplanCard extends LitElement {
           })}
           ${this._canEdit
             ? html`<div class="modes hpf-navigation hpf-nav-modes">
-                ${([['plan', 'mdi:floor-plan'], ['devices', 'mdi:chip'], ['decor', 'mdi:palette']] as const).filter(([mode]) => mode !== 'devices' || hasMarkers(this.planHost.capabilities)).map(
-                  ([m, ic]) => html`<button class="modetab hpf-nav-item ${this._mode === m ? 'active' : ''}"
-                    data-hp="mode-tab" data-mode=${m} data-editor-navigation=${m}
-                    data-hp-tooltip=${this._t(('mode.' + m + '_tip') as any)}
-                    aria-label=${this._t(`mode.${m}` as const)}
-                    @click=${() => this._setMode(m)}>
-                    <ha-icon class="panel-mode-compact" icon=${ic}></ha-icon>
-                    <ha-icon class="panel-mode-full" icon=${ic} aria-hidden="true"></ha-icon>
-                    <span class="panel-mode-full">${this._t(('mode.' + m + '_short') as I18nKey)}</span>
-                  </button>${this._mode === m ? editorClose : nothing}`,
-                )}
-                <button class="modetab hpf-nav-item ${this._paint ? 'active' : ''}" data-hp="mode-tab" data-mode="paint" data-editor-navigation="paint"
-                  data-hp-tooltip=${this._t('mode.paint_tip')} aria-label=${this._t('mode.paint')}
-                  @click=${() => void this._enterPaint()}>
-                  <ha-icon class="panel-mode-compact" icon="mdi:format-paint"></ha-icon>
-                  <ha-icon class="panel-mode-full" icon="mdi:format-paint" aria-hidden="true"></ha-icon>
-                  <span class="panel-mode-full">${this._t('mode.paint')}</span>
-                </button>
+                ${this._editorSessions.entries({ markers: hasMarkers(this.planHost.capabilities) }).map(entry => {
+                  const active = entry.surface === 'mode' ? this._mode === entry.id : this._editorSessions.id === entry.id;
+                  return html`<button class="modetab hpf-nav-item ${active ? 'active' : ''}"
+                    data-hp="mode-tab" data-mode=${entry.id} data-editor-navigation=${entry.id}
+                    data-hp-tooltip=${this._t(entry.tip)}
+                    aria-label=${this._t(entry.label)}
+                    @click=${() => void this._editorSessions.toggle(entry)}>
+                    <ha-icon class="panel-mode-compact" icon=${entry.icon}></ha-icon>
+                    <ha-icon class="panel-mode-full" icon=${entry.icon} aria-hidden="true"></ha-icon>
+                    <span class="panel-mode-full">${this._t(entry.shortLabel)}</span>
+                  </button>${active && entry.surface === 'mode' ? editorClose : nothing}`;
+                })}
                 ${this._mode === 'view' ? editorClose : nothing}
               </div>`
             : nothing}
@@ -15492,11 +14299,7 @@ export class HouseplanCard extends LitElement {
               <div class="editorchrome-inner"
                 style=${modeVisual ? `opacity:${modeVisual.toolbarContentOpacity}` : nothing}>
                 ${this._editorRuntime
-                  ? editorChromeMode === 'plan'
-                    ? this._renderMarkupBar()
-                    : editorChromeMode === 'devices'
-                      ? this._renderDevicesBar()
-                      : this._renderDecorBar()
+                  ? this._editorRuntime.modes[editorChromeMode]?.toolbar() ?? nothing
                   : nothing}
               </div>
             </div>`
@@ -15535,7 +14338,7 @@ export class HouseplanCard extends LitElement {
     if (this._containerOwnedHeight) return 'auto';
     if (this._kiosk) return '100dvh';
     if (this._bootSoft && this._warmVp && this._warmSlot?.stageH) return `${this._warmSlot.stageH}px`;
-    if (this._paint && !this._paintWide) return `max(120px, calc(100dvh - ${this._hdrH}px - clamp(180px, 42dvh, 360px)))`;
+    if (this._editorSessions.session && !this._editorSessions.wide) return `max(120px, calc(100dvh - ${this._hdrH}px - clamp(180px, 42dvh, 360px)))`;
     return `calc(100dvh - ${this._hdrH}px)`;
   }
 
@@ -15791,17 +14594,14 @@ export class HouseplanCard extends LitElement {
       if (iso) this._spatial.startCachedPanelFrame();
       if (this._loadOk) this._scoped3dHintOwner = undefined;
     }
-    if (this._paint) {
-      if (!this._canEdit || this._kiosk) this._exitPaint();
-      else if (!iso && this._plan3dFailure && this._paintReady) this._paint.abandon();
-      this._paintReady = iso && !this._plan3dFailure;
-    }
+    this._editorSessions.frame(iso, !!this._plan3dFailure);
+    const sessionScene = this._editorSessions.scene;
     const isoRuntime = iso ? this._isoSceneRuntime : null;
     // Active user-hidden devices are ordinary projected rows. Only disabled
     // service ghosts remain exclusive to the Devices editor.
     const showGhosts = this._mode === 'devices' && this._showAll;
     const leds = ledStripsByMarker(space);
-    const allDevs = this._paint ? [] : visibleIconMarkers(this._renderDevices, space.id, leds, showGhosts);
+    const allDevs = sessionScene ? [] : visibleIconMarkers(this._renderDevices, space.id, leds, showGhosts);
     const fixtures = new Map(allDevs.flatMap(d => { const found = this._fixture(d.id); return found ? [[d.id, found] as const] : []; }));
     // The icon returns by itself whenever the body is not on screen.
     // Flat View has two looks to compare; the editors work with the models themselves.
@@ -15814,7 +14614,7 @@ export class HouseplanCard extends LitElement {
       return kind ? [[d.id, kind] as const] : [];
     }));
     // #780 r1 M1: a strip keeps its value badge at the anchor; no icon, pulse or slot.
-    const ledDevs = !this._paint && leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
+    const ledDevs = !sessionScene && leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
     const disp = this._spaceDisplayForRender();
     if (!wantsCatalog) this._furnitureCatalog.update(iso && this._mode === 'view');
     const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
@@ -15830,7 +14630,7 @@ export class HouseplanCard extends LitElement {
       else if (this._reducedMotion && this._continuity.hasCompleteFrame)
         this._spatial.waitForInitialFrame('3d-reduced-motion');
     }
-    const roomFills = this._resolvedRoomFills(space, disp, !!this._paint);
+    const roomFills = this._resolvedRoomFills(space, disp, !!sessionScene);
     this._isoLightFloors = iso ? this._isoFirstFrame.lightFloors(roomFills.byId) : null;
     const showLqi = effectiveShowLqi(this._settings, disp.showLqi, this._config.show_signal);
     const cfgSize = this._config.icon_size ?? 2.5;
@@ -15872,7 +14672,7 @@ export class HouseplanCard extends LitElement {
     const stock: StockFurnitureModel[] = [];
     try {
       if (isoScene && isoRuntime) {
-        if (!this._paint) {
+        if (!sessionScene) {
           this._renderGlowLayer(space, disp, view, sources => currentWallLights.push(...sources));
           this._ledRt(space)?.renderLedFieldFor(this as never, space, disp.glow, source => currentWallLights.push(source));
         }
@@ -15880,7 +14680,7 @@ export class HouseplanCard extends LitElement {
           for (const source of this._shownDecor(disp.hideDecor)) {
             // A form that is not chosen is hidden, like the strip of #780. Left in place it would shade its own icon.
             if (source.kind !== 'furniture' || source.light?.active === false) continue;
-            const item = this._paint?.objectVisual(source, 'decor') ?? source;
+            const item = sessionScene?.object(source, 'decor') ?? source;
             const cabinet = item.tv_cabinet_id ? tvCabinet(this._decorList, item) : undefined;
             const liftCm = cabinet ? tvCabinetSurfaceCm() : 0;
             const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
@@ -15931,11 +14731,11 @@ export class HouseplanCard extends LitElement {
       view = this._authoredView(this._viewOr(this._baseVb('flat', null)), 'flat');
     }
     const spatial = isoFrame?.layers.structural === true;
-    const drafts = this._paint && (this._curSpaceCfg?.stairs as Stair[] | undefined);
+    const drafts = sessionScene && (this._curSpaceCfg?.stairs as Stair[] | undefined);
     const stairs3d = spatial ? this._stairsView.physicalItems().map(item => {
       const source = drafts && drafts.find(stair => stair.id === item.id);
-      if (!source || !this._paint) return item;
-      const preview = this._paint.objectVisual(source, 'stairs');
+      if (!source || !sessionScene) return item;
+      const preview = sessionScene.object(source, 'stairs');
       return preview === source ? item : { ...item, finishes: stairFinishes(preview) };
     }) : [];
     for (const { id, volume, finishes } of stairs3d) {
@@ -15975,11 +14775,11 @@ export class HouseplanCard extends LitElement {
     const roomHover = this._roomHoverPaths(space);
     let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
     const skySettings = isoScene ? this._sunSpace() : undefined;
-    const sky3d = this._paint ? { ambient: [1, 1, 1] as [number, number, number] } : isoScene && isoRuntime ? isoRuntime.planSky(this._renderPlanHass, this.hass?.config,
+    const sky3d = sessionScene ? { ambient: [1, 1, 1] as [number, number, number] } : isoScene && isoRuntime ? isoRuntime.planSky(this._renderPlanHass, this._renderPlanHass?.config,
       this._settings?.summary_panel?.weather, new Date(), skySettings.time_lighting_3d !== false,
       skySettings.constant_light_3d, this._previousEnvironment?.states) : undefined;
     const windowSource = sky3d && 'source' in sky3d ? sky3d.source : undefined;
-    if (isoScene && !this._paint) this._renderSunRays(space, { physical: isoScene.physical, source: windowSource, accept: beams => { sun3d = beams; } });
+    if (isoScene && !sessionScene) this._renderSunRays(space, { physical: isoScene.physical, source: windowSource, accept: beams => { sun3d = beams; } });
     // Eager pattern for the flat wall layer (#689).
     const hatchStep = wallHatchSceneStep(CANONICAL_VIEW_BASIS.canonicalToScene);
     const stripe = 2 * (hatchStep / HATCH_BASE_STEP_UNITS);
@@ -16042,50 +14842,12 @@ export class HouseplanCard extends LitElement {
         const url = asset && this._display(asset.url);
         return asset && url ? { id: asset.asset_id, url, width: asset.width, height: asset.height } : undefined;
       };
-      const editWall = <T extends import('./types').WallSegmentEntry | import('./types').PartitionCfg>(wall: T, kind: 'wall' | 'partition'): T => {
-        if (!this._paint) return wall;
-        const faces: WallFace[] = ['left', 'right', 'top', 'start', 'end'];
-        const result = faces.flatMap(face => {
-          const finish = this._paint!.visual({ kind: 'wall', edge: { kind, id: wall.id }, face }, wall.finish?.[face]);
-          return finish ? [[face, finish] as const] : [];
-        });
-        return { ...wall, finish: result.length ? Object.fromEntries(result) : undefined };
-      };
-      const allFinishWalls = [
-        ...(space.wall_segments ?? []).map(wall => ({ ...editWall(wall, 'wall'), finishKind: 'wall' as const })),
-        ...(space.partitions ?? []).map(wall => ({ ...editWall(wall, 'partition'), finishKind: 'partition' as const })),
-      ];
-      const coatedWalls = allFinishWalls.filter(wall => !!wall.finish);
-      const coatedColumns = (space.wall_columns ?? []).map(column => this._paint ? {
-        ...column, finish: this._paint.visual({ kind: 'column', id: column.id }, column.finish),
-      } : column).filter(column => !!column.finish);
-      const coatedOpenings = this._openingsR.map(opening => {
-        if (!this._paint) return opening;
-        const parts: OpeningPart[] = ['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b'];
-        const result = parts.flatMap(part => {
-          const finish = this._paint!.visual({ kind: 'opening', id: opening.id, part }, opening.finish?.[part]);
-          return finish ? [[part, finish] as const] : [];
-        });
-        return { ...opening, finish: result.length ? Object.fromEntries(result) : undefined };
-      }).filter(opening => !!opening.finish);
-      const masonryImages = new Map<string, NonNullable<ReturnType<typeof finishImageSource>>>();
-      const addMasonryImage = (finish: import('./surface-finish').SurfaceFinish | undefined) => {
-        const source = finishImageSource(finish);
-        if (source) masonryImages.set(source.id, source);
-      };
-      for (const owner of [...coatedWalls, ...coatedOpenings]) Object.values(owner.finish ?? {}).forEach(addMasonryImage);
-      for (const column of coatedColumns) addMasonryImage(column.finish);
-      const fittedWallImages = coatedWalls.some(wall => Object.values(wall.finish ?? {}).some(style =>
-        style.image?.fit && style.image.fit !== 'tile'));
-      const architectureFinish = coatedWalls.length || coatedColumns.length || coatedOpenings.length
-        ? { scope: space.id, walls: coatedWalls, columns: coatedColumns, openings: coatedOpenings, images: [...masonryImages.values()],
-          ...(fittedWallImages && { graph: space.plan_graph, allWalls: allFinishWalls }) }
-        : undefined;
+      const architectureFinish = architectureFinishScene(space, this._openingsR, finishImageSource, sessionScene);
       const rooms3d = (fills: typeof roomFills) => space.rooms.flatMap((room, index) => {
         const color = fills.byRoom.get(room);
         const id = room.id || '#' + index;
-        const finish = this._paint ? this._paint.visual({ kind: 'floor', id }, room.finish?.floor) : room.finish?.floor;
-        if (!color && !finish && !this._paint) return [];
+        const finish = sessionScene ? sessionScene.finish({ kind: 'floor', id }, room.finish?.floor) : room.finish?.floor;
+        if (!color && !finish && !sessionScene) return [];
         let geometry: unknown = roomFloorPaint.get(id)?.geometry;
         if (!geometry) {
           const polygon = (room.id ? this._innerRoomContour(space, room.id, cuts, union) : null) ?? roomPoly(room);
@@ -16100,7 +14862,7 @@ export class HouseplanCard extends LitElement {
           opacity: color?.opacity ?? 0, ...(finish && { finish, finishImage, custom }) }];
       });
       const paintedRoomInputs = rooms3d(roomFills);
-      this._paintRooms = this._paint ? paintedRoomInputs : [];
+      sessionScene?.roomsRendered(paintedRoomInputs);
       const lightRooms = currentWallLights.length ? space.rooms.flatMap(room => {
         const poly = roomPoly(room);
         return poly ? [{ room, poly }] : [];
@@ -16131,7 +14893,7 @@ export class HouseplanCard extends LitElement {
         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
         sectionHeight, cameraHeight: isoScene.cameraHeight,
         lightScope: [this.planHost.authorityKey, isoScene.key, this._space].join('|'),
-        aperturesEnabled: !this._paint && this._effSunRays() && this._effNorth() !== null,
+        aperturesEnabled: !sessionScene && this._effSunRays() && this._effNorth() !== null,
         animateLights: !this._reducedMotion && !this._modeTransitionBusy && !this._floorPassive,
         labelShadows: disp.showNames ? space.rooms.flatMap((room): import('./plan-3d-world').Plan3dContactShadow[] => {
           const placement = isoFrame?.overlays?.rooms.get(room);
@@ -16152,15 +14914,14 @@ export class HouseplanCard extends LitElement {
           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
           roomHover: this._spatialRoomHoverPaint(roomHover, content.all),
           panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems,
-          rooms: paintedRoomInputs, architectureFinish, paintPick: !!this._paint,
-          paintSources: this._paint ? { walls: [...(space.wall_segments ?? []), ...space.partitions], columns: space.wall_columns ?? [] } : undefined,
-          paintSelection: this._paint?.outline(this._reducedMotion), furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
+          rooms: paintedRoomInputs, architectureFinish, ...sessionScene?.world(space, this._reducedMotion),
+          furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
           furnitureVolumeState: useFurnitureVolume && furniture3d.length ? FURNITURE_VOLUME_RUNTIME.state() : undefined,
           stairs: stairs3d.map(item => ({ ...item, catalog: !!item.volume.helix && stockIds.has('stair:' + item.id) })),
           modelShapes: [...customShapes, ...stockShapes],
           modelAssets: new Map([...customAssets, ...loadedModelAssets(this._stockModelHost)]),
           modelAssetRevision: [modelRevision(this), modelRevision(this._stockModelHost)].join(':'),
-          ribbons: this._paint ? undefined : this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
+          ribbons: sessionScene ? undefined : this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
           lampAlerts: lightLab().alert === 'badge' ? {} : lampAlerts, lampStill: stillMotion(),
           decorWidth: NORM_W, decorHeight: this._decorH,
           lights: [...currentWallLights.map(({ ribbon, ...source }) => ({
@@ -16371,7 +15132,7 @@ export class HouseplanCard extends LitElement {
                 };
     if (!iso && !this._modeProjectionSource)
       this._flatMarkerGeometryPending = { devices: this._renderDevices, view: { ...view }, draft: propertiesPreview?.device };
-    const sceneInputs = [this._modeSceneRevision, this._paintVersion, this._space, this._cfgRev, this._layoutRev, this._cfgEpoch, contentFingerprint(disp), this._renderProjection, this._rotation];
+    const sceneInputs = [this._modeSceneRevision, this._editorSessions.version, this._space, this._cfgRev, this._layoutRev, this._cfgEpoch, contentFingerprint(disp), this._renderProjection, this._rotation];
     const activeGlow = this._mode === 'view' || this._mode === 'devices' || (modeVisual?.glowWeight ?? modeVisual?.viewWeight ?? 0) > 0;
     const glowInputs = activeGlow ? sceneInputs : this._modeGlowInputs;
     if (!iso && activeGlow) this._modeGlowInputs = sceneInputs;
@@ -16476,7 +15237,7 @@ export class HouseplanCard extends LitElement {
               : isoLayers && !isoLayers.floorSymbols
                 ? nothing
                 : this._renderOpenings(disp)}` },
-      { id: "led", inputs: [...sceneInputs, this._mode, this._tool, this._ledEditor, this._ledEditor?.sel, this._ledEditor?.nodeIndex, ...this._lightModels.key()], render: () => svg`${this._paint ? nothing : this._lightModels.layer(space)}${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view) ?? nothing}
+      { id: "led", inputs: [...sceneInputs, this._mode, this._tool, this._ledEditor, this._ledEditor?.sel, this._ledEditor?.nodeIndex, ...this._lightModels.key()], render: () => svg`${this._editorSessions.session ? nothing : this._lightModels.layer(space)}${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view) ?? nothing}
             ${this._mode === 'devices' && (this._ledEditor || space.led_strips?.some((s) => s.active !== false))
               ? this._ledEd(space.id)?.layer(space) : nothing}` },
       { id: "editor-top", inputs: [calibration, this._roofWindows.version, ...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h, roofStageWidth]], render: () => svg`${this._roofWindows.render(view, roofStageWidth, disp.hideOpenings, disp.color)}
@@ -16578,8 +15339,8 @@ export class HouseplanCard extends LitElement {
         x=${backdropPaint.x} y=${backdropPaint.y} width=${backdropPaint.w} height=${backdropPaint.h}
         transform=${backdropPaint.transform ?? nothing}
         @load=${() => this._onBackdropLoaded(space.bg!.href, backdropHref)}></image>` : nothing}
-      ${this._paint ? nothing : renderRooms('view')}
-      ${this._paint ? nothing : this._stairsView.renderLayer(stairVolumes)}</g>`;
+      ${sessionScene ? nothing : renderRooms('view')}
+      ${sessionScene ? nothing : this._stairsView.renderLayer(stairVolumes)}</g>`;
     const stage = html`
 
         <div class=${this._modeProjectionSource && this._modePresenter.sourceStageClass
@@ -16589,7 +15350,7 @@ export class HouseplanCard extends LitElement {
           data-hp-iso-floor-markers=${markerCamera ? 'true' : nothing}
           data-hp-iso-stage=${iso ? '4' : nothing} data-hp-iso-structural-builds=${iso ? this._isoStructuralBuildCount : nothing}
           data-hp-iso-readiness=${this._isoFirstFrame.readiness(this._desiredProjection, projection, !!this._isoSceneRuntime) ?? nothing}
-          tabindex=${this._paint ? '-1' : nothing}
+          tabindex=${sessionScene ? '-1' : nothing}
           ?inert=${live(this._rotationMotion.blocksInput || this._modeTransition.active || this._startupPending
             || this._modePresenter.blocksProjectionInput
             || this._floorSwitch?.phase === 'waiting' || this._spatial.recovering
@@ -16635,11 +15396,10 @@ export class HouseplanCard extends LitElement {
             } : nothing}
           @pointerdown=${(e: PointerEvent) => { this._notePointer(e); this._stagePointerDown(e); }}
           @pointermove=${(e: PointerEvent) => {
-            if (this._paint) this._paint.hover(!e.buttons && e.pointerType === 'mouse' ? this._paintSelectionAt(e) : undefined);
-            else this._editorRuntime?.interaction.hover(e);
+            if (!this._editorSessions.hover(e)) this._editorRuntime?.interaction.hover(e);
             this._stagePointerMove(e);
           }}
-          @pointerleave=${(e: PointerEvent) => { this._paint?.hover(); this._editorRuntime?.interaction.leave(); this._editorRuntime?.properties.clearPlanHover(); this._stagePointerLeave(e); }}
+          @pointerleave=${(e: PointerEvent) => { this._editorSessions.hover(); this._editorRuntime?.interaction.leave(); this._editorRuntime?.properties.clearPlanHover(); this._stagePointerLeave(e); }}
           @pointerup=${(e: PointerEvent) => this._stagePointerUp(e)}
           @lostpointercapture=${(e: PointerEvent) => {
             if (this._pointers.has(e.pointerId) && (this._drawingPanPointer === e.pointerId
@@ -16771,7 +15531,8 @@ export class HouseplanCard extends LitElement {
     const failed = !!this._floorPreparation?.failed;
     const deviceSnapshot = this._renderDeviceSnapshot;
     const props = this._editorRuntime?.properties;
-    const panel = this._paint ? this._paint.render(!this._paintWide)
+    const session = this._editorSessions.session;
+    const panel = session ? session.panel(!this._editorSessions.wide)
       : this._roofWindows.panelVisible && (props?.wide || this._roofWindows.compactOpen)
       ? this._roofWindows.panel(!props?.wide) : props?.render();
     const properties = this._editorSecondary?.renderProperties(panel, this._editing && !props?.wide);
@@ -16780,8 +15541,8 @@ export class HouseplanCard extends LitElement {
     return html`
       ${this._mode !== 'view' && this._revalidatingCoordinates ? this._coordinateLock.renderPauseNotice() : nothing}
       <ha-card
-        ?data-hp-properties-wide=${this._paint ? this._paintWide : this._editorRuntime?.properties.wide}
-        ?data-hp-paint-compact=${!!this._paint && !this._paintWide}
+        ?data-hp-properties-wide=${this._editorSessions.session ? this._editorSessions.wide : this._editorRuntime?.properties.wide}
+        ?data-hp-paint-compact=${!!session && !this._editorSessions.wide}
         ?data-hp-compact-properties=${properties?.compact === true}
         ?inert=${this._mode !== 'view' && this._revalidatingCoordinates}
         data-hp-state=${failed ? 'error' : this._booting || pending ? 'booting' : 'ready'}
@@ -16908,7 +15669,6 @@ export class HouseplanCard extends LitElement {
       </ha-card>
     `;
   }
-
 
   // ---------------- live robot vacuums (docs/VACUUM.md) ----------------
 
@@ -17326,7 +16086,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _clickNativePlanMarker(event: MouseEvent): void {
-    if (this._paint || this._mode !== 'view' || !event.detail || this._suppressClick || this._holdFired
+    if (this._editorSessions.session || this._mode !== 'view' || !event.detail || this._suppressClick || this._holdFired
       || !this.planHost.environment.permissions.read) return;
     const control = event.composedPath().find((node): node is Element => node instanceof Element
       && node.matches('button,input,select,textarea,a[href]'));
@@ -17347,7 +16107,7 @@ export class HouseplanCard extends LitElement {
     // In free orbit the fixed SVG proxies are hidden. Use the actual visible
     // stair surface and retain the same target and touch guards as in 2D.
     const stairId = this._nativeStairAt(event);
-    if (stairId && !this._paint && this._stairsView.navigate(stairId)) {
+    if (stairId && !this._editorSessions.session && this._stairsView.navigate(stairId)) {
       event.preventDefault();
       event.stopPropagation();
       return;
@@ -17611,13 +16371,13 @@ export class HouseplanCard extends LitElement {
       @focusout=${() => this._hideDeviceFocusTip(d.id)}
       @contextmenu=${(e: MouseEvent) => this._ctxDevice(e, d)}
       @pointerover=${(e: PointerEvent) => {
-        if (this._mode !== 'view' && this._mode !== 'devices') return;
+        if (!this._markersInteractive) return;
         if (!this._deferCameraHover(e)) this._showDeviceTip(e, this._deviceForPointerEvent(e, d));
       }}
       @pointerleave=${() => { if (!this._cameraGestureActive) this._clearPointerHover(); }}
       @pointerdown=${(e: PointerEvent) => this._pointerDown(e, d)}
       @pointermove=${(e: PointerEvent) => {
-        if (this._mode !== 'view' && this._mode !== 'devices') return;
+        if (!this._markersInteractive) return;
         if (this._mode === 'view' && this._deferCameraHover(e)) return;
         const owner = this._pointerMove(e, d);
         if (owner) this._showDeviceTip(e, owner);
@@ -17818,7 +16578,6 @@ export class HouseplanCard extends LitElement {
    *  the geometric CENTRE of the room, sized at 70% of a device icon and
    *  therefore zooming with the plan (owner's spec, 2026-07-29). */
   private _gearPtCache = new WeakMap<number[][], number[]>();
-
 
   private _renderRoomLabel(
     r: RoomCfg,
@@ -18064,37 +16823,7 @@ export class HouseplanCard extends LitElement {
 
   /** The point being drawn/dragged right now, or null (per editor context). */
   private get _alignPoint(): number[] | null {
-    if (this._markup) {
-      if (this._tool === 'draw' && this._path.length && !this._contourClosed && this._cursorPt)
-        return this._cursorPt;
-      if (this._tool === 'split' && this._splitSel?.pts?.length && this._cursorPt)
-        return this._cursorPt;
-      if (this._drag?.id.startsWith('rl_') && this._drag.moved) {
-        const roomId = this._drag.id.slice(3);
-        const room = this._spaceModel()?.rooms.find((r) => r.id === roomId);
-        return room ? (() => { const p = this._labelPos(room, this._space); return [p.x, p.y]; })() : null;
-      }
-      return null;
-    }
-    if (this._mode === 'devices' && this._deviceDrag?.moved) {
-      const d = this._devices.find((x) => x.id === this._deviceDrag!.id);
-      // #521: live, not `_pos` — during a gesture `_pos` answers from the last
-      // settled snapshot, i.e. where the marker stood before the drag began.
-      return d ? (() => { const p = this._livePos(d); return [p.x, p.y]; })() : null;
-    }
-    if (this._mode === 'decor') {
-      if (this._decorDraft) return this._decorDraft.b;
-      if (this._decorMove) {
-        const sh = this._decorMove.draft?.decor.get(this._decorMove.id)
-          ?? this._decorList.find((x) => x.id === this._decorMove!.id);
-        if (!sh) return null;
-        const W = NORM_W, H = this._decorH;
-        if (sh.kind === 'line') return [sh.x1 * W, sh.y1 * H];
-        return [sh.x * W, sh.y * H];
-      }
-      return null;
-    }
-    return null;
+    return this._modeEditor?.alignPoint ?? null;
   }
 
   /** Alignment candidates for the current context (owner's matrix). */
@@ -18253,7 +16982,7 @@ export class HouseplanCard extends LitElement {
     shadow?: IsoFloorShadow,
     flatRotation?: PlanRotation,
   ): TemplateResult {
-    if (this._paint) return html``;
+    if (this._editorSessions.scene) return html``;
     const items = this._openingsR.filter(
       (o) => !o.orphanReason && (o.type === 'door' || o.type === 'gate')
         && o.lock && this._renderOpeningEntityAvailable(o.lock),
@@ -18509,14 +17238,6 @@ export class HouseplanCard extends LitElement {
 
   private _renderPhysicalDialog(): TemplateResult {
     return this._editorRuntimeOrThrow()._renderPhysicalDialog();
-  }
-
-  private _renderMarkupBar(): TemplateResult {
-    return this._editorRuntimeOrThrow()._renderMarkupBar();
-  }
-
-  private _renderDevicesBar(): TemplateResult {
-    return this._editorRuntimeOrThrow()._renderDevicesBar();
   }
 
   private _renderDeviceInbox(): TemplateResult {
@@ -18818,6 +17539,10 @@ export class HouseplanCard extends LitElement {
 
   static styles = [cardStyles, lightModelStyles, furnitureCatalogAboutStyles, firstPlanStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
 }
+
+bindEditorState(HouseplanCard, PlanEditorState, planReactiveState);
+bindEditorState(HouseplanCard, DevicesEditorState, devicesReactiveState);
+bindEditorState(HouseplanCard, DecorEditorState, decorReactiveState);
 
 // The implementation has no entry registration/picker/banner side effects.
 // HA and the isolated standalone composition root own their explicit entries.

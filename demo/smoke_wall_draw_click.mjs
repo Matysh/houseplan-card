@@ -41,7 +41,7 @@ const result = await page.evaluate(async () => {
   card._undoPoint(); await card.updateComplete;
   const undoneIds = [...card._activeWallChainPartitionIds];
   const undonePathLength = card._path.length;
-  card._redoGeometry(); await card.updateComplete;
+  card._editorRuntime._redoGeometry(); await card.updateComplete;
   const redoneIds = [...card._activeWallChainPartitionIds];
   return {
     rejectedStateRestored: rejected.restored,

@@ -146,6 +146,15 @@ const ADDRESS = [
     [/^src\/card-runtime\.ts$/, ['demo/smoke_roof_windows.mjs']],
     // #1986: the editor targets/commands and the coordinate write lock left the two large files.
     [/^src\/editor-(?:targets|context-commands)\.ts$/, ['demo/smoke_editor_context_targets_1893.mjs']],
+    // #2049: the editor seam, the overlay session and the mode editors.
+    [/^src\/editor-(?:session|registry|space-save)\.ts$/,
+        ['test/editor-session.test.mjs', 'demo/smoke_surface_finish_editor.mjs', 'demo/smoke_editor_tabs.mjs'], ['demo/smoke_modes.mjs']],
+    [/^src\/editors\/(?:state\/bind|mode\/(?:mode-editor|registry))\.ts$/,
+        ['test/editor-state.test.mjs', 'demo/smoke_editor_tabs.mjs', 'demo/smoke_editor_gestures.mjs']],
+    [/^src\/editors\/(?:state|mode)\/plan\.ts$/, ['demo/smoke_wall_draw_click.mjs', 'demo/smoke_editor_gestures.mjs'], ['demo/smoke_free_walls.mjs']],
+    [/^src\/editors\/(?:state|mode)\/devices\.ts$/,
+        ['test/layout-write-reload.test.mjs', 'demo/smoke_device_equal_spacing.mjs'], ['demo/smoke_align_guides.mjs']],
+    [/^src\/editors\/(?:state|mode)\/decor\.ts$/, ['demo/smoke_decor.mjs', 'demo/smoke_decor_multiselect.mjs']],
     [/^src\/coordinate-write-lock\.ts$/, ['demo/smoke_legacy_coordinates_readonly.mjs','test/plan-host.test.mjs']],
     [/^src\/plan-3d-runtime\.ts$/, ['demo/smoke_plan_3d_gpu.mjs']],
     [/^src\/plan-3d-(?:dom-changes|captions|contact-shadow)\.ts$/,

@@ -1251,6 +1251,25 @@ adopted by the lazy editor runtime's constructor (`editor-style-adoption.ts`) in
 their old cascade slots — after `dialogs` and after `cardStyles`; ownership and the
 reverse ratchet live in `test/editor-dialog-styles.test.mjs`.
 
+## Editor seam (#2049)
+
+The header renders the rows of `src/editor-registry.ts`; the card has no list of editors.
+
+- An editor over the 3D View (`surface: 'view-3d'`, Paint) is one row with a lazy `load`.
+  `EditorSessions` opens, closes and guards it and routes its input; the module returned by
+  `load` owns the draft, panel, scene changes and save. A new editor of this kind needs one
+  registry row and its own module. `test/editor-session.test.mjs` proves it with a stub.
+- Plan, Devices and Background keep their card modes. Each has a `ModeEditor`
+  (`src/editors/mode/`), created by the lazy editor runtime, for keys, stage gestures, the
+  toolbar, the tray identity and the alignment point. The card calls `_modeEditor` and does
+  not ask which editor it is.
+- Their fields live in `src/editors/state/` and are exposed on the card under the same names
+  by `bindEditorState`; a field listed as reactive redraws the card like a Lit state property.
+
+What stays in the card: the order of the retained SVG layers in `_renderBody`, the mode
+transition, the device position history and layout writes, and the stack of open dialogs.
+They are shared with View. A new `ModeEditor` with its own mode still touches them.
+
 ## Layout
 
 ```
@@ -1260,6 +1279,8 @@ houseplan-card/
 │  ├─ houseplan-panel.ts                 # /houseplan sidebar host around one full card (#486)
 │  ├─ space-card.ts · space-render.ts    # read-only houseplan-space-card and its static renderer
 │  ├─ houseplan-editor-runtime.ts        # lazy Plan/Devices/Background composition root
+│  ├─ editor-registry.ts · editor-session.ts · editor-space-save.ts  # editor seam: one row per editor, overlay sessions, shared save (#2049)
+│  ├─ editors/mode/ · editors/state/     # Plan/Devices/Background: stage input and toolbars; fields bound to the card
 │  ├─ editor-interaction.ts · editor-targets.ts · editor-context-commands.ts  # editor-only: click ownership, targets, context commands
 │  ├─ physical-body-gesture.ts           # editor-only body/column gesture owner (13-purpose port)
 │  ├─ backdrop-frame-gesture.ts          # editor-only backdrop gesture/frame owner (14-purpose port)

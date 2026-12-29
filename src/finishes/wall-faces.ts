@@ -1,10 +1,10 @@
 import { difference, intersection, type Geom } from 'polyclip-ts';
 import { edgeKey, type EdgeRef, type PlanGraph } from '../plan-graph';
 import { faceRooms } from '../wall-finish-binding';
-import { straightWall, type WallSide } from './wall-selection';
+import { exteriorCornerExtensions, straightWall, type WallSide } from './wall-selection';
 import { columnBody } from '../physical-geometry';
 import type { Plan3dVertex } from '../plan-3d-mesh';
-import type { SurfaceFinish } from '../surface-finish';
+import { columnFinishOf, type SurfaceFinish } from '../surface-finish';
 import type { PartitionCfg, WallColumnCfg, WallSegmentEntry } from '../types';
 
 type Point = readonly [number, number];
@@ -30,6 +30,7 @@ interface Top {
 }
 
 export type PaintedWall = (WallSegmentEntry | PartitionCfg) & { finishKind?: EdgeRef['kind'] };
+
 export interface FinishProjection {
   finish: SurfaceFinish;
   basis: 'flat' | { tangent: Point; start: number; frame?: readonly [number, number, number, number] };
@@ -41,7 +42,7 @@ export interface FinishFaceParts {
   painted: FinishProjection[];
 }
 
-const dot = (a: Point, b: Point): number => a[0] * b[0] + a[1] * b[1];
+const dot = (a: readonly number[], b: Point): number => a[0] * b[0] + a[1] * b[1];
 const point = (vertex: Plan3dVertex): Point => [vertex[0], vertex[1]];
 const intersectEpsilon = .001;
 
@@ -89,17 +90,24 @@ export class MasonryFinishFaces {
     graph?: PlanGraph, allWalls: readonly PaintedWall[] = walls) {
     this.restyle(walls, columns);
     const rooms = graph && faceRooms(graph);
+    const extendCorner = exteriorCornerExtensions(allWalls, unitsPerCm);
     const resolved = new Map(allWalls.filter(wall => !!wall.finishKind)
       .map(wall => [edgeKey({ id: wall.id, kind: wall.finishKind! }), wall]));
     const fittedWall = (wall: PaintedWall, side: WallSide, axis: Point, style?: SurfaceFinish) => {
       if (!graph || !wall.finishKind || !style?.image || !style.image.fit || style.image.fit === 'tile') return;
       const run = straightWall(graph, { edge: { kind: wall.finishKind, id: wall.id }, side }, rooms);
       let min = Infinity, max = -Infinity, height = 0;
-      for (const { edge } of run) {
+      for (const { edge, side: partSide } of run) {
         const part = resolved.get(edgeKey(edge));
         if (!part) continue;
-        const a = part.a[0] * axis[0] + part.a[1] * axis[1];
-        const b = part.b[0] * axis[0] + part.b[1] * axis[1];
+        const dx = part.b[0] - part.a[0], dy = part.b[1] - part.a[1];
+        const length = Math.hypot(dx, dy);
+        if (!length) continue;
+        const orientation = partSide === 'left' ? 1 : -1;
+        const outward: Point = [orientation * dy / length, -orientation * dx / length];
+        const facing = dot([dx / length, dy / length], axis);
+        const a = dot(part.a, axis) - facing * extendCorner(part.a, outward);
+        const b = dot(part.b, axis) + facing * extendCorner(part.b, outward);
         min = Math.min(min, a, b);
         max = Math.max(max, a, b);
         height = Math.max(height, Math.min(sectionHeight, (part.height_cm ?? Infinity) * unitsPerCm));
@@ -107,9 +115,9 @@ export class MasonryFinishFaces {
       return Number.isFinite(min) ? [min, -height, max, 0] as const : undefined;
     };
     for (const column of columns) {
-      if (!column.finish) continue;
+      if (!columnFinishOf(column.finish)) continue;
       const ring = columnBody(column, unitsPerCm).map(([x, y]): Point => [x, y]);
-      const pigment = () => this.columnsById.get(column.id)!.finish!;
+      const pigment = () => columnFinishOf(this.columnsById.get(column.id)?.finish)!;
       this.caps.push({ ring, pigment });
       let distance = 0;
       for (let i = 0; i < ring.length; i++) {
@@ -142,11 +150,14 @@ export class MasonryFinishFaces {
           [u - normal[0] * half, v - normal[1] * half], [x - normal[0] * half, y - normal[1] * half]],
         pigment: pigment("top"),
       });
-      if (finish.left) this.sides.push({ normal, offset: across + half, tangent, lo: along, hi: along + length,
+      if (finish.left) this.sides.push({ normal, offset: across + half, tangent,
+        lo: along - extendCorner(wall.a, normal), hi: along + length + extendCorner(wall.b, normal),
         start: 0, height, frame: fittedWall(wall, 'left', tangent, finish.left), pigment: pigment("left") });
       if (finish.right) {
         const other: Point = [-tangent[0], -tangent[1]];
-        this.sides.push({ normal, offset: across - half, tangent: other, lo: -along - length, hi: -along,
+        const outward: Point = [-normal[0], -normal[1]];
+        this.sides.push({ normal, offset: across - half, tangent: other,
+          lo: -along - length - extendCorner(wall.b, outward), hi: -along + extendCorner(wall.a, outward),
           start: 0, height, frame: fittedWall(wall, 'right', other, finish.right), pigment: pigment("right") });
       }
       if (finish.start) this.sides.push({ normal: tangent, offset: along, tangent: normal, lo: across - half,

@@ -3998,6 +3998,12 @@ function swingDoorPositionInBasis(position, fromAngle, toAngle) {
     return position;
 }
 
+/** Width and height of a material repeat, in physical centimetres. */
+function reverseOpeningFinish(finish) {
+    const { leaf_a, leaf_b, ...parts } = finish;
+    return { ...parts, ...(leaf_b ? { leaf_a: leaf_b } : {}), ...(leaf_a ? { leaf_b: leaf_a } : {}) };
+}
+
 /** Physical-operation adapter around the shared opening basis transform. */
 const validOpening = (value) => !!value && typeof value.id === 'string'
     && [value.x, value.y, value.angle, value.length].every(item => typeof item === 'number' && Number.isFinite(item));
@@ -4042,7 +4048,7 @@ function transportOpeningOrientations(before, after, rotations = new Map()) {
         const swingPosition = source.type === 'door' ? source.swing_position : undefined;
         const manualSide = swingPosition === 'negative' || swingPosition === 'positive';
         const extended = features?.version === 1 || (source.type === 'window' && features?.version === 2);
-        if (!extended && !manualSide)
+        if (!extended && !manualSide && !source.finish)
             continue;
         // Malformed imported extensions belong to schema validation.
         if (extended && source.type === 'window' && (!('leaves' in features)
@@ -4059,6 +4065,10 @@ function transportOpeningOrientations(before, after, rotations = new Map()) {
             const transformed = reparameterizeOpeningFeatures(source, intended);
             opening.angle = transformed.angle;
             opening.opening_features = transformed.opening_features;
+        }
+        if (source.finish) {
+            const reversed = Math.cos((opening.angle - intended) * Math.PI / 180) < 0;
+            opening.finish = reversed ? reverseOpeningFinish(source.finish) : source.finish;
         }
         if (manualSide)
             opening.swing_position = swingDoorPositionInBasis(swingPosition, intended, opening.angle);
@@ -4605,6 +4615,58 @@ function storedWallContact(point, a, b, coordinateScale = 1, allowExistingIncide
     return t >= -along && t <= 1 + along;
 }
 
+/** #1779. Finish belongs to a named graph edge and to its
+ * physical face relative to from -> to. No coordinates or room IDs are stored. */
+const LONG = ['left', 'right', 'top'];
+const compact = (finish) => {
+    const entries = Object.entries(finish).filter(([, value]) => value !== undefined);
+    return entries.length ? Object.fromEntries(entries) : undefined;
+};
+const finishOf = (props) => props?.finish || {};
+function withFinish(props, finish) {
+    const { finish: _old, ...rest } = props || {}, next = compact(finish);
+    const result = next ? { ...rest, finish: next } : rest;
+    return Object.keys(result).length ? result : undefined;
+}
+const flipFinish = ({ left, right, top, start, end }) => compact({ left: right, right: left, top, start: end, end: start }) || {};
+const oriented = (props, reverse) => reverse ? flipFinish(finishOf(props)) : finishOf(props);
+const setProps = (edge, props) => { if (props)
+    edge.props = props;
+else
+    delete edge.props; };
+/** collapse-node: retained edge keeps its long faces, the far butt face is adopted. */
+function collapseFinish(keep, remove, node, source = 'retained') {
+    const reverse = (keep.from === node) === (remove.from === node);
+    const other = oriented(remove.props, reverse), own = { ...finishOf(keep.props) };
+    if (source === 'removed')
+        for (const face of LONG)
+            own[face] = other[face];
+    if (keep.from === node)
+        own.start = other.start;
+    else
+        own.end = other.end;
+    setProps(keep, withFinish(keep.props, own));
+}
+/** insert-on-edge: the new seam exposes no butt face. */
+function splitFinish(first, second) {
+    setProps(first, withFinish(first.props, { ...finishOf(first.props), end: undefined }));
+    setProps(second, withFinish(second.props, { ...finishOf(second.props), start: undefined }));
+}
+/** convert-edge onto an existing wall. An assigned face wins over inheritance;
+ * two different assignments are reported, never overwritten silently. */
+function mergeFinish(target, source, reverse) {
+    const a = finishOf(target), b = oriented(source, reverse), finish = { ...a }, conflicts = [];
+    for (const face of ['left', 'right', 'top', 'start', 'end']) {
+        if (b[face] === undefined)
+            continue;
+        if (a[face] === undefined)
+            finish[face] = b[face];
+        else if (!jsonValueEqual(a[face], b[face]))
+            conflicts.push(face);
+    }
+    return { finish, conflicts };
+}
+
 class PlanGraphError extends Error {
     constructor(code, subject = '') {
         super('plan-graph:' + code + (subject ? ':' + subject : ''));
@@ -5052,7 +5114,7 @@ function applyGraphOperation(before, operation, context = {}) {
         if (!node)
             addNode({ id: nodeId, p: encodePoint(point) });
         const oldTo = edge.to, next = { ...clone$1(edge), id: newEdgeId, from: nodeId };
-        addEdge(next);
+        splitFinish(edge, addEdge(next));
         edge.to = nodeId;
         const ranges = [
             { ref: targetRef(edge), sourceInterval: [encodeRational(ZERO), encodeRational(t)], reverse: false },
@@ -5226,11 +5288,14 @@ function applyGraphOperation(before, operation, context = {}) {
                         reverse = true;
                     else
                         fail('convert-geometry');
+                    const merged = mergeFinish(target.props, source.props, reverse);
+                    if (merged.conflicts.length)
+                        fail('finish-conflict', merged.conflicts.join(','));
                     for (const [k, value] of Object.entries(source.props || {}))
-                        if (k in (target.props || {}) && !jsonValueEqual(target.props[k], value))
+                        if (k !== 'finish' && k in (target.props || {}) && !jsonValueEqual(target.props[k], value))
                             fail('props-conflict', k);
-                    const props = { ...(source.props || {}), ...(target.props || {}) };
-                    if (Object.keys(props).length)
+                    const props = withFinish({ ...(source.props || {}), ...(target.props || {}) }, merged.finish);
+                    if (props)
                         target.props = props;
                     if (op.cm !== undefined)
                         target.cm = op.cm;
@@ -5286,6 +5351,7 @@ function applyGraphOperation(before, operation, context = {}) {
                 if (graph.edges.some(e => e !== keep && e !== remove && [e.from, e.to].includes(p.id)))
                     fail('collapse-degree');
                 const oldKeep = clone$1(keep), oldRemove = clone$1(remove);
+                collapseFinish(keep, remove, p.id, op.finishSource);
                 if (keep.from === p.id)
                     keep.from = right;
                 else

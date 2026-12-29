@@ -541,7 +541,7 @@ const MUTANT_DEFINITIONS = [
     id: 'keyboard-device-selection-keeps-old-control-focus-1025',
     guard: compiledNodeSmoke('smoke_editor_nudge'),
     because: '#1025 AC6/8: trusted device pointer input suppresses native focus transfer; only mounted browser focus and real subsequent arrows expose a retained toolbar button incorrectly owning the keys. Nightly execution only.',
-    patches: [{file:'src/houseplan-card.ts',find:'    owner?.focus({ preventScroll: true });',replace:'    void owner;'}],
+    patches: [{file: 'src/editors/mode/devices.ts', find: '    owner?.focus({ preventScroll: true });', replace: '    void owner;'}],
   },
   {
     id: 'form-kit-inline-opacity-input-dropped-1018',
@@ -2862,15 +2862,16 @@ const MUTANT_DEFINITIONS = [
     id: 'spacing-write-differs-from-the-shown-point',
     guard: 'node demo/smoke_device_equal_spacing.mjs',
     because: '#873 AC1/AC6: history must retain the shown magnet target. Re-rounding the raw pointer in the command after-state corrupts Redo when minimum zoom puts a neighbouring lattice node inside the capture radius; the browser observes persisted Undo/Redo, not only the initial live-layout write.',
-    patches: [{ file: 'src/houseplan-card.ts', find: '    const after = devicePlacement(this._layout, d.id);\n', replace: '    const box = (this.renderRoot.querySelector(\'.stage\') as HTMLElement).getBoundingClientRect(), view = this._viewOr(this._baseVb()); // mutant: the write re-rounds the raw pointer\n    const after: DevicePlacement | null = this._devicePlacementForCanvas(d, drag.ox + ((ev.clientX - drag.sx) / box.width) * view.w, drag.oy + ((ev.clientY - drag.sy) / box.height) * view.h);\n' }, { file:'src/houseplan-card.ts', find:'movement=prepareContactMove(this,drag,after);', replace:'movement=prepareContactMove(this,drag,after,true);' }],
+    patches: [{ file: 'src/editors/mode/devices.ts', find: '    const after = devicePlacement(this.host._layout, d.id);\n', replace: '    const box = (this.host.renderRoot.querySelector(\'.stage\') as HTMLElement).getBoundingClientRect(), view = this.host._viewOr(this.host._baseVb()); // mutant: the write re-rounds the raw pointer\n    const after = this.host._devicePlacementForCanvas(d, drag.ox + ((ev.clientX - drag.sx) / box.width) * view.w, drag.oy + ((ev.clientY - drag.sy) / box.height) * view.h) as ReturnType<typeof devicePlacement>;\n' }, { file: 'src/editors/mode/devices.ts', find: 'movement=prepareContactMove(this.host,drag,after);', replace: 'movement=prepareContactMove(this.host,drag,after,true);' }],
   },
   {
     id: 'spacing-target-search-before-the-mode-check',
     guard: 'node demo/smoke_device_equal_spacing.mjs',
     because: '#873 AC8: the device drag and its target search run only in the Devices editor; reached from View, a mouse drag over a marker moves and snaps it. Browser: View pointer routing',
     patches: [{ file: 'src/houseplan-card.ts', find: '    if (this._mode === \'view\') {\n      // view: no drag, no capture — panning may start on an icon; only the', replace: '    if (this._mode === \'view\' && ev.pointerType !== \'mouse\') {\n      // view: no drag, no capture — panning may start on an icon; only the' },
-      { file: 'src/houseplan-card.ts', find: '    if (this._mode !== \'devices\') return d;\n    const drag = this._deviceDrag;\n    if (!drag || drag.id !== d.id || drag.pointerId !== ev.pointerId) return d;\n    this._editorRuntimeOrThrow()._queuePointerMove(\'device\'', replace: '    const drag = this._deviceDrag; // mutant: the drag and its target search before the mode check\n    if (!drag || drag.id !== d.id || drag.pointerId !== ev.pointerId) return d;\n    this._editorRuntimeOrThrow()._queuePointerMove(\'device\'' },
-      { file: 'src/houseplan-card.ts', find: '  private _pointerMoveNow(ev: PointerEvent, d: DevItem): void {\n    if (this._mode !== \'devices\') return;\n', replace: '  private _pointerMoveNow(ev: PointerEvent, d: DevItem): void {\n' }],
+      { file: 'src/houseplan-card.ts', find: '    this._modeEditor?.markers?.moveDevice(ev, d);\n', replace: '    this._editorRuntime?.modes.devices.moveDevice(ev, d); // mutant: the drag and its target search before the mode check\n' },
+      { file: 'src/editors/mode/devices.ts', find: '    if (this.host._mode !== \'devices\') return;\n    const drag', replace: '    const drag' },
+      { file: 'src/houseplan-card.ts', find: '    markers?.pressDevice(ev, d);\n', replace: '    this._editorRuntime?.modes.devices.pressDevice(ev, d);\n' }],
   },
   // #843: node history is a server transaction of the shared stack. Pure
   // runtime-level oracles: real runtime, adapter, writeWallNode, CommandStack
@@ -3580,9 +3581,7 @@ const MUTANT_DEFINITIONS = [
     id: 'device-contact-rounds-exact-drop-to-grid',
     guard: 'node demo/smoke_device_contacts.mjs',
     because: '#866 AC4/6/7: a real native join must save its previewed off-grid point once and restore it with Undo/Redo, not a separately rounded grid proposal.',
-    patches: [{file:'src/houseplan-card.ts',
-      find:'contact ? this._devicePlacementForCanvas(d, contact.x, contact.y, true) : fallback',
-      replace:'contact ? this._devicePlacementForCanvas(d, contact.x, contact.y, false) : fallback'}],
+    patches: [{file: 'src/editors/mode/devices.ts', find: 'contact ? this.host._devicePlacementForCanvas(d, contact.x, contact.y, true) : fallback', replace: 'contact ? this.host._devicePlacementForCanvas(d, contact.x, contact.y, false) : fallback'}],
   },
   {
     id: 'device-contact-window-blur-keeps-preview',
@@ -8360,14 +8359,10 @@ const MUTANT_DEFINITIONS = [
     because: 'Arrow fine-tuning must apply an exact delta; even a result-preserving call into '
       + 'the decor magnet violates the no-resnap contract and can later move furniture (#447 AC5)',
     patches: [{
-      file: 'src/houseplan-card.ts',
-      find: '    const moved = nudgeDecorShape(\n'
-        + '      start, renderDx, renderDy, NORM_W, this._decorH, CANVAS_LIMIT,\n'
-        + '    );',
-      replace: "    this._decorSnap([renderDx, renderDy], 'mouse', selected.id);\n"
-        + '    const moved = nudgeDecorShape(\n'
-        + '      start, renderDx, renderDy, NORM_W, this._decorH, CANVAS_LIMIT,\n'
-        + '    );',
+      file: 'src/editors/mode/decor.ts',
+      find: '    const moved = nudgeDecorShape(',
+      replace: "    this.runtime._decorSnap([renderDx, renderDy], 'mouse', selected.id);\n"
+        + '    const moved = nudgeDecorShape(',
     }],
   },
   {
@@ -8376,9 +8371,7 @@ const MUTANT_DEFINITIONS = [
     because: 'the global Arrow listener must not steal navigation from fields or mutate decor '
       + 'behind an open dialog (#447 AC8)',
     patches: [{
-      file: 'src/houseplan-card.ts',
-      find: '          && !inField && !inEditorSecondary && !this._editorSecondaryDialogBlocked) {',
-      replace: '          && !inEditorSecondary) {',
+      file: 'src/editors/mode/decor.ts', find: '        && !inField && !inTray && !host._editorSecondaryDialogBlocked) {', replace: '        && !inTray) {',
     }],
   },
   {
@@ -8417,7 +8410,7 @@ const MUTANT_DEFINITIONS = [
     patches: [
   {
     "file": "src/houseplan-card.ts",
-    "find": "    const markerInteractive = this._mode === 'view' || this._mode === 'devices';",
+    "find": "    const markerInteractive = this._markersInteractive;",
     "replace": "    const markerInteractive = true;"
   }
 ],
@@ -8515,9 +8508,7 @@ const MUTANT_DEFINITIONS = [
     guard: 'node demo/smoke_furniture_polish.mjs',
     because: '#369e: both the card routing fence and the armed-tool fence reject a secondary mouse button. Bypassing both must not silently stamp furniture; the browser observes unchanged count and a later successful primary click.',
     patches: [{
-      file: 'src/houseplan-card.ts',
-      find: "    if (!cameraOnly && (this._mode === 'decor' || this._mode === 'plan') && ev.button === 2) return;",
-      replace: '    // mutant: forward secondary decor input to the armed tool',
+      file: 'src/houseplan-card.ts', find: '    if (!cameraOnly && this._modeEditor?.rightPressIsMenu && ev.button === 2) return;', replace: '    // mutant: forward secondary decor input to the armed tool',
     }, {
       file: 'src/houseplan-editor-runtime.ts',
       find: "    if (ev.pointerType === 'mouse' && ev.button !== 0\n"
@@ -12443,8 +12434,8 @@ const MUTANT_DEFINITIONS = [
     patches: [
   {
     "file": "src/houseplan-card.ts",
-    "find": "                  </button>${this._mode === m ? editorClose : nothing}`",
-    "replace": "                  ${this._mode === m ? html`<ha-icon class=\"closex\" icon=\"mdi:close\"></ha-icon>` : nothing}</button>${this._mode === m ? editorClose : nothing}`"
+    "find": "                  </button>${active && entry.surface === 'mode' ? editorClose : nothing}`",
+    "replace": "                  ${active ? html`<ha-icon class=\"closex\" icon=\"mdi:close\"></ha-icon>` : nothing}</button>${active && entry.surface === 'mode' ? editorClose : nothing}`"
   }
 ],
   },
@@ -12490,7 +12481,7 @@ const MUTANT_DEFINITIONS = [
     because: '#660 AC2: the one fixed X reserve belongs inside the segmented mode group, after the active button',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '                  </button>${this._mode === m ? editorClose : nothing}`',
+      find: '                  </button>${active && entry.surface === \'mode\' ? editorClose : nothing}`',
       replace: '                  </button>`',
     }, {
       file: 'src/houseplan-card.ts',
@@ -12516,9 +12507,7 @@ const MUTANT_DEFINITIONS = [
     guard: 'node demo/smoke_editor_tabs.mjs',
     because: '#660 AC5: after inner actions have had priority, a neutral Escape returns every editor to View',
     patches: [{
-      file: 'src/houseplan-card.ts',
-      find: "    e.preventDefault();\n    this._setMode('view');\n  }\n  /** Remove the last transient point",
-      replace: "    e.preventDefault();\n  }\n  /** Remove the last transient point",
+      file: 'src/editors/mode/plan.ts', find: '    e.preventDefault();\n    this.host._setMode(\'view\');\n  }\n', replace: '    e.preventDefault();\n  }\n',
     }],
   },
 
@@ -14488,9 +14477,7 @@ const MUTANT_DEFINITIONS = [
     guard: 'node demo/smoke_align_guides.mjs',
     because: '#521 AC2 / #1003: `_pos(d, false)` explicitly reads settled coordinates; ordinary `_pos(d)` now follows the live drag. Guides must use the moving point rather than the last settled snapshot.',
     patches: [{
-      file: 'src/houseplan-card.ts',
-      find: '      return d ? (() => { const p = this._livePos(d); return [p.x, p.y]; })() : null;',
-      replace: '      return d ? (() => { const p = this._pos(d, false); return [p.x, p.y]; })() : null;',
+      file: 'src/editors/mode/devices.ts', find: '    const p = this.host._livePos(device);', replace: '    const p = this.host._pos(device, false);',
     }],
   },
   {
@@ -19113,8 +19100,7 @@ const decorLine1046Cases = [
       replace:'            if (false && this._editorRuntime?.decorLine.owns(e.pointerId)) this._stagePointerCancel(e);'}] },
   { id:'decor-line-escape-keeps-session-1046', guard:'node demo/smoke_decor_line_click.mjs',
     because:'#1046 AC3: real Escape must end the Line owner before Properties consumes the shortcut, while preserving stored lines and the tool.',
-    patches:[{file:'src/houseplan-card.ts',find:'      e.preventDefault(); this._editorRuntime.decorLine.reset(); return;',
-      replace:'      e.preventDefault(); return;'}] },
+    patches:[{file: 'src/editors/mode/decor.ts', find: '    this.runtime.decorLine.reset();\n    return true;', replace: '    return true;'}] },
 ];
 
 const vacuumHistory999Cases = [
@@ -19193,7 +19179,7 @@ const decorGroup1038Cases = [
       replace:'${host._renderDecorLayer(activeId)}'}]},
   {id:'decor-group-picker-button-shortcut-escapes-1038',guard:'node demo/smoke_decor_multiselect.mjs',
     because:'#1038 AC5: a focused confirm button is not an input; an open shared picker must retain selection-shortcut ownership.',
-    patches:[{file:'src/houseplan-card.ts',find:' && !this._editorRuntime?.properties.colorPickerOpen && this._canEdit',replace:' && this._canEdit'}]},
+    patches:[{file: 'src/editors/mode/decor.ts', find: ' && !this.runtime.properties.colorPickerOpen\n        && host._canEdit', replace: ' && host._canEdit'}]},
   {id:'decor-group-empty-popup-alpha-becomes-zero-1038',guard:'node demo/smoke_decor_multiselect.mjs',
     because:'#1038 AC4: empty mixed numeric input remains invalid and cannot publish a zero-alpha group command; actual typed zero remains valid.',
     patches:[{file:'src/hp-color-opacity.ts',find:'this.opacityInvalid = !raw.trim() || !Number.isFinite(value) || value < 0 || value > 100;',

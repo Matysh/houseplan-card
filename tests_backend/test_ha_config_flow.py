@@ -224,22 +224,27 @@ async def test_restore_previous_data(hass, hass_ws_client, hass_client, markers,
     assert response.status == 200
     assert await response.read() == before["houseplan/plans/old.svg"]
     after = _active_bytes(root)
-    # Restore keeps files exact and converts the on-disk pair only once. The
-    # two source models (decimal walls and exact graph) share this proof.
+    # Restore retains both before-images and leaves the original plan file intact.
+    from custom_components.houseplan.core.lighting_settings import LIGHTING_BACKUP, materialize_plan_lighting
     from custom_components.houseplan.plan_graph_source import load_source
 
     assert after.keys() == before.keys()
     stored = {key: json.loads(after.pop(".storage/houseplan." + key))["data"]
               for key in ("config", "layout", "virtual_lights")}
     assert after == {key: before[key] for key in after}
-    assert stored["config"]["rev"] == config["rev"] == 8
+    assert stored["config"]["rev"] == config["rev"] == 9
     assert stored["config"]["config"]["spaces"][0]["coordinate_version"] == 1
     assert stored["layout"]["rev"] == 4
     assert stored["layout"]["layout"] == {"old-marker": {"x": 1, "y": 1.5}}
-    assert stored["virtual_lights"] == {"config_rev": 8, "rev": 0, "off": []}
+    assert stored["virtual_lights"] == {"config_rev": 9, "rev": 0, "off": []}
     original = await load_source(hass, stored["layout"]["scale_migration_backup"])
     for key in ("config", "layout"):
         assert original[key] == json.loads(before[".storage/houseplan." + key])["data"][key]
+    before_lighting = await load_source(hass, stored["layout"][LIGHTING_BACKUP])
+    from custom_components.houseplan.room_appearance import normalize_room_appearance
+
+    assert config["config"] == normalize_room_appearance(materialize_plan_lighting(before_lighting["config"]))
+    assert before_lighting["layout"] == stored["layout"]["layout"]
     assert not (root / "houseplan/archive").exists()
     if settings:
         assert all(config["config"]["settings"][key] is value for key, value in settings.items())

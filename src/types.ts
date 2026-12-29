@@ -80,8 +80,8 @@ export interface PartitionCfg {
 
 /** A physical column. `cm` is the outer side/diameter. */
 export type WallColumnCfg =
-  | { id: string; shape: 'square'; center: number[]; cm: number; angle?: number; finish?: SurfaceFinish }
-  | { id: string; shape: 'circle'; center: number[]; cm: number; finish?: SurfaceFinish };
+  | { id: string; shape: 'square'; center: number[]; cm: number; angle?: number; finish?: SurfaceFinish | string }
+  | { id: string; shape: 'circle'; center: number[]; cm: number; finish?: SurfaceFinish | string };
 
 export interface SpaceModel {
   id: string;

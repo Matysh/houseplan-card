@@ -1282,6 +1282,29 @@
       "required": false,
       "type": "str"
     },
+    "config.spaces[].openings[].finish": {
+      "required": false
+    },
+    "config.spaces[].openings[].finish.frame": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].openings[].finish.leaf_a": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].openings[].finish.leaf_b": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].openings[].finish.reveal": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].openings[].finish.sill": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
     "config.spaces[].openings[].flip_h": {
       "required": false,
       "type": "bool"
@@ -1613,6 +1636,29 @@
       "opaque": "<function _finite>",
       "required": true
     },
+    "config.spaces[].partitions[].finish": {
+      "required": false
+    },
+    "config.spaces[].partitions[].finish.end": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].partitions[].finish.left": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].partitions[].finish.right": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].partitions[].finish.start": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].partitions[].finish.top": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
     "config.spaces[].partitions[].height_cm": {
       "max": 600,
       "min": 1,
@@ -1638,6 +1684,11 @@
       "nullable": true,
       "required": false,
       "type": "float"
+    },
+    "config.spaces[].plan_graph": {
+      "opaque": "<function validate_graph_finishes>",
+      "required": false,
+      "type": "object"
     },
     "config.spaces[].plan_opacity": {
       "max": 1.0,
@@ -1792,6 +1843,13 @@
       "nullable": true,
       "required": false,
       "type": "str"
+    },
+    "config.spaces[].rooms[].finish": {
+      "required": false
+    },
+    "config.spaces[].rooms[].finish.floor": {
+      "opaque": "<function validate_finish>",
+      "required": false
     },
     "config.spaces[].rooms[].h": {
       "max": 5000000.0,
@@ -2025,6 +2083,10 @@
       "opaque": "<function _finite_number_or_none>",
       "required": false
     },
+    "config.spaces[].settings.constant_light_3d": {
+      "opaque": "<function constant_light>",
+      "required": false
+    },
     "config.spaces[].settings.custom_fill": {
       "nullable": true,
       "required": false
@@ -2045,6 +2107,66 @@
       "opaque": "<function _strict_number>",
       "required": false
     },
+    "config.spaces[].settings.fill_colors": {
+      "allowExtra": true,
+      "required": false
+    },
+    "config.spaces[].settings.fill_colors.glow_light": {
+      "allowExtra": true,
+      "required": false
+    },
+    "config.spaces[].settings.fill_colors.glow_light.a": {
+      "max": 1.0,
+      "min": 0.0,
+      "opaque": "<function _finite_number>",
+      "required": true
+    },
+    "config.spaces[].settings.fill_colors.glow_light.c": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
+      "required": true
+    },
+    "config.spaces[].settings.fill_colors.light_none": {
+      "allowExtra": true,
+      "required": false
+    },
+    "config.spaces[].settings.fill_colors.light_none.a": {
+      "max": 1.0,
+      "min": 0.0,
+      "opaque": "<function _finite_number>",
+      "required": true
+    },
+    "config.spaces[].settings.fill_colors.light_none.c": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
+      "required": true
+    },
+    "config.spaces[].settings.fill_colors.light_off": {
+      "allowExtra": true,
+      "required": false
+    },
+    "config.spaces[].settings.fill_colors.light_off.a": {
+      "max": 1.0,
+      "min": 0.0,
+      "opaque": "<function _finite_number>",
+      "required": true
+    },
+    "config.spaces[].settings.fill_colors.light_off.c": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
+      "required": true
+    },
+    "config.spaces[].settings.fill_colors.light_on": {
+      "allowExtra": true,
+      "required": false
+    },
+    "config.spaces[].settings.fill_colors.light_on.a": {
+      "max": 1.0,
+      "min": 0.0,
+      "opaque": "<function _finite_number>",
+      "required": true
+    },
+    "config.spaces[].settings.fill_colors.light_on.c": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
+      "required": true
+    },
     "config.spaces[].settings.fill_mode": {
       "enum": [
         "custom",
@@ -2059,6 +2181,12 @@
     "config.spaces[].settings.glow_enabled": {
       "required": false,
       "type": "bool"
+    },
+    "config.spaces[].settings.glow_radius_cm": {
+      "max": 10000,
+      "min": 10,
+      "opaque": "<function _finite_number_or_none>",
+      "required": false
     },
     "config.spaces[].settings.hide_decor": {
       "required": false,
@@ -2095,6 +2223,10 @@
       ],
       "required": false
     },
+    "config.spaces[].settings.moon": {
+      "required": false,
+      "type": "bool"
+    },
     "config.spaces[].settings.name_color": {
       "allowExtra": true,
       "required": false
@@ -2127,6 +2259,10 @@
     "config.spaces[].settings.opening_accent_3d.c": {
       "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
       "required": true
+    },
+    "config.spaces[].settings.plan_lighting_version": {
+      "opaque": "<function lighting_settings_version>",
+      "required": false
     },
     "config.spaces[].settings.room_color": {
       "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
@@ -2174,6 +2310,13 @@
       "required": false,
       "type": "bool"
     },
+    "config.spaces[].settings.sun_ray_origin": {
+      "enum": [
+        "inner",
+        "outer"
+      ],
+      "required": false
+    },
     "config.spaces[].settings.sun_rays": {
       "nullable": true,
       "required": false,
@@ -2186,6 +2329,10 @@
     "config.spaces[].settings.temp_min": {
       "required": false,
       "type": "float"
+    },
+    "config.spaces[].settings.time_lighting_3d": {
+      "required": false,
+      "type": "bool"
     },
     "config.spaces[].settings.transparent_walls_3d": {
       "required": false,
@@ -2399,6 +2546,17 @@
       "opaque": "<function _finite>",
       "required": true
     },
+    "config.spaces[].wall_columns[].finish": {
+      "required": false,
+      "variants": [
+        {
+          "type": "str"
+        },
+        {
+          "opaque": "<function validate_finish>"
+        }
+      ]
+    },
     "config.spaces[].wall_columns[].id": {
       "maxLength": 64,
       "minLength": 1,
@@ -2439,6 +2597,29 @@
       "min": 0,
       "opaque": "<function _finite>",
       "required": true
+    },
+    "config.spaces[].wall_segments[].finish": {
+      "required": false
+    },
+    "config.spaces[].wall_segments[].finish.end": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].wall_segments[].finish.left": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].wall_segments[].finish.right": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].wall_segments[].finish.start": {
+      "opaque": "<function validate_finish>",
+      "required": false
+    },
+    "config.spaces[].wall_segments[].finish.top": {
+      "opaque": "<function validate_finish>",
+      "required": false
     },
     "config.spaces[].wall_segments[].height_cm": {
       "max": 600,

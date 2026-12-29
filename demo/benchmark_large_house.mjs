@@ -1048,7 +1048,7 @@ try {
         editorMoveRenders.push(editorTerminalBefore - editorMoveBefore);
         deltas.resizeLivePreflightChecks = physicalPreflightCount - resizePreflightBefore;
         deltas.resizeLivePreflightMs = physicalPreflightMs - resizePreflightMsBefore;
-        card._rszCancelDrag();
+        card._editorRuntime._rszCancelDrag();
         await card.updateComplete;
         await frame();
         editorTerminalRenders.push(fullRenderCount - editorTerminalBefore);
@@ -1084,12 +1084,13 @@ try {
         partStarted = performance.now();
         editorMoveBefore = fullRenderCount;
         for (let index = 0; index < 40; index++) {
-          card._dtMove(decorPointer(cornerX + index, cornerY + index / 2));
+          card._editorRuntime._queuePointerMove('decor-transform',
+            () => card._editorRuntime._dtMove(decorPointer(cornerX + index, cornerY + index / 2)));
           if ((index + 1) % 10 === 0) await frame();
         }
         editorTerminalBefore = fullRenderCount;
         editorMoveRenders.push(editorTerminalBefore - editorMoveBefore);
-        card._cancelDecorGesture();
+        card._editorRuntime._cancelDecorGesture();
         await card.updateComplete;
         await frame();
         editorTerminalRenders.push(fullRenderCount - editorTerminalBefore);
@@ -1289,7 +1290,7 @@ try {
           clientY: rect.top + ((target[1] - view.y) / view.h) * rect.height,
         });
         await card.updateComplete;
-        card._rszCancelDrag();
+        card._editorRuntime._rszCancelDrag();
         card._setMode('view');
         await card.updateComplete;
       });

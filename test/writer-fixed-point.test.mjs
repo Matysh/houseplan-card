@@ -220,6 +220,7 @@ test('#477 room reference transaction rewrites direct and cross-space vacuum ref
 test('#477 source contract routes every explicit chain finish through one finalizer', () => {
   const runtime = readFileSync(new URL('../src/houseplan-editor-runtime.ts', import.meta.url), 'utf8');
   const card = readFileSync(new URL('../src/houseplan-card.ts', import.meta.url), 'utf8');
+  const planMode = readFileSync(new URL('../src/editors/mode/plan.ts', import.meta.url), 'utf8');
   const transaction = readFileSync(new URL('../src/draft-live-commit.ts', import.meta.url), 'utf8');
   const finishTransaction = transaction.slice(
     transaction.indexOf('export function commitWallChainFinishGeometry'),
@@ -233,10 +234,11 @@ test('#477 source contract routes every explicit chain finish through one finali
   assert.match(runtime, /if \(!accepted\.length\)[\s\S]{0,300}_finalizeWallChainPartitions/);
   assert.match(runtime, /_keepClosedAsPartitions[\s\S]*?_finalizeWallChainPartitions/);
   assert.match(card.slice(card.indexOf('private _slideTo('), card.indexOf('/** Direct space tabs')),
-    /_finishWallChainForNavigation\(resume\)/);
+    /_modeEditor\?\.finishDrawing\?\.\(resume\) === false/);
   assert.match(card.slice(card.indexOf('private _onHashChange ='), card.indexOf('private _drag:')),
-    /_finishWallChainForNavigation\(resume\)/);
-  assert.match(card, /Escape releases the active wall chain[\s\S]{0,400}_finishWallChainForNavigation/);
+    /_modeEditor\?\.finishDrawing\?\.\(resume\) === false/);
+  assert.match(planMode, /finishDrawing\([\s\S]{0,120}_tool !== 'draw' \|\| this\.runtime\._finishWallChainForNavigation\(resume\)/);
+  assert.match(planMode, /Escape releases the active wall chain[\s\S]{0,400}_finishWallChainForNavigation/);
   assert.doesNotMatch(runtime, /_markupClick[\s\S]{0,1200}_finalizeWallChainPartitions/,
     'the latency-critical terminal click must not run the finalizer');
   assert.match(finishTransaction,

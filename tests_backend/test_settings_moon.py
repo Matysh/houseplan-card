@@ -37,5 +37,9 @@ def test_support_package_copies_only_a_boolean_moon():
 
 
 def test_new_installations_get_the_moon():
-    assert const.DEFAULT_CONFIG["settings"]["moon"] is True
-    assert v.CONFIG_SCHEMA(const.DEFAULT_CONFIG)["settings"]["moon"] is True
+    from custom_components.houseplan.core.lighting_settings import prepare_lighting_write
+
+    first = {**const.DEFAULT_CONFIG, "spaces": [{"id": "floor", "title": "Floor", "view_box": [0, 0, 1, 1], "rooms": []}]}
+    saved = v.CONFIG_SCHEMA(prepare_lighting_write(first, const.DEFAULT_CONFIG, 1))
+    assert saved["spaces"][0]["settings"]["moon"] is True
+    assert "moon" not in saved["settings"]

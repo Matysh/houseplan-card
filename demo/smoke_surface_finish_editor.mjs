@@ -19,7 +19,7 @@ const visibleSurface = (page, kind) => page.evaluate(kind => {
     const model = card._spaceModel();
     const pick = (x, y) => {
       const hit = host.paintPick(x, y);
-      return hit && card._paintHit(hit, model, card._paintRooms, 1000 / 240, card._openingsR);
+      return hit && card._editorSessions.session.hit({ clientX: x, clientY: y });
     };
     for (let y = Math.ceil(bounds.y) + 35; y < bounds.bottom - 35; y += 12) {
       for (let x = Math.ceil(bounds.x) + 35; x < bounds.right - 35; x += 12) {
@@ -27,7 +27,7 @@ const visibleSurface = (page, kind) => page.evaluate(kind => {
         if (selection?.kind !== kind) continue;
         if (kind === 'floor' && [[-5, 0], [5, 0], [0, -5], [0, 5]].some(([dx, dy]) =>
           pick(x + dx, y + dy)?.id !== selection.id)) continue;
-        if (kind === 'wall' && !card._paint.host.selectTarget(selection).sections[0]?.group?.length) continue;
+        if (kind === 'wall' && !card._editorSessions.session.editor.host.selectTarget(selection).sections[0]?.group?.length) continue;
         if (kind === 'object' && selection.id !== 'stair:paint-test') continue;
         return { x, y, id: selection.id };
       }
@@ -94,7 +94,7 @@ try {
   await widthInput.waitFor({ state: 'detached' });
   await page.waitForFunction(id => !window.__isoPaint._plan3dHost.world.floorFinishes?.covered.has(id), position.id);
   await panel.locator('[data-hp-material="tile"]').waitFor();
-  assert.equal(await page.evaluate(() => window.__isoPaint._paint.outline(false)?.pulse), false);
+  assert.equal(await page.evaluate(() => window.__isoPaint._editorSessions.session.editor.outline(false)?.pulse), false);
   await page.keyboard.press('Escape');
   await panel.locator('[data-empty]').waitFor();
   assert.equal(await page.evaluate(() => window.__paintConfigWrites.length), 0);
@@ -122,7 +122,7 @@ try {
     fields.some(field => field.label === 'Margin color')), true);
   await panel.locator('hp-color-opacity').first().evaluate(field => field.dispatchEvent(
     new CustomEvent('hp-color-opacity-change', { bubbles: true, composed: true, detail: { color: '#347788' } })));
-  const image = await page.evaluate(() => window.__isoPaint._paint.edits()[0]?.after);
+  const image = await page.evaluate(() => window.__isoPaint._editorSessions.session.editor.edits()[0]?.after);
   assert.equal(image.image.fit, 'contain');
   assert.equal(image.color, '#347788');
   assert.equal(image.layout, 'half');
@@ -132,7 +132,7 @@ try {
     await panel.locator('[data-hp-material="' + material + '"]').click();
     assert.equal(await panel.getByRole('checkbox', { name: 'Keep proportions' }).count(), 0);
     await enterNumber('Width', 72);
-    assert.deepEqual(await page.evaluate(() => window.__isoPaint._paint.edits()[0]?.after.cell_cm),
+    assert.deepEqual(await page.evaluate(() => window.__isoPaint._editorSessions.session.editor.edits()[0]?.after.cell_cm),
       [72, expectedHeight], 'an image proportion lock must not apply to ' + material);
   }
   await panel.getByRole('button', { name: 'Cancel', exact: true }).click();
@@ -151,7 +151,7 @@ try {
   assert.equal(written[0].surface_finish_api, 1);
   assert.equal(written[0].expected_rev, 1);
   await panel.locator('[data-empty]').waitFor();
-  await page.waitForFunction(() => window.__isoPaint._paintReady && window.__isoPaint._plan3dHost?.world.paintPick);
+  await page.waitForFunction(() => window.__isoPaint._editorSessions.acceptsInput && window.__isoPaint._plan3dHost?.world.paintPick);
   await settleIsoPaint(page);
   const stale = await visibleSurface(page, 'floor');
   await page.mouse.click(stale.x, stale.y);
@@ -166,7 +166,7 @@ try {
   await panel.waitFor({ state: 'detached' });
   await page.waitForFunction(id => {
     const card = window.__isoPaint;
-    return !card._paint && card._plan3dHost?.world.floorFinishes?.covered.has(id)
+    return !card._editorSessions.session && card._plan3dHost?.world.floorFinishes?.covered.has(id)
       && card._spaceModel().rooms.find(room => room.id === id)?.finish?.floor?.material === 'wood';
   }, position.id);
   assert.deepEqual(await page.evaluate(() => window.__isoPaintWrites), []);
@@ -202,7 +202,7 @@ try {
   await panel.waitFor();
   const canvas = mobile.page.locator('houseplan-card canvas[data-hp-plan-3d-ready]');
   await canvas.waitFor();
-  await mobile.page.waitForFunction(() => window.__isoPaint._paintReady && window.__isoPaint._plan3dHost?.world.paintPick);
+  await mobile.page.waitForFunction(() => window.__isoPaint._editorSessions.acceptsInput && window.__isoPaint._plan3dHost?.world.paintPick);
   await settleIsoPaint(mobile.page);
   const planBox = await canvas.boundingBox(), panelBox = await panel.boundingBox();
   assert.ok(planBox.y + planBox.height <= panelBox.y + 2, 'compact inspector uses a separate area below the plan');
@@ -210,7 +210,7 @@ try {
   const position = await visibleSurface(mobile.page, 'floor');
   await mobile.page.touchscreen.tap(position.x, position.y);
   await panel.locator('[data-hp-material="tile"]').waitFor();
-  const selected = await mobile.page.evaluate(() => window.__isoPaint._paint.target?.selection);
+  const selected = await mobile.page.evaluate(() => window.__isoPaint._editorSessions.session.editor.target?.selection);
   assert.deepEqual(selected, { kind: 'floor', id: position.id });
   await panel.locator('[data-hp-material="tile"]').tap();
   await panel.getByRole('button', { name: 'Save', exact: true }).tap();
@@ -218,13 +218,13 @@ try {
     space => space.rooms.some(room => room.id === id && room.finish?.floor?.material === 'tile')), position.id, { timeout: 8000 })
     .catch(async error => {
       const diagnosis = await mobile.page.evaluate(() => ({ rev: window.__isoPaint._cfgRev,
-        changes: window.__isoPaint._paint?.edits(), writes: window.__paintConfigWrites.length,
-        failure: window.__isoPaint._paint?.error || window.__isoPaint._plan3dFailure }));
+        changes: window.__isoPaint._editorSessions.session?.editor.edits(), writes: window.__paintConfigWrites.length,
+        failure: window.__isoPaint._editorSessions.session?.editor.error || window.__isoPaint._plan3dFailure }));
       throw new Error('Mobile paint save did not settle: ' + JSON.stringify(diagnosis), { cause: error });
     });
   await panel.locator('[data-empty]').waitFor();
   await panel.getByRole('button', { name: 'Close editor' }).tap();
-  await mobile.page.waitForFunction(() => window.__isoPaint._renderProjection === 'flat' && !window.__isoPaint._paint);
+  await mobile.page.waitForFunction(() => window.__isoPaint._renderProjection === 'flat' && !window.__isoPaint._editorSessions.session);
   assert.equal(await mobile.page.evaluate(() => window.__paintConfigWrites.length), 1);
   if (await reportPageErrors()) throw new Error('Uncaught browser exception during mobile paint editor scenario');
   console.log('OK: mobile Paint entered from flat View, painted a floor by touch and returned to flat with no extra writes');
@@ -259,7 +259,7 @@ try {
   const save = panel.getByRole('button', { name: 'Save', exact: true });
   assert.equal(await save.isDisabled(), true);
   await checkbox.check();
-  const applied = await page.evaluate(() => window.__isoPaint._paint.edits());
+  const applied = await page.evaluate(() => window.__isoPaint._editorSessions.session.editor.edits());
   assert.ok(applied.length > 1, 'a saved material is copied to the other walls without a new edit');
   assert.equal(new Set(applied.map(change => change.after.color)).size, 1);
   assert.equal(await save.isDisabled(), false);
@@ -281,13 +281,13 @@ try {
   const sections = panel.locator('button[aria-expanded]');
   await sections.nth(2).waitFor();
   await sections.nth(1).hover();
-  const hover = await page.evaluate(() => window.__isoPaint._paint.outline(false)?.object);
+  const hover = await page.evaluate(() => window.__isoPaint._editorSessions.session.editor.outline(false)?.object);
   assert.deepEqual(hover, { id: 'stair:paint-test', part: 'stair.riser' });
   await sections.nth(2).focus();
   await sections.nth(2).press('Enter');
   const highlighted = await page.evaluate(() => {
     const card = window.__isoPaint, input = card._plan3dPresentation.world, world = card._plan3dHost.world;
-    const target = card._paint.outline(false);
+    const target = card._editorSessions.session.editor.outline(false);
     const meshes = world.paintOutlineTargets(target, input.paintSources, input.rooms, input.renderWallHeight).objects;
     return { selected: target.object, parts: meshes.map(mesh => mesh.userData.plan3dPick.part) };
   });

@@ -19,7 +19,7 @@
 
     "src/panel-route-kiosk.ts",
     "src/editors/properties/*.ts", "src/finishes/*.ts",
-    "src/houseplan-card.ts", "src/editor-chain-exit.ts", "src/editors/draft-close.ts", "src/view-runtime-boundary.ts", "src/view-runtimes.ts",
+    "src/houseplan-card.ts", "src/editor-session.ts", "src/editor-registry.ts", "src/editor-chain-exit.ts", "src/editors/draft-close.ts", "src/view-runtime-boundary.ts", "src/view-runtimes.ts",
     "src/canvas-surface-gestures.ts", "src/wall-thickness-dialog-gesture.ts",
     "src/color.ts", "src/styles.ts", "src/styles/*.styles.ts", "src/logic.ts", "src/i18n.ts", "src/i18n/registry.ts", "src/i18n/language-runtime.ts", "src/i18n/namespace-language.ts", "src/i18n/settings.ts", "src/i18n/support.ts", "src/i18n/topology.ts", "src/i18n/tools.ts", "src/i18n/led.ts", "src/glow-blend.ts", "src/grid-scale.ts", "src/device-visual.ts", "src/device-pulse.ts", "src/device-presentation.ts", "src/device-marker-geometry.ts",
     "src/device-face.ts", "src/device-contact-geometry.ts", "src/device-contact-scene.ts", "src/device-contact-snap.ts", "src/device-contact-walls.ts", "src/device-hit-owner.ts", "src/device-toggle.ts", "src/marker-toggle-entity.ts", "src/activity-runtime.ts", "src/summary-runtime-loader.ts", "src/card-version.ts", "src/device-area-relocation.ts",
@@ -59,6 +59,7 @@
     "src/labs.ts", "src/iso-projection.ts", "src/plan-3d-camera.ts", "src/plan-3d-mesh.ts", "src/plan-3d-light-field.ts", "src/plan-3d-viewport.ts", "src/plan-3d-world.ts", "src/iso-walls.ts", "src/iso-openings.ts", "src/iso-overlays.ts",
     "src/open-spans.ts",
     "src/zero-walls.ts",
+    "src/editors/state/bind.ts",
     "src/editors/decor/geometry.ts",
     "src/editors/decor/selection.ts", "src/editors/decor/group-edit.ts",
     "src/backdrop-pick.ts", "src/decor-image-editor.ts",

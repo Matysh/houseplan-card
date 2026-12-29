@@ -24,9 +24,9 @@ const res = await page.evaluate(async () => {
   };
   const settleLive = () => c._editorRuntime?._whenLiveEditorSettled() ?? c.updateComplete;
   const esc = async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await c.updateComplete; };
-  // 1) третья вкладка есть
+  // 1) вкладки режимов: «Подложка» третья, «Покраска» четвёртая (#1779)
   const tabs = [...sr().querySelectorAll('.modetab')];
-  out.threeTabs = tabs.length === 3;
+  out.modeTabs = tabs.map((tab) => tab.dataset.mode).join() === 'plan,devices,decor,paint';
   tabs[2].click(); await settleMode();
   out.decorMode = c._mode === 'decor';
   const stepCm = 5;
@@ -206,10 +206,10 @@ const res = await page.evaluate(async () => {
     ['ellipse', [gDefault * 14, gDefault * 2], [gDefault * 18, gDefault * 6]],
   ]) {
     c._decorDraft = { kind, a, b, pid: 370 };
-    c._decorCommitDraft();
+    c._editorRuntime._decorCommitDraft();
   }
   c._decorTool = 'text'; c._decorTextDialog = null;
-  c._decorPointerDown({
+  c._editorRuntime._decorPointerDown({
     target: sr().querySelector('.stage'), preventDefault() {}, pointerType: 'mouse', button: 0, pointerId: 371,
     clientX: sr().querySelector('.stage').getBoundingClientRect().left + 12,
     clientY: sr().querySelector('.stage').getBoundingClientRect().top + 12,
@@ -264,7 +264,7 @@ const res = await page.evaluate(async () => {
   c._decorDraft = { ...c._decorDraft, b: [g * 20, g * 16] };
   await c.updateComplete;
   out.draftPreview = !!sr().querySelector('.ddraft');
-  c._decorCommitDraft(); await c.updateComplete;
+  c._editorRuntime._decorCommitDraft(); await c.updateComplete;
   out.rectSaved = c._curSpaceCfg.decor?.length === 1 && c._curSpaceCfg.decor[0].kind === 'rect';
   out.rectFill = c._curSpaceCfg.decor[0].fill === true && c._curSpaceCfg.decor[0].color === '#ff0000';
   out.rectRendered = !!sr().querySelector('.decorlayer rect.dshape');
@@ -276,9 +276,9 @@ const res = await page.evaluate(async () => {
   out.draftLineRound = !!draftLine
     && draftLine.getAttribute('stroke-linecap') === 'round'
     && draftLine.getAttribute('stroke-linejoin') === 'round';
-  c._decorCommitDraft();
+  c._editorRuntime._decorCommitDraft();
   c._decorDraft = { kind: 'ellipse', a: [g * 30, g * 30], b: [g * 40, g * 36], pid: 1 };
-  c._decorCommitDraft(); await c.updateComplete;
+  c._editorRuntime._decorCommitDraft(); await c.updateComplete;
   out.threeShapes = c._decorList.length === 3;
   // сохранённые линии рендерятся с круглыми концами: диаметр = толщине линии,
   // стык двух линий под углом — без зубца (скриншот владельца)
@@ -288,10 +288,10 @@ const res = await page.evaluate(async () => {
     l.getAttribute('stroke-linecap') === 'round' && l.getAttribute('stroke-linejoin') === 'round');
   // вырожденная фигура не сохраняется
   c._decorDraft = { kind: 'line', a: [g, g], b: [g, g], pid: 1 };
-  c._decorCommitDraft();
+  c._editorRuntime._decorCommitDraft();
   out.degenerateSkipped = c._decorList.length === 3;
   c._decorDraft = { kind: 'rect', a: [g, g], b: [g * 5, g], pid: 1 };
-  c._decorCommitDraft();
+  c._editorRuntime._decorCommitDraft();
   out.flatRectSkipped = c._decorList.length === 3;
   // #1398/#1399: line length uses the shared drafting dimension; only the
   // angle stays in dmeasure. Keep the original independent 12-cell/3-4-5 proof.
@@ -334,7 +334,7 @@ const res = await page.evaluate(async () => {
   // 40 cm × 30 cm gives 0.12 m², displayed to one decimal place.
   out.rectBadgeHasSizeAndArea = txt() === '0.40 m × 0.30 m · 0.1 m²';
   // отпустили — плашки нет
-  c._decorCommitDraft(); await c.updateComplete;
+  c._editorRuntime._decorCommitDraft(); await c.updateComplete;
   out.badgeGoneAfterRelease = !label();
   c._curSpaceCfg.decor = c._decorList.slice(0, 3);     // назад к трём фигурам
   c._decorTool = 'select';
@@ -351,7 +351,7 @@ const res = await page.evaluate(async () => {
   const rect = c._decorList.find((x) => x.kind === 'rect');
   c._decorTool = 'select';
   c._decorMove = { id: rect.id, start: [0, 0], orig: JSON.parse(JSON.stringify(rect)), pid: 7, moved: false };
-  c._decorMoveUpdate({ clientX: 0, clientY: 0, }); // без смещения
+  c._editorRuntime._queuePointerMove('decor-move', () => c._editorRuntime._decorMoveUpdate({ clientX: 0, clientY: 0, })); // без смещения
   const before = { ...c._decorList.find((x) => x.id === rect.id) };
   c._decorMove.start = [0, 0];
   // сдвиг на 5 клеток по x: подделаем _svgPoint? проще напрямую:
@@ -494,9 +494,9 @@ const res = await page.evaluate(async () => {
     && c._decorShapeDialog === null;
   out.objectDialogKeepsDrawingDefault = JSON.stringify(c._decorStyle) === defaultBeforeObjectSave;
   out.dashedLineRendered = !!probe()?.getAttribute('stroke-dasharray');
-  c._undoGeometry(); await c.updateComplete;
+  c._editorRuntime._undoGeometry(); await c.updateComplete;
   const undoSolid = !c._decorList.find((x) => x.id === 'dcprobe')?.line_style;
-  c._redoGeometry(); await c.updateComplete;
+  c._editorRuntime._redoGeometry(); await c.updateComplete;
   out.lineStyleUndoRedo = undoSolid
     && c._decorList.find((x) => x.id === 'dcprobe')?.line_style === 'dashed';
   // Selection handles intentionally sit above the hit proxy. Clear the frame
@@ -568,9 +568,9 @@ const res = await page.evaluate(async () => {
   const countedSave = () => { keyboardSaves += 1; };
   countedSave.pending = () => false; countedSave.cancel = () => {}; countedSave.flush = () => {};
   c._saveConfigDebounced = countedSave;
-  const realDecorSnap = c._decorSnap;
+  const realDecorSnap = c._editorRuntime._decorSnap;
   const realFurnitureMove = c._editorRuntime._furnMoveUpdate;
-  c._decorSnap = (...args) => { decorSnapCalls += 1; return realDecorSnap.apply(c, args); };
+  c._editorRuntime._decorSnap = (...args) => { decorSnapCalls += 1; return realDecorSnap.apply(c._editorRuntime, args); };
   c._editorRuntime._furnMoveUpdate = (...args) => {
     furnitureMoveCalls += 1;
     return realFurnitureMove.apply(c._editorRuntime, args);
@@ -660,7 +660,7 @@ const res = await page.evaluate(async () => {
     && c._geometryHistory.size === 0 && keyboardSaves === savesBeforeNoop
     && c._cfgEpoch === epochBeforeNoop;
 
-  c._decorSnap = realDecorSnap;
+  delete c._editorRuntime._decorSnap;
   c._editorRuntime._furnMoveUpdate = realFurnitureMove;
   c._saveConfigDebounced = realDebouncedSave;
   c._curSpaceCfg.decor = keyboardOriginal;

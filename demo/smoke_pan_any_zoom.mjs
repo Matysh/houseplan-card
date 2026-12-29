@@ -142,7 +142,7 @@ Object.assign(out, await page.evaluate(async () => {
     const v1 = { ...c._viewOr(c._baseVb()) };
     o.resizeHandleDoesNotPan = Math.abs(v1.x - v0.x) < 0.5 && Math.abs(v1.y - v0.y) < 0.5;
     o.resizeHandleResizes = c._resize?.dragging === true && c._resize.moved === true;
-    c._rszCancelDrag?.();
+    c._editorRuntime._rszCancelDrag?.();
     fire(h, 'pointerup', 21, r.left + r.width / 2 + 40, r.top + r.height / 2 + 40);
   }
   c._resize?.selectRoom(null);
