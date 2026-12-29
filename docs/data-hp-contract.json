@@ -506,6 +506,15 @@
           "value": "string",
           "meaning": "stable semantic command id",
           "retiredValues": {
+            "gs-bg-reset": {
+              "since": "2.3.0",
+              "ownerDialogKind": "settings",
+              "replacementDialogKind": "space",
+              "replacementAction": "colour-reset",
+              "issue": 2036,
+              "reason": "The background colour moved to each space, whose colour row has its own reset.",
+              "retainThrough": "At least one following stable after the first stable containing #2036; no automatic deletion."
+            },
             "led-show-icon": {
               "since": "2.3.0",
               "ownerDialogKind": "marker",
@@ -573,7 +582,6 @@
           "furniture-palette-close",
           "geometry-redo",
           "geometry-undo",
-          "gs-bg-reset",
           "gs-install-catalog",
           "gs-reset",
           "icon-rule-add",
@@ -764,6 +772,24 @@
           "value": "string",
           "meaning": "stable control id, name or capability key for the bound quantity; wall-thickness is cm/in, column-size is side/diameter, opening-length is cm, opening-{contact|lock}-entity-filter searches that picker, device-discovery-{group-lights|exclusion} controls discovery; see STYLING-HOOKS §7.8",
             "retiredValues": {
+              "gs-bg-color": {
+                "since": "2.3.0",
+                "ownerDialogKind": "settings",
+                "replacementDialogKind": "space",
+                "replacementField": "space-bg-color",
+                "issue": 2036,
+                "reason": "The background colour moved to each space; this is not a change-all-floors control.",
+                "retainThrough": "At least one following stable after the first stable containing #2036; no automatic deletion."
+              },
+              "gs-glow-color": {
+                "since": "2.3.0",
+                "ownerDialogKind": "settings",
+                "replacementDialogKind": "space",
+                "replacementField": "space-glow-color",
+                "issue": 2036,
+                "reason": "The default light colour moved to each space; this is not a change-all-floors control.",
+                "retainThrough": "At least one following stable after the first stable containing #2036; no automatic deletion."
+              },
               "gs-wall-fill": {
                 "since": "1.83.0",
                 "ownerDialogKind": "settings",

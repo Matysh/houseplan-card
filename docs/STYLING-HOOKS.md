@@ -570,8 +570,8 @@ dialogs are `light-picker` and `light-device-picker`. #1778 retires the
 `hooks.action.attributeMetadata["data-action"].retiredValues` records.
 
 Colour hosts identify their owner: `gs-fill-<palette key>`,
-`gs-bg-color`, `gs-glow-color`, `space-border-color`, `space-name-color`,
-`space-fill-color`, `space-wall-fill`, `space-bg-color`, `room-fill-color`,
+`space-border-color`, `space-name-color`, `space-fill-color`,
+`space-wall-fill`, `space-bg-color`, `space-glow-color`, `room-fill-color`,
 `room-name-color`, `marker-glow-color`,
 `marker-activity-color`, `decor-color`. Inside that host, existing controls use
 `colour-open`, `colour-sv`, `colour-hex`, `colour-hue`, `colour-saturation`,
@@ -592,6 +592,14 @@ first stable containing #1037; do not auto-delete. The field was never published
 in stable (absent at v1.82.0). Existing stable-hook transition policy is unchanged.
 There is no hidden global testing duplicate or local control pretending to
 change all floors. Saved legacy global colours have a separate read contract.
+
+#2036 moved the background and light colours to each space the same way:
+`gs-bg-color` became `space-bg-color`, `gs-glow-color` became `space-glow-color`.
+General settings keep only the five `gs-fill-*` palettes: temperature
+(`temp_cold`, `temp_ok`, `temp_hot`) and Zigbee signal (`lqi_low`, `lqi_high`). The
+`gs-bg-reset` action is gone: a space colour resets with the `colour-reset`
+action beside it. These retirements are recorded under `retiredValues` of
+`data-field` and `data-action`.
 
 The current decor model has line/rect/ellipse/text/furniture/image. The `path`
 kind is reserved by the expanded enum, not a new persisted shape type; existing
