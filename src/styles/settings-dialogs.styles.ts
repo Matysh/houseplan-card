@@ -8,6 +8,7 @@ import { checkLabelsCss, CARD_DIALOG_FORM_KIT } from './form-kit.styles';
 import { readingTextCss, readingSeparatorCss, readingGlyphCss } from './reading-kit.styles';
 import { settingsTextLinkCss, settingsInlineLinkCss, settingsActionsCss, settingsInteractiveCss } from './settings-action.styles';
 // On narrow layouts the section picker names the pane; keep headings for AT and help controls visible.
+// Device indicators on a phone: a long first switch title wraps and would touch the heading above it.
 export const settingsDialogCss = `
   
 hp-dialog[settings-layout]{--hp-dialog-wide-width:610px;--hp-dialog-icon-size:40.48px;--hp-settings-help-size:22px;--hp-settings-help-scale:1.06;}
