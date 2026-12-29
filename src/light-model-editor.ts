@@ -200,7 +200,10 @@ export class LightModelEditor {
           if (item.id !== picker.itemId || item.kind !== 'furniture') return item;
           const kept = new Set((lamp.finishes ?? []).map(finish => finish.key));
           const keep = <T,>(map?: Record<string, T>) => map && Object.fromEntries(Object.entries(map).filter(([key]) => kept.has(key)));
-          return { ...item, symbol, w, h, x: item.x + (item.w - w) / 2, y: item.y + (item.h - h) / 2, height_cm: lamp.height,
+          // A wall lamp keeps its back on the wall: only the side facing the room moves with the depth.
+          const back = lamp.light?.mount.at === 'wall' && this.lampOf(item)?.light?.mount.at === 'wall' ? (item.h - h) / 2 : 0;
+          const turn = (item.angle ?? 0) * Math.PI / 180;
+          return { ...item, symbol, w, h, x: item.x + (item.w - w) / 2 + back * Math.sin(turn), y: item.y + (item.h - h) / 2 - back * Math.cos(turn), height_cm: lamp.height,
             ...(item.material_colors ? { material_colors: keep(item.material_colors) } : {}),
             ...(item.material_patterns ? { material_patterns: keep(item.material_patterns) } : {}),
             ...(item.material_modes ? { material_modes: keep(item.material_modes) } : {}) } as DecorFurniture;

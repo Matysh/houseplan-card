@@ -1,7 +1,8 @@
 /** #1778 prototype: the owner's switchboard for judging lamps. Local states only. */
 const KEY = 'houseplan-ui-lab:lamps:v1';
 const lamps = [['all', 'Все светильники'], ['table', 'Люстра над столом'], ['wall', 'Бра у стола'], ['floor', 'Торшер'], ['desk', 'Рабочая лампа'],
-  ['spot_1', 'Спот 1'], ['spot_2', 'Спот 2'], ['spot_3', 'Спот 3'], ['sofa', 'Свет у дивана'], ['bedside', 'Ночник'], ['strip', 'Подсветка стены']];
+  ['spot_1', 'Спот 1'], ['spot_2', 'Спот 2'], ['spot_3', 'Спот 3'], ['sofa', 'Свет у дивана'], ['bedside', 'Ночник'], ['strip', 'Подсветка стены'],
+  ['track_h', 'Настенный трек'], ['track_v', 'Вертикальный трек']];
 const keys = lamps.slice(1).map(([key]) => key).concat('wall_2');
 const colors = { warm: { color_temp_kelvin: 2700, color_mode: 'color_temp', rgb_color: null }, cold: { color_temp_kelvin: 6000, color_mode: 'color_temp', rgb_color: null },
   color: { rgb_color: [150, 90, 255], color_mode: 'rgb', color_temp_kelvin: null } };

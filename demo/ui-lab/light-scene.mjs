@@ -72,6 +72,8 @@ export function withLampScene(fixture, manifest) {
       lamp('lamp_wall_2', 'light_wall', 600, 86),
       lamp('lamp_floor', 'light_floor', 385, 465, 'lab_lamp_floor'),
       lamp('lamp_task', 'light_task', 755, 100, 'lab_lamp_desk'),
+      lamp('lamp_track_h', 'light_track_wall', 800, 82, 'lab_lamp_track_h'),
+      lamp('lamp_track_v', 'light_track_wall_vertical', 83, 130, 'lab_lamp_track_v', 270),
       ...[770, 870, 970].map((x, i) => lamp(`lamp_spot_${i + 1}`, 'light_spot', x, 425, `lab_lamp_spot_${i + 1}`, 90)),
     ],
     led_strips: [{ id: 'lamp_strip', points: [[78, 200], [78, 420]].map(p => p.map(cm)), marker: 'lab_lamp_strip', active: true }],
@@ -82,6 +84,7 @@ export function withLampScene(fixture, manifest) {
     ['table', 'Люстра над столом', 'living', 490, 250], ['wall', 'Бра у стола', 'living', 380, 110], ['wall_2', 'Второе бра', 'living', 600, 135],
     ['floor', 'Торшер', 'living', 385, 465, { rgb_color: [255, 170, 90], color_mode: 'rgb' }],
     ['sofa', 'Свет у дивана', 'living', 225, 330], ['strip', 'Подсветка стены', 'living', 120, 310, { rgb_color: [120, 150, 255], color_mode: 'rgb' }],
+    ['track_h', 'Настенный трек', 'office', 800, 82], ['track_v', 'Вертикальный трек', 'living', 83, 130],
     ['desk', 'Рабочая лампа', 'office', 755, 100], ['bedside', 'Ночник', 'office', 1024, 180],
     ...[770, 870, 970].map((x, i) => [`spot_${i + 1}`, `Спот ${i + 1}`, 'corridor', x, 425]),
   ];
