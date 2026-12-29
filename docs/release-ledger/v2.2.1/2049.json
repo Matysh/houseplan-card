@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 2049,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "rationale": "Internal refactoring: editors are connected to the card through a shared registry and contracts. Behaviour, texts and layout do not change."
+}
