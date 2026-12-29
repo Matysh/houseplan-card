@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2062,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "userAffected": false,
+  "rationale": "Two UI-lab scripts open the sun, header and settings checks through the current dialogs. No product code changes."
+}
