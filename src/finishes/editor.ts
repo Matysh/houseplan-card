@@ -350,7 +350,7 @@ export class PaintEditor {
     const dimensions = finishCellDimensions(finish) ?? [60, 60];
     const imageTile = !!image && (image.fit ?? 'tile') === 'tile';
     const axisKey = addressKey(section.address);
-    const ratio = this.imageRatios.get(axisKey);
+    const ratio = imageTile ? this.imageRatios.get(axisKey) : undefined;
     const resizeCell = (axis: 0 | 1, value: number) => {
       const cm = value * count.factor;
       const limit = (dimension: number) => Math.max(1, Math.min(600, dimension));

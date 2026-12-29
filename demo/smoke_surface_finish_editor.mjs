@@ -68,10 +68,30 @@ try {
   assert.ok(await panel.locator('[data-hp-material="tile"] canvas').evaluate(canvas =>
     canvas.getContext('2d').getImageData(1, 1, 1, 1).data[3] === 255), 'the catalog renders the actual material preview');
   assert.deepEqual(await canvas.boundingBox(), before, 'selecting a room must not resize the canvas');
+  await page.keyboard.press('Escape');
+  await panel.locator('[data-empty]').waitFor({ timeout: 3000 });
+
+  await page.mouse.click(position.x, position.y);
+  await panel.locator('[data-hp-material="tile"]').waitFor();
+  await page.evaluate(() => {
+    const dialog = document.createElement('dialog');
+    dialog.dataset.paintTestDialog = '';
+    dialog.append(document.createElement('input'));
+    window.__isoPaint.renderRoot.append(dialog);
+    dialog.showModal();
+  });
+  await page.keyboard.press('Escape');
+  await page.locator('[data-paint-test-dialog]:not([open])').waitFor({ state: 'attached' });
+  await page.locator('[data-paint-test-dialog]').evaluate(dialog => dialog.remove());
+  assert.equal(await panel.locator('[data-empty]').count(), 0, 'Escape belongs to the open dialog');
+
   await panel.locator('[data-hp-material="tile"]').click();
   assert.equal(await page.evaluate(() => window.__paintConfigWrites.length), 0);
   await page.waitForFunction(id => window.__isoPaint._plan3dHost.world.floorFinishes?.covered.has(id), position.id);
+  const widthInput = panel.getByRole('spinbutton', { name: 'Width', exact: true });
+  await widthInput.focus();
   await page.keyboard.press('Escape');
+  await widthInput.waitFor({ state: 'detached' });
   await page.waitForFunction(id => !window.__isoPaint._plan3dHost.world.floorFinishes?.covered.has(id), position.id);
   await panel.locator('[data-hp-material="tile"]').waitFor();
   assert.equal(await page.evaluate(() => window.__isoPaint._paint.outline(false)?.pulse), false);
@@ -108,6 +128,13 @@ try {
   assert.equal(image.layout, 'half');
   assert.equal(image.joint.mm, 5);
   assert.deepEqual(image.cell_cm, [90, 45]);
+  for (const [material, expectedHeight] of [['tile', 30], ['brick', 6.5]]) {
+    await panel.locator('[data-hp-material="' + material + '"]').click();
+    assert.equal(await panel.getByRole('checkbox', { name: 'Keep proportions' }).count(), 0);
+    await enterNumber('Width', 72);
+    assert.deepEqual(await page.evaluate(() => window.__isoPaint._paint.edits()[0]?.after.cell_cm),
+      [72, expectedHeight], 'an image proportion lock must not apply to ' + material);
+  }
   await panel.getByRole('button', { name: 'Cancel', exact: true }).click();
   await panel.locator('[data-empty]').waitFor();
   assert.equal(await page.evaluate(() => window.__paintConfigWrites.length), 0);
@@ -144,7 +171,7 @@ try {
   }, position.id);
   assert.deepEqual(await page.evaluate(() => window.__isoPaintWrites), []);
   if (await reportPageErrors()) throw new Error('Uncaught browser exception during paint editor scenario');
-  console.log('OK: 3D paint, unchanged canvas, two Escape actions, image layout/ratio/joints/margins, one revision-bound save');
+  console.log('OK: 3D paint, scene and field Escape, dialog focus, image-only ratio, image layout/joints/margins, one revision-bound save');
 } finally { await browser.close(); }
 
 const mobile = await startIsoPaintScene({
@@ -266,6 +293,15 @@ try {
   });
   assert.deepEqual(highlighted.selected, { id: 'stair:paint-test', part: 'stair.frame' });
   assert.ok(highlighted.parts.length && highlighted.parts.every(part => part === 'stair.frame'));
+  const furniture = await page.evaluate(() => {
+    const card = window.__isoPaint, input = card._plan3dPresentation.world, world = card._plan3dHost.world;
+    const id = 'iso-perf-furniture-0';
+    const meshesFor = part => world.paintOutlineTargets({ addresses: [], object: { id, part } },
+      input.paintSources, input.rooms, input.renderWallHeight).objects.map(mesh => mesh.uuid);
+    return { full: meshesFor(), part: meshesFor('furn.body') };
+  });
+  assert.ok(furniture.full.length > 0, 'the fixture has visible fallback geometry for the sofa');
+  assert.deepEqual(furniture.part, furniture.full, 'selecting a part keeps the fallback furniture outlined');
   if (await reportPageErrors()) throw new Error('Uncaught browser exception during group and detail scenario');
-  console.log('OK: group saved finish applied/cleared immediately; one persisted write; pointer and keyboard highlight stair parts');
+  console.log('OK: saved wall finish group; one write; stair parts highlighted; fallback furniture outlined');
 } finally { await grouped.browser.close(); }

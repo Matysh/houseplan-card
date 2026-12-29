@@ -5439,18 +5439,24 @@ export class HouseplanCard extends LitElement {
   }
 
   private _onKey(e: KeyboardEvent): void {
-    if (this._paint && !e.defaultPrevented && (e.ctrlKey || e.metaKey) && !e.altKey &&
-        ['z', 'y'].includes(e.key.toLowerCase()) && e.composedPath().some(node => node === this) &&
-        !e.composedPath().some(node => node instanceof Element && node.matches('input,textarea,[contenteditable=true]'))) {
-      e.preventDefault();
-      this._paint.stepHistory(e.shiftKey || e.key.toLowerCase() === 'y' ? 'redo' : 'undo');
-      return;
-    }
-    if (e.key === 'Escape' && this._paint && !e.defaultPrevented && e.composedPath().some(node =>
-      node === this || node instanceof Node && this.renderRoot.contains(node))) {
-      e.preventDefault();
-      this._paint.escape();
-      return;
+    if (this._paint && !e.defaultPrevented) {
+      const path = e.composedPath();
+      const owned = path.includes(this) && !path.some(node =>
+        node instanceof Element && node.matches('dialog,[role="dialog"],[aria-modal="true"]'));
+      if (owned && e.key === 'Escape') {
+        e.preventDefault();
+        // Keep the command in this card when resetting removes the focused field.
+        this._stageEl?.focus({ preventScroll: true });
+        this._paint.escape();
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (owned && (e.ctrlKey || e.metaKey) && !e.altKey && (key === 'z' || key === 'y') &&
+          !path.some(node => node instanceof Element && node.matches('input,textarea,[contenteditable=true]'))) {
+        e.preventDefault();
+        this._paint.stepHistory(e.shiftKey || key === 'y' ? 'redo' : 'undo');
+        return;
+      }
     }
     if (e.key === 'Escape') this._editorRuntime?.interaction.dismissChoices();
     if (this._mode !== 'view' && this._revalidatingCoordinates) {
@@ -11049,6 +11055,7 @@ export class HouseplanCard extends LitElement {
     if (paintTap && paintTouch.editor === this._paint) {
       // Consume the synthetic click for the tap handled here.
       this._touchClickGuard.interrupt();
+      this._stageEl?.focus({ preventScroll: true });
       paintTouch.editor.pick(paintTouch.surface);
     }
     if (drawingPress) {
@@ -12296,6 +12303,7 @@ export class HouseplanCard extends LitElement {
     if (!sceneGestureFromPath(ev.composedPath())) return;
     if (this._paint) {
       if (this._suppressClick || !this._paintReady || this._haSurfaceFinishApi !== 1) return;
+      this._stageEl?.focus({ preventScroll: true });
       this._paint.pick(this._paintSelectionAt(ev));
       return;
     }
@@ -16483,6 +16491,7 @@ export class HouseplanCard extends LitElement {
           data-hp-iso-floor-markers=${markerCamera ? 'true' : nothing}
           data-hp-iso-stage=${iso ? '4' : nothing} data-hp-iso-structural-builds=${iso ? this._isoStructuralBuildCount : nothing}
           data-hp-iso-readiness=${this._isoFirstFrame.readiness(this._desiredProjection, projection, !!this._isoSceneRuntime) ?? nothing}
+          tabindex=${this._paint ? '-1' : nothing}
           ?inert=${live(this._rotationMotion.blocksInput || this._modeTransition.active || this._startupPending
             || this._modePresenter.blocksProjectionInput
             || this._floorSwitch?.phase === 'waiting' || this._spatial.recovering

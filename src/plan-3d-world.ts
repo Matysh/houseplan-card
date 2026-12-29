@@ -1100,15 +1100,19 @@ export class Plan3dWorld {
       row.kind === 'opening' ? [[row.id, row.part] as const] : []));
     const opening = selection.opening;
     const object = selection.object;
+    const wholeObject: Mesh[] = [];
     const objects = this.paintPickMeshes().filter(mesh => {
       const pick = mesh.userData.paintPick ?? { kind: 'object', ...mesh.userData.plan3dPick };
-      if (pick.kind === 'object')
-        return pick.id === object?.id && (!object?.part || pick.part === object.part || pick.parts?.includes(object.part));
+      if (pick.kind === 'object') {
+        if (!object || pick.id !== object.id) return false;
+        wholeObject.push(mesh);
+        return !object.part || pick.part === object.part || pick.parts?.includes(object.part);
+      }
       if (pick.kind !== 'opening' || pick.id !== opening?.id && !openingParts.has(pick.id)) return false;
       const part = !opening?.part ? undefined : pick.id === opening.id ? opening.part : openingParts.get(pick.id);
       return !part || pick.part === part;
     });
-    return { faces: projections, objects };
+    return { faces: projections, objects: objects.length ? objects : wholeObject };
   }
 
   animatePaintOutline(time: number): boolean { return this.architecturalFinishes?.outline.tick(time) ?? false; }
