@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "e02d15aa6e2cbdda573b1605b1b4620e6f6bf04a7838311ee609b23c5428630a",
+  "matchesSha256": "7f6f11efceff6ea4cee8176e8080e946deef23045091894aac4222deef6c5dac",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -4919,9 +4919,9 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "b46b89930c283f76b6dbbb0b",
-      "path": "src/houseplan-card.ts",
-      "line": 1641,
+      "id": "d028ffb60012ad22e8eab7db",
+      "path": "src/editors/state/decor.ts",
+      "line": 34,
       "text": "preserveLegacy?: boolean;",
       "occurrence": 1,
       "kind": "exclusion",
@@ -4949,9 +4949,9 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "08ee324332076e0032545433",
-      "path": "src/houseplan-card.ts",
-      "line": 4089,
+      "id": "856e43304b47b4a0cb094fe5",
+      "path": "src/editors/state/devices.ts",
+      "line": 69,
       "text": "/** UI projection. A legacy persisted `cover` is shown as `toggle`. */",
       "occurrence": 1,
       "kind": "branch",
@@ -5267,16 +5267,6 @@
       "kind": "branch",
       "owner": "wall-model-chain",
       "reason": "Persisted representation: catalogue-less rooms, old drafts, midpoint-only thickness/host evidence. Ambiguous wall ownership and malformed-but-readable old drafts cannot be guessed on load. Keep exact current proof/read paths; canonical walls[] is also a current projection ABI."
-    },
-    {
-      "id": "1b15fd07c022a3ff4cf4e13f",
-      "path": "src/houseplan-editor-runtime.ts",
-      "line": 699,
-      "text": "_decorTextDialog: { id?: string; x: number; y: number; text: string; color: string; opacity: number; angle: string; sizeCm: number; pickerEntity?: string; preserveLegacy?: boolean; } | null;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "decor-live-link",
-      "reason": "Persisted representation: one entity/attr/unit + optional {} placeholder. An explicit unit and arbitrary bounded attribute cannot be expressed by the inline grammar without changing HA formatting. No lossless total replacement; retain exact side fields."
     },
     {
       "id": "e3069bbca808641da687612b",

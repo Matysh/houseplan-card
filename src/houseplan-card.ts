@@ -1,9 +1,13 @@
-import { STAIR_FINISHES, stairFinishes, type Stair } from './stairs';
+import { stairFinishes, type Stair } from './stairs';
 import { EditorSessions, type EditorSessionsHost } from './editor-session';
 import { EDITORS } from './editor-registry';
+import { bindEditorState } from './editors/state/bind';
+import { DecorEditorState, decorReactiveState } from './editors/state/decor';
+import { DevicesEditorState, devicesReactiveState } from './editors/state/devices';
+import { PlanEditorState, planReactiveState, type WallThickSource } from './editors/state/plan';
 import { architectureFinishScene } from './finishes/scene';
-import type { OpeningPart, SurfaceFinish, WallFace } from './surface-finish';
-import { columnFinishOf, finishAssetIds } from './surface-finish';
+import type { SurfaceFinish } from './surface-finish';
+import { finishAssetIds } from './surface-finish';
 import { firstPlan, firstPlanStyles, loadFirstPlanExample } from './first-plan';
 import { SnapPreference, snapOptions } from './snap-step';
 import { RENDER_UNITS_PER_CM, renderLengthToCm, renderLengthFromCm, renderAreaToM2 } from './physical-coordinates';
@@ -47,7 +51,6 @@ import { callout, field, rangeLine, ensureFormKitStyles } from './editors/form-k
 import { sendHouseplanWrite } from './large-write-transport';
 import { resolvedOpeningAmount, resolveOpeningVisual, openingWindowHandleSides, openingTransmissionIntervals } from './opening-features';
 import { offsetOpeningProjection } from './opening-optics';
-import type { OpeningDialogDraft } from './opening-dialog-model';
 import { annotateSpaceGraphOpeningRuns } from './graph-opening-run';
 import { ensureCompactDialogStyles } from './compact-dialog-styles';
 import { subscribeHouseplanEvent, type HouseplanEventName } from './houseplan-event-sync';
@@ -102,7 +105,7 @@ import {
 } from './danger-confirm';
 import type { SupportDialogState } from './support-feedback';
 import type { ColorPickerLabels } from './hp-color-opacity';
-import { compileIconRules, iconFor, type IconRule, type CompiledIconRule } from './rules';
+import { compileIconRules, iconFor, type CompiledIconRule } from './rules';
 import {
   snapToGrid, samePoint, pointInPolygon, segmentCm, formatLength, roomEdges, roomPoly,
   paperRoomShapes, islandsOf, distToSegment, outlineWithout, segmentAngle, is45, isExact45Vector,
@@ -110,10 +113,10 @@ import {
   roomFillModeOf, roomGlowOf,
   fitView, declump, safeUrl, floorsOf, type FloorInfo, stateIcon, diffNewDevices,
   isControllable, spaceDisplayOf, resolveEffectiveRoomFill, fillColorsOf, customFillOf,
-  roomCustomFillOf, DEFAULT_CUSTOM_FILL, type FillColors, type FillColorEntry,
+  roomCustomFillOf, DEFAULT_CUSTOM_FILL, type FillColors,
   type ResolvedRoomFill, runServiceFor, stageBgOf, showRoomTooltipOf, volumetricViewOf, type SpaceDisplay,
   referencedContentUrls, normalizeDeviceDisplay, isAlarmCapable, displayIsNeutral,
-  type DeviceDisplayMode, type SpaceSwipePointerStart, liveText, hassValue,
+  type SpaceSwipePointerStart, liveText, hassValue,
   decorTextLines,
   foregroundCutMode,
 } from './logic';
@@ -144,7 +147,7 @@ import {
   openingTunnelGeometriesFromIndex, openingWallIndex as buildOpeningWallIndex, drawWallPreviewD,
   DRAW_WALL_DEFAULT_CM, normalizeWallIntervals, intervalCmAt, wallBodyNeedsSolid,
   wallHatchNeedsSolid, wallHatchSceneStep, HATCH_BASE_STEP_UNITS, type OpeningTunnelGeometry,
-  type OpeningWallIndex, type WallEntry, type WallInterval,
+  type OpeningWallIndex, type WallEntry,
 } from './wall-thickness';
 import type { JunctionLimitViolation, JunctionSharedGeometry } from './junction-limits';
 import { ContentSigner } from './signing';
@@ -188,13 +191,13 @@ import { vacuumTrailSvg, type VacuumSvgFrame } from './vacuum-trail-render';
 import { VacuumHistory, type VacuumHistoryHost } from './vacuum-history';
 import { renderVacuumHistoryBanner } from './vacuum-history-banner';
 import { diagnoseVacuumTrail, type VacuumTrailDiagnostic } from './vacuum-trail-diagnostics';
-import type { HouseplanEditorHostPort, RoomMergeDialog } from './houseplan-editor-runtime';
+import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
 import {
   buildDevices, seedHiddenBindings, areaLqi, tempFor, climateTempFor, effectiveExcludedIntegrations,
   sourceValue, roomClimateKey, roomClimateMap, resolvedLightSources, resolvedLightState,
   resolvedLightStats, removedPlanBindings, isRemovedPlanEntity, autoIconForBinding, type AreaClimate,
 } from './devices';
-import type { DeviceInboxCategory, DeviceInboxRow } from './device-inbox';
+import type { DeviceInboxRow } from './device-inbox';
 import type { CreatedAreaRoom } from './room-device-discovery';
 import {
   formatToggleConfirmation, infoCardTapConfirmationRequired, projectedTapAction,
@@ -209,13 +212,11 @@ import {
 } from './virtual-light-state';
 import type { SpaceGeometryState } from './geometry-history-state';
 import type {
-  OpeningCfg, RoomCfg, SpaceModel, PdfRef,
-  Marker, ServerConfig, DevItem, CardConfig, MarkerValueBadge, ValueBadgePosition,
-  ValueBadgeSource,
+  OpeningCfg, RoomCfg, SpaceModel,
+  Marker, ServerConfig, DevItem, CardConfig,
 } from './types';
-import type { RadarEditorDraft } from './radar-editor';
 import {
-  adoptAuthoritativeGated, createConfigAdoption, preservesSpaceGeometry, isGeometryCleanupRefusal, supersedeDeferredWrite,
+  adoptAuthoritativeGated, createConfigAdoption, preservesSpaceGeometry, isGeometryCleanupRefusal,
   type ConfigAdoption, type ConfigAdoptionHostPort, type GatedAdoptionInput, type GatedAdoptionResult,
 } from './config-adoption';
 import { recoverConfigWriteConflict } from './config-write-conflict';
@@ -242,13 +243,12 @@ import {
 import { partitionOpeningFace, resolvePartitionOpeningCompat } from './partition-openings';
 import { openingSwingDepth, swingDoorPositionInBasis } from './opening-symbol-placement';
 import {
-  type HiddenWallDiagnosticGeometry, type PlanSnapCandidate, type PlanSnapEndpoint,
+  type PlanSnapCandidate, type PlanSnapEndpoint,
   type PlanSnapGeometry,
 } from './plan-snap-overlay';
 import {
-  type WallFaceGraph, type WallGraphFace, type WallGraphSourceSegment,
+  type WallGraphSourceSegment,
 } from './wall-face-graph';
-import { type WallFaceRepairProposal } from './wall-face-repair';
 import { LightSegment } from './light-visibility';
 import { cardStyles } from './styles';
 import { type EditorSecondaryCopy, type EditorToolbarGroup } from './editor-secondary';
@@ -266,7 +266,6 @@ import {
   canonicalizeConfigWrite, canonicalizeLayoutGeometry, canonicalizePosition,
 } from './coordinate-canonicalization';
 import { enqueueSerializedWrite } from './serialized-write-queue';
-import type { CalibrationProposal, VacuumFit } from './vacuum-calibration-write';
 import { langOf, t, type I18nKey } from './i18n';
 import { LANGUAGE_RUNTIME, subscribeLanguageLoadFailures } from './i18n/registry';
 import {
@@ -353,7 +352,6 @@ import {
 } from './room-fit';
 import type { FreeCameraState } from './plan-3d-free-camera';
 import type { Plan3dHost } from './plan-3d-host';
-import type { FurniturePlacementPress } from './furniture-placement-press';
 import { authoredHouseplanViewport, liveGridBounds, scheduleHouseplanViewport, commitHouseplanViewport, cancelHouseplanViewportPaint } from './live-viewport';
 import { ENTRY_BUILD_FINGERPRINT, EditorRuntimeLoader, lazyLoadFailureMessage, safeRuntimeDiagnostic, type EditorRuntimeLoaderState } from './editor-runtime-loader';
 import { FURNITURE_ART_RUNTIME, composeUnsub, ensureFurnitureArtFor, furnitureArtBootPending, subscribeFurnitureArtLoadFailures } from './furniture-art-runtime';
@@ -361,7 +359,7 @@ import type { BackdropGuardState } from './backdrop-pick';
 import {
   expiredWarmViewport, lruRead, lruWrite, normalizeMarkupTool, strictNumber,
   warmBootKey, warmMatch, warmCameraUnchanged,
-  type DecorTool, type MarkupTool, type WarmDialog, type WarmDialogKind,
+  type MarkupTool, type WarmDialog, type WarmDialogKind,
   type WarmEntry, type WarmViewport,
 } from './card-runtime';
 import { animateDialogExit, restoreWarmDialogBaseline, warmDialogBaseline } from './editors/dialog-baseline';
@@ -415,7 +413,6 @@ import {
 } from './ha-binding-status';
 import type { DecorModel3d, DecorShape, DecorStyle } from './editors/decor/types';
 import type { PropertiesPlanPreview } from './editors/properties/editor';
-import type { DecorShapeDialog, FurniturePaletteSelection } from './decor-image-editor';
 import { StairViewRuntime, type StairViewHostPort } from './stairs-view';
 import { cleanFloorForRoom, type CleanFloorResult } from './clean-floor';
 import {
@@ -428,7 +425,7 @@ import {
 } from './decor-assets';
 import {
   DEFAULT_DECOR_STYLE, boxCorners, decorStrokeCm, decorStyleFromSettings, decorTextSizeCm,
-  decorStyleOf, normalizeAngle, nudgeDecorShape, type DecorBox, type SnapGeometry,
+  decorStyleOf, normalizeAngle, nudgeDecorShape, type DecorBox,
 } from './editors/decor/geometry';
 import { buildRoomFloorPaint, roomFloorGeometry, type RoomFloorPaint } from './room-floor-paint';
 import {
@@ -437,14 +434,13 @@ import {
 } from './render/opening-symbol';
 import { openingLockFloorPlacement, OPENING_LOCK_DIAMETER_RATIO, OPENING_LOCK_OUTLINE_RATIO } from './opening-symbol-placement';
 import {
-  sameOpeningPlacementInput, type OpeningPlacementPreset, type OpeningPlacementType,
+  sameOpeningPlacementInput, type OpeningPlacementType,
 } from './opening-placement';
-import { type OpeningDimensionContext } from './opening-dimensions';
 import { currentOpeningContext, openingInfoEligible, openingBindingsEqual, openingInfoNames } from './opening-context';
 import { WarmMarkerRestore } from './warm-marker-restore';
 import { kioskPlacementKey, nonCarouselKiosk, saveKioskViewport, takeKioskViewport, type KioskViewport } from './kiosk-viewport-recovery';
 import type {
-  DeviceDragState, OpeningPlacementCandidate, OpMeasure, RenderOpening,
+  OpeningPlacementCandidate, OpMeasure, RenderOpening,
 } from './interaction-types';
 import { wallThickHoverHalfUnits } from './grid-scale';
 import {backdropPaintBox} from './backdrop-paint';
@@ -566,8 +562,7 @@ const unionRect = (a: Rect, b: Rect): Rect => {
 };
 
 /** #313: one Thickness-tool hit — a room interval or independent masonry. */
-type WallThickSource = { kind: 'room' }
-  | { kind: 'partition'; id: string };
+
 type WallThickHit = {
   a: number[]; b: number[]; roomId: string; segs: number[][];
   open: boolean; cm: number; source: WallThickSource;
@@ -577,30 +572,7 @@ type RoomFillFrame = {
   byRoom: Map<RoomCfg, ResolvedRoomFill | null>;
   byId: Map<string, ResolvedRoomFill | null>;
 };
-type WallFaceCandidate = WallGraphFace & {
-  split?: { roomId: string; mainPoly: number[][]; newPoly: number[][] };
-  consumeAllActive?: boolean;
-  /** Face existed before this click; rejecting it must be a true no-op. */
-  existing?: boolean;
-  repair?: WallFaceRepairProposal;
-};
-type WallFaceDecision = {
-  candidate: WallFaceCandidate;
-  create: boolean;
-  name?: string;
-  area?: string | null;
-  settings?: RoomCfg['settings'];
-};
-type WallFaceBatch = {
-  spaceId: string;
-  geometryFingerprint: string;
-  candidates: WallFaceCandidate[];
-  index: number;
-  decisions: WallFaceDecision[];
-  activePath: number[][];
-  activeCms: number[];
-  activePartitionIds: string[];
-};
+
 const fireEvent = (node: EventTarget, type: string, detail?: unknown) => {
   const ev = new Event(type, { bubbles: true, composed: true }) as any;
   ev.detail = detail ?? {};
@@ -670,18 +642,6 @@ const capturePointer = (ev: PointerEvent): void => {
   }
 };
 
-interface DeviceInboxDialogState {
-  tab: DeviceInboxCategory;
-  search: string;
-  showEntities: boolean;
-  onlyNew: boolean;
-  limit: number;
-  spaceFilter?: string;
-  /** Logical row restored after a nested marker dialog closes. */
-  anchor?: string;
-  busy?: string;
-}
-
 type FixedFloorState = FixedFloorSelection | { kind: 'pending'; value: unknown };
 
 interface FloorSwitchPresentation {
@@ -706,6 +666,8 @@ interface FloorSwitchPresentation {
  */
 const HANDLE_PAINT_ORDER = ['edges', 'corners'] as const;
 
+/** Fields of the editors live in their own state classes (#2049). */
+export interface HouseplanCard extends PlanEditorState, DevicesEditorState, DecorEditorState {}
 export class HouseplanCard extends LitElement {
   // First, so no later field initializer can reach a permission getter without it.
   private readonly _coordinateLock = new CoordinateWriteLock(this as unknown as CoordinateWriteLockHost);
@@ -784,7 +746,6 @@ export class HouseplanCard extends LitElement {
   private _editorRuntimeLoadingTimer?: number;
   private _editorModeRequest = 0;
   private _warmModeRequest = 0;
-  private _markerDialogRequest = 0;
   private _viewDeviceMenuRequest = 0;
   private _settingsDialogRequest = 0;
   private readonly _warmMarker = new WarmMarkerRestore<WarmDialog & { context: object }>({
@@ -1607,7 +1568,6 @@ export class HouseplanCard extends LitElement {
   );
   private _pointerHoverObserver?: MutationObserver;
   private _devicePressAnimations = new Map<string, Animation>();
-  private _selId: string | null = null;
   private _toast = '';
   private readonly _toastPresentation = new ToastPresentation();
   private _toastTimer?: number;
@@ -1621,14 +1581,6 @@ export class HouseplanCard extends LitElement {
   private _mode: 'view' | 'plan' | 'devices' | 'decor' = 'view';
   /** Editor mode from a same-route warm remount while can_write is unknown. */
   private _pendingNavMode: 'plan' | 'devices' | 'decor' | null = null;
-  // ---- decor (background) editor ----
-  private _decorTool: DecorTool = 'select';
-  private _decorStyle: DecorStyle = { ...DEFAULT_DECOR_STYLE };
-
-  /** #377: the persisted default style seeds _decorStyle once, from the first
-   * config that arrives (cache or server); later refreshes never overwrite a
-   * live editing session. */
-  private _decorStyleSeeded = false;
 
   private _seedDecorStyle(cfg: ServerConfig | null): void {
     ensureFurnitureArtFor(FURNITURE_ART_RUNTIME, cfg, furnitureArtIsLazy, this); // #474: plan intake starts the lazy artwork before the first frame
@@ -1638,68 +1590,8 @@ export class HouseplanCard extends LitElement {
       ?.decor_default_style;
     if (raw) this._decorStyle = decorStyleFromSettings(raw, DEFAULT_DECOR_STYLE);
   }
-  private _decorDraft: { kind: 'line' | 'rect' | 'ellipse'; a: number[]; b: number[]; pid: number } | null = null;
-  private _decorMove: HouseplanEditorHostPort['_decorMove'] = null;
-  private _decorSel: string | null = null;
-  /** Pending eraser-tool confirmation. Delete/Backspace remains the direct
-   *  command for an explicitly selected object. */
-  private _decorEraseConfirm: { id: string; kind: DecorShape['kind'] } | null = null;
-  /** The text dialog. Live references are part of `text`; `pickerEntity` is
-   *  only transient UI state and is never persisted (docs/DECOR-EDITOR.md §5). */
-  private _decorTextDialog: {
-    id?: string; x: number; y: number; text: string; color: string;
-    opacity: number; angle: string; sizeCm: number;
-    pickerEntity?: string;
-    /** Keep an old link when inline syntax cannot represent its attr/unit losslessly. */
-    preserveLegacy?: boolean;
-  } | null = null;
-  /** Style editor opened by double-clicking a non-text decor object. */
-  private _decorShapeDialog: DecorShapeDialog | null = null;
-  private _backdropDialog: { widthCm: number; heightCm: number; angle: string } | null = null;
-  /** Last textarea selection survives moving focus to the HA pickers. */
-  private _decorTextSelection: { start: number; end: number } = { start: 0, end: 0 };
-  /**
-   * The furniture palette (docs/FURNITURE.md §3): which symbol is armed and at
-   * what REAL size it will be placed. `w`/`h` are centimetres — the fields show
-   * them in metres or feet, but the model stores physical dimensions and
-   * a unit system is a display setting, never a stored one.
-   */
-  private _furnPalette: FurniturePaletteSelection | null = null;
-  private _decorImagePalette: DecorAsset | null = null;
   private _decorAssetCatalog: DecorAsset[] = [];
   private _decorAssets = new Map<string, DecorAsset>();
-  private _decorAssetBusy = false;
-  /** Category currently open in the two-level furniture palette. */
-  private _furnCategory: string | null = null;
-  /** Last fine-pointer location while one furniture stamp is armed. The final
-   * geometry is deliberately resolved on render from the live palette so a
-   * Width/Depth edit updates the ghost without another mouse move (#359). */
-  private _furnPreviewInput: { raw: [number, number]; free: boolean } | null = null;
-  /** Touch/pen has no hover. Delay its one-shot stamp until a clean pointerup
-   * so pointercancel or a second contact cannot save accidental geometry. */
-  private _furnTouchPending: FurniturePlacementPress | null = null;
-  /** The selected shape's own unrotated frame (text is measured from SVG). */
-  private _dtBox: { id: string; x: number; y: number; w: number; h: number } | null = null;
-  /**
-   * One live transform gesture for every selected decor kind. Lines use two
-   * endpoint handles; text uses one physical font size; box kinds use the
-   * same oriented resize/rotate controller.
-   */
-  private _dtDrag: {
-    id: string; kind: 'scale' | 'rotate'; pid: number;
-    pointerStart: number[];
-    /** the pivot the block is scaled and rotated about (render units) */
-    ax: number; ay: number;
-    /** distance / bearing of the pointer at the start, and the stored values */
-    r0: number; a0: number; textSizeCm0: number; angle0: number;
-    /** box shapes: the dragged local edge signs and the oriented box at drag start */
-    sgx?: number; sgy?: number;
-    orig?: DecorBox;
-    origShape: DecorShape;
-    before: SpaceGeometryState | null;
-    lineEnd?: 0 | 1;
-    moved: boolean;
-  } | null = null;
 
   /** Edit tabs are offered to admins only (hass.user missing → assume admin). */
   /**
@@ -2844,45 +2736,13 @@ export class HouseplanCard extends LitElement {
   private get _markup(): boolean {
     return this._mode === 'plan';
   }
-  private _tool: MarkupTool = 'draw';
   private _stairsView = new StairViewRuntime(this as unknown as StairViewHostPort);
   /** UX-04: one named, 50-step command history for every plan-geometry tool. */
   private _geometryHistory = new CommandStack<SpaceGeometryState>(50);
   /** #74: independent session-local history for manual device placements. */
   private _devicePositionHistory = new CommandStack<DeviceEditorHistoryState>(50, () => this._editorRuntime?.deviceStructure.prune(), true);
-  private _devicePositionBusy = false;
   /** Dropped, but its contact basis is not saved yet. */
   private _droppedDeviceId: string | null = null;
-  /** Wall-thickness tool dialog (docs/WALL-THICKNESS.md). */
-  private _wallDialog: {
-    a: number[]; b: number[];
-    value: string; roomId: string | null;
-    // The Thickness tool serves independent masonry too. `room` keeps
-    // the historical shape (walls records + «apply to room»); the other two
-    // write partition.cm / draft.segments[i].cm. The switch in
-    // `_wallThickApply` applies the same `0..100` contract to every source.
-    source: WallThickSource;
-    sx: number; sy: number;
-  } | null = null;
-  /**
-   * Draw-toolbar thickness field (session). `null` until Plan is entered —
-   * then primed to DRAW_WALL_DEFAULT_CM. Empty string = no thickness on commit.
-   */
-  private _drawWallField: string | null = null;
-  /** Session-only identity and persisted partition IDs of the active wall chain. */
-  private _activeWallChainId: string | null = null;
-  private _activeWallChainPartitionIds: string[] = [];
-  private _wallChainRedo: Array<{ id: string; point: number[]; cm: number }> = [];
-  /** One-click/two-click physical-object selection in the Plan editor. */
-  private _physicalSel: {
-    kind: 'partition' | 'column'; id: string;
-  } | null = null;
-  private _physicalDialog: {
-    kind: 'partition' | 'column'; id: string; cm: string;
-    shape?: 'square' | 'circle'; angle?: string; length?: string;
-  } | null = null;
-  private _partitionDeleteDialog: { id: string; openings: OpeningCfg[] } | null = null;
-  private _roomDeleteDialog: { roomId: string; name: string } | null = null;
   private _wallUnionCacheValue: {
     key: string;
     value: ReturnType<typeof wallBodiesUnionPath>;
@@ -2940,16 +2800,6 @@ export class HouseplanCard extends LitElement {
    * frame. Keep a tiny keyed pool so hit-testing cannot evict placement data
    * (and vice versa) on every pointer move. */
   private _openingWallIndexCache = new Map<string, OpeningWallIndex>();
-  private _openingPlacementIntervalsCache: { key: string; value: WallInterval[] } | null = null;
-  private _openingDimensionContextCache: {
-    key: string;
-    value: OpeningDimensionContext;
-  } | null = null;
-  private _planSnapGeometryCache: { key: string; value: PlanSnapGeometry } | null = null;
-  private _planStructuralGeometryCache: { key: string; value: PlanSnapGeometry } | null = null;
-  private _hiddenWallDiagnosticCache: {
-    key: string; value: HiddenWallDiagnosticGeometry;
-  } | null = null;
   private _physicalBodiesEntry: {
     key: string; partitions: number[][][];
     columns: number[][][]; patches: number[][][]; all: number[][][]; readonly rawPatches?: number[][][];
@@ -3608,60 +3458,12 @@ export class HouseplanCard extends LitElement {
   private set _glowFeatherSuspendUntil(value: number) { this._glowRuntimeState.featherSuspendUntil = value; }
   /** Pending/false uses the exact historical normal-layer fallback. */
   private _glowScreenBlend = false;
-  private _duplicateColumnId: string | null = null;
-  private _duplicateColumnTimer = 0;
   // Room Resize orchestration is isolated from this Lit/config composition shell (#264).
   private declare _resize: import('./resize-controller').ResizeController<
     ResizePreview, ResizeLiveLabel[], SpaceGeometryState, ResizeWallUnion, ResizeWallArtifact
   >;
-  /** #329 AC7a: the limit the LAST projection broke, or null if it broke none. */
-  private _rszLimitViolation: JunctionLimitViolation | null = null;
-  private _path: number[][] = []; // current outline (render units, vertices snapped to the grid)
-  private _cursorPt: number[] | null = null;
-  private _planSnapHover: {
-    contextKey: string; candidate: PlanSnapCandidate | null; conflicts: PlanSnapEndpoint[];
-  } | null = null;
-  private _mergeSel: string | null = null;
-  /** Session-only explicit type/width chosen in the Opening sub-panel. */
-  private _openingPreset: OpeningPlacementPreset | null = null;
-  /** Existing orphan whose next valid placement replaces only its host. */
-  private _openingRebindId: string | null = null;
-  private _openingPresetRevision = 0;
-  /** Last painted hover candidate. Click may reuse it only for the same input epoch. */
-  private _openingHoverCandidate: OpeningPlacementCandidate | null = null;
-  /** Last pointer target rejected only because its independent-wall jamb was too small. */
-  private _openingJambBlockCm: number | null = null;
-  private _openingDialog: OpeningDialogDraft | null = null;
   private _openingInfo: OpeningCfg | null = null;
   private _openingInfoSpace: string | null = null;
-  private _opDrag: import('./interaction-types').OpeningDragState | null = null;
-  // live ruler badges + the "centered on the wall" tick while an opening is dragged
-  private _opMeasure: OpMeasure | null = null;
-  private _mergeDialog: RoomMergeDialog | null = null;
-  private _splitSel: { roomId: string; pts: number[][] } | null = null; // room being cut + the cut path so far
-  // a split is applied only when the new room's dialog is confirmed — cancel leaves the room intact
-  private _pendingSplit: { roomId: string; mainPoly: number[][]; newPoly: number[][] } | null = null;
-  /** Pending #173 face decisions. Config remains untouched until the last one. */
-  private _wallFaceBatch: WallFaceBatch | null = null;
-  private _wallRepairDiagnostic: WallFaceRepairProposal | null = null;
-  /** Four exact structural entries; never keyed by HA state, hover or theme. */
-  private _wallFaceGraphCache: Array<{ key: string; value: WallFaceGraph }> = [];
-  private _areaSel = '';
-  private _nameSel = '';
-  private _roomDialog = false;
-  private _roomEditId: string | null = null; // gear on a room card (edit mode)
-  private _roomFill: '' | 'none' | 'lqi' | 'light' | 'temp' | 'custom' = ''; // '' = inherit
-  /** null = inherit the space custom color; value = explicit room override. */
-  private _roomCustomFill: FillColorEntry | null = null;
-  private _roomNameColor: FillColorEntry | null = null;
-  private _roomTempMin = ''; private _roomTempMax = ''; private _roomTempSrc = ''; // blank inherits; zero is explicit
-  private _roomHumSrc = '';
-  private _roomCo2Src = '';
-  private _roomSunTransparent = false;
-  private _roomSrcOpen: 'temp' | 'hum' | 'co2' | null = null;
-  private _roomSrcFilter = '';
-  private _roomNameScale = 1;
-  private _roomLabelScale = 1;
   // plan zoom/pan (zoom is saved per space, locally)
   private _zoom = 1;
   private _view: { x: number; y: number; w: number; h: number } | null = null; // current SVG viewBox (vb coordinates)
@@ -3971,9 +3773,6 @@ export class HouseplanCard extends LitElement {
       file: e => void this._pickEmptyBackupImport(e),
     });
   }
-
-
-  private _rulesDialog: { rules: IconRule[]; test: string; busy: boolean } | null = null;
   /** #295: integration version from houseplan/config/get; null on old backends. */
   private _haIntegrationVersion: string | null = null;
   /** #836: backend fingerprint and dev label from houseplan/config/get. */
@@ -4058,107 +3857,6 @@ export class HouseplanCard extends LitElement {
   private _infoCard: DevItem | null = null;
   /** Native HA more-info last opened by this card, for disabled mid-dialog cleanup. */
   private _nativeMoreInfoEntity: string | null = null;
-  private _deviceInbox: DeviceInboxDialogState | null = null;
-  private _deviceInboxReturn: DeviceInboxDialogState | null = null;
-  private _deviceInboxMemo: { key: string; rows: DeviceInboxRow[] } | null = null;
-  private _markerDialog: {
-    alertSources?: Marker['alert_sources'];
-    vacuumTrail?: import('./vacuum-trail-style').VacuumTrailStyle;
-    devId?: string;      // the icon being edited (if any)
-    /**
-     * Folder attachments are uploaded into while this dialog is open. For a NEW
-     * icon there is no marker id yet; every one of them used to upload into a
-     * shared `files/new/`, so two markers attaching `manual.pdf` ended up
-     * pointing at the same bytes (HP-1454-02). A per-dialog id keeps them
-     * apart, and the files are moved to the real marker id once the config
-     * write is accepted — the same copy→save→cleanup order as a rebind.
-     */
-    uploadId?: string;
-    name: string;
-    binding: string;     // 'device:<id>' | 'entity:<eid>' | 'virtual' | '' (not chosen yet)
-    bindingMode: 'virtual' | 'ha';
-    bindingOpen: boolean;   // the HA-list dropdown is expanded
-    showEntities: boolean;  // list entities of devices too
-    bindingFilter: string;
-    icon: string;        // '' = auto
-    autoIcon: string;    // the icon the rules would give — picker placeholder
-    display: DeviceDisplayMode;
-    stateSource?: Marker['state_source'];
-    stateSourceTouched?: boolean;
-    stateSourceOpen?: boolean;
-    stateSourceFilter?: string;
-    moreInfoEntity?: Marker['more_info_entity'];
-    moreInfoTouched?: boolean;
-    moreInfoOpen?: boolean;
-    moreInfoFilter?: string;
-    rippleColor: string; // '' = live/semantic automatic activity colour
-    heightText?: string;
-    originalHeightCm?: number | null;
-    heightTouched?: boolean;
-    heightBadInput?: boolean;
-    rippleSize: number;  // in icon diameters; package default 1.5
-    size: number;        // icon size multiplier
-    angle: number;       // icon rotation, degrees
-    /** UI projection. A legacy persisted `cover` is shown as `toggle`. */
-    tapAction: string;
-    tapActionTouched: boolean;
-    originalHasTapAction: boolean;
-    originalTapAction: string | null | undefined;
-    /** Snapshot announced only after a user edit; live HA ticks do not rewrite it. */
-    tapHintAnnouncement: string;
-    toggleEntity: string;
-    toggleEntityTouched: boolean;
-    originalHasToggleEntity: boolean;
-    originalToggleEntity: string | null | undefined;
-    tapTarget: string;    // 'run': automation./script./scene. entity id
-    tapConfirm: boolean;  // ask before toggle/run
-    runFilter: string;
-    controls: string[];  // entities this icon toggles as a group
-    controlsFilter: string;
-    glowRadius: string;  // per-device glow radius in display units; '' = global default
-    glowRadiusBadInput?: boolean;
-    lightRole: 'auto' | 'always' | 'never';
-    lightRoleTouched: boolean;
-    originalHasIsLight: boolean;
-    originalIsLight: boolean | null | undefined;
-    lightEntity: string;
-    lightEntityTouched: boolean;
-    originalHasLightEntity: boolean;
-    originalLightEntity: string | null | undefined;
-    glowMode: 'auto' | 'color' | 'fixed';
-    glowColor: string;
-    glowBrightness: number; // 1..100 for the fixed mode
-    glowColorDrafted: boolean;
-    glowBrightnessDrafted: boolean;
-    glowTouched: boolean;
-    originalHasGlowColor: boolean;
-    originalGlowColor: { c: string; bri?: number | null } | null | undefined;
-    valueBadgeEnabled: boolean;
-    valueBadgeSource: ValueBadgeSource | null;
-    valueBadgePosition: ValueBadgePosition;
-    valueBadgeTouched: boolean;
-    originalHasValueBadge: boolean;
-    originalValueBadge: MarkerValueBadge | null | undefined;
-    valueSource: ValueBadgeSource | null;
-    valueSourceTouched: boolean;
-    originalHasValueSource: boolean;
-    originalValueSource: ValueBadgeSource | null | undefined;
-    useClimateTemp: boolean; // badge + room-average vote from climate current_temperature
-    hideBattery: boolean; // per-marker override; global setting remains authoritative
-    hideSignal: boolean; // hides only this marker's system plan line
-    model: string;
-    link: string;
-    description: string;
-    pdfs: PdfRef[];
-    room: string;
-    roomTouched: boolean;
-    radar: RadarEditorDraft | null;
-    radarEligible: boolean;
-    radarTouched: boolean;
-    radarRemove: boolean;
-    hideFromPlan: boolean;        // 'space#area' for a virtual one
-    busy: boolean;
-  } | null = null;
   private _spaceDialog: SpaceDialogState | null = null;
   private _keyHandler = (e: KeyboardEvent) => this._onKey(e);
   private _editorModifierHandler = (e: KeyboardEvent) => {
@@ -4488,13 +4186,6 @@ export class HouseplanCard extends LitElement {
   };
   private _resumeSettling = false;
   private _viewportInvalidAt = 0;
-  private _vacFit: VacuumFit | null = null;
-  /** Marker whose lazy «All cameras» candidate section is expanded. */
-  private _vacAllCamerasFor: string | null = null;
-  /** One snapshot per currently open global-camera section; rebuilt on reopen. */
-  private _vacAllCameraCache: { devId: string; candidates: VacSourceCandidate[] } | null = null;
-  /** Proposed high-residual auto-calibration. Config remains untouched until Apply. */
-  private _vacCalConfirm: CalibrationProposal | null = null;
   private readonly _kioskNavigation = new KioskSpaceNavigation(() => this.requestUpdate());
   /** #813 F11: the empty-stage hold; firing ends the stage gesture, then opens the dialog. */
   private readonly _kioskHold = new KioskHoldGesture((pointerId) => {
@@ -4843,11 +4534,8 @@ export class HouseplanCard extends LitElement {
   };
 
   private _drag: { id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean; labelGesture?: object } | null = null;
-  private _deviceDrag: DeviceDragState | null = null;
   private get _deviceContacts() { return this._liveRt?.contacts; }
-  private _deviceMagnets = true;
   private readonly _deviceDragRetirement = new DeviceDragRetirement();
-  private _rlResize: { id: string; space: string; k0: number; cx: number; cy: number; d0: number; labelGesture?: object } | null = null;
   private readonly _viewHold = new ViewHoldGesture();
   private _holdFired = false;
 
@@ -4892,66 +4580,12 @@ export class HouseplanCard extends LitElement {
     _config: { state: true },
     _space: { state: true },
     _devices: { state: true },
-    _selId: { state: true },
     _mode: { state: true },
-    _tool: { state: true },
-    _wallDialog: { state: true },
-    _drawWallField: { state: true },
-    _activeWallChainId: { state: true },
-    _physicalSel: { state: true },
-    _physicalDialog: { state: true },
-    _partitionDeleteDialog: { state: true },
-    _roomDeleteDialog: { state: true },
-    _duplicateColumnId: { state: true },
-    _opMeasure: { state: true },
-    _path: { state: true },
-    _cursorPt: { state: true },
-    _mergeSel: { state: true },
-    _openingPreset: { state: true },
-    _openingDialog: { state: true },
     _openingInfo: { state: true },
-    _mergeDialog: { state: true },
-    _splitSel: { state: true },
-    _decorTool: { state: true },
-    _decorStyle: { state: true },
-    _decorDraft: { state: true },
-    _decorSel: { state: true },
-    _decorEraseConfirm: { state: true },
-    _decorTextDialog: { state: true },
-    _decorShapeDialog: { state: true },
-    _backdropDialog: { state: true },
-    _furnPalette: { state: true },
-    _decorImagePalette: { state: true },
     _decorAssetCatalog: { state: true },
-    _decorAssetBusy: { state: true },
-    _furnCategory: { state: true },
-    _furnPreviewInput: { state: true },
-    _dtBox: { state: true },
-    _dtDrag: { state: true },
     _kioskDialog: { state: true },
-    _vacFit: { state: true },
-    _vacAllCamerasFor: { state: true },
-    _vacCalConfirm: { state: true },
-    _areaSel: { state: true },
-    _nameSel: { state: true },
-    _roomDialog: { state: true },
-    _roomEditId: { state: true },
-    _roomFill: { state: true },
-    _roomCustomFill: { state: true },
-    _roomNameColor: { state: true },
-    _roomTempMin: { state: true }, _roomTempMax: { state: true },
-    _roomTempSrc: { state: true },
-    _roomHumSrc: { state: true },
-    _roomCo2Src: { state: true },
-    _roomSunTransparent: { state: true },
-    _roomSrcOpen: { state: true },
-    _roomSrcFilter: { state: true },
-    _roomNameScale: { state: true },
-    _roomLabelScale: { state: true },
     _spaceDialog: { state: true },
     _infoCard: { state: true },
-    _deviceInbox: { state: true },
-    _rulesDialog: { state: true },
     _settingsDialog: { state: true },
     _pdfDialog: { state: true },
     _supportDialog: { state: true },
@@ -4960,7 +4594,6 @@ export class HouseplanCard extends LitElement {
     _backupExportDialog: { state: true },
     _backupImportDialog: { state: true },
     _importDialog: { state: true },
-    _markerDialog: { state: true },
   };
 
   public connectedCallback(): void {
@@ -6622,14 +6255,6 @@ export class HouseplanCard extends LitElement {
   private readonly _viewProjection = new ViewPlanProjection();
   private readonly _cfgPass = new ConfigFingerprintPass(); // #725: one fingerprint per willUpdate→render pass
   private _emptySpaceStateActive = false;
-  private _decorSnapCache: {
-    epoch: number; space: string; height: number; exclude: string; geometry: SnapGeometry;
-  } | null = null;
-  /** Last unsaved marker projection; invalidated by the complete dialog draft. */
-  private _markerPreviewMemo: { key: string; device: DevItem | null } | null = null;
-  private _markerPreviewDevicesMemo: {
-    base: readonly DevItem[]; preview: DevItem; devices: readonly DevItem[];
-  } | null = null;
 
   /** Cheap structural fingerprint of the config (audit L1 cache key). */
   private _cfgFingerprint(): string {
@@ -11857,9 +11482,6 @@ export class HouseplanCard extends LitElement {
    */
   private _writesPending = 0;
   private _writeChain: Promise<void> = Promise.resolve();
-  private _pendingPhysicalWrites = new Map<string, {
-    fingerprint: string; before: SpaceGeometryState;
-  }>();
 
   /** Revalidate the synchronous rollback after every write already queued. */
   private async _reloadRejectedPhysicalWrite(showToast = this._captureToast()): Promise<void> {
@@ -12154,9 +11776,6 @@ export class HouseplanCard extends LitElement {
     if (this._roofWindows.click(ev)) return;
     return this._editorRuntime._markupClick(ev);
   }
-
-  private _wallChainSegmentCms: number[] = [];
-  private _closingWallCm: number | null = null;
 
   /** Detect click-induced faces and open a mutation-free decision queue. */
   private _offerWallFaces(
@@ -15007,9 +14626,6 @@ export class HouseplanCard extends LitElement {
     }
     return ledRuntime(space.id, () => this.isConnected && this.requestUpdate());
   }
-
-  /** #780: the Devices-editor LED tool, its own lazy chunk (src/led-strip-card.ts). */
-  public _ledEditor: import('./led-strip-editor').LedStripEditor | null = null;
   private _ledEd(entry: string) { return ledEditorFor(this as never, entry); }
   public _planLedAtStair(event: MouseEvent) {
     if (!hasMarkers(this.planHost.capabilities) || this._mode !== 'plan' || this._tool !== 'select' || this._suppressClick) return null;
@@ -16595,7 +16211,6 @@ export class HouseplanCard extends LitElement {
     `;
   }
 
-
   // ---------------- live robot vacuums (docs/VACUUM.md) ----------------
 
   private _adoptVacuumTrails(packet: unknown, context: Parameters<typeof adoptEcovacsSources>[2]): void {
@@ -17493,7 +17108,6 @@ export class HouseplanCard extends LitElement {
    *  the geometric CENTRE of the room, sized at 70% of a device icon and
    *  therefore zooming with the plan (owner's spec, 2026-07-29). */
   private _gearPtCache = new WeakMap<number[][], number[]>();
-
 
   private _renderRoomLabel(
     r: RoomCfg,
@@ -18493,6 +18107,10 @@ export class HouseplanCard extends LitElement {
 
   static styles = [cardStyles, furnitureCatalogAboutStyles, firstPlanStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
 }
+
+bindEditorState(HouseplanCard, PlanEditorState, planReactiveState);
+bindEditorState(HouseplanCard, DevicesEditorState, devicesReactiveState);
+bindEditorState(HouseplanCard, DecorEditorState, decorReactiveState);
 
 // The implementation has no entry registration/picker/banner side effects.
 // HA and the isolated standalone composition root own their explicit entries.

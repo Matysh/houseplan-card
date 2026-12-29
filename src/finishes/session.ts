@@ -26,7 +26,7 @@ class PaintSession implements EditorSession {
   /** Room outlines of the presented scene: a floor is picked by them. */
   rooms: ReadonlyArray<{ id: string; geometry: unknown }> = [];
 
-  constructor(private readonly host: PaintSessionHost, private readonly controls: EditorSessionControls) {
+  constructor(private readonly host: PaintSessionHost, controls: EditorSessionControls) {
     const runtime = host._editorRuntime!;
     const editor = this.editor = new PaintEditor({
       language: () => this.language,
