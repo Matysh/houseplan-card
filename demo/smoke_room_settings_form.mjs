@@ -23,33 +23,29 @@ const out = await page.evaluate(async () => {
     c._serverCfg = { ...c._serverCfg, spaces: c._serverCfg.spaces.map((s) => s.id !== spId ? s
       : ({ ...s, settings: { ...(s.settings || {}), ...settings } })) };
   };
-  setSpace({ fill_mode: 'light', show_names: true, card_font_scale: 1.2 });
+  setSpace({ fill_mode: 'light', show_names: true, card_font_scale: 1.2, label_temp: true, label_hum: true, label_light: true, label_co2: true });
   c._setMode('plan'); await upd();
   const room = c._curSpaceCfg.rooms[0];
   c._openRoomEdit(room); await upd();
   const pristineStatus = statusText();
   o.savedStatusVisible = pristineStatus.length > 0;
 
-  // --- AC1/#1078: отдельная солнечная карточка, старой разметки нет ---------
-  o.fiveCardsInOrder = JSON.stringify(qa('.hpf-card').map((card) => card.dataset.card))
-    === JSON.stringify(['basics', 'fill', 'sunlight', 'sources', 'sizes']);
-  o.basicsHasNoHeadingButKeepsFields = !q('.hpf-card[data-card="basics"] .hpf-head')
+  // #2053: room identity, caption and sources, then fill and sunlight together.
+  o.threeCardsInOrder = JSON.stringify(qa('.hpf-card').map(card => card.dataset.card))
+    === JSON.stringify(['basics', 'sources', 'fill']);
+  o.basicsNamesOptionalArea = !!q('.hpf-card[data-card="basics"] .hpf-head')
     && !!q('.hpf-card[data-card="basics"] #room-name')
     && !!q('.hpf-card[data-card="basics"] #room-area')
     && !!q('#room-area')?.closest('.hpf-field')?.querySelector('hp-help');
-  const areaHint = q('#room-area')?.closest('.hpf-field')?.querySelector('.hpf-hint');
-  o.areaHintIsPersistent = areaHint?.textContent.includes('Houseplan')
-    && getComputedStyle(areaHint).display !== 'none'
-    && areaHint.getBoundingClientRect().top >= q('#room-area').closest('hp-settings-select').getBoundingClientRect().bottom;
   o.noLegacyMarkup = qa('.srcrow, .namein, .areasel, .dropbtn, .droppanel, .candlist, .roomtemprange, .hpf-scale, .opv, fieldset').length === 0;
   o.subtitleShowsRoomAndSpace = dlg().subtitle.includes(c._spaceModel().title) && !!dlg().shadowRoot.querySelector('.subtitle');
-  o.previewKept = !!q('.hpf-card[data-card="sizes"] .hpf-tint.hpf-preview .cardpreview'); // Q2
+  o.previewKept = !!q('.hpf-card[data-card="sources"] .hpf-tint.hpf-preview .cardpreview');
   const nameBox = q('#room-name').getBoundingClientRect();
   const areaBox = q('#room-area').closest('hp-settings-select').getBoundingClientRect();
-  o.basicsStackedLikeMock = areaBox.top > nameBox.bottom && Math.abs(areaBox.width - nameBox.width) < 2;
-  o.contextualHelpAtTheRelevantField = qa('.hpf-card .hpf-head hp-help').length === 2
+  o.desktopBasicsAreSideBySide = areaBox.left >= nameBox.right && Math.abs(areaBox.top - nameBox.top) < 2;
+  o.contextualHelpAtTheRelevantField = !!q('.hpf-card[data-card="sources"] .hpf-head hp-help')
     && !!q('select[name="rfill"]')?.closest('.hpf-field')?.querySelector('hp-help')
-    && !!q('#room-area')?.closest('.hpf-field')?.querySelector('hp-help');
+    && !!q('#room-sun-transparent')?.closest('.hpf-toggle')?.querySelector('hp-help');
 
   // --- AC2: оболочка — 560, один скроллер -----------------------------------
   const shell = dlg().shadowRoot;
@@ -90,44 +86,50 @@ const out = await page.evaluate(async () => {
   o.inheritUsesOneSelectedOption = c._roomFill === '' && fill().value === ''
     && !q('.hpf-temprange') && !q('#room-fill-inherit');
 
-  // --- источники: сегмент → кнопка выбора → панель в потоке --------------------
+  // #2053: source and inherited fallback share one visible picker per metric.
   c.hass = { ...c.hass, states: { ...c.hass.states, 'sensor.room_form_temp': { state: '21.5', attributes: { friendly_name: 'Form temp' } } },
     entities: { ...c.hass.entities, 'sensor.room_form_temp': {} } };
   await upd();
-  const seg = (name) => qa(`input[name="${name}"]`);
-  o.sourceSegmentsPresent = seg('rsrc-temp').length === 2 && seg('rsrc-hum').length === 2 && !q('.hpf-pick');
-  seg('rsrc-temp')[1].checked = true; change(seg('rsrc-temp')[1]); await upd();
-  const picker = () => q('.hpf-card[data-card="sources"] .hpf-picker');
-  o.pickOpensPanelInFlow = !!picker() && !!q('#room-temp-source') && q('#room-temp-source').getAttribute('aria-expanded') === 'true'
-    && !!picker().querySelector('.hpf-panel input.hpf-input') && qa('.hpf-cand[role="option"]').length > 0
+  const source = () => q('#room-temp-source');
+  const picker = () => q('.hpf-card[data-card="sources"] .hpf-picker:has(.hpf-panel)');
+  const average = source().textContent.trim();
+  o.sourcesAlwaysShowCurrent = ['temp', 'hum', 'co2'].every(kind => q(`#room-${kind}-source`)?.textContent.trim() === average)
+    && !!average && !q('.hpf-panel');
+  source().click(); await upd();
+  const filter = () => picker().querySelector('.hpf-panel input.hpf-input');
+  o.pickOpensPanelInFlow = source().getAttribute('aria-expanded') === 'true'
+    && sr().activeElement === filter() && qa('.hpf-cand[role="option"]').length > 0
     && q('.hpf-list')?.getAttribute('role') === 'listbox'
     && getComputedStyle(picker().querySelector('.hpf-panel')).position !== 'absolute';
-  input(picker().querySelector('.hpf-panel input.hpf-input'), 'Form temp'); await upd();
+  input(filter(), 'Form temp'); await upd();
   const cands = qa('.hpf-cand[role="option"]');
-  o.filterNarrowsCandidates = cands.length >= 1 && cands.every((b) => b.textContent.includes('Form temp'));
+  o.filterNarrowsCandidates = cands.length >= 1 && cands.every(b => b.textContent.includes('Form temp'));
   const humBefore = c._roomHumSrc;
   cands[0].click(); await upd();
   o.pickWritesTempSourceOnly = c._roomTempSrc === 'entity:sensor.room_form_temp' && c._roomHumSrc === humBefore
-    && !q('.hpf-panel') && q('#room-temp-source')?.querySelector('b')?.textContent === 'Form temp'
-    && q('#room-temp-source').getAttribute('aria-expanded') === 'false';
-  q('#room-temp-source').click(); await upd();
-  o.buttonReopensPanelWithSelection = !!q('.hpf-panel') && q('.hpf-cand.sel')?.getAttribute('aria-selected') === 'true';
-  seg('rsrc-temp')[0].checked = true; change(seg('rsrc-temp')[0]); await upd();
-  o.averageClearsSource = c._roomTempSrc === '' && !q('.hpf-pick');
+    && !q('.hpf-panel') && source().textContent.includes('Form temp') && sr().activeElement === source();
+  source().click(); await upd();
+  o.buttonReopensPanelWithSelection = !!q('.hpf-cand.sel[aria-selected="true"]');
+  filter().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
+  await upd();
+  o.escapeKeepsDraftAndReturnsFocus = !q('.hpf-panel') && c._roomTempSrc === 'entity:sensor.room_form_temp' && sr().activeElement === source();
+  source().click(); await upd();
+  qa('.hpf-cand').find(b => b.textContent.trim() === average).click(); await upd();
+  o.averageClearsSource = c._roomTempSrc === '' && source().textContent.trim() === average && !q('.hpf-panel');
 
   // --- independent numbers + sliders, no reset buttons; sample is synthetic.
   const preview = () => q('.cardpreview');
   const px = cls => parseFloat(getComputedStyle(preview().querySelector(cls)).fontSize);
   o.sizesHaveNoReset = !!q('#room-name-scale') && !!q('#room-label-scale')
-    && qa('.hpf-card[data-card="sizes"] .hpf-link').length === 0
-    && qa('.hpf-card[data-card="sizes"] .hpf-range-ends').length === 2
-    && q('.hpf-card[data-card="sizes"] .hpf-callout')?.textContent.includes('120');
+    && qa('.hpf-card[data-card="sources"] .hpf-link').length === 0
+    && qa('.hpf-card[data-card="sources"] .hpf-range-ends').length === 2
+    && q('.hpf-card[data-card="sources"] .hpf-room-pair + .hpf-hint')?.textContent.includes('120');
   const beforeMetrics = px('.cpmeta');
   input(q('#room-name-scale'), '150'); change(q('#room-name-scale')); await upd();
   o.numberWritesNameScaleOnly = Math.abs(c._roomNameScale - 1.5) < 1e-9 && c._roomLabelScale === 1
     && Math.abs(px('.cpmeta') - beforeMetrics) < .01 && Math.abs(px('.cpname') - 28.8) < .01;
   const beforeName = px('.cpname');
-  const ranges = qa('.hpf-card[data-card="sizes"] input[type=range]');
+  const ranges = qa('.hpf-card[data-card="sources"] input[type=range]');
   input(ranges[1], '140'); await upd();
   o.sliderWritesMetricScaleOnly = c._roomLabelScale === 1.4 && px('.cpname') === beforeName
     && Math.abs(px('.cpmeta') - 20.2) < .06;
@@ -135,6 +137,11 @@ const out = await page.evaluate(async () => {
     && !!preview().querySelector('ha-icon[icon="mdi:water-percent"]')
     && !!preview().querySelector('ha-icon[icon="mdi:lightbulb-on"]')
     && !preview().querySelector('.cpco2 ha-icon') && preview().textContent.includes('CO₂ 820 ppm');
+  setSpace({ label_temp: false, label_hum: false, label_light: false, label_co2: false, label_lqi: false }); await upd();
+  o.previewHidesDisabledMetrics = !!preview().querySelector('.cpname') && !preview().querySelector('.cpmeta').childElementCount;
+  setSpace({ show_names: false }); await upd();
+  o.previewExplainsWhenHidden = !preview() && !!q('.hpf-room-example .hpf-hint')?.textContent.trim();
+  setSpace({ show_names: true }); await upd();
 
   // --- К10: Save только при изменениях, вопрос при закрытии -------------------
   c._roomDialogCancel(); await upd();
@@ -204,7 +211,7 @@ for (const width of [320, 390, 480, 560, 768, 1280, 1920]) {
     const expected = w >= 600 ? sw === 610 : w > 480 ? sw <= Math.round(w * 0.94) + 1 : sw === w;
     const noHorizontal = content.scrollWidth <= content.clientWidth + 1 && body.scrollWidth <= body.clientWidth + 1;
     if (!noHorizontal) console.log('room overflow', JSON.stringify({width:w,content:[content.clientWidth,content.scrollWidth],body:[body.clientWidth,body.scrollWidth],nodes:[...body.querySelectorAll('*')].filter(n=>n.getBoundingClientRect().right>body.getBoundingClientRect().right+1).map(n=>({tag:n.tagName,cls:n.className,width:n.getBoundingClientRect().width,right:n.getBoundingClientRect().right})).slice(0,15)}));
-    const grid = dlg.querySelector('.hpf-card[data-card="basics"] .hpf-grid');
+    const grid = dlg.querySelector('.hpf-card[data-card="basics"] .hpf-room-pair');
     const layout = { container: grid.getBoundingClientRect().toJSON(), fields:
       ['#room-name', '#room-area'].map((id) => {
         const control = dlg.querySelector(id);
@@ -213,20 +220,24 @@ for (const width of [320, 390, 480, 560, 768, 1280, 1920]) {
       }) };
     const footer = dlg.querySelector('.dialog-action-footer');
     const footerVisible = footer.getBoundingClientRect().bottom <= innerHeight + 1;
-    const segFits = [...dlg.querySelectorAll('.hpf-seg label')].every((l) => {
+    const sourcesFit = [...dlg.querySelectorAll('.hpf-room-source button')].every((l) => {
       const b = l.getBoundingClientRect(); return b.right <= content.getBoundingClientRect().right + 1;
     });
     c._roomDialogCancel(); c.requestUpdate(); await c.updateComplete;
-    return { sw, expected, noHorizontal, layout, footerVisible, segFits };
+    return { sw, expected, noHorizontal, layout, footerVisible, sourcesFit };
   }, width);
   bands[`w${width}_surfaceWidth`] = m.expected;
   bands[`w${width}_noHorizontalScroll`] = m.noHorizontal;
   bands[`w${width}_footerVisible`] = m.footerVisible;
-  console.log('room stacked layout', JSON.stringify({ width, ...m.layout }));
-  for (const [name, pass] of Object.entries(stackedFieldChecks(m.layout))) {
-    bands[`w${width}_basics_${name}`] = pass;
+  const [name, area] = m.layout.fields.map(({ control }) => control);
+  if (m.layout.container.width < 504) {
+    const { sectionSpacing: _oldDivider, ...stacked } = stackedFieldChecks(m.layout);
+    for (const [key, pass] of Object.entries(stacked)) bands[`w${width}_basics_${key}`] = pass;
+    bands[`w${width}_basics_rowSpacing`] = Math.abs(m.layout.fields[1].field.top - m.layout.fields[0].field.bottom - 14) < 1;
+  } else {
+    bands[`w${width}_basics_alignedColumns`] = area.left >= name.right && Math.abs(area.top - name.top) < 2;
   }
-  bands[`w${width}_segmentsFit`] = m.segFits;
+  bands[`w${width}_sourcesFit`] = m.sourcesFit;
 }
 
 checkAll(out);

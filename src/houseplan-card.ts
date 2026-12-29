@@ -12289,6 +12289,7 @@ export class HouseplanCard extends LitElement {
       opacity: dialog.roomOpacity,
       ...spaceDraftAppearanceOf(dialog,this._curSpaceCfg,this._settings),
       openingAccent3d: dialog.openingAccent3d,
+      deviceShadows3d: dialog.deviceShadows3d,
       fill: dialog.fillMode,
       customFill: dialog.customFill ? customFillOf(dialog.customFill) : DEFAULT_CUSTOM_FILL,
       glow: dialog.glowEnabled,

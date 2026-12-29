@@ -670,6 +670,20 @@ def test_space_display_settings():
         v.SPACE_SCHEMA(bad_mode)
 
 
+def test_device_shadows_are_per_space_and_survive_plan_only_export():
+    from custom_components.houseplan.core.import_export import _project_plan_only_space
+
+    floor = {"id": "f1", "title": "Floor", "view_box": [0, 0, 1, 1], "rooms": []}
+    for settings in ({}, {"device_shadows_3d": False}, {"device_shadows_3d": True}):
+        stored = v.SPACE_SCHEMA(dict(floor, settings=settings))
+        projected = _project_plan_only_space(stored)
+        assert projected["settings"] == settings
+        assert v.SPACE_SCHEMA(projected)["settings"] == settings
+    for value in (1, "false", None):
+        with pytest.raises(vol.Invalid):
+            v.SPACE_SCHEMA(dict(floor, settings={"device_shadows_3d": value}))
+
+
 def test_hide_layer_settings():
     """«Скрыть декоративный слой» / «Скрыть проёмы»: optional, strictly bool."""
     base = {"id": "f1", "title": "F", "view_box": [0, 0, 1, 1], "rooms": []}

@@ -29,6 +29,7 @@ export function renderGeneralSettingsDialog(this: HouseplanEditorRuntime): Templ
   const c = planHostOf(host).capabilities;
   const d = host._settingsDialog!;
   const furniture = host.planHost.environment.permissions.admin ? host._furnitureCatalog : undefined;
+  const catalogBusy = !!furniture && (furniture.uploadResult === 'uploading' || furniture.refreshPending || !!furniture.state.status?.refreshing);
   const changeFurniture = (value: boolean | File) => {
     if (!furniture) return;
     void furniture.change(value).catch(() => {
@@ -100,57 +101,62 @@ export function renderGeneralSettingsDialog(this: HouseplanEditorRuntime): Templ
         id: 'display',
         title: st('gs.section_display'),
         body: formSections([
-          toggleRow({
+          html`${toggleRow({
             id: 'gs-volumetric-view', icon: 'mdi:cube-outline',
             title: t('gs.volumetric_view'), help: help(st('gs.volumetric_view_hint'),t('gs.volumetric_view')),
             caption: st('gs.volumetric_view_development'),
             checked: d.volumetricView, onChange: (v) => set({ volumetricView: v }),
-          }),
-          c.summary ? toggleRow({
+          })}
+          ${c.summary ? toggleRow({
             id: 'gs-center-summary', icon: 'mdi:align-horizontal-center',
             title: st('gs.center_summary'), help: help(st('gs.center_summary_hint'), st('gs.center_summary')),
             checked: d.centerSummary, onChange: (v) => set({ centerSummary: v }),
-          }) : nothing,
-          toggleRow({
+          }) : nothing}`,
+          html`${toggleRow({
             id: 'gs-room-tooltip', icon: 'mdi:tooltip-text-outline',
-            title: supportT(lang, 'gs.show_room_tooltip'), caption:st('gs.global_value_caption'), help: help(st('gs.show_room_tooltip_hint'),supportT(lang, 'gs.show_room_tooltip')),
+            title: supportT(lang, 'gs.show_room_tooltip'), help: help(st('gs.show_room_tooltip_hint'),supportT(lang, 'gs.show_room_tooltip')),
             checked: d.showRoomTooltip, onChange: (v) => set({ showRoomTooltip: v }),
-          }),
-          c.radar ? toggleRow({
+          })}
+          ${c.radar ? toggleRow({
             id: 'gs-radar-live', icon: 'mdi:radar',
             title: st('gs.radar_show_live'), help: help(st('gs.radar_show_live_hint'),st('gs.radar_show_live')),
             checked: d.radarShowLive, onChange: (v) => set({ radarShowLive: v }),
-          }) : nothing,
-          c.devices ? field({
-            label: st('gs.show_device_battery'), help:help(st('gs.battery_help'),st('gs.show_device_battery')),
-            control: selectControl<DeviceBatteryMode>({
-              name: 'gs-device-battery',
-              value: d.deviceBattery,
-              ariaLabel: st('gs.show_device_battery'),
-              options: [
-                { value: 'all', label: st('gs.device_battery_all') },
-                { value: 'low', label: st('gs.device_battery_low') },
-                { value: 'off', label: st('gs.device_battery_off') },
-              ],
-              onChange: (deviceBattery) => set({ deviceBattery }),
-            }),
+          }) : nothing}`,
 
-          }) : nothing,
-          c.devices && batteryOverrides.length ? callout({ text: st('gs.space_overrides', { names: batteryOverrides.join(', ') }) }) : nothing,
-          c.zigbee ? field({
-            label: st('gs.show_lqi'), help:help(st('gs.signal_help'),st('gs.show_lqi')),
-            control: selectControl<'on' | 'low' | 'off'>({
-              name: 'gs-show-lqi', value: d.showLqi === 'low' ? 'low' : d.showLqi ? 'on' : 'off',
-              ariaLabel: st('gs.show_lqi'),
-              options: [
-                { value: 'on', label: st('space.lqi_on') },
-                { value: 'low', label: st('space.lqi_low') },
-                { value: 'off', label: st('space.lqi_off') },
-              ],
-              onChange: mode => set({ showLqi: mode === 'low' ? 'low' : mode === 'on' }),
-            }),
-          }) : nothing,
-          c.zigbee && lqiOverrides.length ? callout({ text: st('gs.space_overrides', { names: lqiOverrides.join(', ') }) }) : nothing,
+          c.devices || c.zigbee ? html`
+            ${subsection({ title: st('gs.indicators') })}
+            <div class="hpf-device-indicators">
+              ${c.devices ? field({
+                label: st('gs.battery_label'), help:help(st('gs.battery_help'),st('gs.show_device_battery')),
+                control: selectControl<DeviceBatteryMode>({
+                  name: 'gs-device-battery',
+                  value: d.deviceBattery,
+                  ariaLabel: st('gs.battery_label'),
+                  options: [
+                    { value: 'all', label: st('gs.device_battery_all') },
+                    { value: 'low', label: st('gs.device_battery_low') },
+                    { value: 'off', label: st('gs.device_battery_off') },
+                  ],
+                  onChange: (deviceBattery) => set({ deviceBattery }),
+                }),
+              }) : nothing}
+              ${c.zigbee ? field({
+                label: st('gs.signal_label'), help:help(st('gs.signal_help'),st('gs.show_lqi')),
+                control: selectControl<'on' | 'low' | 'off'>({
+                  name: 'gs-show-lqi', value: d.showLqi === 'low' ? 'low' : d.showLqi ? 'on' : 'off',
+                  ariaLabel: st('gs.signal_label'),
+                  options: [
+                    { value: 'on', label: st('space.lqi_on') },
+                    { value: 'low', label: st('space.lqi_low') },
+                    { value: 'off', label: st('space.lqi_off') },
+                  ],
+                  onChange: mode => set({ showLqi: mode === 'low' ? 'low' : mode === 'on' }),
+                }),
+              }) : nothing}
+            </div>
+            <p class="hpf-hint">${st('gs.global_value_caption')}</p>` : nothing,
+          c.devices && batteryOverrides.length ? callout({ text: html`<strong>${st('gs.battery_label')}</strong> ${st('gs.space_overrides', { names: batteryOverrides.join(', ') })}` }) : nothing,
+          c.zigbee && lqiOverrides.length ? callout({ text: html`<strong>${st('gs.signal_label')}</strong> ${st('gs.space_overrides', { names: lqiOverrides.join(', ') })}` }) : nothing,
         ]),
       })}` },
         ...(hasMarkers(c) ? [{ id: 'fills', title: st('gs.section_fills'), body: html`${formCard({
@@ -163,6 +169,7 @@ export function renderGeneralSettingsDialog(this: HouseplanEditorRuntime): Templ
           c.zigbee ? html`${subsection({ title: st('gs.lqi_group') })}${colorTiles([tile('lqi_low', 'gs.lqi_low'), tile('lqi_high', 'gs.lqi_high')])}` : nothing,
         ], { dividers: false }),
       })}` }] : []),
+        ...(c.externalScreens && host._canEdit && !host._kiosk ? [{ id: 'external-screens', title: st('screens.title'), body: html`${this.externalScreens.renderSection()}` }] : []),
         ...(c.zigbee ? [{ id: 'zigbee', title: st('gs.section_zigbee'), body: html`${formCard({
         id: 'zigbee',
         title: st('gs.section_zigbee'),
@@ -178,7 +185,6 @@ export function renderGeneralSettingsDialog(this: HouseplanEditorRuntime): Templ
           @hp-topology-settings-change=${(event: CustomEvent<ZigbeeTopologySettings>) => set({ zigbeeTopology: event.detail })}></hp-zigbee-topology-settings>`,
         ]),
       })}` }] : []),
-        ...(c.externalScreens && host._canEdit && !host._kiosk ? [{ id: 'external-screens', title: st('screens.title'), body: html`${this.externalScreens.renderSection()}` }] : []),
         { id: 'data', title: st('gs.section_maintenance'), body: html`${formCard({
         id: 'data',
         title: st('gs.section_maintenance'),
@@ -218,21 +224,12 @@ export function renderGeneralSettingsDialog(this: HouseplanEditorRuntime): Templ
             <a class="hpf-link" href=${PLAN_CONVERTER.url} target="_blank" rel="noopener noreferrer">${st('gs.converter_link')} ↗</a>
             <p class="hpf-hint">${st('gs.converter_result')}</p></div>`,
           !host._canEdit || host._kiosk ? html`<p class="hpf-callout">${st('gs.optimize_write_required')}</p>` : nothing,
-          furniture?.available ? toggleRow({
-            id: 'gs-furniture-automatic', icon: 'mdi:sofa-outline',
-            title: st('gs.furniture_auto'), help: help(st('gs.furniture_hint'), st('gs.furniture_auto')),
-            checked: furniture.state.automatic, onChange: changeFurniture,
-          }) : nothing,
-          furniture?.available ? field({
-            label: st('gs.furniture_install'),
-            control: html`<input data-hp="field" data-field="gs-furniture-install" type="file" accept=".zip,application/zip"
-              ?disabled=${furniture.uploadResult === 'uploading' || furniture.refreshPending || !!furniture.state.status?.refreshing}
-              aria-label=${st('gs.furniture_install')} @change=${(event: Event) => {
-                const input = event.currentTarget as HTMLInputElement;
-                if (input.files?.[0]) changeFurniture(input.files[0]);
-                input.value = '';
-              }}>`,
-          }) : nothing,
+        ]),
+      })}
+      ${furniture?.available || furniture?.state.reference ? formCard({
+        id: 'catalog',
+        title: st('gs.catalog_title'),
+        body: formSections([
           furniture?.available && (furniture.state.loading || furniture.uploadResult === 'uploading')
             ? callout({ text: st('gs.furniture_loading') }) : nothing,
           furniture?.state.reference && !furniture.state.loading && !furniture.state.error
@@ -242,8 +239,31 @@ export function renderGeneralSettingsDialog(this: HouseplanEditorRuntime): Templ
           furniture?.available && furniture.state.error && furniture.uploadResult !== 'uploading' ? callout({ text: st('gs.furniture_status', {
             reason: st(furniture.state.error === 'catalog_unavailable' ? 'gs.furniture_unavailable' : 'gs.furniture_invalid'),
           }) }) : nothing,
-        ]),
-      })}` },
+          furniture?.available ? toggleRow({
+            id: 'gs-furniture-automatic', icon: 'mdi:sofa-outline',
+            title: st('gs.furniture_auto'), help: help(st('gs.furniture_hint'), st('gs.furniture_auto')),
+            checked: furniture.state.automatic, onChange: changeFurniture,
+          }) : nothing,
+          furniture?.available ? html`
+            <div class="hpf-actions">
+              <span class="backupupload">
+                <button data-hp="action" data-action="gs-install-catalog" class="btn ghost" type="button"
+                  ?disabled=${catalogBusy}
+                  @click=${(e: Event) => ((e.currentTarget as HTMLElement).nextElementSibling as HTMLInputElement)?.click()}>
+                  <ha-icon icon="mdi:upload"></ha-icon>${st('gs.furniture_install')}
+                </button>
+                <input data-hp="field" data-field="gs-furniture-install" type="file" accept=".zip,application/zip"
+                  ?disabled=${catalogBusy} aria-label=${st('gs.furniture_install')}
+                  @change=${(event: Event) => {
+                    const input = event.currentTarget as HTMLInputElement;
+                    if (input.files?.[0]) changeFurniture(input.files[0]);
+                    input.value = '';
+                  }} />
+              </span>
+            </div>
+            <p class="hpf-hint">${st('gs.catalog_immediate')}</p>` : nothing,
+        ], { dividers: false }),
+      }) : nothing}` },
       ], st('dialog.section'))}
     </div>
     <div class="row dialog-action-footer hpf-footer" slot="footer">

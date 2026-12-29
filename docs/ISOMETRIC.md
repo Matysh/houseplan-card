@@ -180,6 +180,10 @@ complete original scene for unusually complex input rather than dropping geometr
 High zoom can refine the glyph raster on each visible device cap without
 moving any scene objects. The soft device and label shadows are
 non-interactive floor paint and do not enter neutral previews.
+The per-space `device_shadows_3d` setting defaults to enabled. Setting it to
+`false` hides device icon contact shadows only; furniture and room-label
+shadows remain. The space 3D settings dialog previews this choice, with Save
+persisting it and Cancel restoring the saved appearance.
 
 Floor and wall light masks choose power-of-two tile sizes from their physical
 extent and source count, up to 512 texels per tile and a 2048-pixel atlas edge.

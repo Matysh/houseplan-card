@@ -20,7 +20,7 @@ const out = await page.evaluate(async () => {
   // #2036: the global dialog keeps installation controls, not floor lighting.
   c._openSettingsDialog(); await c.updateComplete;
   o.generalCardsInOrder = JSON.stringify(headings()) === JSON.stringify([
-    'Display', 'Temperature and Zigbee fills', 'Zigbee diagnostics', 'External screens', 'Backups and maintenance',
+    'Plan view', 'Room fills', 'External screens', 'Zigbee diagnostics', 'Data and maintenance',
   ]);
   o.everyGeneralCardHasContent = cards().every(card => card.querySelector('.hpf-body > *'));
   o.noDuplicateBackgroundOrLighting = !sr().querySelector('[name="gs-bg-mode"], [name="gs-sun-rays"]');
@@ -28,7 +28,7 @@ const out = await page.evaluate(async () => {
 
   c._openSpaceDialog('edit', c._space); await c.updateComplete;
   o.spaceCardsInOrder = JSON.stringify(headings()) === JSON.stringify([
-    'Plan', 'Room appearance', '3D settings', 'Lighting', 'Names and readings', 'Background',
+    'Plan', '3D settings', 'Walls and fill', 'Rooms', 'Devices', 'Lighting', 'Background',
   ]);
   sr().querySelector('[data-section-target="background"]').click(); await c.updateComplete;
   const bg = sr().querySelector('hp-dialog select[name="space-bg-mode"]');

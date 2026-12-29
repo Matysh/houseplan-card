@@ -47,6 +47,7 @@ export interface SpaceDialogState {
   wallFill: FillColorEntry;
   lowerWalls3d?: SpaceDisplay['lowerWalls3d'];
   transparentWalls3d: boolean;
+  deviceShadows3d: boolean;
   timeLighting3d: boolean;
   constantLight3d: import('./plan-3d-sky').ConstantLight3d;
   wallSectionHeight?: number;

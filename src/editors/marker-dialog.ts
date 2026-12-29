@@ -277,7 +277,7 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
             .value=${d.name}
             @input=${(e: Event) => (this.host._markerDialog = { ...d, name: (e.target as HTMLInputElement).value })} />`,
         }),
-          field({
+          html`<div class="hpf-device-binding">${field({
           label: t('marker.binding_label'), help: shelp('marker.binding.help'),
           control: html`${segmented<'virtual' | 'ha'>({
             name: 'bmode',
@@ -313,9 +313,9 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
               });
             },
           })}`,
-        }),
-          isVirtual ? nothing : field({label:st('marker.ha_device_label'),htmlFor:'marker-binding',
-          help:shelp('marker.binding_search_hint'),error:bindingProblem ? st(bindingProblem.message) : undefined,control:bindingPicker}),
+        })}
+          ${isVirtual ? nothing : field({label:st('marker.ha_device_label'),htmlFor:'marker-binding',
+          help:shelp('marker.binding_search_hint'),error:bindingProblem ? st(bindingProblem.message) : undefined,control:bindingPicker})}</div>`,
           field({
           label: t('marker.room_label'), htmlFor: 'marker-room',
           help:html`<hp-help instant data-help-key="marker.room.help" .text=${d.room ? st('marker.room_hint_override') : isVirtual ? st('marker.room.help') : st('marker.room_hint_auto')} .ariaLabel=${st('marker.room.help.aria')}></hp-help>`,
@@ -550,12 +550,15 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
       body: formSections([
           field({
           label: t('marker.light_role_label'), help: this._help('marker.light_role.help'),
+          hint: d.lightRole === 'auto' ? st('marker.light_auto_state', {
+            state: st(autoHasSpatialSource ? 'marker.light_current_yes' : 'marker.light_current_no'),
+          }) : undefined,
           control: segmented<'auto' | 'always' | 'never'>({
             name: 'marker-light-role',
             value: d.lightRole,
             ariaLabel: t('marker.light_role_label'),
             options: [
-              { value: 'auto', label: st('marker.light_auto_state',{state:st(autoHasSpatialSource?'marker.light_current_yes':'marker.light_current_no')}) },
+              { value: 'auto', label: st('marker.state_source_auto') },
               { value: 'always', label: st('marker.light_role_seg_always') },
               { value: 'never', label: st('marker.light_role_seg_never') },
             ],
@@ -603,7 +606,7 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
             onChange: (mode) => this._setMarkerGlowMode(mode),
           })}
           ${glowValue}
-          ${field({
+          <div class="hpf-device-radius">${field({
             label: t('marker.glow_radius_label'), htmlFor: 'marker-glow-radius',
             error: problemFor('marker-glow-radius') ? st(problemFor('marker-glow-radius')!.message) : undefined, help: this._help('marker.glow_radius.help'),
             hint: d.glowRadius.trim() ? undefined : st('marker.glow_radius_empty_hint', { v: `${defaultRadius} ${unit}` }),
@@ -616,7 +619,7 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
               preserveBadInput: d.glowRadiusBadInput,
               onInput: (raw, input) => { radiusInputs.set(this.host,{owner,raw}); this.host._markerDialog = { ...d, glowRadius: raw, glowRadiusBadInput: input.validity.badInput }; },
             }),
-          })}
+          })}</div>
           ${glowSourceDisabled || passiveSource
             ? callout({ id: 'marker-glow-disabled-hint', kind: 'info', role: 'note', icon: 'mdi:information-outline', text: glowDisabledHint })
             : nothing}
@@ -631,59 +634,70 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
         loading:st('marker.icon_loading'), error:st('marker.icon_load_error'), retry:st('marker.icon_retry') }}
       @value-changed=${(e:CustomEvent<{value:string}>) => {this.host._markerDialog={...d,icon:e.detail.value};}}></hp-icon-picker>`;
     const badgeToggleDisabled = displayIsNeutral(d.display) || (!badgeCandidates.length && !d.valueBadgeSource);
+    // Retain access to existing strips even if a binding changes or a strip is inactive.
+    const ownsStrip = d.devId && this.host._serverCfg?.spaces.some(space =>
+      space.led_strips?.some((item: { marker: string | null }) => item.marker === d.devId));
+    const ledControl = ownsStrip || autoHasSpatialSource || statefulSource || d.lightRole === 'always' || isVirtual
+      ? this.host._ledSection(d.devId) : nothing;
     const appearance = formCard({
       id: 'appearance',
       title: st('marker.section_appearance'),
       body: formSections([
-          field({
-          label: t('marker.icon_label'), htmlFor: 'marker-icon',
-          error: problemFor('marker-icon') ? st(problemFor('marker-icon')!.message) : undefined, help: shelp('marker.icon.help'),
-          control: iconControl,
-        }),
-          this.host._ledSection(d.devId),
-          field({
-            label: st('marker.height.label'), htmlFor: 'marker-height', help: shelp('marker.height.help'),
-            hint: st('marker.height.hint', heightRange),
-            error: problemFor('marker-height') ? st('marker.height.error', heightRange) : undefined,
-            control: unitInput({ id: 'marker-height', unit: heightUnit,
-              value: markerHeightDraftText(d, this.host._imperial), min: 0, max: heightMax, step: 'any', wide: true,
-              placeholder: st('marker.height.auto'),
-              invalid: !!problemFor('marker-height'), preserveBadInput: d.heightBadInput,
-              onInput: (raw, input) => {
-                this.host._markerDialog = { ...d, heightText: raw, heightTouched: true, heightBadInput: input.validity.badInput };
-              },
-            }),
-          }),
-          field({
-          label: st('marker.display_method'), htmlFor: 'marker-display',
-          help:html`<hp-help instant data-help-key="marker.display.help" .text=${`${st('marker.display.help')} ${t(DISPLAY_HINT_KEYS[d.display])}`} .ariaLabel=${st('marker.display.help.aria')}></hp-help>`,
-          control: html`<hp-settings-select><select data-hp="field" data-field="marker-display" id="marker-display" class="hpf-select"
-            @change=${(e: Event) => (this.host._markerDialog = {
-              ...d,
-              display: normalizeDeviceDisplay((e.target as HTMLSelectElement).value),
-            })}>
-            ${DISPLAY_MODES.map((v) => html`<option value=${v} ?selected=${v === d.display}>
-              ${t(DISPLAY_LABEL_KEYS[v])}
-            </option>`)}
-          </select></hp-settings-select>`,
-        }),
-          renderMarkerStateSource({ draft: d, registry: this.host._fullRegistryHass, hass: this.host._planHass,
-          protectedFace: previewPresentation?.protectedFace === true,
-          t: st, searchPlaceholder: t('opening.search_ph'), emptyText: t('marker.nothing_found'),
-          change: (next) => { if (this.host._markerDialog === d) this.host._markerDialog = next; },
-        }),
-          toggleRow({
-          id: 'marker-hide-battery', compact: true, icon: 'mdi:battery-off-outline',
-          title: t('marker.hide_battery'), help:shelp('marker.hide_battery.help'),
-          checked: d.hideBattery,
-          onChange: (hidden) => (this.host._markerDialog = { ...d, hideBattery: hidden }),
-        }),
-          toggleRow({
-          id: 'marker-hide-signal', compact: true, icon: 'mdi:signal-off',
-          title: st('marker.hide_signal'), help: shelp('marker.hide_signal_help'),
-          checked: d.hideSignal,
-          onChange: (hidden) => (this.host._markerDialog = { ...d, hideSignal: hidden }),
-        }),
+          html`<div class="hpf-device-face">
+            ${field({
+              label: t('marker.icon_label'), htmlFor: 'marker-icon',
+              error: problemFor('marker-icon') ? st(problemFor('marker-icon')!.message) : undefined, help: shelp('marker.icon.help'),
+              control: iconControl,
+            })}
+            ${field({
+              label: st('marker.display_method'), htmlFor: 'marker-display',
+              help:html`<hp-help instant data-help-key="marker.display.help" .text=${`${st('marker.display.help')} ${t(DISPLAY_HINT_KEYS[d.display])}`} .ariaLabel=${st('marker.display.help.aria')}></hp-help>`,
+              control: html`<hp-settings-select><select data-hp="field" data-field="marker-display" id="marker-display" class="hpf-select"
+                @change=${(e: Event) => (this.host._markerDialog = {
+                  ...d,
+                  display: normalizeDeviceDisplay((e.target as HTMLSelectElement).value),
+                })}>
+                ${DISPLAY_MODES.map((v) => html`<option value=${v} ?selected=${v === d.display}>
+                  ${t(DISPLAY_LABEL_KEYS[v])}
+                </option>`)}
+              </select></hp-settings-select>`,
+            })}
+            ${displayWantsValue(d.display)
+            ? html`<div class="markervaluesource">${field({
+                label: st('marker.value_source_instead'), htmlFor: 'marker-value-source', help: this._help('marker.value_source.help'),
+                control: html`<hp-settings-select><select data-hp="field" data-field="marker-value-source" id="marker-value-source" class="hpf-select" ?disabled=${isVirtual}
+                  @change=${(e: Event) => (this.host._markerDialog = {
+                    ...d,
+                    valueSource: valueBadgeSourceFromKey((e.target as HTMLSelectElement).value),
+                    valueSourceTouched: true,
+                  })}>
+                  <option value="" ?selected=${!d.valueSource}>
+                    ${t('marker.value_source_auto')}
+                  </option>
+                  ${valueSourceMissing ? html`<option value=${valueSourceKey || '__missing__'} selected>
+                    ${t('marker.value_badge_missing')}
+                  </option>` : nothing}
+                  ${badgeCandidates.map((candidate) => html`<option value=${candidate.key}
+                    ?selected=${candidate.key === valueSourceKey}
+                    title=${candidate.technical}>
+                    ${this._valueBadgeCandidateLabel(candidate)} · ${candidate.value}
+                  </option>`)}
+                </select></hp-settings-select>`,
+                hint: isVirtual
+                  ? note(t('marker.preview.reason.value_virtual'), 'info')
+                  : valueSourceMissing
+                    ? note(t('marker.value_source_missing_hint'), 'warning')
+                    : selectedValueSourceCandidate
+                      ? html`<code class="hpf-mono">${selectedValueSourceCandidate.technical}</code>`
+                      : undefined,
+              })}</div>`
+            : nothing}
+            ${renderMarkerStateSource({ draft: d, registry: this.host._fullRegistryHass, hass: this.host._planHass,
+              protectedFace: previewPresentation?.protectedFace === true,
+              t: st, searchPlaceholder: t('opening.search_ph'), emptyText: t('marker.nothing_found'),
+              change: (next) => { if (this.host._markerDialog === d) this.host._markerDialog = next; },
+            })}
+          </div>`,
           d.display === 'icon_ripple'
           ? formSections([field({
               label: t('marker.activity_color'),
@@ -707,44 +721,13 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
               <p class="hpf-hint" role="note">${t('marker.activity_alarm_note')}</p>
             </div>`])
           : nothing,
-          displayWantsValue(d.display)
-          ? html`<div class="markervaluesource">${field({
-              label: st('marker.value_source_instead'), htmlFor: 'marker-value-source', help: this._help('marker.value_source.help'),
-              control: html`<hp-settings-select><select data-hp="field" data-field="marker-value-source" id="marker-value-source" class="hpf-select" ?disabled=${isVirtual}
-                @change=${(e: Event) => (this.host._markerDialog = {
-                  ...d,
-                  valueSource: valueBadgeSourceFromKey((e.target as HTMLSelectElement).value),
-                  valueSourceTouched: true,
-                })}>
-                <option value="" ?selected=${!d.valueSource}>
-                  ${t('marker.value_source_auto')}
-                </option>
-                ${valueSourceMissing ? html`<option value=${valueSourceKey || '__missing__'} selected>
-                  ${t('marker.value_badge_missing')}
-                </option>` : nothing}
-                ${badgeCandidates.map((candidate) => html`<option value=${candidate.key}
-                  ?selected=${candidate.key === valueSourceKey}
-                  title=${candidate.technical}>
-                  ${this._valueBadgeCandidateLabel(candidate)} · ${candidate.value}
-                </option>`)}
-              </select></hp-settings-select>`,
-              hint: isVirtual
-                ? note(t('marker.preview.reason.value_virtual'), 'info')
-                : valueSourceMissing
-                  ? note(t('marker.value_source_missing_hint'), 'warning')
-                  : selectedValueSourceCandidate
-                    ? html`<code class="hpf-mono">${selectedValueSourceCandidate.technical}</code>`
-                    : undefined,
-            })}</div>`
-          : nothing,
           displayIsNeutral(d.display) && this.host._bindingHasAlarm(d.binding)
           ? callout({ kind: 'warning', role: 'note', icon: 'mdi:alert-outline', text: t('marker.static_alarm_warning') })
           : nothing,
-          html`<div class="hpf-block markerbadgegroup">
-          ${subsection({ title: t('marker.value_badge_title'), help: this._help('marker.value_badge.help') })}
+          html`<div class="hpf-block markerbadgegroup" role="group" aria-label=${t('marker.value_badge_title')}>
           ${toggleRow({
             id: 'marker-value-badge', compact: true, icon: displayIsNeutral(d.display) ? 'mdi:eye-off-outline' : 'mdi:card-text-outline',
-            title: t('marker.value_badge_enabled'),
+            title: t('marker.value_badge_enabled'), help: this._help('marker.value_badge.help'),
             checked: effectiveBadgeEnabled, disabled: badgeToggleDisabled,
             onChange: (enabled) => {
               const source = effectiveBadgeSource || badgeRecommendation;
@@ -762,6 +745,7 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
               ? callout({ kind: 'info', role: 'note', icon: 'mdi:information-outline', text: t('marker.value_badge_empty') })
               : nothing}
           ${effectiveBadgeEnabled ? html`
+            ${displayWantsValue(d.display) ? html`<p class="hpf-hint">${st('marker.sources_explanation')}</p>` : nothing}
             ${field({
               label: t('marker.value_badge_source'), htmlFor: 'marker-value-badge-source', help: this._help('marker.value_badge_source.help'),
               error: valueBadgeSourceProblem ? st(valueBadgeSourceProblem.message) : undefined,
@@ -808,7 +792,7 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
             })}
           ` : nothing}
         </div>`,
-          html`${html`${subsection({ title: t('marker.size_label'), help: shelp('marker.size.help') })}${fieldGrid([
+          html`<div class="hpf-device-geometry">${subsection({ title: t('marker.size_label'), help: shelp('marker.size.help') })}${fieldGrid([
           html`<div class="hpf-field markersize">
             <span class="hpf-label hpf-labelrow"><label for="marker-size">${st('marker.size_short')}</label></span>
             ${rangeLine({
@@ -829,7 +813,38 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
             })}
             ${rangeEnds('0°', '355°')}
           </div>`,
-        ])}`}${callout({text:st('marker.sources_explanation')})}`,
+        ])}
+            ${field({
+              label: st('marker.height.label'), htmlFor: 'marker-height', help: shelp('marker.height.help'),
+              hint: st('marker.height.hint', heightRange),
+              error: problemFor('marker-height') ? st('marker.height.error', heightRange) : undefined,
+              control: unitInput({ id: 'marker-height', unit: heightUnit,
+                value: markerHeightDraftText(d, this.host._imperial), min: 0, max: heightMax, step: 'any', wide: true,
+                placeholder: st('marker.height.auto'),
+                invalid: !!problemFor('marker-height'), preserveBadInput: d.heightBadInput,
+                onInput: (raw, input) => {
+                  this.host._markerDialog = { ...d, heightText: raw, heightTouched: true, heightBadInput: input.validity.badInput };
+                },
+              }),
+            })}
+          </div>`,
+          html`<div class="hpf-device-indicators">
+            ${subsection({ title: st('marker.indicators') })}
+            ${toggleRow({
+              id: 'marker-hide-battery', compact: true, icon: 'mdi:battery-off-outline',
+              title: t('marker.hide_battery'), help:shelp('marker.hide_battery.help'),
+              checked: d.hideBattery,
+              onChange: (hidden) => (this.host._markerDialog = { ...d, hideBattery: hidden }),
+            })}
+            ${toggleRow({
+              id: 'marker-hide-signal', compact: true, icon: 'mdi:signal-off',
+              title: st('marker.hide_signal'), help: shelp('marker.hide_signal_help'),
+              checked: d.hideSignal,
+              onChange: (hidden) => (this.host._markerDialog = { ...d, hideSignal: hidden }),
+            })}
+            <p class="hpf-hint">${st('marker.indicators_hint')}</p>
+          </div>`,
+          ledControl,
           previewPresentation
           // Q3 (решение владельца): hp-device-preview целиком — у него свой
           // заголовок «Display preview · Now» и свой блок на тинте, обёртка не нужна.
@@ -874,7 +889,7 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
           field({
             label: t('marker.link_label'), htmlFor: 'marker-link',
           error: problemFor('marker-link') ? st(problemFor('marker-link')!.message) : undefined,
-            hint: note(st('marker.link_hint'),'info'),
+            hint: st('marker.link_hint'),
             control: html`<input data-hp="field" data-field="marker-link" id="marker-link" class="hpf-input" type="url" placeholder="https://…"
               .value=${d.link}
               @input=${(e: Event) => (this.host._markerDialog = { ...d, link: (e.target as HTMLInputElement).value })} />`,
@@ -883,7 +898,7 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
           field({
           label: t('marker.desc_label'), htmlFor: 'marker-description',
           error: problemFor('marker-description') ? st(problemFor('marker-description')!.message) : undefined,
-          control: html`<textarea data-hp="field" data-field="marker-description" id="marker-description" class="hpf-input" rows="4" placeholder=${t('marker.desc_ph')}
+          control: html`<textarea data-hp="field" data-field="marker-description" id="marker-description" class="hpf-input" rows="3" placeholder=${t('marker.desc_ph')}
             .value=${d.description}
             @input=${(e: Event) => (this.host._markerDialog = { ...d, description: (e.target as HTMLTextAreaElement).value })}></textarea>`,
         }),
@@ -938,11 +953,11 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
             {id:'basics',title:st('marker.section_basics'),body:basics},
             {id:'appearance',title:st('marker.section_appearance'),body:appearance},
             ...(c.deviceServices ? [{id:'actions',title:st('marker.section_actions'),body:tap}] : []),
+            ...(c.alarms ? [{id:'alarms',title:st('marker.alerts.section'),body:html`${this.markerAlerts.renderSection()}`}] : []),
             {id:'light',title:st('marker.section_light'),body:light},
-            {id:'details',title:st('marker.section_details'),body:details},
-            ...(c.alarms ? [{id:'alarms',title:st('marker.alerts.section'),body:html`${this.markerAlerts.renderSection()}`,specialized:true}] : []),
             ...(c.vacuum && previewDevice && this.host._isVacDev(previewDevice) ? [{id:'vacuum',title:st('marker.section_vacuum'),body:html`${this._renderVacSection(d)}`,specialized:true}] : []),
             ...(automaticRadar ? [{id:'radar',title:st('marker.section_radar'),body:this._renderRadarSection(d,radarDevice,'main'),specialized:true}] : []),
+            {id:'details',title:st('marker.section_details'),body:details},
           ],st('dialog.section'),owner)}
         </div>
         <div class="row dialog-action-footer hpf-footer hpf-footer-object" slot="footer">

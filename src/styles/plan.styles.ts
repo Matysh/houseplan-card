@@ -607,6 +607,20 @@ export const planStyles = css`
       box-shadow: var(--shadow-1);
       z-index: 2;
     }
+    /* Keep the chip at plan scale while making its centre easy to press. */
+    .rlgearbtn::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: max(100%, 32px);
+      height: max(100%, 32px);
+    }
+    @media (pointer: coarse) {
+      .rlgearbtn::before { width: max(100%, 44px); height: max(100%, 44px); }
+    }
+    .rlgearbtn:focus-visible { outline: 2px solid var(--primary-text-color); outline-offset: 3px; }
     /* Prepared editor hit ink never participates in View or other tools. */
     .stage:not(.mode-decor) :is(.dselecthit,.dfurniturehit) { display:none; }
     .rlgearbtn { transition: opacity 0.15s, filter 0.15s, box-shadow 0.15s; }

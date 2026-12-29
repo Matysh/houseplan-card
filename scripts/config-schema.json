@@ -2101,6 +2101,10 @@
       "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
       "required": true
     },
+    "config.spaces[].settings.device_shadows_3d": {
+      "required": false,
+      "type": "bool"
+    },
     "config.spaces[].settings.door_height_default_cm": {
       "max": 600,
       "min": 1,

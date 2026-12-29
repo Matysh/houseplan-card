@@ -1,4 +1,4 @@
-// Real controls, projection and synthetic approved v6 datasets, never service calls.
+// Real controls, projection and synthetic approved settings datasets, never service calls.
 import {launch,watchPage,checkAll,finish} from './serve.mjs';
 import {installSettingsDeviceFixture,openSettingsDeviceDialog} from './helpers/settings-device-947-fixture.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
@@ -26,31 +26,30 @@ try{
  for(const [name,id] of samples){
   await openSettingsDeviceDialog(page,id);
   await reference.locator('#hp-review-case').selectOption(name);
-  const expected=await reference.locator('.hp-after').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,title:el.querySelector('h2').textContent.trim(),nav:el.querySelector('[data-nav]').getBoundingClientRect().width,sections:[...el.querySelectorAll('[data-nav] button')].map(n=>n.textContent.trim())}));
-  // #1000 extends the accepted v6 shell with one shared alarms section.
-  expected.sections.splice(5,0,'Тревоги устройства');
-  out[`${name}_approved_v6`]=await dialog.evaluate((el,expected)=>{const surface=el.shadowRoot.querySelector('.surface').getBoundingClientRect(),nav=el.querySelector('.hpf-settings-nav');return Math.abs(surface.width-expected.width)<2&&Math.abs(surface.height-expected.height)<8&&Math.abs(nav.getBoundingClientRect().width-expected.nav)<2&&el.title===expected.title&&JSON.stringify([...nav.querySelectorAll('button')].map(n=>n.textContent.trim()))===JSON.stringify(expected.sections)&&el.subtitle.includes('1 этаж · жилой / Гостиная')&&el.querySelector('.hpf-footer').firstElementChild.classList.contains('hpf-status');},expected);
-  if(!out[`${name}_approved_v6`])console.log('v6 mismatch',name,JSON.stringify({expected,actual:await dialog.evaluate(el=>({width:el.shadowRoot.querySelector('.surface').getBoundingClientRect().width,height:el.shadowRoot.querySelector('.surface').getBoundingClientRect().height,title:el.title,subtitle:el.subtitle,nav:el.querySelector('.hpf-settings-nav').getBoundingClientRect().width,sections:[...el.querySelectorAll('.hpf-settings-nav button')].map(n=>n.textContent.trim())}))}));
+  const expected=await reference.locator('.hp-after').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,nav:el.querySelector('[data-nav]').getBoundingClientRect().width}));
+  expected.title={led:'Устройство · Подсветка карниза',climate:'Устройство · Климат гостиной',vacuum:'Робот · первый этаж',radar:'Радар · гостиная'}[name];
+  expected.sections=['Основное','Вид на плане','Действия и связи','Тревоги','Свет и свечение',...(name==='radar'?['Радар']:name==='vacuum'?['Пылесос']:[]),'Сведения'];
+  out[`${name}_approved_layout`]=await dialog.evaluate((el,expected)=>{const surface=el.shadowRoot.querySelector('.surface').getBoundingClientRect(),nav=el.querySelector('.hpf-settings-nav');return Math.abs(surface.width-expected.width)<2&&Math.abs(surface.height-expected.height)<8&&Math.abs(nav.getBoundingClientRect().width-expected.nav)<2&&el.title===expected.title&&JSON.stringify([...nav.querySelectorAll('button')].map(n=>n.textContent.trim()))===JSON.stringify(expected.sections)&&el.subtitle.includes('1 этаж · жилой / Гостиная')&&el.querySelector('.hpf-footer').firstElementChild.classList.contains('hpf-status');},expected);
   out[`${name}_binding_modes_in_one_row`]=await dialog.locator('.hpf-seg:has(input[name="bmode"]) label').evaluateAll(nodes=>nodes.length===2&&Math.abs(nodes[0].getBoundingClientRect().top-nodes[1].getBoundingClientRect().top)<1&&Math.abs(nodes[0].getBoundingClientRect().width-nodes[1].getBoundingClientRect().width)<1);
   if(name==='climate')out.climate_approved_room_metrics=await dialog.locator('[data-card=basics]').evaluate(el=>[...el.querySelectorAll('h4')].some(h=>h.textContent.trim()==='Показатели комнаты')&&!!el.querySelector('#marker-use-climate-temp')?.closest('.hpf-toggle').querySelector('hp-help[instant]')&&!el.querySelector('#marker-use-climate-temp')?.closest('.hpf-toggle').querySelector('.hpf-toggle-caption'));
   if(name==='led')out.binding_name_is_separate_from_plan_label=await dialog.locator('#marker-name').inputValue()==='Подсветка карниза'&&(await dialog.locator('#marker-binding').textContent()).includes('Контроллер света гостиной');
   if(name==='climate')out.climate_binding_name_is_separate_from_plan_label=await dialog.locator('#marker-name').inputValue()==='Климат гостиной'&&(await dialog.locator('#marker-binding').textContent()).includes('Термостат гостиной');
   const tabs=await dialog.locator('[data-section-target]').evaluateAll(nodes=>nodes.map(n=>n.dataset.sectionTarget));
-  out[`${name}_shared_sections`]=JSON.stringify(tabs.slice(0,6))===JSON.stringify(['basics','appearance','actions','light','details','alarms']);
-  out[`${name}_specialized_only_when_real`]=JSON.stringify(tabs.slice(6))===JSON.stringify(name==='radar'?['radar']:name==='vacuum'?['vacuum']:[]);
+  out[`${name}_shared_sections`]=JSON.stringify(tabs.filter(tab=>!['radar','vacuum'].includes(tab)))===JSON.stringify(['basics','appearance','actions','alarms','light','details']);
+  out[`${name}_specialized_only_when_real`]=JSON.stringify(tabs.filter(tab=>['radar','vacuum'].includes(tab)))===JSON.stringify(name==='radar'?['radar']:name==='vacuum'?['vacuum']:[]);
   out[`${name}_clean`]=await dialog.locator('.dialog-action-commit [data-hp=dialog-confirm]').isDisabled();
   await section('appearance');
   const face=dialog.locator('hp-device-preview .previewstage .dev');
   out[`${name}_standard_preview_size`]=await face.evaluate(el=>Number(getComputedStyle(el).getPropertyValue('--dev-scale')||'1')===1);
   out[`${name}_no_fit_notice`]=!await dialog.locator('hp-device-preview .previewnotice').allTextContents().then(text=>text.some(t=>/78|уменьшен|scaled/i.test(t)));
-  out[`${name}_battery_then_signal`]=await dialog.evaluate(el=>el.querySelector('#marker-hide-battery').closest('.hpf-section').nextElementSibling?.contains(el.querySelector('#marker-hide-signal')));
+  out[`${name}_battery_then_signal`]=await dialog.evaluate(el=>el.querySelector('#marker-hide-battery').closest('.hpf-toggle').nextElementSibling?.contains(el.querySelector('#marker-hide-signal')));
   if(name==='led'){
    out.owned_led_note_is_contextual=await dialog.locator('.led-representation').evaluate(el=>!el.querySelector('.hpf-note,.hpf-callout')&&!!el.querySelector('hp-help[instant]')?.text?.trim());
-   out.owned_led_action_after_icon=await dialog.evaluate(el=>{const icon=el.querySelector('hp-icon-picker#marker-icon'),led=el.querySelector('[data-led-action="show-icon"]'),display=el.querySelector('#marker-display');return !!icon&&!!led&&!!display&&!!(icon.compareDocumentPosition(led)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(led.compareDocumentPosition(display)&Node.DOCUMENT_POSITION_FOLLOWING);});
+   out.owned_led_action_after_indicators=await dialog.evaluate(el=>{const led=el.querySelector('[data-led-action="show-icon"]'),indicators=el.querySelector('.hpf-device-indicators'),preview=el.querySelector('hp-device-preview');return !!led&&!!indicators&&!!preview&&!!(indicators.compareDocumentPosition(led)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(led.compareDocumentPosition(preview)&Node.DOCUMENT_POSITION_FOLLOWING);});
    out.led72=await dialog.locator('hp-device-preview .value-badge').textContent().then(t=>t.includes('72'));
    const display=dialog.locator('#marker-display'),originalDisplay=await display.inputValue();
    await display.selectOption('icon_ripple');await tick();
-   out.ripple_colour_and_size_keep_divider=await dialog.locator('.ripple-sizerow').evaluate(el=>{const section=el.closest('.hpf-section'),s=getComputedStyle(section);return s.borderTopWidth==='1px'&&s.paddingTop==='18px'&&s.marginTop==='18px';});
+   out.ripple_colour_and_size_keep_divider=await dialog.locator('.ripple-sizerow').evaluate(el=>{const section=el.closest('.hpf-section'),s=getComputedStyle(section);return s.borderTopWidth==='1px'&&s.paddingTop==='13px'&&s.marginTop==='13px';});
    await display.selectOption(originalDisplay);await tick();
    const width=await face.locator('.device-core').evaluate(el=>el.getBoundingClientRect().width);
    await dialog.locator('#marker-size').fill('2');await dialog.locator('#marker-size').dispatchEvent('change');await tick();
@@ -58,13 +57,13 @@ try{
    await dialog.locator('#marker-angle').fill('75');await dialog.locator('#marker-angle').dispatchEvent('change');await tick();
    out.rotation_changes_only_icon=await face.evaluate(el=>{const icon=el.querySelector('.device-core > ha-icon');return getComputedStyle(icon).transform!=='none'&&getComputedStyle(el.querySelector('.value-badge')).rotate==='none';});
    await section('light');out.fixed65=await dialog.locator('#marker-glow-brightness').inputValue()==='65';
-   out.glow_colour_and_brightness_keep_divider=await dialog.locator('#marker-glow-brightness').evaluate(el=>{const section=el.closest('.hpf-section'),s=getComputedStyle(section);return !!section.closest('.markerglowvalue')&&s.borderTopWidth==='1px'&&s.paddingTop==='18px'&&s.marginTop==='18px';});
+   out.glow_colour_and_brightness_keep_divider=await dialog.locator('#marker-glow-brightness').evaluate(el=>{const section=el.closest('.hpf-section'),s=getComputedStyle(section);return !!section.closest('.markerglowvalue')&&s.borderTopWidth==='1px'&&s.paddingTop==='13px'&&s.marginTop==='13px';});
    out.radius_filled_but_not_materialized=await dialog.locator('#marker-glow-radius').inputValue().then(v=>Number(v)>0)&&await page.evaluate(()=>window.__card._markerDialog.glowRadius==='');
    const radiusField=dialog.locator('.hpf-field:has(#marker-glow-radius)');
    out.radius_caption_describes_inheritance=!(await radiusField.locator('.hpf-hint').innerText()).includes('Пусто:');
    const radiusHelp=await radiusField.locator('hp-help').evaluate(el=>el.text.replace(/\s+/g,' '));
    out.radius_help_explains_plan_modes=/2D и Static.*размер пятна/.test(radiusHelp)&&/3D.*усиливает свет/.test(radiusHelp);
-   out.radius_help_explains_override_and_clear=/Очистите поле.*общий радиус для лампы.*30 см для LED-ленты/.test(radiusHelp);
+   out.radius_help_explains_override_and_clear=/Очистите поле.*радиус пространства для лампы.*30 см для LED-ленты/.test(radiusHelp);
    const radiusInput=dialog.locator('#marker-glow-radius');
    await radiusInput.fill('2');await tick();
    out.radius_override_is_personal=await page.evaluate(()=>Number(window.__card._markerDialog.glowRadius)===2);

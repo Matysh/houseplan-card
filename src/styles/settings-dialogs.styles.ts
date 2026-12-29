@@ -24,6 +24,100 @@ hp-dialog:is([data-kind=space],[data-kind=marker])[settings-layout]{--hp-dialog-
 .hpf-settings-layout:is([data-settings-kind=marker],[data-settings-kind=space],[data-settings-kind=general]) > .hpf-settings-content{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;}
 .hpf-settings-layout[data-settings-kind=marker] > .hpf-settings-nav hr{margin:4px 0;}
 ${readingSeparatorCss('.hpf-settings-layout[data-settings-kind=marker] > .hpf-settings-nav hr')}
+[data-settings-kind=marker] .hpf-settings-pane:is([data-settings-section=basics],[data-settings-section=appearance],[data-settings-section=actions],[data-settings-section=light],[data-settings-section=details]){
+  --hpf-section-space:13px;
+  --hpf-group-space:10px;
+}
+[data-settings-kind=marker] .hpf-device-binding{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;}
+[data-settings-kind=marker] .hpf-device-face,
+[data-settings-kind=marker] .hpf-device-geometry,
+[data-settings-kind=marker] .hpf-device-indicators,
+[data-settings-kind=marker] .markerglowblock{container-type:inline-size;}
+[data-settings-kind=marker] .hpf-device-face,
+[data-settings-kind=marker] .hpf-device-geometry,
+[data-settings-kind=marker] .hpf-device-indicators{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+[data-settings-kind=marker] .hpf-device-face [data-state-source]{gap:12px;}
+[data-settings-kind=marker] .hpf-device-indicators{gap:4px;}
+[data-settings-kind=marker] .hpf-device-indicators .hpf-hint{margin:4px 0 0;}
+[data-settings-kind=marker] .hpf-device-face .hpf-pick > b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+[data-settings-kind=marker] .hpf-device-face :is(hp-icon-picker,hp-settings-select,.hpf-picker){min-width:0;width:100%;box-sizing:border-box;}
+[data-settings-kind=marker] :is(.hpf-device-radius,.hpf-device-geometry) .hpf-unit{box-sizing:border-box;width:100%;}
+@container (min-width:370px){
+  [data-settings-kind=marker] .hpf-device-face > .hpf-field,
+  [data-settings-kind=marker] .hpf-device-face .markervaluesource > .hpf-field,
+  [data-settings-kind=marker] .hpf-device-face [data-state-source] > .hpf-field:first-child,
+  [data-settings-kind=marker] .hpf-device-geometry > .hpf-field,
+  [data-settings-kind=marker] .hpf-device-radius > .hpf-field{display:grid;grid-template-columns:135px minmax(0,1fr);align-items:start;gap:6px 12px;}
+  [data-settings-kind=marker] .hpf-device-geometry > .hpf-field,
+  [data-settings-kind=marker] .hpf-device-radius > .hpf-field{grid-template-columns:minmax(0,1fr) 118px;}
+  [data-settings-kind=marker] :is(.hpf-device-face,.hpf-device-geometry,.hpf-device-radius) .hpf-field > :is(.hpf-error,.hpf-hint){grid-column:1/-1;margin:0;}
+  [data-settings-kind=marker] .hpf-device-face > .hpf-field > .hpf-label,
+  [data-settings-kind=marker] .hpf-device-face .markervaluesource > .hpf-field > .hpf-label,
+  [data-settings-kind=marker] .hpf-device-face [data-state-source] > .hpf-field:first-child > .hpf-label,
+  [data-settings-kind=marker] .hpf-device-geometry > .hpf-field > .hpf-label,
+  [data-settings-kind=marker] .hpf-device-radius > .hpf-field > .hpf-label{align-self:center;margin:0;}
+}
+[data-settings-kind=marker] .alarm-heading [hidden],
+[data-settings-kind=marker] .alarm-table thead[hidden]{display:none;}
+[data-settings-kind=marker] [data-settings-section=alarms] .alarm-empty-content{gap:10px;padding:24px 8px;}
+[data-settings-kind=marker] .alarm-empty-content > ha-icon{--mdc-icon-size:26px;color:var(--secondary-text-color);}
+[data-settings-kind=marker] .alarm-empty-content .hpf-hint{max-width:34ch;margin:0 0 6px;text-wrap:balance;}
+[data-settings-kind=space] .hpf-settings-pane{--hpf-section-space:13px;--hpf-group-space:10px;}
+[data-settings-kind=space] .hpf-card + .hpf-card{margin-top:24px;}
+[data-settings-kind=space] .hpf-space-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;align-items:start;}
+[data-settings-kind=space] .hpf-space-pair > *{min-width:0;}
+[data-settings-kind=space] .hpf-space-pair .hpf-unit{width:100%;box-sizing:border-box;}
+[data-settings-kind=space] .hpf-opening-heights{display:grid;gap:12px;margin-top:6px;}
+[data-settings-kind=space] .hpf-opening-heights > .hpf-field{display:grid;grid-template-columns:minmax(0,1fr) clamp(90px,34%,108px);align-items:center;gap:4px 12px;}
+[data-settings-kind=space] .hpf-opening-heights .hpf-unit{width:100%;min-width:0;box-sizing:border-box;}
+[data-settings-kind=space] .hpf-opening-heights .hpf-unit > input{flex:1;min-width:0;width:100%;}
+[data-settings-kind=space] .hpf-opening-heights .hpf-error{grid-column:1/-1;}
+[data-settings-kind=space] .hpf-opening-heights .hpf-label{min-width:0;margin:0;overflow-wrap:anywhere;}
+[data-settings-kind=space] .hpf-room-metrics{row-gap:6px;}
+[data-settings-kind=general] .hpf-card + .hpf-card{margin-top:24px;}
+[data-settings-kind=general] [data-card=display]{--hpf-section-space:14px;--hpf-group-space:9px;}
+[data-settings-kind=general] [data-settings-section=data]{--hpf-section-space:12px;--hpf-group-space:9px;}
+[data-settings-kind=general] .hpf-device-indicators{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,172px),1fr));gap:14px;align-items:end;}
+[data-settings-kind=general] .hpf-device-indicators .hpf-field{min-width:0;}
+[data-settings-kind=space] [data-card=background] .hpf-background-examples{container-type:inline-size;}
+[data-settings-kind=space] [data-card=background] .hpf-background-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0;}
+@container (max-width:325px){
+  [data-settings-kind=space] [data-card=background] .hpf-background-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+[data-settings-kind=space] [data-card=background] .hpf-background-stage{height:68px;}
+[data-settings-kind=space] [data-card=background] .hpf-background-stage svg{height:48px;inset:10px 10%;}
+[data-settings-kind=space] [data-card=background] .hpf-background-rules{margin-top:0;}
+[data-settings-kind=general] [data-card=catalog] .hpf-actions{justify-content:flex-start;}
+[data-settings-kind=room] .hpf-settings-pane{--hpf-section-space:13px;--hpf-group-space:10px;container-type:inline-size;}
+[data-settings-kind=room] .hpf-settings-pane .hpf-card + .hpf-card{margin-top:22px;padding-top:18px;border-top:1px solid var(--hpf-line);}
+[data-settings-kind=room] .hpf-room-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,242px),1fr));align-items:start;gap:14px 20px;}
+[data-settings-kind=room] .hpf-room-pair > *{min-width:0;}
+@container (min-width:504px){
+  [data-settings-kind=room] [data-card=basics] .hpf-room-pair > .hpf-field > .hpf-label{min-height:22px;display:flex;align-items:center;}
+}
+[data-settings-kind=room] .hpf-room-sources{display:grid;gap:10px;}
+[data-settings-kind=room] .hpf-room-source{display:grid;grid-template-columns:144px minmax(0,1fr);align-items:start;gap:6px 12px;}
+[data-settings-kind=room] .hpf-room-source > label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;}
+[data-settings-kind=room] .hpf-room-source ha-icon{display:inline-flex;--mdc-icon-size:18px;color:var(--secondary-text-color);}
+[data-settings-kind=room] .hpf-room-source .hpf-pick{scroll-margin-block:14px;}
+[data-settings-kind=room] .hpf-room-source .hpf-picker{scroll-margin-block:14px;}
+[data-settings-kind=room] .hpf-room-source .hpf-pick:has(.hpf-pick-ref){display:grid;grid-template-columns:minmax(0,1fr);gap:2px;height:auto;}
+[data-settings-kind=room] .hpf-room-example{display:grid;gap:12px;}
+@container (min-width:491px){
+  [data-settings-kind=room] .hpf-room-caption .hpf-section:first-child > .hpf-field{display:grid;grid-template-columns:144px minmax(0,1fr);align-items:center;gap:12px;}
+  [data-settings-kind=room] .hpf-room-caption .hpf-section:first-child > .hpf-field > .hpf-label{margin:0;}
+}
+[data-settings-kind=room] .hpf-room-source .hpf-pick b{white-space:normal;overflow-wrap:anywhere;line-height:1.4;}
+[data-settings-kind=room] .hpf-room-source .hpf-cand small:empty{display:none;}
+[data-settings-kind=room] .hpf-room-pair + .hpf-hint{margin:12px 0 0;}
+[data-settings-kind=room] .hpf-preview .cpname{white-space:normal;overflow-wrap:anywhere;max-width:100%;}
+[data-settings-kind=room] .hpf-preview .cpmeta{flex-wrap:wrap;justify-content:center;max-width:100%;}
+hp-dialog[data-kind=room][settings-layout] .hpf-footer-object .dialog-action-danger{grid-column:1/3;}
+@container (max-width:490px){
+  [data-settings-kind=room] .hpf-room-source{grid-template-columns:minmax(0,1fr);}
+  [data-settings-kind=room] .hpf-room-source > label{min-height:22px;}
+  [data-settings-kind=room] .hpf-room-sources{gap:14px;}
+}
 .hpf-settings-pane[hidden]{display:none!important;}
 .hpf-settings-form .hpf-settings-pane .hpf-grid-stacked{display:block;}
 .hpf-settings-pane .hpf-colorfield{width:100%;box-sizing:border-box;}
@@ -147,6 +241,10 @@ hp-dialog[data-kind=room][settings-layout] .hpf-grid{grid-template-columns:minma
 .hpf-settings-layout:is([data-settings-kind=marker],[data-settings-kind=space],[data-settings-kind=general]){grid-template-rows:auto minmax(0,1fr);}
 .hpf-settings-nav{display:none;}
 .hpf-settings-mobile{display:block;position:sticky;top:0;z-index:2;padding:10px 14px;border-bottom:1px solid var(--hpf-line);background:var(--hpf-surface);}
+/* The section picker already names this pane. Keep the heading for assistive technology and keep all help controls visible. */
+.hpf-settings-layout:not(.hpf-settings-single) .hpf-settings-pane:is([data-settings-section=display],[data-settings-section=fills],[data-settings-section=data],[data-settings-section=basics],[data-settings-section="3d"],[data-settings-section=appearance],[data-settings-section=lighting],[data-settings-section=background],[data-settings-section=actions],[data-settings-section=light],[data-settings-section=details]) > .hpf-card:first-child > .hpf-head:not(:has(hp-help)){
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;border:0;
+}
 .hpf-settings-content{border:0;padding:18px 14px;}
 .hpf-room-metrics{grid-template-columns:minmax(0,1fr);gap:20px;}
 hp-dialog[settings-layout] .hpf-footer-object{grid-template-columns:auto auto minmax(0,1fr);padding:12px 14px;}

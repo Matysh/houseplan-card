@@ -24,7 +24,11 @@ export function settingsSectionOf(host: object, kind: string, sections: readonly
 }
 
 export function selectSettingsSection(host: SettingsSectionHost, kind: string, id: string): void {
-  (host.renderRoot as ParentNode).querySelector<HpDialog>(`hp-dialog:has([data-settings-kind="${kind}"])`)?.closeTransientOverlays('exclusive');
+  const dialog = (host.renderRoot as ParentNode).querySelector<HpDialog>(`hp-dialog:has([data-settings-kind="${kind}"])`);
+  dialog?.closeTransientOverlays('exclusive');
+  if ((kind === 'general' || kind === 'space' || kind === 'marker') && selectedSettingsSection(host, kind) !== id) {
+    dialog?.querySelector('.hpf-settings-content')?.scrollTo(0, 0);
+  }
   let values = selections.get(host);
   if (!values) { values = new Map(); selections.set(host, values); }
   values.set(kind, id);

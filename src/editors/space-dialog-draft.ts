@@ -75,7 +75,7 @@ export function newSpaceDialogDraft(title: string): SpaceDialogState {
     mode: 'create', title, planUrl: null, planFile: null,
     ...initialSpaceDisplayDraft('draw'), hideDecor: false, hideOpenings: false, zeroWallStyle: 'dashed',
     roomColor: DEFAULT_ROOM_COLOR, roomOpacity: DEFAULT_ROOM_OPACITY, fillMode: 'custom',
-    nameColor: { ...DEFAULT_NAME_COLOR }, wallFill: { ...DEFAULT_WALL_FILL }, transparentWalls3d: false, ...spaceLightingDraft(),
+    nameColor: { ...DEFAULT_NAME_COLOR }, wallFill: { ...DEFAULT_WALL_FILL }, transparentWalls3d: false, deviceShadows3d: true, ...spaceLightingDraft(),
     customFill: { ...DEFAULT_CUSTOM_FILL, a: 0 }, glowEnabled: true, ...spaceBackgroundDraft(),
     tempMin: DEFAULT_TEMP_MIN, tempMax: DEFAULT_TEMP_MAX,
     tempMinInput: String(DEFAULT_TEMP_MIN), tempMaxInput: String(DEFAULT_TEMP_MAX),
@@ -94,7 +94,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, globalMode?: unknown, gene
     source: sp.plan_url ? 'file' : 'draw', showBorders: disp.showBorders, showNames: disp.showNames,
     zeroWallStyle: zeroWallStyleOf(sp), displayTouched: true,
     hideDecor: disp.hideDecor, hideOpenings: disp.hideOpenings, roomColor: disp.color, roomOpacity: disp.opacity,
-    nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d, lowerWalls3d: disp.lowerWalls3d,
+    nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d, deviceShadows3d: disp.deviceShadows3d, lowerWalls3d: disp.lowerWalls3d,
     openingAccent3d: disp.openingAccent3d,
     ...spaceLightingDraft(lightingSpaceOf(sp.settings, general)),
     wallSectionHeight: typeof sp.settings?.wall_section_height_cm === 'number' ? sp.settings.wall_section_height_cm : undefined,
@@ -162,6 +162,8 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
   else delete settings.constant_light_3d;
   if (d.transparentWalls3d) settings.transparent_walls_3d = true;
   else delete settings.transparent_walls_3d;
+  if (d.deviceShadows3d === false) settings.device_shadows_3d = false;
+  else delete settings.device_shadows_3d;
   writeSpaceDeviceBatterySetting(settings, d.deviceBatteryMode);
   return writeSpaceSignalVisibility(settings, d.showLqiMode);
 }

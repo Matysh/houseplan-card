@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Wall finishes in 3D reach the outer edge where two walls meet at a right angle, including walls of different thicknesses. [#2057](https://github.com/Matysh/houseplan-card/issues/2057)
+- Find related settings together in the General, Space, Room and Device dialogs. Preview room labels and turn off 3D device-icon shadows for a single floor. [#2053](https://github.com/Matysh/houseplan-card/issues/2053)
 
 ## v2.3.0-beta.3 — 2026-12-29
 

@@ -9453,8 +9453,8 @@ public _renderImportDialog(): TemplateResult {
     }, () => this._startImport(), 'import-create-space');
   }
 
-public _openSettingsDialog = (): void => {
-    if (!this.properties.beforeIntent(() => this._openSettingsDialog(), true)) return;
+public _openSettingsDialog = (section = 'display'): void => {
+    if (!this.properties.beforeIntent(() => this._openSettingsDialog(section), true)) return;
     if (!this.host._norm || !this.host._canEdit || this.host._kiosk) return;
     this.host._settingsDialog = {
       colors: fillColorsOf(this.host._settings),
@@ -9466,6 +9466,7 @@ public _openSettingsDialog = (): void => {
     };
     // #600 К10: снимок на момент открытия — от него считается «есть изменения».
     rememberGeneralBaseline(this.host, this.host._settingsDialog);
+    selectSettingsSection(this.host, 'general', section);
   };
 
 /** #731: the card revived General settings — a new opening, so a new snapshot. */
@@ -11208,11 +11209,13 @@ private _renderRoomGear(
     if (!c) return nothing;
     const [left, top] = this.host._framePercent(c, view);
     const dragging = this.roomGear.dragging(this.roomGear.key(r.id, space.id));
+    const roomName = r.name?.trim() || (r.area && this.host.planHost.environment.registry.areas[r.area]?.name) || this.host._t('room.unnamed');
+    const gearLabel = `${this.host._t('room.settings_short')} · ${roomName}`;
     return html`<button class="rlgearbtn ${dragging ? 'dragging' : ''}"
       data-hp="room-settings" data-room=${r.id}
       style="left:${left}%;top:${top}%${this.host._markup ? '' : ';display:none'}"
       ?inert=${!this.host._markup} aria-hidden=${this.host._markup ? nothing : 'true'}
-      data-hp-tooltip=${this.host._t('room.settings_title')} aria-label=${this.host._t('room.settings_title')}
+      data-hp-tooltip=${gearLabel} aria-label=${gearLabel}
       @pointerdown=${(e: PointerEvent) => {
         if (!this.host._roofWindows.captureRoomGearPointer(e)) this.roomGear.pointerDown(e, r);
       }}

@@ -4092,3 +4092,27 @@ def test_glass_and_swing_door_placement_survive_transfer(tmp_path, kind, plan_on
     imported, _, _ = prepare_apply(get_candidate(runtime, preview["token"], "alice"), current, {}, confirm_missing_content=True)
     assert any(o.get("light_transparent") is value and o.get("swing_position") == door.get("swing_position")
                for s in imported["spaces"] for o in s.get("openings", []))
+
+
+@pytest.mark.parametrize("kind,plan_only", [("full", False), ("space", False), ("space", True)])
+@pytest.mark.parametrize("enabled", [None, False])
+def test_device_shadows_setting_survives_transfer(tmp_path, kind, plan_only, enabled):
+    config = _config()
+    settings = config["spaces"][0].setdefault("settings", {})
+    if enabled is not None:
+        settings["device_shadows_3d"] = enabled
+    runtime = SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="same", import_previews={})
+    document, _ = create_export(runtime, {"config": config, "rev": 2}, {"layout": {}, "rev": 3},
+        kind=kind, space_id="ground" if kind == "space" else None,
+        card_version="test", config_root=tmp_path, plan_only=plan_only)
+    data = json.dumps(document).encode()
+    exported = parse_document(data)["payload"]["config"]["spaces"][0].get("settings", {})
+    assert exported.get("device_shadows_3d") is enabled
+    assert ("device_shadows_3d" in exported) is (enabled is not None)
+    current = _config()
+    preview = create_preview(runtime, data, owner_id="alice", duplicate_policy="skip",
+        current_config_data={"config": current, "rev": 4}, current_layout_data={"layout": {}, "rev": 5}, config_root=tmp_path)
+    imported, _, _ = prepare_apply(get_candidate(runtime, preview["token"], "alice"),
+        current, {}, confirm_missing_content=True)
+    assert sum(space.get("settings", {}).get("device_shadows_3d") is False
+               for space in imported["spaces"]) == int(enabled is False)

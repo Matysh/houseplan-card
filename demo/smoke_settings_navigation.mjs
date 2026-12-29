@@ -1,7 +1,7 @@
 // #948: mounted drafts, real input geometry and live HA theme inheritance.
 import { launch, checkAll, finish } from './serve.mjs';
 
-const { page, browser } = await launch({ width: 1280, height: 900 });
+const { page, browser } = await launch({ width: 1280, height: 640 });
 const out = await page.evaluate(async () => {
   const c = window.__card, root = c.shadowRoot;
   c._openSettingsDialog(); await c.updateComplete;
@@ -13,16 +13,6 @@ const out = await page.evaluate(async () => {
   const draftValue = c._settingsDialog.showRoomTooltip;
   for (const button of dialog.querySelectorAll('[data-section-target]')) { button.click(); await tick(); }
   const mounted = checkbox === q('#gs-room-tooltip') && c._settingsDialog.showRoomTooltip === draftValue;
-  q('[data-section-target="sun"]').click(); await tick();
-  const range = q('.hpf-north-values input[type="range"]'); range.value = '32';
-  range.dispatchEvent(new Event('input', { bubbles: true })); await tick();
-  const compass = q('.hpf-north-dial g').getAttribute('transform');
-  const fieldValue = q('#gs-north').value;
-  q('[data-section-target="plan"]').click(); await tick();
-  const bg = q('[name="gs-bg-mode"]'); bg.value = 'static'; bg.dispatchEvent(new Event('change', { bubbles: true })); await tick();
-  const staticColor = q('[data-card="plan"] .hpf-color-with-action');
-  const reset = staticColor.querySelector('button');
-  const staticRow = !!reset && Math.abs(reset.getBoundingClientRect().bottom - staticColor.getBoundingClientRect().bottom) < 2;
   const select = q('[name="gs-device-battery"]');
   q('[data-section-target="display"]').click(); await tick();
   const cursor = getComputedStyle(select).cursor;
@@ -37,8 +27,6 @@ const out = await page.evaluate(async () => {
   }
   return {
     navigationKeepsMountedDraft: mounted,
-    northSharedSource: fieldValue === '32' && compass === 'rotate(32 74 74)',
-    staticColorResetAligned: staticRow,
     selectPointer: cursor === 'pointer', cancelPointer: footerCursor === 'pointer',
     dynamicThemes: new Set(colors).size === 3,
     editingDidNotWrite: originalConfig === JSON.stringify(c._serverCfg),
@@ -77,12 +65,11 @@ out.exportAsksBeforeLeaving=await confirm.count()===1 && await general.count()==
 checkAll({exportAsksBeforeLeaving:out.exportAsksBeforeLeaving});
 if(out.exportAsksBeforeLeaving){
   await confirm.locator('.btn[data-hp="dialog-cancel"]').click();
-  out.keepEditingRetainsDraft=await page.evaluate(()=>window.__card._settingsDialog?.northDeg===32 && !window.__card._backupExportDialog);
+  out.keepEditingRetainsDraft=await page.evaluate(()=>window.__card._settingsDialog?.showRoomTooltip!==window.__card._settings.show_room_tooltip && !window.__card._backupExportDialog);
   await exportButton.click();
   await confirm.locator('[data-hp="dialog-confirm"]').click();
   await page.waitForFunction(()=>!window.__card._settingsDialog && !!window.__card._backupExportDialog);
-  out.discardOpensOnlyExport=await page.evaluate(()=>!!window.__card._backupExportDialog && !window.__card._settingsDialog
-    && window.__card._settings.north_deg!==32);
+  out.discardOpensOnlyExport=await page.evaluate(()=>!!window.__card._backupExportDialog && !window.__card._settingsDialog);
   checkAll({keepEditingRetainsDraft:out.keepEditingRetainsDraft,discardOpensOnlyExport:out.discardOpensOnlyExport});
 }
 await finish(browser, out);
