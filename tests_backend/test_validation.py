@@ -277,12 +277,22 @@ def _idempotence_corpus():
         ],
         "settings": {"bg_mode": "static"},
     }
+    lamp = {"kind": "furniture", "symbol": "lamp", "x": 0.1, "y": 0.1, "w": 0.1, "h": 0.1}
+    lamps = {
+        "spaces": [{"id": "f", "title": "F", "view_box": [0, 0, 2, 1], "rooms": [], "plan_url": None,
+                    "led_strips": [{"id": "led", "marker": "m", "points": [[0.1, 0.1], [0.5, 0.1]]}],
+                    "decor": [{**lamp, "id": "both", "elevation_auto": True, "light": {"marker": "m", "active": True}},
+                              {**lamp, "id": "twin", "light": {"marker": "m", "active": True}},
+                              {**lamp, "id": "orphan", "light": {"marker": "gone", "active": True}}]}],
+        "markers": [{"id": "m", "binding": "virtual"}], "settings": {"bg_mode": "static"},
+    }
     return {
         "large-house": _node_fixture_config("large-house"),
         "visual-matrix": _node_fixture_config("visual-matrix"),
         "glow-additive-pools": glow,
         "legacy-selectors": legacy_selectors,
         "led-links-and-display": led,
+        "lamp-links": lamps,
         "stairs": {"spaces": [_stair_space([{
             "id": "s", "kind": "straight", "x": 0.3, "y": 0.3, "angle": 0, "direction": "forward",
             "length": 0.2, "width": 0.1, "target_space_id": None}])]},
@@ -303,13 +313,14 @@ def test_issue_1096_config_schema_is_idempotent_on_its_own_output(name):
       canonicalize_config_geometry   lattice/scalar rounding is a projection
       _config_wall_segment_invariants a check, returns its input
       config_led_strip_links         unbound/adopted links are already normal
+      normalize_light_models         one shown form and one link per marker are already normal
       validate_marker_height_representations checks the absolute stored height bound
       normalize_space_display        hide_openings/bg_mode are already normal
     """
     assert tuple(v.CONFIG_SCHEMA.validators) == (
         v.CONFIG_TYPE_SCHEMA, v.canonical_config, v.canonicalize_config_geometry,
         v._config_wall_segment_invariants, v.config_led_strip_links,
-        v.validate_marker_height_representations, v.normalize_space_display,
+        v.normalize_light_models, v.validate_marker_height_representations, v.normalize_space_display,
     ), "a new CONFIG_SCHEMA step: confirm it is idempotent and list it here (#1096)"
     source = _idempotence_corpus()[name]
     stored = v.CONFIG_SCHEMA(json.loads(json.dumps(source)))
