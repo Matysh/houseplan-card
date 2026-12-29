@@ -16,6 +16,7 @@
 - Use Claude Opus 5.6 for new specification, code and ship batch reviews. [#2028](https://github.com/Matysh/houseplan-card/issues/2028)
 
 - Plans with a legacy text finish on a column still load and keep their original appearance. [#2046](https://github.com/Matysh/houseplan-card/issues/2046)
+- Update the release checks for Paint and independent space lighting. [#2047](https://github.com/Matysh/houseplan-card/issues/2047)
 
 ## v2.3.0-beta.2 — 2026-12-27
 

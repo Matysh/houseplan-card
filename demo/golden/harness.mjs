@@ -975,6 +975,11 @@ export function prepareGoldenFixture(scenario) {
       };
     }
   }
+  if (scenario.projection === 'iso' || scenario.stage3Golden) {
+    const solar = fixture.states['sun.sun'];
+    if (solar?.attributes && typeof solar.attributes.rising !== 'boolean')
+      solar.attributes = { ...solar.attributes, rising: false };
+  }
   if (scenario.markerOverrides) {
     const ids = new Set(scenario.markerOverrides.map((marker) => marker.id));
     // Runtime devices without explicit marker settings are still valid saved

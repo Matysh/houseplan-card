@@ -15879,7 +15879,7 @@ export class HouseplanCard extends LitElement {
     const roomHover = this._roomHoverPaths(space);
     let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
     const skySettings = isoScene ? this._sunSpace() : undefined;
-    const sky3d = this._paint ? { ambient: [1, 1, 1] as [number, number, number] } : isoScene && isoRuntime ? isoRuntime.planSky(this._renderPlanHass, this.hass?.config,
+    const sky3d = this._paint ? { ambient: [1, 1, 1] as [number, number, number] } : isoScene && isoRuntime ? isoRuntime.planSky(this._renderPlanHass, this._renderPlanHass?.config,
       this._settings?.summary_panel?.weather, new Date(), skySettings.time_lighting_3d !== false,
       skySettings.constant_light_3d, this._previousEnvironment?.states) : undefined;
     const windowSource = sky3d && 'source' in sky3d ? sky3d.source : undefined;

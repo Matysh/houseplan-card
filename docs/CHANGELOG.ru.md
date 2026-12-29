@@ -22,6 +22,7 @@
 - Новые ревью ТЗ, кода и пакета ship начинают работу с Claude Opus 5.6. [#2028](https://github.com/Matysh/houseplan-card/issues/2028)
 
 - Планы со старой текстовой отметкой об отделке колонны загружаются и сохраняют прежний вид. [#2046](https://github.com/Matysh/houseplan-card/issues/2046)
+- Обновлены релизные проверки покраски и независимого освещения пространств. [#2047](https://github.com/Matysh/houseplan-card/issues/2047)
 
 ## v2.3.0-beta.2 — 2026-12-27
 
