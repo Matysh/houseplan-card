@@ -602,8 +602,9 @@ and the room light colours `gs-fill-light_on`, `gs-fill-light_off` and
 General settings keep only the five `gs-fill-*` palettes: temperature
 (`temp_cold`, `temp_ok`, `temp_hot`) and Zigbee signal (`lqi_low`, `lqi_high`). The
 `gs-bg-reset` action is gone: `space-bg-color` has the `colour-reset` action
-beside it, the light colours reset together with `reset-lighting`. These retirements are recorded under `retiredValues` of
-`data-field` and `data-action`.
+beside it; `reset-lighting` resets `space-glow-color` with the other lighting
+settings and keeps the `space-light_*` room colours. These retirements are
+recorded under `retiredValues` of `data-field` and `data-action`.
 
 The current decor model has line/rect/ellipse/text/furniture/image. The `path`
 kind is reserved by the expanded enum, not a new persisted shape type; existing
