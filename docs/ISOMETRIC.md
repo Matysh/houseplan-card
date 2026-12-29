@@ -726,6 +726,10 @@ Tile repeats are expressed in centimetres. Room state fills draw above
 the authored floor coating. Standard appearance and the content
 fallback are used if a configured material or image cannot be drawn.
 
+For exactly two masonry arms, the exterior side finish and its fitted image
+reach the same mitre apex as the physical shell, at right, acute and obtuse
+angles. Picking follows that same side; no wall or opening geometry changes.
+
 Paint uses a temporary, evenly lit 3D scene. It enables picking the
 current visible floor, masonry and opening surfaces and reserves the
 Properties panel before a selection. The draft stays outside the saved

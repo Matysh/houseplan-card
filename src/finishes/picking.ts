@@ -58,8 +58,7 @@ export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, r
       let onCornerFace = false;
       if (longFace && Math.abs(up) <= .9 && overhang > 0 && sideGap <= epsilon) {
         extendCorner ??= exteriorCornerExtensions(wallGroups.flatMap(([, walls]) => [...walls]), unitsPerCm);
-        const side = across >= 0 ? 1 : -1;
-        const extension = extendCorner(along < 0 ? wall.a : wall.b, [ty * side, -tx * side]);
+        const extension = extendCorner(wall, along < 0 ? wall.a : wall.b, across >= 0 ? 'left' : 'right');
         onCornerFace = extension > 0 && overhang <= extension + epsilon;
       }
       if (overhang > half + epsilon && !onCornerFace) continue;

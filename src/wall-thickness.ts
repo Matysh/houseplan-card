@@ -1259,6 +1259,20 @@ export function pairButtEndTrimWedges(
   return out;
 }
 
+/** Outer offset lines of a two-ray join. Consumers of the finished shell
+ * reuse the apex rather than estimating a second, paint-only wall shape. */
+export function exteriorWallPairMitre(
+  node: readonly number[], a: Pick<JunctionRay, 'u' | 'halfDepth'>, b: Pick<JunctionRay, 'u' | 'halfDepth'>,
+) {
+  const cross = a.u[0] * b.u[1] - a.u[1] * b.u[0];
+  if (Math.abs(cross) < 1e-9) return undefined;
+  const nA = [-a.u[1], a.u[0]], nB = [-b.u[1], b.u[0]];
+  const sign = cross < 0 ? 1 : -1;
+  const pA = [node[0] + nA[0] * a.halfDepth * sign, node[1] + nA[1] * a.halfDepth * sign];
+  const pB = [node[0] - nB[0] * b.halfDepth * sign, node[1] - nB[1] * b.halfDepth * sign];
+  return { pA, pB, hit: lineIntersect(pA, a.u, pB, b.u) };
+}
+
 export function linearWallJoinPatches(
   input: LinearWallSegment[], epsilon = 1e-6,
   options: { unionOverlap?: boolean; trimWedges?: readonly { segmentIndex: number; wedge: number[][] }[] } = {},
@@ -1324,20 +1338,9 @@ export function linearWallJoinPatches(
     for (let i = 0; i < rays.length; i++) {
       for (let j = i + 1; j < rays.length; j++) {
         const a = rays[i], b = rays[j];
-        const cross = a.u[0] * b.u[1] - a.u[1] * b.u[0];
-        if (Math.abs(cross) < 1e-9) continue;
-        const nA = [-a.u[1], a.u[0]];
-        const nB = [-b.u[1], b.u[0]];
-        const sign = cross < 0 ? 1 : -1;
-        const pA = [
-          node[0] + nA[0] * a.halfDepth * sign,
-          node[1] + nA[1] * a.halfDepth * sign,
-        ];
-        const pB = [
-          node[0] - nB[0] * b.halfDepth * sign,
-          node[1] - nB[1] * b.halfDepth * sign,
-        ];
-        const hit = lineIntersect(pA, a.u, pB, b.u);
+        const mitre = exteriorWallPairMitre(node, a, b);
+        if (!mitre) continue;
+        const { pA, pB, hit } = mitre;
         // #310 (owner decision): a node of exactly two rays keeps the FULL
         // mitre — two walls meet in a point like on a drawing. The #309
         // chamfer applies only to the fans of >=3-ray nodes above.

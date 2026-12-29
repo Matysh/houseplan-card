@@ -2,7 +2,7 @@ import { difference, intersection, type Geom } from 'polyclip-ts';
 import { edgeKey, type EdgeRef, type PlanGraph } from '../plan-graph';
 import { faceRooms } from '../wall-finish-binding';
 import { exteriorCornerExtensions, straightWall, type WallSide } from './wall-selection';
-import { columnBody } from '../physical-geometry';
+import { BOOLEAN_COORD_QUANTUM, columnBody } from '../physical-geometry';
 import type { Plan3dVertex } from '../plan-3d-mesh';
 import { columnFinishOf, type SurfaceFinish } from '../surface-finish';
 import type { PartitionCfg, WallColumnCfg, WallSegmentEntry } from '../types';
@@ -18,6 +18,8 @@ interface Plane {
   lo: number;
   hi: number;
   start: number;
+  clipLo?: number;
+  clipHi?: number;
   height?: number;
   frame?: readonly [number, number, number, number];
   rounded?: boolean;
@@ -103,11 +105,9 @@ export class MasonryFinishFaces {
         const dx = part.b[0] - part.a[0], dy = part.b[1] - part.a[1];
         const length = Math.hypot(dx, dy);
         if (!length) continue;
-        const orientation = partSide === 'left' ? 1 : -1;
-        const outward: Point = [orientation * dy / length, -orientation * dx / length];
         const facing = dot([dx / length, dy / length], axis);
-        const a = dot(part.a, axis) - facing * extendCorner(part.a, outward);
-        const b = dot(part.b, axis) + facing * extendCorner(part.b, outward);
+        const a = dot(part.a, axis) - facing * extendCorner(part, part.a, partSide);
+        const b = dot(part.b, axis) + facing * extendCorner(part, part.b, partSide);
         min = Math.min(min, a, b);
         max = Math.max(max, a, b);
         height = Math.max(height, Math.min(sectionHeight, (part.height_cm ?? Infinity) * unitsPerCm));
@@ -150,15 +150,21 @@ export class MasonryFinishFaces {
           [u - normal[0] * half, v - normal[1] * half], [x - normal[0] * half, y - normal[1] * half]],
         pigment: pigment("top"),
       });
-      if (finish.left) this.sides.push({ normal, offset: across + half, tangent,
-        lo: along - extendCorner(wall.a, normal), hi: along + length + extendCorner(wall.b, normal),
-        start: 0, height, frame: fittedWall(wall, 'left', tangent, finish.left), pigment: pigment("left") });
-      if (finish.right) {
-        const other: Point = [-tangent[0], -tangent[1]];
-        const outward: Point = [-normal[0], -normal[1]];
-        this.sides.push({ normal, offset: across - half, tangent: other,
-          lo: -along - length - extendCorner(wall.b, outward), hi: -along + extendCorner(wall.a, outward),
-          start: 0, height, frame: fittedWall(wall, 'right', other, finish.right), pigment: pigment("right") });
+      for (const side of ['left', 'right'] as const) {
+        const style = finish[side];
+        if (!style) continue;
+        const forward = side === 'left';
+        const startExtension = extendCorner(wall, wall.a, side);
+        const endExtension = extendCorner(wall, wall.b, side);
+        const start = along - startExtension, end = along + length + endExtension;
+        const lo = forward ? start : -end, hi = forward ? end : -start;
+        const axis: Point = forward ? tangent : [-tangent[0], -tangent[1]];
+        // The shell rounds its boolean operands. Give only the exterior mitre
+        // ends one physical quantum, without moving the fitted image frame.
+        this.sides.push({ normal, offset: across + (forward ? half : -half), tangent: axis, lo, hi,
+          clipLo: (forward ? startExtension : endExtension) > 0 ? lo - BOOLEAN_COORD_QUANTUM : undefined,
+          clipHi: (forward ? endExtension : startExtension) > 0 ? hi + BOOLEAN_COORD_QUANTUM : undefined,
+          start: 0, height, frame: fittedWall(wall, side, axis, style), pigment: pigment(side) });
       }
       if (finish.start) this.sides.push({ normal: tangent, offset: along, tangent: normal, lo: across - half,
         hi: across + half, start: 0, pigment: pigment("start") });
@@ -176,10 +182,11 @@ export class MasonryFinishFaces {
         if (!uncoated.length) break;
         // Only the region's native plane can receive its finish.
         if (face[0].some(vertex => Math.abs(dot(point(vertex), region.normal) - region.offset) > intersectEpsilon)) continue;
+        const lo = region.clipLo ?? region.lo, hi = region.clipHi ?? region.hi;
         uncoated = uncoated.flatMap(ring => {
           const interval = ring.map(vertex => dot(point(vertex), region.tangent));
-          if (Math.max(...interval) <= region.lo || Math.min(...interval) >= region.hi) return [ring];
-          const section = clip(clip(ring, region.tangent, region.lo, 1), region.tangent, region.hi, -1);
+          if (Math.max(...interval) <= lo || Math.min(...interval) >= hi) return [ring];
+          const section = clip(clip(ring, region.tangent, lo, 1), region.tangent, hi, -1);
           if (!visibleRing(section)) return [ring];
           let projection = painted.get(region);
           if (!projection) {
@@ -189,7 +196,7 @@ export class MasonryFinishFaces {
             painted.set(region, projection);
           }
           projection.faces.push([section]);
-          return [clip(ring, region.tangent, region.lo, -1), clip(ring, region.tangent, region.hi, 1)].filter(visibleRing);
+          return [clip(ring, region.tangent, lo, -1), clip(ring, region.tangent, hi, 1)].filter(visibleRing);
         });
       }
       for (const ring of uncoated) plain.push([ring]);

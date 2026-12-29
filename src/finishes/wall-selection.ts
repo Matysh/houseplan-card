@@ -1,6 +1,7 @@
 import { cross, dot, pointSub } from '../plan-exact';
 import { edgeKey, graphIndex, type EdgeRef, type GraphEdge, type PlanGraph } from '../plan-graph';
 import { faceRooms } from '../wall-finish-binding';
+import { exteriorWallPairMitre } from '../wall-thickness';
 
 export type WallSide = 'left' | 'right';
 export interface WallSideTarget { edge: EdgeRef; side: WallSide }
@@ -46,31 +47,76 @@ export function straightWall(graph: PlanGraph, selected: WallSideTarget, rooms =
 type Point = readonly [number, number];
 type CornerWall = { a: readonly number[]; b: readonly number[]; cm: number };
 
-/** The outside face of a right-angle pair reaches the far plane of its
- * neighbour. The shell still decides which parts of either plane exist. */
-export function exteriorCornerExtensions(walls: readonly CornerWall[], unitsPerCm: number) {
-  const endpoints = new Map<string, CornerWall[]>();
-  const key = (point: readonly number[]) => point[0] + ',' + point[1];
+interface CornerArm<T> {
+  wall: T;
+  offset: Point;
+  side: WallSide;
+  extension: number;
+}
+
+export interface ExteriorCorner<T> {
+  node: Point;
+  apex: Point;
+  arms: [CornerArm<T>, CornerArm<T>];
+}
+
+const pointKey = (point: readonly number[]) => point[0] + ',' + point[1];
+
+/** Index exact two-wall endpoints only. The physical shell remains the final
+ * clip for both the extended faces and any locally trimmed wall ends. */
+export function exteriorWallCorners<T extends CornerWall>(walls: readonly T[], unitsPerCm: number) {
+  const endpoints = new Map<string, T[]>();
   for (const wall of walls) {
-    if (!(wall.cm > 0) || key(wall.a) === key(wall.b)) continue;
+    if (!(wall.cm > 0) || pointKey(wall.a) === pointKey(wall.b)) continue;
     for (const point of [wall.a, wall.b]) {
-      const id = key(point);
-      const incident = endpoints.get(id) ?? [];
+      const key = pointKey(point);
+      const incident = endpoints.get(key) ?? [];
       incident.push(wall);
-      endpoints.set(id, incident);
+      endpoints.set(key, incident);
     }
   }
-  return (node: readonly number[], outward: Point): number => {
-    const incident = endpoints.get(key(node));
-    // At a T or cross, the full masonry shell owns the junction.
-    if (incident?.length !== 2) return 0;
-    for (const wall of incident) {
-      const end = key(wall.a) === key(node) ? wall.b : wall.a;
-      const ray: Point = [end[0] - node[0], end[1] - node[1]];
-      const length = Math.hypot(...ray);
-      // The neighbour goes away from the face along its inward normal.
-      if (ray[0] * outward[0] + ray[1] * outward[1] <= -(1 - 1e-10) * length) return wall.cm * unitsPerCm / 2;
-    }
-    return 0;
+  const corners = new Map<string, ExteriorCorner<T> | undefined>();
+  const at = (point: readonly number[]): ExteriorCorner<T> | undefined => {
+    const key = pointKey(point);
+    if (corners.has(key)) return corners.get(key);
+    const incident = endpoints.get(key);
+    if (incident?.length !== 2) return undefined;
+    const node: Point = [point[0], point[1]];
+    const ray = (wall: T) => {
+      const starts = pointKey(wall.a) === key;
+      const end = starts ? wall.b : wall.a;
+      const dx = end[0] - node[0], dy = end[1] - node[1];
+      const length = Math.hypot(dx, dy);
+      return { wall, starts, length, u: [dx / length, dy / length] as [number, number],
+        halfDepth: wall.cm * unitsPerCm / 2 };
+    };
+    const [a, b] = incident.map(ray).sort((a, b) => Math.atan2(a.u[1], a.u[0]) - Math.atan2(b.u[1], b.u[0])
+      || a.halfDepth - b.halfDepth);
+    corners.set(key, undefined);
+    if (!(a.length > 1e-9 && b.length > 1e-9 && a.halfDepth > 0 && b.halfDepth > 0)) return undefined;
+    const mitre = exteriorWallPairMitre(node, a, b);
+    if (!mitre?.hit || !mitre.hit.every(Number.isFinite)) return undefined;
+    const apex: Point = [mitre.hit[0], mitre.hit[1]];
+    const arm = (ray: typeof a, p: number[]): CornerArm<T> => {
+      const [x, y] = ray.u;
+      const offsetDirection = (p[0] - node[0]) * y - (p[1] - node[1]) * x;
+      return { wall: ray.wall, offset: [p[0], p[1]],
+        side: offsetDirection * (ray.starts ? 1 : -1) > 0 ? 'left' : 'right',
+        extension: Math.max(0, -((apex[0] - node[0]) * x + (apex[1] - node[1]) * y)) };
+    };
+    const corner: ExteriorCorner<T> = { node, apex, arms: [arm(a, mitre.pA), arm(b, mitre.pB)] };
+    corners.set(key, corner);
+    return corner;
+  };
+  return { at, arm: (wall: CornerWall, point: readonly number[]) => at(point)?.arms.find(({ wall: source }) =>
+    source === wall || (source.cm === wall.cm && pointKey(source.a) === pointKey(wall.a)
+      && pointKey(source.b) === pointKey(wall.b))) };
+}
+
+export function exteriorCornerExtensions(walls: readonly CornerWall[], unitsPerCm: number) {
+  const corners = exteriorWallCorners(walls, unitsPerCm);
+  return (wall: CornerWall, point: readonly number[], side: WallSide): number => {
+    const arm = corners.arm(wall, point);
+    return arm?.side === side ? arm.extension : 0;
   };
 }
