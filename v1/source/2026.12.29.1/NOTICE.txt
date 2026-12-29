@@ -1,0 +1,5 @@
+House Plan furniture catalog 2026.12.29.1
+
+The wall tracks light_track_wall and light_track_wall_vertical are derived from
+the project's own model light_track of catalog 2026.12.22.1 and are distributed
+under the same terms. No third-party work was added.
