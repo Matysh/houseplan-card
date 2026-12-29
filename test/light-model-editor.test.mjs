@@ -41,7 +41,7 @@ function setup({ decor = [], strips = [], markers = [], devices = [device('d')],
     _showToast: (text, id) => toasts.push(id ?? text), _errText: error => String(error?.message ?? error), _t: key => key, requestUpdate() {},
     _editorRuntime: { properties: { selectDevice: row => { opened.push(['select', row.id]); return true; } }, _visualCommand: run => run(), _svgPoint: event => [event.clientX, event.clientY],
       _prepareConfigCandidate: config => config, _saveConfigNow: async attempt => { saves.push(attempt.candidate); if (fail) throw new Error('offline'); },
-      _openMarkerDialog: row => { opened.push(['dialog', row?.id]); host._markerDialog = { devId: row?.id }; } },
+      _openMarkerDialog: (row, _, initial) => { opened.push(['dialog', row?.id]); host._markerDialog = { devId: row?.id, ...initial }; } },
   };
   const view = new LightModelView(host);
   return { host, view, lights: createLightModelEditor(host, view), pushed, toasts, saves, opened, views };
@@ -145,6 +145,18 @@ test('3.3 #1778 a new device made from an item is bound in the write of its dial
   assert.equal(lights.linkPending(structuredClone(host._serverCfg), 'n'), null);
   lights.newDevice('l'); host._markerDialog = null;
   assert.equal(lights.pendingSpace, undefined, 'a closed dialog binds nothing');
+});
+
+test('AC6 #1778 the dialog of a new device opens with the height its lamp keeps', () => {
+  const opens = (item, ...rest) => { const { lights, host } = setup({ decor: [...rest, item], devices: [] }); lights.newDevice(item.id);
+    return [host._markerDialog.originalHeightCm, lights.automaticHeight(undefined)]; };
+  const sofa = lamp({ id: 'sofa', symbol: 'catalog:table', x: .3, y: .3, w: .3, h: .3 });
+  LAMPS['catalog:table'] = { ...entry(160, 90, 75, 0), category: 'table' };
+  assert.deepEqual(opens(lamp({ symbol: 'catalog:sconce', elevation_cm: 120 })), [120, 152], 'its own height, with the automatic one beside it');
+  assert.deepEqual(opens(lamp()), [undefined, 190]);
+  assert.deepEqual(opens(lamp({ symbol: 'catalog:desk', elevation_cm: 75 }), sofa), [undefined, 75], 'the height of the support is not its own');
+  delete LAMPS['catalog:table'];
+  assert.equal(setup().lights.automaticHeight(undefined), undefined, 'an ordinary new device');
 });
 
 test('3.12 #1778 an empty height field means the height of the lamp itself', () => {

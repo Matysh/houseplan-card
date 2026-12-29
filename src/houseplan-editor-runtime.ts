@@ -8368,7 +8368,7 @@ public _deviceInboxTabKey = (event: KeyboardEvent): void => {
     event.preventDefault();
   };
 
-public _openMarkerDialog(d?: DevItem, currentTarget?: () => DevItem | null): void {
+public _openMarkerDialog(d?: DevItem, currentTarget?: () => DevItem | null, initial?: Pick<MarkerHeightDraft, 'originalHeightCm'>): void {
     const c = this.host.planHost.capabilities;
     if (d ? (d.marker?.binding === 'virtual' || d.bindingKind === 'virtual' ? !c.virtualDevices : !c.devices) : !hasMarkers(c)) return;
     if (currentTarget) { const current = currentTarget(); if (!current) return; d = current; }
@@ -8518,7 +8518,7 @@ public _openMarkerDialog(d?: DevItem, currentTarget?: () => DevItem | null): voi
         useClimateTemp: false, hideBattery: false, hideSignal: false, glowRadius: '', model: '',
         link: '', description: '', pdfs: [], room: '', roomTouched: false,
         radar: null, radarEligible: false, radarTouched: false, radarRemove: false,
-        hideFromPlan: false, busy: false,
+        hideFromPlan: false, busy: false, ...initial,
         uploadId: 'up_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       };
     }
@@ -8925,6 +8925,8 @@ public async _saveMarker(): Promise<void> {
       this.host._ledEditor?.linkMarker(candidate, oldId, id);
       if (oldId) relinkLightModel(candidate, oldId, id);
       const lampIcon = oldId ? null : this.host._lightModels?.linkPending(candidate, id) ?? null;
+      // The lamp of this new device is gone, and the height in the dialog was its own.
+      if (!oldId && lampSpace && !lampIcon) delete marker.height_cm;
       moveLampHeight(candidate, id, previousMarker?.height_cm);
       const obsoleteAreaSnapshotIds = new Set(replacedRemovedIds);
       if (oldId && oldId !== id) obsoleteAreaSnapshotIds.add(oldId);

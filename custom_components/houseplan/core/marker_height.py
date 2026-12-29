@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import voluptuous as vol
 
-from .light_models import light_model_spaces
+from .light_models import LINK, iter_light_models, light_model_spaces
 
 # The world-space diameter of the standard 2.25%-wide marker on the reference
 # 240-cell, 5 cm canvas. Match src/marker-height.ts and the 140 cm wall cut.
@@ -75,11 +75,15 @@ def validate_marker_height_changes(config: dict, previous: dict | None) -> None:
     # #1803: while a model is shown the icon height is only kept for the return.
     # Leaving the model never fails either: a height above the cut shows as automatic.
     models = {**light_model_spaces(config, active=True), **light_model_spaces(previous or {}, active=True)}
+    # A rebound device has a new ID. Its shown model is still the same item and names the old one.
+    owners = {(space["id"], item["id"]): item[LINK]["marker"] for space, item in iter_light_models(previous)}
+    renamed = {item[LINK]["marker"]: owners.get((space["id"], item["id"]))
+               for space, item in iter_light_models(config) if item[LINK].get("active")}
     for index, marker in enumerate(config.get("markers", [])):
         height = marker.get("height_cm")
         if height is None or marker.get("removed"):
             continue
-        old_marker = old.get(marker["id"])
+        old_marker = old.get(marker["id"]) or old.get(renamed.get(marker["id"]))
         if (old_marker and old_marker.get("height_cm") == height
                 and (marker["id"] in models
                      or _attachment(old_marker, old_placement[2]) == _attachment(marker, placement[2]))):

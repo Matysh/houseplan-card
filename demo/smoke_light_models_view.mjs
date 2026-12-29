@@ -75,6 +75,18 @@ check('AC10: a press on the painted body is one command', sameCall(await service
 check('AC28: and moves neither room nor camera', await evaluate(() => JSON.stringify([__card._zoom, __card._view])), space);
 await page.mouse.move(at[0] + 1, at[1]); await frame();
 check('AC28: the pointer over the painted body', await evaluate(() => { const s = __card.shadowRoot; return [...s.querySelectorAll('.stage, .stage canvas')].some(el => getComputedStyle(el).cursor === 'pointer'); }));
+const probes = at => evaluate(([x, y]) => {
+  const h = __card._plan3dHost, own = Object.getPrototypeOf(h).pickPaintedDevice; let count = 0;
+  h.pickPaintedDevice = function (...args) { count++; return own.apply(this, args); };
+  try { return [__card._lampAt({ clientX: x, clientY: y, pointerType: 'mouse' })?.id ?? 'none', count]; } finally { delete h.pickPaintedDevice; }
+}, at);
+const edge = await evaluate(([x, y]) => { // the first empty pixel left of the body
+  const h = __card._plan3dHost; let left = x; while (h.pick(left, y) === 'a') left--; return [left - 1, y];
+}, at);
+const away = await evaluate(() => { const r = __card._plan3dHost.canvas.getBoundingClientRect(); return [r.left + 12, r.top + 12]; });
+const beside = await probes(edge);
+check('AC28: a near miss still finds the lamp', beside[0] === 'a' && beside[1] > 0 && beside[1] <= 8);
+check('AC28: away from the lamps nothing is probed', (await probes(away)).join(), 'none,0');
 check('4.2: the keyboard reaches the lamp once', sameCall(await services(async () => { await page.locator('.lamp-target[data-id="a"]').focus(); await page.keyboard.press('Enter'); })));
 check('no ordinary icon over the shown model', await evaluate(() => __card.shadowRoot.querySelectorAll('[data-hp="device"][data-id="a"]:not(.lamp-target)').length), 0);
 

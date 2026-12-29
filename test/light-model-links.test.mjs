@@ -102,6 +102,23 @@ test('AC9 #1778 undo of a new lamp removes it and redo brings it back', () => {
   links.restoreLightForm(live, step.after); assert.deepEqual(live, after);
 });
 
+test('AC9 #1778 undo of a deletion returns the lamp to its place in the list', () => {
+  const ids = config => config.spaces[0].decor.map(item => item.id).join();
+  const linked = lamp({ light: { marker: 'd', active: true } });
+  for (const [decor, change, expected] of [
+    [[lamp({ id: 'a' }), linked, lamp({ id: 'b' })], () => {}, 'a,l,b'],
+    [[linked, lamp({ id: 'b' })], () => {}, 'l,b'],
+    [[lamp({ id: 'a' }), linked, lamp({ id: 'b' })], list => list.reverse(), 'b,a,l'],
+    [[lamp({ id: 'a' }), linked, lamp({ id: 'b' })], list => list.shift(), 'b,l'],
+  ]) {
+    const before = plan(decor), after = structuredClone(before);
+    after.spaces[0].decor = after.spaces[0].decor.filter(item => item.id !== 'l');
+    const step = links.lightFormChange(before, after, 'one');
+    change(after.spaces[0].decor); links.restoreLightForm(after, step.before);
+    assert.equal(ids(after), expected);
+  }
+});
+
 test('#1778 a device without a stored marker gets one in its space, a stored one is not doubled', () => {
   const config = { spaces: [], markers: [{ id: 'old', binding: 'device:x' }, { id: 'v', binding: 'virtual' }] };
   links.pinDeviceMarker(config, { bindingKind: 'device', bindingRef: 'x' }, 'd', 'one');

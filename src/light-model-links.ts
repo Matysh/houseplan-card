@@ -97,6 +97,8 @@ export interface LightFormRow {
   fields?: string[];
   /** `null` is an absent record. A changed field that is missing here was absent. */
   value: Record<string, unknown> | null;
+  /** A whole record: the one before it in its list, `null` for the first. The order of the list is the order of drawing. */
+  after?: string | null;
 }
 type Row = Record<string, unknown> & { id: string };
 const LISTS = { decor: 'decor', strip: 'led_strips', marker: 'markers' } as const;
@@ -106,6 +108,11 @@ const owners = (key: string, ...rows: (Row | undefined)[]) => [...new Set(rows.f
 }))];
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
+type ListOwner = Record<string, unknown> & { id: string };
+function listOf(config: unknown, spaceId: string, key: string) {
+  const root = config as Record<string, unknown> & { spaces: ListOwner[] }, at = key.indexOf(':');
+  return { root, space: root.spaces.find(item => item?.id === spaceId), id: key.slice(at + 1), field: LISTS[key.slice(0, at) as keyof typeof LISTS] };
+}
 function rowsOf(config: unknown, spaceId: string): Record<string, Row> {
   const { spaces, markers } = config as LinkedConfig, space = spaces?.find(item => item?.id === spaceId);
   const out: Record<string, unknown> = {};
@@ -115,19 +122,24 @@ function rowsOf(config: unknown, spaceId: string): Record<string, Row> {
   return out as Record<string, Row>;
 }
 
+function previousId(config: unknown, spaceId: string, key: string): string | null {
+  const { root, space, id, field } = listOf(config, spaceId, key), list = (field === 'markers' ? root : space!)[field] as Row[];
+  return list[list.findIndex(item => item?.id === id) - 1]?.id ?? null;
+}
+
 export function lightFormChange(before: unknown, after: unknown, spaceId: string):
 { before: LightFormHistory; after: LightFormHistory } | null {
   const old = rowsOf(before, spaceId), now = rowsOf(after, spaceId);
   const keys = [...new Set([...Object.keys(old), ...Object.keys(now)])].filter(key => !same(old[key], now[key]));
   if (!keys.length) return null;
-  const pick = (from: Record<string, Row>): LightFormHistory => ({ kind: 'light-form', spaceId, rows: Object.fromEntries(keys.map(key => {
+  const pick = (from: Record<string, Row>, config: unknown): LightFormHistory => ({ kind: 'light-form', spaceId, rows: Object.fromEntries(keys.map(key => {
     const a = old[key], b = now[key], row = from[key];
     const devices = owners(key, a, b);
-    if (!a || !b) return [key, { devices, value: row ? structuredClone(row) : null }];
+    if (!a || !b) return [key, { devices, value: row ? structuredClone(row) : null, ...(row ? { after: previousId(config, spaceId, key) } : {}) }];
     const fields = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(field => !same(a[field], b[field]));
     return [key, { devices, fields, value: structuredClone(Object.fromEntries(fields.filter(field => row[field] !== undefined).map(field => [field, row[field]]))) }];
   })) });
-  return { before: pick(old), after: pick(now) };
+  return { before: pick(old, before), after: pick(now, after) };
 }
 
 /** A newer change of the same fields, by anyone, makes the step stale. */
@@ -137,19 +149,20 @@ export function lightFormCurrent(config: unknown, state: LightFormHistory): bool
     : !!live[key] && fields.every(field => same(live[key][field], value![field])));
 }
 
-/** Put the recorded values back; a deleted record returns to the end of its list. */
+/** Put the recorded values back; a deleted record returns behind its old neighbour, or to the end without one. */
 export function restoreLightForm(config: unknown, state: LightFormHistory): void {
-  const root = config as Record<string, unknown> & { spaces: (Record<string, unknown> & { id: string })[] };
-  const space = root.spaces.find(item => item.id === state.spaceId);
-  if (!space) return;
-  for (const [key, { fields, value }] of Object.entries(state.rows)) {
-    const at = key.indexOf(':'), id = key.slice(at + 1), field = LISTS[key.slice(0, at) as keyof typeof LISTS];
+  for (const [key, { fields, value, after }] of Object.entries(state.rows)) {
+    const { root, space, id, field } = listOf(config, state.spaceId, key);
+    if (!space) return;
     const owner = field === 'markers' ? root : space;
     const list = [...(owner[field] as Row[] | undefined ?? [])], index = list.findIndex(item => item.id === id);
     if (!fields) {
       if (!value) { if (index >= 0) list.splice(index, 1); }
       else if (index >= 0) list[index] = structuredClone(value) as Row;
-      else list.push(structuredClone(value) as Row);
+      else {
+        const neighbour = after === null ? -1 : list.findIndex(item => item.id === after);
+        list.splice(after !== null && neighbour < 0 ? list.length : neighbour + 1, 0, structuredClone(value) as Row);
+      }
     } else if (index >= 0) {
       const row = { ...list[index] };
       for (const name of fields) if (name in value!) row[name] = structuredClone(value![name]); else delete row[name];

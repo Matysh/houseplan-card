@@ -182,7 +182,7 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
     const heightMax = heightMaxCm / (this.host._imperial ? GRID_IMPERIAL_CELL_CM : 1);
     const heightUnit = st(this.host._imperial ? 'marker.height.in' : 'marker.height.cm');
     const heightMaxText = new Intl.NumberFormat(lang, { maximumFractionDigits: 6, roundingMode: 'floor' } as Intl.NumberFormatOptions).format(heightMax);
-    const lampHeight = d.devId ? this.host._lightModels?.automaticHeight(d.devId) : undefined;
+    const lampHeight = this.host._lightModels?.automaticHeight(d.devId);
     const heightRange = { max: heightMaxText, unit: heightUnit };
     const problems = markerProblems(d, effectiveTapAction, moreInfoDraftInvalid(d, this.host._planHass, this.host._fullRegistryHass), this.host._imperial, heightMaxCm);
     const problemFor = (fieldId: string) => problems.find((p) => p.field === fieldId);

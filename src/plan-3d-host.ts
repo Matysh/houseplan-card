@@ -55,6 +55,19 @@ function* snapshotBoxes(scene: Scene, transient?: Object3D): Iterable<Box3> {
   }
 }
 
+/** The screen rectangle of a plan box, in percent of the canvas. */
+function projectBox(box: readonly number[], camera: Camera) {
+  const point = new Vector3(), out = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity, behind: false };
+  for (let i = 0; i < 8; i++) {
+    point.set(box[i & 1 ? 1 : 0], box[i & 2 ? 3 : 2], box[i & 4 ? 5 : 4]).project(camera);
+    const x = (point.x + 1) * 50, y = (1 - point.y) * 50;
+    out.behind ||= point.z > 1;
+    out.left = Math.min(out.left, x); out.right = Math.max(out.right, x);
+    out.top = Math.min(out.top, y); out.bottom = Math.max(out.bottom, y);
+  }
+  return out;
+}
+
 /** Joins the 3D camera to the viewport already used by House Plan gestures.
  * Updating viewBox only changes the crop. Existing geometry stays resident. */
 export class Plan3dHost {
@@ -708,12 +721,7 @@ export class Plan3dHost {
       const lampBox = element.dataset.hpLampBox?.split(',').map(Number);
       if (lampBox) {
         // #1778: the badge sits on the corner of the painted silhouette, never over the body.
-        let right = -Infinity, top = Infinity, behind = false;
-        for (let i = 0; i < 8; i++) {
-          point.set(lampBox[i & 1 ? 1 : 0], lampBox[i & 2 ? 3 : 2], lampBox[i & 4 ? 5 : 4]).project(camera);
-          behind ||= point.z > 1;
-          right = Math.max(right, (point.x + 1) * 50); top = Math.min(top, (1 - point.y) * 50);
-        }
+        const { right, top, behind } = projectBox(lampBox, camera);
         element.toggleAttribute('data-hp-free-hidden', behind || right < -2 || right > 102 || top < -2 || top > 102);
         // Half way out from the axis: beside the rod of a pendant and beside a shade alike.
         point.set((lampBox[0] + lampBox[1]) / 2, lampBox[3], (lampBox[4] + lampBox[5]) / 2).project(camera);
@@ -988,6 +996,17 @@ export class Plan3dHost {
     if (!this.canvas.hasAttribute('data-hp-plan-3d-ready')) return;
     const box = this.canvas.getBoundingClientRect();
     return this.exactPick((clientX - box.left) / box.width, (clientY - box.top) / box.height) ?? undefined;
+  }
+
+  /** Whether a pointer is within `reach` pixels of the painted rectangle of a box: x, height and depth, low and high. */
+  nearBox(bounds: readonly number[], clientX: number, clientY: number, reach: number): boolean {
+    const box = this.canvas.getBoundingClientRect();
+    const frame = this.viewport.interactiveFrame((clientX - box.left) / box.width, (clientY - box.top) / box.height);
+    if (!frame) return false;
+    const seen = projectBox(bounds, frame.camera), dx = reach / box.width * 100, dy = reach / box.height * 100;
+    const x = (clientX - box.left) / box.width * 100, y = (clientY - box.top) / box.height * 100;
+    // A corner behind the camera has no place on the screen; the exact probes decide then.
+    return seen.behind || x >= seen.left - dx && x <= seen.right + dx && y >= seen.top - dy && y <= seen.bottom + dy;
   }
 
   private exactPick(x: number, y: number): string | null | undefined {

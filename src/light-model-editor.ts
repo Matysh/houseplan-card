@@ -68,7 +68,7 @@ export interface LightEditorHost extends LightModelHost {
     _svgPoint(event: MouseEvent): number[];
     _prepareConfigCandidate(config: ServerConfig): ServerConfig;
     _saveConfigNow(attempt?: OptimisticAttempt<ServerConfig> | null): Promise<void>;
-    _openMarkerDialog(device?: DevItem): void;
+    _openMarkerDialog(device?: DevItem, currentTarget?: () => DevItem | null, initial?: { originalHeightCm?: number }): void;
   } | null;
   _livePos(device: DevItem): { x: number; y: number };
   _zoom: number;
@@ -201,7 +201,11 @@ export class LightModelEditor implements LampInput {
     if (await this.write(this.t('led.history_view'), home, space => showLightForm(space, id, form))) this.select(id);
   }
   /** What an empty height field means for the device while it is shown as a lamp. */
-  automaticHeight(id: string): number | undefined {
+  automaticHeight(id: string | undefined): number | undefined {
+    if (!id) {
+      const { waiting } = this, item = waiting ? this.itemOf(waiting.spaceId, waiting.item) : undefined;
+      return item && this.size({ ...item, elevation_cm: undefined, elevation_auto: true })?.elevation;
+    }
     const found = this.owned(id);
     return found?.item.light?.active ? this.size({ ...found.item, elevation_cm: undefined })?.elevation : undefined;
   }
@@ -297,9 +301,14 @@ export class LightModelEditor implements LampInput {
 
   // ---------------------------------------------------------------- from the model
 
+  private itemOf(spaceId: string, id: string): DecorFurniture | undefined {
+    const item = this.spaces.find(space => space.id === spaceId)?.decor?.find(shape => shape.id === id);
+    return item?.kind === 'furniture' ? item : undefined;
+  }
+  private adopted(item: DecorFurniture, space: Space) { return adoptLamp(item, space.decor!, this.host._furnitureCatalog, NORM_W, this.host._decorH); }
   private adopt(space: Space, itemId: string, marker: string) {
     space.decor = space.decor!.map(item => item.id === itemId && item.kind === 'furniture'
-      ? { ...adoptLamp(item, space.decor!, this.host._furnitureCatalog, NORM_W, this.host._decorH), light: { marker, active: true } } : item);
+      ? { ...this.adopted(item, space), light: { marker, active: true } } : item);
     showLightForm(space, marker, 'model');
   }
   private async link(itemId: string, device: DevItem): Promise<void> {
@@ -316,7 +325,10 @@ export class LightModelEditor implements LampInput {
   }
   private newDevice(item: string) {
     this.linking = null;
-    this.rt._openMarkerDialog();
+    // The dialog owns the height of the lamp from here on, so it starts with the one the link keeps.
+    const shape = this.itemOf(this.host._space, item);
+    this.rt._openMarkerDialog(undefined, undefined,
+      { originalHeightCm: shape && this.adopted(shape, this.spaces.find(space => space.id === this.host._space)!).elevation_cm });
     this.pending = { item, spaceId: this.host._space, session: dialogSession(this.host as never, 'marker') };
     this.host.requestUpdate();
   }

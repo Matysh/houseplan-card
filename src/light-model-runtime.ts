@@ -256,10 +256,15 @@ export class LightModelView {
   }
   /** The small icon of a state. The 3D host keeps it at the corner of the silhouette. */
   state(device: DevItem, fixture: Fixture, alert: LampAlert, theme: string): TemplateResult {
-    const { cx, cy, ex, ey } = this.box(fixture.item), unit = this.host._lampUnit, low = fixture.size.elevation * unit, high = low + fixture.size.height * unit;
-    return html`<div class="lamp-alert ${alert} ${theme}" data-lamp-alert=${device.id} data-hp-world="${cx},${cy},${high}"
-      data-hp-lamp-box="${cx - ex},${cx + ex},${low},${high},${cy - ey},${cy + ey}" aria-hidden="true">
+    const bounds = this.bounds(fixture), { cx, cy } = this.box(fixture.item);
+    return html`<div class="lamp-alert ${alert} ${theme}" data-lamp-alert=${device.id} data-hp-world="${cx},${cy},${bounds[3]}"
+      data-hp-lamp-box="${bounds.join()}" aria-hidden="true">
       <ha-icon icon=${alert === 'alarm' ? 'mdi:exclamation-thick' : 'mdi:close-thick'}></ha-icon></div>`;
+  }
+  /** Plan bounds of a drawn body: x, height and depth, low and high. */
+  bounds({ item, size }: Fixture): number[] {
+    const { cx, cy, ex, ey } = this.box(item), unit = this.host._lampUnit, low = size.elevation * unit;
+    return [cx - ex, cx + ex, low, low + size.height * unit, cy - ey, cy + ey];
   }
   /** Lighting follows the choice, not the download: the icon that waits for a GLB keeps the same source. */
   light(fixture: Fixture) {

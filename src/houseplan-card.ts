@@ -7901,13 +7901,16 @@ export class HouseplanCard extends LitElement {
   /** The lamp body under a 3D pointer. A chandelier is mostly gaps, so a near miss counts:
    * hover, tap and room zoom all ask here and cannot disagree. Another device always wins. */
   private _lampAt(event: { clientX: number; clientY: number }): DevItem | undefined {
-    const host = this._plan3dHost, fixtures = host && this._lampView()?.fixtures;
+    const host = this._plan3dHost, view = host && this._lampView(), fixtures = view?.fixtures;
     if (!host || !fixtures?.size) return;
     const lamp = (id: string | undefined) => id && fixtures.get(id)?.shown
       ? this._renderDevices.find(d => d.id === id && d.space === this._space && !d.hidden) : undefined;
     const { clientX: x, clientY: y } = event, exact = host.pick(x, y);
     if (exact) return lamp(exact);
-    for (const reach of (event as PointerEvent).pointerType === 'touch' ? [6, 12] : [4])
+    // Every probe paints the pick scene again, so there are none away from the lamps.
+    const reaches = (event as PointerEvent).pointerType === 'touch' ? [6, 12] : [4];
+    if (![...fixtures.values()].some(fixture => fixture.shown && host.nearBox(view!.bounds(fixture), x, y, reaches[reaches.length - 1]))) return;
+    for (const reach of reaches)
       for (let i = 0; i < 8; i++) {
         const near = lamp(host.pickPaintedDevice(x + reach * Math.cos(i * Math.PI / 4), y + reach * Math.sin(i * Math.PI / 4)));
         if (near) return near;

@@ -184,6 +184,27 @@ def test_a_model_keeps_an_icon_height_above_a_lowered_wall() -> None:
         validate_marker_height_changes(raised, back)
 
 
+def test_a_rebound_model_takes_its_icon_height_along() -> None:
+    markers = [{"id": "lamp", "binding": "virtual", "space": "ground", "height_cm": 120}]
+    previous = _check(_plan(_lamp(), markers=markers))
+    previous["spaces"][0].setdefault("settings", {})["wall_section_height_cm"] = 100
+
+    def rebound(height: float, *, active: bool = True, item: str | None = None) -> dict:
+        config = copy.deepcopy(previous)
+        config["markers"][0].update(id="d_new", binding="entity:light.kitchen", height_cm=height)
+        lamp = config["spaces"][0]["decor"][0]
+        lamp["light"] = {"marker": "d_new", "active": active}
+        if item:
+            lamp["id"] = item
+        return config
+
+    validate_marker_height_changes(rebound(120), previous)
+    # A new value, a shown icon and another item are authored now, so the limit applies.
+    for config in (rebound(121), rebound(120, active=False), rebound(120, item="other")):
+        with pytest.raises(vol.Invalid):
+            validate_marker_height_changes(config, previous)
+
+
 # ---------- device copy ----------
 
 def _copy(config, position=None):

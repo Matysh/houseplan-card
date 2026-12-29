@@ -84,4 +84,22 @@ check('AC6: the item keeps its place, takes its real height and stands on the ta
 check('AC12: on the table', await evaluate(() => { const f = __card._fixture('b'); return [f.size.from, f.size.elevation].join(); }), 'support,75');
 await evaluate(async () => { await __hpTest.setServerConfig(cfg => { cfg.spaces[0].decor = cfg.spaces[0].decor.filter(item => item.id !== 'table'); }); });
 check('AC12: and on the floor when the table is gone', await evaluate(() => { const f = __card._fixture('b'); return [f.size.from, f.size.elevation].join(); }), 'floor,0');
+
+// ---------------------------------------------------------------- "New device…" and the height of the lamp
+for (const [what, typed, expected] of [['an untouched field keeps the height', null, 120], ['a typed height wins', '95', 95], ['an emptied field is automatic', '', 'auto']]) {
+  await evaluate(async () => { await __hpTest.setServerConfig(cfg => {
+    cfg.markers = cfg.markers.filter(marker => ['a', 'b', 'c'].includes(marker.id));
+    cfg.spaces[0].decor = [...cfg.spaces[0].decor.filter(item => item.id !== 'wall'),
+      { id: 'wall', kind: 'furniture', symbol: 'test_sconce', x: .5, y: .5, w: 40 / 240, h: 20 / 240, width_cm: 2, elevation_cm: 120 }];
+  }); });
+  await evaluate(() => __card._lightModels.newDevice('wall'));
+  const form = page.locator('houseplan-card hp-dialog[data-kind=marker]'), height = form.locator('#marker-height');
+  await height.waitFor({ state: 'attached' });
+  check('AC6: the dialog shows the height of the lamp and the automatic one', [await height.inputValue(), await height.getAttribute('placeholder')].join(), '120,150');
+  await settingsSection(form, 'basics'); await form.locator('#marker-name').fill('New sconce');
+  if (typed !== null) { await settingsSection(form, 'appearance'); await height.fill(typed); }
+  await form.locator('[data-hp="dialog-confirm"]').click(); await settled();
+  check(`AC6: ${what}`, await evaluate(() => { const item = __card._serverCfg.spaces[0].decor.find(row => row.id === 'wall'), marker = __card._serverCfg.markers.find(row => row.id === item.light?.marker);
+    return [item.light?.active, item.elevation_cm ?? 'auto', marker?.name, marker?.height_cm ?? 'none'].join(); }), [true, expected, 'New sconce', 'none'].join());
+}
 await finish(browser);
