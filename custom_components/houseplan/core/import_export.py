@@ -52,6 +52,7 @@ from .input_policy import InputLimit, check_json_bounds, checkpoint, finite_json
 from .led_strips import led_strip_link_report as led_strip_link_report
 from .led_strips import plan_only_strips as plan_only_strips
 from .led_strips import unbind_strips as unbind_strips
+from .light_models import unlink_light_models
 from .opening_features import WINDOW_SECTIONS_API, validate_opening_section_widths
 from .opening_features import clear_opening_bindings as clear_opening_bindings
 from .opening_features import validate_opening_features as validate_opening_features
@@ -217,7 +218,7 @@ _DECOR_KIND_FIELDS = {
     "ellipse": ("x", "y", "w", "h", "angle", "fill", "fill_color", "fill_opacity"),
     "text": ("x", "y", "text", "size", "size_cm", "scale", "angle"),
     "furniture": ("symbol", "x", "y", "w", "h", "angle", "flip_h", "flip_v",
-                  "workstation", "workstation_tower_id", "tv_cabinet_id", "height_cm", "elevation_cm", "railing")
+                  "workstation", "workstation_tower_id", "tv_cabinet_id", "height_cm", "elevation_cm", "elevation_auto", "railing")
                  + _MATERIAL_PLAN_FIELDS,
     "image": ("asset_id", "x", "y", "w", "h", "angle", "flip_h", "flip_v"),
     "model3d": ("asset_id", "name", "x", "y", "w", "h", "angle", "flip_h", "flip_v", "height_cm", "elevation_cm")
@@ -1870,6 +1871,10 @@ def build_space_merge(
     # marker that was skipped or virtualised by the duplicate policy is not
     # transferred, so the strip arrives unbound (geometry kept, no device).
     unbound_led_strips = unbind_strips(space, remap={
+        old_id: new_id for old_id, new_id in marker_map.items()
+        if old_id not in virtualized_targets
+    })
+    unlink_light_models(space, {
         old_id: new_id for old_id, new_id in marker_map.items()
         if old_id not in virtualized_targets
     })

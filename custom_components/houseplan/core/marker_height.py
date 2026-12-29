@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import voluptuous as vol
 
+from .light_models import light_model_spaces
+
 # The world-space diameter of the standard 2.25%-wide marker on the reference
 # 240-cell, 5 cm canvas. Match src/marker-height.ts and the 140 cm wall cut.
 _REFERENCE_DIAMETER_CM = 2.25 / 100 * 240 * 5
@@ -70,13 +72,17 @@ def validate_marker_height_changes(config: dict, previous: dict | None) -> None:
     """Validate newly authored height or placement without erasing old values."""
     placement, old_placement = _placement(config), _placement(previous or {})
     old = {marker["id"]: marker for marker in (previous or {}).get("markers", []) if not marker.get("removed")}
+    # #1803: while a model is shown the icon height is only kept for the return.
+    # Leaving the model never fails either: a height above the cut shows as automatic.
+    models = {**light_model_spaces(config, active=True), **light_model_spaces(previous or {}, active=True)}
     for index, marker in enumerate(config.get("markers", [])):
         height = marker.get("height_cm")
         if height is None or marker.get("removed"):
             continue
         old_marker = old.get(marker["id"])
         if (old_marker and old_marker.get("height_cm") == height
-                and _attachment(old_marker, old_placement[2]) == _attachment(marker, placement[2])):
+                and (marker["id"] in models
+                     or _attachment(old_marker, old_placement[2]) == _attachment(marker, placement[2]))):
             continue
         _, strip, section = _marker_range(marker, placement)
         _assert_limit(height, index, strip, section)

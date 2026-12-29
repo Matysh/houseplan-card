@@ -10,10 +10,12 @@ import copy
 import hashlib
 import json
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .core.light_models import unlink_light_models
 from .plans import attachment_refs
 
 LEASE_SECONDS = 24 * 60 * 60
@@ -65,6 +67,14 @@ def _insert_order(values: list, value: Any, desired: list | tuple, identity=lamb
     values.insert(min(index, len(values)), value)
 
 
+_AMBIGUOUS = "ambiguous id"
+
+
+def _repeated(values: list) -> set[str]:
+    counts = Counter(item["id"] for item in values)
+    return {key for key, count in counts.items() if count > 1}
+
+
 def _changes(before: Any, after: Any, path=()) -> list[Change]:
     if before == after:
         return []
@@ -77,9 +87,17 @@ def _changes(before: Any, after: Any, path=()) -> list[Change]:
                 out.append(Change((*path, key), (key in before, copy.deepcopy(before.get(key))),
                                   (key in after, copy.deepcopy(after.get(key)))))
         return out
-    if isinstance(before, list) and isinstance(after, list) and path and path[-1] in {"markers", "spaces", "led_strips"}:
+    if isinstance(before, list) and isinstance(after, list) and path and path[-1] in {"markers", "spaces", "led_strips", "decor"}:
         left, right = ({item["id"]: item for item in values} for values in (before, after))
         out = []
+        if len(left) != len(before) or len(right) != len(after):
+            # Decor ids are not checked for uniqueness (#1803). A change of a repeated
+            # id has no single target, so its record matches no document: Undo is stale.
+            for key in _repeated(before) | _repeated(after):
+                left.pop(key, None)
+                right.pop(key, None)
+                if [item for item in before if item["id"] == key] != [item for item in after if item["id"] == key]:
+                    out.append(Change((*path, ("id", key)), (True, _AMBIGUOUS), (True, _AMBIGUOUS)))
         for key in left.keys() | right.keys():
             at = (*path, ("id", key))
             if key in left and key in right:
@@ -93,11 +111,19 @@ def _changes(before: Any, after: Any, path=()) -> list[Change]:
                    bool(path and path[-1] == "controls" and isinstance(before, list) and isinstance(after, list)))]
 
 
+def _found(values: Any, part: tuple[str, str]) -> int | None:
+    found = [i for i, item in enumerate(values) if item.get(part[0]) == part[1]] if isinstance(values, list) else []
+    if len(found) > 1:
+        raise HistoryError()
+    return found[0] if found else None
+
+
 def _slot(root: Any, path: tuple) -> tuple[Any, Any]:
     value = root
     for part in path[:-1]:
         if isinstance(part, tuple):
-            value = next((item for item in value if item.get(part[0]) == part[1]), None) if isinstance(value, list) else None
+            found = _found(value, part)
+            value = value[found] if found is not None else None
         else:
             value = value.get(part) if isinstance(value, dict) else None
         if value is None:
@@ -106,7 +132,7 @@ def _slot(root: Any, path: tuple) -> tuple[Any, Any]:
     if isinstance(part, tuple):
         if not isinstance(value, list):
             raise HistoryError()
-        return value, next((i for i, item in enumerate(value) if item.get(part[0]) == part[1]), None)
+        return value, _found(value, part)
     if not isinstance(value, dict):
         raise HistoryError()
     return value, part
@@ -184,6 +210,7 @@ def delete_candidate(config: dict, layout: dict, targets: list[dict]) -> tuple[d
         for strip in space.get("led_strips") or []:
             if strip.get("marker") in ids:
                 strip.update(marker=None, active=True)
+        unlink_light_models(space, dropped=ids)
     snapshots = result.get("settings", {}).get("marker_area_snapshot")
     if isinstance(snapshots, dict):
         result["settings"]["marker_area_snapshot"] = {key: value for key, value in snapshots.items() if key not in ids}
@@ -198,7 +225,7 @@ class Command:
     files: dict[str, str]
     identities_before: dict[str, Any]
     identities_after: dict[str, Any]
-    strips: set[tuple[str, str]]
+    strips: set[tuple[str, str, str]]
     bytes: int
     after: bool = True
     invalid: bool = False
@@ -261,9 +288,10 @@ class MarkerHistory:
         # old ID must never inherit a restored edge. Unrelated fields stay free.
         identity_targets = targets | {change.path[2][1] for change in changes
             if len(change.path) > 2 and change.path[:2] == ("config", "markers") and isinstance(change.path[2], tuple)}
-        strips = {(change.path[2][1], change.path[4][1]) for change in changes
+        # Shapes of a space: LED strips and decor share the substitution check.
+        strips = {(change.path[2][1], change.path[3], change.path[4][1]) for change in changes
             if len(change.path) > 4 and change.path[:2] == ("config", "spaces") and isinstance(change.path[2], tuple)
-            and change.path[3] == "led_strips" and isinstance(change.path[4], tuple)}
+            and change.path[3] in ("led_strips", "decor") and isinstance(change.path[4], tuple)}
         spaces = {marker.get("space") for cfg in (before["config"], after["config"])
                   for marker in cfg.get("markers") or [] if marker.get("id") in targets and marker.get("space")}
         spaces |= {position["s"] for document in (before, after) for key, position in document["layout"].items()
@@ -312,7 +340,8 @@ class MarkerHistory:
     def _identities(cfg):
         return ({m["id"]: (m.get("binding"), m.get("space"), bool(m.get("removed"))) for m in cfg.get("markers") or []},
                 {space["id"] for space in cfg.get("spaces") or []},
-                {(space["id"], strip["id"]) for space in cfg.get("spaces") or [] for strip in space.get("led_strips") or []})
+                {(space["id"], key, shape["id"]) for space in cfg.get("spaces") or []
+                 for key in ("led_strips", "decor") for shape in space.get(key) or []})
 
     def observe_identity(self, before: dict, after: dict, exclude_session: Session | None = None) -> None:
         """Every completed canonical config commit observes related-record ABA."""

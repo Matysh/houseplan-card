@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from .light_models import unlink_light_models
+
 
 def _space_marker_dependencies(
     config: dict[str, Any], layout: dict[str, Any], space_id: str,
@@ -159,6 +161,7 @@ def _delete_plan_markers(
             if isinstance(strip, dict) and strip.get("marker") in dropped:
                 strip["marker"] = None
                 strip["active"] = True
+        unlink_light_models(space, dropped=dropped)
     snapshot = (config.get("settings") or {}).get("marker_area_snapshot")
     if isinstance(snapshot, dict):
         for marker_id in dropped:

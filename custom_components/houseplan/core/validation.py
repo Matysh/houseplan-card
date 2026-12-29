@@ -46,6 +46,13 @@ from .lighting_settings import (
     lighting_settings_version,
 )
 from .marker_alerts import valid_marker_alerts as valid_marker_alerts
+from .light_models import (
+    LINK_SCHEMA,
+    elevation_auto,
+    normalize_light_models,
+    resolve_light_models,
+    validate_light_model_shape,
+)
 from .marker_height import marker_height_number, validate_marker_height_representations
 from .opening_features import OPENING_FEATURES_SCHEMA as OPENING_FEATURES_SCHEMA
 from .opening_features import SWING_POSITION_SCHEMA, validate_opening_section_widths
@@ -1933,6 +1940,9 @@ DECOR_SCHEMA = vol.All(vol.Any(
                 vol.Optional("flip_h"): bool, vol.Optional("flip_v"): bool,
                 vol.Optional("height_cm"): FURNITURE_HEIGHT_CM,
                 vol.Optional("elevation_cm"): FURNITURE_ELEVATION_CM,
+                # #1803: a catalog lamp may represent a device (light_models.py).
+                vol.Optional("light"): LINK_SCHEMA,
+                vol.Optional("elevation_auto"): elevation_auto,
                 vol.Optional("workstation"): vol.In(("mounted", "tower")),
                 vol.Optional("tv_cabinet_id"): vol.All(str, vol.Length(min=1, max=512)),
                 vol.Optional("workstation_tower_id"): vol.All(str, vol.Length(min=1, max=512)),
@@ -1958,7 +1968,7 @@ DECOR_SCHEMA = vol.All(vol.Any(
                 vol.Optional("flip_h"): bool, vol.Optional("flip_v"): bool,
                 vol.Optional("angle"): vol.All(_finite, vol.Range(min=-360.0, max=360.0))},
                extra=vol.ALLOW_EXTRA),
-), validate_workstation_shape)
+), validate_workstation_shape, validate_light_model_shape)
 
 
 def _strict_stair(value: dict) -> dict:
@@ -3097,6 +3107,8 @@ def prepare_ordinary_summary_candidate(
     preserve_summary_panel_namespace(candidate, previous)
     preserve_external_screens_namespace(candidate, previous)
     preserve_led_strips(candidate, previous)
+    # #1803: only the stored plan tells which form this write switched on.
+    resolve_light_models(candidate, previous)
     preserve_space_appearance(candidate, previous)
     preserve_scene_heights(candidate, previous, scene_heights_writer)
     checked = normalize(candidate)
@@ -3214,6 +3226,8 @@ CONFIG_SCHEMA = vol.All(
     # #780: after canonicalisation — shape invariants judge stored numbers;
     # orphan links become unbound strips, foreign/duplicate links reject.
     config_led_strip_links,
+    # #1803: after the strips, whose link may have given a marker its space.
+    normalize_light_models,
     validate_marker_height_representations,
     normalize_space_display,
 )
@@ -3236,6 +3250,7 @@ CONFIG_SCHEMA = vol.All(
 #   canonicalize_config_geometry  touched spaces only (per space)
 #   _config_wall_segment_invariants touched spaces only (per space + model_version)
 #   config_led_strip_links        whole merged document (marker ↔ strip, cross-space)
+#   normalize_light_models        whole merged document (marker ↔ lamp ↔ strip)
 #   normalize_space_display       whole merged document (reads global bg_mode)
 # Adding a step to CONFIG_SCHEMA that reads several spaces or markers at once
 # must add it to the "whole document" group here — docs/DEVELOPMENT.md, #1096.
@@ -3353,6 +3368,6 @@ def validate_scoped_candidate(candidate: dict, stored: dict, scope: OrdinaryWrit
     merged["spaces"] = [next(touched_iter) if touched else s for s, touched in zip(all_spaces, is_touched_space, strict=True)]
     merged["markers"] = [next(marker_iter) if touched else m for m, touched in zip(all_markers, is_touched_marker, strict=True)]
     # Whole-document steps, in CONFIG_SCHEMA order.
-    merged = config_led_strip_links(merged)
+    merged = normalize_light_models(config_led_strip_links(merged))
     validate_marker_height_representations(merged)
     return normalize_space_display(merged)
