@@ -1,12 +1,12 @@
-# 2.3.0-beta.2
+# 2.3.0-beta.3
 
 ## Скриншоты E2E
 
 Отличия не блокируют выпуск. Они остаются в отчётах, пока кадр не примут или не исправят.
 
-Совпало: 51; изменилось: 77; новых: 0; пропало: 0; только для просмотра: 24; исключено: 1.
+Совпало: 44; изменилось: 84; новых: 0; пропало: 0; только для просмотра: 24; исключено: 1.
 
-Открытых отличий: **81**. Не разобрано: **81**; ждут решения владельца: 0; ошибки: 0; шум съёмки: 0.
+Открытых отличий: **88**. Не разобрано: **88**; ждут решения владельца: 0; ошибки: 0; шум съёмки: 0.
 
 | Кадр | Отличие | С версии | Разбор |
 | --- | --- | --- | --- |
@@ -71,17 +71,23 @@
 | admin/editor-devices/device-before.png | изменился, 0.06 % | 2.2.0-beta.6 | не разобрано; изменение объявлено в #1947, #2021 |
 | admin/editor-devices/device-copied.png | изменился, 0.06 % | 2.2.0-beta.6 | не разобрано; изменение объявлено в #1947, #2021 |
 | admin/editor-devices/device-moved.png | изменился, 0.06 % | 2.2.0-beta.6 | не разобрано; изменение объявлено в #1947, #2021 |
-| admin/editor-devices/device-settings.png | изменился, 0.00 % | 2.2.0-beta.6 | не разобрано; изменение объявлено в #1947, #2021 |
+| admin/editor-devices/device-settings.png | изменился, 0.07 % | 2.2.0-beta.6 | не разобрано; изменение объявлено в #1947, #2021 |
 | admin/mixed-opening-sections/mixed-door-after-reload.png | изменился, 1.38 %; в этом выпуске не проверялся | 2.2.0 | не разобрано |
 | admin/selective-invalidation/copy-after-refused-save.png | изменился, 0.01 % | 2.2.0-beta.6 | не разобрано |
 | admin/selective-invalidation/copy-move-delete-history-replayed.png | изменился, 0.01 % | 2.2.0-beta.6 | не разобрано |
 | admin/selective-invalidation/history-final-reloaded.png | изменился, 0.01 % | 2.2.0-beta.6 | не разобрано |
+| admin/selective-invalidation/save-real-ack-held.png | изменился, 0.12 % | 2.3.0-beta.3 | не разобрано |
+| admin/selective-invalidation/save-real-ack-reloaded.png | изменился, 0.12 % | 2.3.0-beta.3 | не разобрано |
+| admin/selective-invalidation/save-real-refusal.png | изменился, 0.07 % | 2.3.0-beta.3 | не разобрано |
 | admin/transfer-import/import-old-json-preview.png | изменился, 0.00 %; в этом выпуске не проверялся | 2.2.0 | не разобрано |
-| admin/zz-restart/after-restart.png | изменился, 0.00 % | 2.2.0-beta.6 | не разобрано |
-| first-run-admin/first-space/beta5-native-diagonal-saved.png | изменился, 0.78 % | 2.3.0-beta.1 | не разобрано |
+| admin/transfer-import/import-refused-truncated-zip.png | изменился, 0.10 % | 2.3.0-beta.3 | не разобрано |
+| admin/zz-restart/after-restart.png | изменился, 0.19 % | 2.2.0-beta.6 | не разобрано |
+| first-run-admin/first-space/beta5-native-diagonal-saved.png | изменился, 0.85 % | 2.3.0-beta.1 | не разобрано |
+| first-run-admin/first-space/beta5-native-optimize-no-op.png | изменился, 0.12 % | 2.3.0-beta.3 | не разобрано |
 | first-run-admin/first-space/empty-admin.png | изменился, 61.14 % | 2.3.0-beta.1 | не разобрано; изменение объявлено в #1980 |
-| first-run-admin/first-space/exact-first-space-moved.png | изменился, 0.28 % | 2.3.0-beta.1 | не разобрано |
-| first-run-admin/first-space/first-space-created.png | изменился, 3.59 % | 2.3.0-beta.1 | не разобрано |
+| first-run-admin/first-space/exact-first-space-moved.png | изменился, 0.31 % | 2.3.0-beta.1 | не разобрано |
+| first-run-admin/first-space/exact-first-space-reloaded.png | изменился, 0.09 % | 2.3.0-beta.3 | не разобрано |
+| first-run-admin/first-space/first-space-created.png | изменился, 3.62 % | 2.3.0-beta.1 | не разобрано |
 | first-run-admin/first-space/first-space-dialog.png | изменился, 0.28 % | 2.3.0-beta.1 | не разобрано |
 | first-run-admin/first-space/single-space-narrow-header.png | изменился, 7.19 % | 2.3.0-beta.1 | не разобрано |
 | first-run-admin/house-journey/01-space.png | изменился, 1.50 % | 2.3.0-beta.1 | не разобрано |
@@ -90,4 +96,5 @@
 | first-run-admin/house-journey/04-resize.png | изменился, 1.70 % | 2.3.0-beta.1 | не разобрано |
 | first-run-admin/house-journey/17-plan-redo.png | изменился, 0.43 % | 2.3.0-beta.1 | не разобрано |
 | upgrade/upgrade.old-plan/old-plan-repairs.png | новый; в этом выпуске не проверялся | 2.2.1 | не разобрано |
+| upgrade/upgrade/after-reload-new-bundle.png | изменился, 0.19 % | 2.3.0-beta.3 | не разобрано |
 | viewer/panel-profiles/readonly-new-profile-new-identity.png | изменился, 0.00 %; в этом выпуске не проверялся | 2.2.0 | не разобрано |
