@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2054,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "userAffected": false,
+  "rationale": "Mutation witnesses follow the current space dialog: the sun ray choice is exercised where it now lives, and the backdrop guard starts from a real draft. No product code changes."
+}

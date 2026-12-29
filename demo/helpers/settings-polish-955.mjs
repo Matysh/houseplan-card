@@ -19,8 +19,8 @@ export async function runSettingsPolish955(defaultCases, finish) {
 const touch=process.argv.includes('--touch');
 const fast=process.argv.includes('--fast');
 const caseName=process.argv.find(a=>a.startsWith('--case='))?.slice(7);
-if(caseName&&(!['general','space','room','sensor','led','climate','vacuum','radar'].includes(caseName)||fast))throw Error('Use --case with one known full scenario, without --fast');
-const receiptName=caseName?'case-'+caseName:fast?touch?'touch-matrix':'fast-matrix':defaultCases.join('-')+'-matrix';
+if(caseName&&!['general','space','room','sensor','led','climate','vacuum','radar'].includes(caseName))throw Error('Use --case with one known scenario');
+const receiptName=caseName?'case-'+caseName+(fast?'-fast':''):fast?touch?'touch-matrix':'fast-matrix':defaultCases.join('-')+'-matrix';
 const fixture=await launchHaDialogFixture({authentic:true,viewport:{width:1280,height:900},extraModules:['16213'],hasTouch:touch});
 const {page}=fixture,out={},matrix=[],diagnostics={};
 const geometryOnly=process.argv.includes('--geometry');
@@ -64,7 +64,7 @@ try{
   await window.__hpTest.setMode('plan');
  });
  const original=await page.evaluate(()=>JSON.stringify(window.__card._serverCfg));
- for(const [name,kind,device] of [['general','settings'],['space','space'],['room','room'],['sensor','marker','demo_plain_sensor'],['led','marker','demo_led_controller'],['climate','marker','demo_living_climate'],['vacuum','marker','demo_x50'],['radar','marker','demo_radar']].filter(([name])=>(!fast||name==='general')&&(caseName?name===caseName:fast||defaultCases.includes(name)))){
+ for(const [name,kind,device] of [['general','settings'],['space','space'],['room','room'],['sensor','marker','demo_plain_sensor'],['led','marker','demo_led_controller'],['climate','marker','demo_living_climate'],['vacuum','marker','demo_x50'],['radar','marker','demo_radar']].filter(([name])=>(!fast||name===(caseName||'general'))&&(caseName?name===caseName:fast||defaultCases.includes(name)))){
   await page.setViewportSize({width:1280,height:900});
   await page.evaluate(async device=>{await window.__hpTest.switchSpace(device?'floor01':'f1');await window.__hpTest.setMode(device?'devices':'plan');},!!device);
   if(device)await openSettingsDeviceDialog(page,device);

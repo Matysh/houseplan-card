@@ -28,7 +28,7 @@ const out = await page.evaluate(async () => {
   c._openMarkerDialog(lamp); await upd();
   const d0 = c._markerDialog;
 
-  // --- AC1 plus #1000: five original cards followed by shared alarms -----
+  // --- AC1 plus #1000: the shared cards, with alarms after the tap action ---
   o.sharedCardsWithAlarmsInOrder = JSON.stringify(qa('.hpf-card').map((card) => card.dataset.card
     ?? card.closest('[data-settings-section]')?.dataset.settingsSection))
     === JSON.stringify(['basics', 'appearance', 'tap', 'alarms', 'light', 'details'])

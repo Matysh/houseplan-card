@@ -1276,7 +1276,7 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id:'settings-ray-preview-is-passive-955',
-    guard:'node demo/smoke_settings_polish_955.mjs --fast',
+    guard:'node demo/smoke_settings_polish_955.mjs --case=space --fast',
     because:'#955: trusted label click and native radio keyboard selection must change the existing ray-origin draft, without a second dropdown.',
     patches:[{file:'src/sun-settings-view.ts',find:'@change=${() => changed(origin)}',replace:'@change=${() => {}}'}],
   },

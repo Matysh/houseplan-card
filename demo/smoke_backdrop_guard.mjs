@@ -51,15 +51,9 @@ const out = await page.evaluate(async () => {
 
   // редакторский диалог пространства должен существовать как поверхность
   await card._ensureEditorRuntime();
-  card._spaceDialog = {
-    mode: 'edit', spaceId: card._space, title: 'smoke', planUrl: null, planFile: null,
-    source: 'file', showBorders: true, showNames: true, zeroWallStyle: 'auto',
-    displayTouched: false, hideDecor: false, hideOpenings: false, roomColor: '#888888',
-    roomOpacity: 0.2, bgColor: null, bgMode: null, northDeg: null, sunRays: null,
-    fillMode: 'none', customFill: null, glowEnabled: true, tempMin: 18, tempMax: 28,
-    showLqi: false, cardFontScale: 1, labelTemp: false, labelHum: false, labelLqi: false,
-    labelLight: false, cellCm: 50, busy: false,
-  };
+  // The real draft: a hand-written one silently lacks every newer field.
+  card._openSpaceDialog('edit', card._space);
+  card._spaceDialog = { ...card._spaceDialog, source: 'file', planUrl: null, planFile: null };
   card.requestUpdate(); await card.updateComplete;
 
   // ── AC1: warn по заголовку 10000×10000 без единого decode ─────────────────
