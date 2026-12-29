@@ -129,18 +129,26 @@ export function extractAuthorContext(task) {
 // Retired compiled frontend can dwarf the real change (#1598). Suppress only
 // confirmed deletions in aggregate patches; every name and explicit file read
 // remains available, and added/modified frontend bytes are still reviewed.
+// The same holds for a cleanup of finished task materials: tens of megabytes of
+// old text would exceed the diff buffer and hide the files that stay.
+const DELETION_ONLY_DIRS = ['custom_components/houseplan/frontend/', 'legacy/', 'docs/analysis/', 'docs/design/',
+  'docs/evidence/', 'docs/reviews/', 'docs/testing/'];
 function deletedGeneratedFiles(root, base, head) {
   if (!base) return [];
-  return git(root, ['diff', '--no-renames', '--diff-filter=D', '--name-only', '-z', base, head,
-    '--', 'custom_components/houseplan/frontend/']).split('\0')
-    .filter(file => file.startsWith('custom_components/houseplan/frontend/'));
+  return git(root, ['diff', '--no-renames', '--diff-filter=D', '--name-only', '-z', base, head, '--', ...DELETION_ONLY_DIRS])
+    .split('\0').filter(file => DELETION_ONLY_DIRS.some(dir => file.startsWith(dir)));
+}
+/** changedFiles always names every file; a long exclusion is only counted here. */
+function excludedSummary(files) {
+  if (files.length <= 100) return files;
+  return Object.fromEntries(DELETION_ONLY_DIRS.map(dir => [dir, files.filter(file => file.startsWith(dir)).length]).filter(([, count]) => count));
 }
 function diffPaths(excluded, file) {
   if (file) return [repoPath(file)];
   return excluded.length ? ['.', ...excluded.map(file => `:(exclude,literal)${file}`)] : [];
 }
 function boundedDiff(text, excluded = []) {
-  return { ...bounded(text), ...(excluded.length ? { excludedDeletedGeneratedFiles: excluded } : {}) };
+  return { ...bounded(text), ...(excluded.length ? { excludedDeletedGeneratedFiles: excludedSummary(excluded) } : {}) };
 }
 
 export function buildReviewContext({ repoRoot, base, head = 'HEAD', task, track = 'show', ownerAssigned = false, kind = 'code', receipts = [], previousReview = null }) {
@@ -350,6 +358,7 @@ export function previewReview(context, { model = REVIEW_MODEL } = {}) {
   const system = readFileSync(new URL('../prompts/review.md', import.meta.url), 'utf8')
     + (context.kind === 'ship-batch' ? '\n\n' + readFileSync(new URL('../prompts/ship-review.md', import.meta.url), 'utf8') : '');
   const { repoRoot, ...packet } = context;
+  if (packet.excludedDeletedGeneratedFiles) packet.excludedDeletedGeneratedFiles = excludedSummary(packet.excludedDeletedGeneratedFiles);
   return { required: context.required, model, system, packet, tools: REVIEW_TOOLS, network: false, writes: false };
 }
 

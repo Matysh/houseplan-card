@@ -107,6 +107,32 @@ test('#1598 aggregate review omits only deleted compiled frontend, retaining nam
   }
 });
 
+test('#2051 a mass deletion of task materials keeps the real changes readable and every name listed', t => {
+  const { repoRoot, git } = fixture(t);
+  const removed = Array.from({ length: 101 }, (_, index) => `legacy/reviews/${index}.md`);
+  mkdirSync(path.join(repoRoot, 'legacy/reviews'), { recursive: true });
+  mkdirSync(path.join(repoRoot, 'src'), { recursive: true });
+  const line = 'retired material ' + 'x'.repeat(1007) + '\n';
+  for (const file of removed) writeFileSync(path.join(repoRoot, file), line.repeat(350));
+  writeFileSync(path.join(repoRoot, 'legacy/kept.md'), 'old text');
+  writeFileSync(path.join(repoRoot, 'src/gone.ts'), 'deleted product code');
+  git('add', '.'); git('commit', '-qm', 'materials');
+  const base = git('rev-parse', 'HEAD');
+  rmSync(path.join(repoRoot, 'legacy/reviews'), { recursive: true }); rmSync(path.join(repoRoot, 'src/gone.ts'));
+  writeFileSync(path.join(repoRoot, 'legacy/kept.md'), 'changed text');
+  git('add', '-A'); git('commit', '-qm', 'archive');
+  const context = buildReviewContext({ repoRoot, base, head: git('rev-parse', 'HEAD'), task: { issue: 2051 } });
+  assert.deepEqual(removed.filter(file => !context.changedFiles.includes(file)), []);
+  for (const diff of [context.diff, executeReadTool(context, 'git_diff', {})]) {
+    assert.deepEqual(diff.excludedDeletedGeneratedFiles, { 'legacy/': 101 });
+    assert.doesNotMatch(diff.text, /retired material/);
+    assert.match(diff.text, /changed text/);
+    assert.match(diff.text, /deleted product code/, 'a deleted source file is always shown');
+  }
+  assert.deepEqual(previewReview(context).packet.excludedDeletedGeneratedFiles, { 'legacy/': 101 });
+  assert.match(executeReadTool(context, 'git_diff', { path: removed[0] }).text, /retired material/);
+});
+
 test('non-diff Git reads keep their buffer ceiling and report empty-stderr failures', t => {
   const { repoRoot, context, git } = fixture(t);
   writeFileSync(path.join(repoRoot, 'oversize.txt'), 'x'.repeat(3 * 1024 * 1024));
