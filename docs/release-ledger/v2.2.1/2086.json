@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2086,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "In v2.2.1, when the server stores a new virtual device but its answer is lost, pressing Save again adds a second device with the same name."
+}

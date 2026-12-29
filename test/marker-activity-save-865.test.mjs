@@ -29,7 +29,7 @@ function fixture(display = 'badge', save = async () => {}) {
     requestUpdate: () => {}, _showToast: text => toasts.push(text), _t: (key, values) => values ? `${key}: ${values.err}` : key, _errText: String,
     _rollbackOptimistic: attempt => { host._serverCfg = attempt.base; },
     _cancelDeviceDrag: () => {}, _devicePositionHistory: { clear: () => {} },
-    hass: { callWS: async () => ({ rev: 2 }) }, _noteLayoutRev: () => {},
+    hass: { callWS: async () => ({ rev: 2 }) }, _noteLayoutRev: () => {}, _configWriteGuard: () => () => true,
   };
   attachPlanHost(host);
   const runtime = Object.create(HouseplanEditorRuntime.prototype);

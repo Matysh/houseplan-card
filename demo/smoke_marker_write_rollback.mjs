@@ -108,8 +108,7 @@ await finish(rollbackBrowser);
 // #842 AC1/AC4 through real input: Playwright clicks the device and the
 // dialog's «Save»; the stored plan arrives as a server event; `config/set` is
 // observed on the HA connection object the card is given.
-// Keep this independent of the overlapping unplaced marker deliberately
-// retained after the first scenario's accepted config and failed layout.
+// Keep this independent of the extra marker the first scenario leaves on the plan.
 const { page, browser } = await launch();
 const ev = (fn, arg) => page.evaluate(fn, arg);
 await ev(async () => {

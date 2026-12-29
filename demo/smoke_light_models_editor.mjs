@@ -86,7 +86,7 @@ await evaluate(async () => { await __hpTest.setServerConfig(cfg => { cfg.spaces[
 check('AC12: and on the floor when the table is gone', await evaluate(() => { const f = __card._fixture('b'); return [f.size.from, f.size.elevation].join(); }), 'floor,0');
 
 // ---------------------------------------------------------------- "New device…" and the height of the lamp
-for (const [what, typed, expected, refused] of [['an untouched field keeps the height', null, 120], ['a refused write is saved again with its lamp', null, 120, true], ['a typed height wins', '95', 95], ['an emptied field is automatic', '', 'auto']]) {
+for (const [what, typed, expected, refused] of [['an untouched field keeps the height', null, 120], ['a refused write is saved again with its lamp', null, 120, 'plan'], ['a refused position is saved again with its lamp', null, 120, 'position'], ['a typed height wins', '95', 95], ['an emptied field is automatic', '', 'auto']]) {
   await evaluate(async () => { await __hpTest.setServerConfig(cfg => {
     cfg.markers = cfg.markers.filter(marker => ['a', 'b', 'c'].includes(marker.id));
     cfg.spaces[0].decor = [...cfg.spaces[0].decor.filter(item => item.id !== 'wall'),
@@ -98,7 +98,23 @@ for (const [what, typed, expected, refused] of [['an untouched field keeps the h
   check('AC6: the dialog shows the height of the lamp and the automatic one', [await height.inputValue(), await height.getAttribute('placeholder')].join(), '120,150');
   await settingsSection(form, 'basics'); await form.locator('#marker-name').fill('New sconce');
   if (typed !== null) { await settingsSection(form, 'appearance'); await height.fill(typed); }
-  if (refused) {
+  if (refused === 'position') {
+    await evaluate(() => {
+      const hass = __card.hass; let refuse = true; __lamps.places = [];
+      __card.hass = { ...hass, callWS: async message => {
+        if (message.type === 'houseplan/layout/update') {
+          __lamps.places.push([message.device_id, JSON.stringify(message.pos)].join());
+          if (refuse) { refuse = false; throw new Error('layout unavailable'); }
+        }
+        return hass.callWS(message);
+      } };
+    });
+    await form.locator('[data-hp="dialog-confirm"]').click(); await settled();
+    check('#2073: a refused position leaves the dialog open on the device that has the lamp', await evaluate(() => {
+      const light = __card._serverCfg.spaces[0].decor.find(row => row.id === 'wall').light;
+      return !!light && __card._markerDialog?.devId === light.marker && !__card._markerDialog.busy; }), true);
+  }
+  if (refused === 'plan') {
     await evaluate(() => { __lamps.fail = true; });
     await form.locator('[data-hp="dialog-confirm"]').click(); await settled();
     check('AC6: a refused write leaves the dialog open and the lamp free', await evaluate(() => [!!__card._markerDialog && !__card._markerDialog.busy, !!__card._serverCfg.spaces[0].decor.find(row => row.id === 'wall').light].join()), 'true,false');
@@ -107,5 +123,7 @@ for (const [what, typed, expected, refused] of [['an untouched field keeps the h
   await form.locator('[data-hp="dialog-confirm"]').click(); await settled();
   check(`AC6: ${what}`, await evaluate(() => { const item = __card._serverCfg.spaces[0].decor.find(row => row.id === 'wall'), marker = __card._serverCfg.markers.find(row => row.id === item.light?.marker);
     return [item.light?.active, item.elevation_cm ?? 'auto', marker?.name, marker?.height_cm ?? 'none'].join(); }), [true, expected, 'New sconce', 'none'].join());
+  if (refused === 'position') check('#2073: one device, and its position is sent again', await evaluate(() => [
+    __card._serverCfg.markers.filter(row => row.name === 'New sconce').length, __lamps.places.length, new Set(__lamps.places).size, !__card._markerDialog].join()), '1,2,1,true');
 }
 await finish(browser);

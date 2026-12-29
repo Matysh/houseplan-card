@@ -8754,7 +8754,7 @@ public async _saveMarker(): Promise<void> {
     let candidate = JSON.parse(JSON.stringify(cfg)) as ServerConfig;
     repairMarkerSpacesInPlace(candidate);
     const markers = candidate.markers || [];
-    const id = markerIdForBinding(dlg.binding, dlg.devId, () => 'v_' + Date.now().toString(36));
+    const id = markerIdForBinding(dlg.binding, dlg.devId, () => dlg.newId ?? 'v_' + Date.now().toString(36));
     const oldId = dlg.devId;
     const prevDev = oldId ? this.host._devices.find((x) => x.id === oldId) : null;
     const previousMarker = oldId ? markers.find((candidate) => candidate.id === oldId) : null;
@@ -8807,7 +8807,8 @@ public async _saveMarker(): Promise<void> {
     } else if (previousMarker && Object.prototype.hasOwnProperty.call(previousMarker, 'radar')) {
       radarField = { radar: previousMarker.radar };
     }
-    const savingDraft = { ...dlg, busy: true };
+    // A plan may be stored although its answer is lost: every Save of this dialog reuses one id.
+    const savingDraft = { ...dlg, busy: true, ...(id.startsWith('v_') ? { newId: id } : {}) };
     this.host._markerDialog = savingDraft;
     let attempt: OptimisticAttempt<ServerConfig> | null = null;
     let configAccepted = false;
@@ -8986,6 +8987,8 @@ public async _saveMarker(): Promise<void> {
       restoreDeferred = supersedeDeferredWrite(this.host._saveConfigDebounced); // #842 K4
       await this._saveConfigNow(attempt, undefined, undefined, showToast);
       configAccepted = true;
+      // Taken before the requests below: the position belongs to the host that accepted the plan.
+      const writeHass = this.host.planHost, current = this.host._configWriteGuard();
       // #2073: the device exists now. If its position is refused below, Save in
       // the still open dialog edits this very device and sends the position again.
       acceptedDraft = {
@@ -9016,7 +9019,6 @@ public async _saveMarker(): Promise<void> {
       if (newPos) {
         const pos = canonicalizePosition(newPos);
         this.host._layout = { ...this.host._layout, [id]: pos };
-        const writeHass = this.host.planHost, current = this.host._configWriteGuard();
         this.host._noteLayoutRev(await sendHouseplanWrite(writeHass, {
           type: 'houseplan/layout/update', device_id: id, pos,
           ...(this.host._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),

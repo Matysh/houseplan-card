@@ -196,3 +196,37 @@ test('#2073: a device moved off Home Assistant is not doubled by the retry eithe
   assert.deepEqual([updates[1].pos.x, updates[1].pos.y], [0.3, 0.4], 'the icon stays where it was');
   assert.equal(order.filter((type) => type === 'houseplan/layout/delete').length, 1, 'the old position is dropped once');
 });
+
+test('#2073: a new device stored without an answer is not added again', async (t) => {
+  const { h, updates, allow } = refusedPosition(t, {});
+  allow();
+  let now = 1e12;
+  t.mock.method(Date, 'now', () => (now += 1000)); // a second between the two clicks
+  const send = h.host._sendConfigCandidate;
+  h.host._sendConfigCandidate = async (candidate) => { await send(candidate); throw Object.assign(new Error('changed'), { code: 'conflict' }); };
+  await h.runtime._saveMarker();
+  assert.equal(h.host._markerDialog.devId, undefined, 'the dialog does not claim a device it has no answer about');
+  h.host._sendConfigCandidate = send;
+  t.mock.timers.tick(5000);
+  await h.runtime._saveMarker();
+  assert.equal(h.server.config.markers.filter((item) => item.name === 'New icon').length, 1);
+  assert.equal(updates.length, 1);
+});
+
+test('#2073: the position never goes to a host that replaced the one that accepted the plan', async (t) => {
+  const { h, updates, allow } = refusedPosition(t, { uploadId: 'up_1', pdfs: [{ name: 'a', url: '/houseplan_files/files/up_1/a.pdf' }] });
+  allow();
+  const second = [], first = h.host.hass.callWS;
+  let generation = 1;
+  h.host._configWriteGuard = () => { const own = generation; return () => own === generation; };
+  h.host.hass = { callWS: async (message) => {
+    if (message.type === 'houseplan/files/cleanup') {
+      generation += 1;
+      h.host.hass = { callWS: async (other) => { second.push(other.type); return { rev: 1 }; } };
+    }
+    return first(message);
+  } };
+  await h.runtime._saveMarker();
+  assert.equal(generation, 2, 'the host changed while the files were cleaned up');
+  assert.deepEqual([second.includes('houseplan/layout/update'), updates.length], [false, 0]);
+});
