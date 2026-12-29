@@ -138,3 +138,61 @@ test('#842 AC5: a layout/update failure after the accepted config keeps the mark
   assert.equal(h.server.sets.length, 1, 'the pending edit travelled with the accepted config — nothing restored');
   assert.equal(h.server.sets[0].settings.show_room_tooltip, false);
 });
+
+// #2073: the accepted device keeps its id for the retry, and its refused position is sent again.
+function refusedPosition(t, draft, { devices = [], pendingBind = null } = {}) {
+  const h = markerWithPendingEdit(t, null, { pending: false });
+  const updates = [], order = [];
+  let refuse = true;
+  h.host._devices.push(...devices);
+  h.host._normPos = (space, x, y) => ({ s: space, x, y });
+  h.host._ledEditor = { markerMoveBlocked: () => false,
+    linkMarker: (_candidate, oldId, id) => { if (!oldId) pendingBind?.push(id); } };
+  h.host.hass = { callWS: async (message) => {
+    order.push(message.type);
+    if (message.type === 'houseplan/files/migrate')
+      return { mapping: { 'a.pdf': 'a.pdf' } };
+    if (message.type !== 'houseplan/layout/update') return { rev: 1 };
+    updates.push(message);
+    if (refuse) throw new Error('layout unavailable');
+    return { rev: 2 };
+  } };
+  h.host._markerDialog = markerDraft({ id: null, name: 'New icon' }, { devId: undefined, ...draft });
+  return { h, updates, order, allow: () => { refuse = false; } };
+}
+
+test('#2073: Save again after a refused position keeps one new device and places it', async (t) => {
+  const bound = [];
+  const { h, updates, order, allow } = refusedPosition(t, {
+    uploadId: 'up_1', pdfs: [{ name: 'a', url: '/houseplan_files/files/up_1/a.pdf' }],
+  }, { pendingBind: bound });
+  await h.runtime._saveMarker();
+  const first = h.host._serverCfg.markers.find((item) => item.name === 'New icon');
+  assert.equal(h.host._markerDialog.devId, first.id, 'the open dialog now edits the saved device');
+  assert.equal(h.host._markerDialog.busy, false);
+  allow();
+  h.host._markerDialog = { ...h.host._markerDialog, name: 'Renamed before the retry' };
+  await h.runtime._saveMarker();
+  assert.deepEqual(h.server.config.markers.map((item) => [item.id, item.name]),
+    [['v_842', 'Lamp'], [first.id, 'Renamed before the retry']]);
+  assert.deepEqual(updates.map((item) => [item.device_id, item.pos]),
+    [[first.id, updates[0].pos], [first.id, updates[0].pos]], 'the same position is sent again');
+  assert.equal(h.host._markerDialog, null, 'the retry closes the dialog');
+  assert.deepEqual(bound, [first.id], 'the waiting LED strip is linked once, to the first and only device');
+  assert.equal(order.filter((type) => type === 'houseplan/files/migrate').length, 1, 'attachments move once');
+  assert.equal(order.filter((type) => type === 'houseplan/files/cleanup').length, 1);
+});
+
+test('#2073: a device moved off Home Assistant is not doubled by the retry either', async (t) => {
+  const source = { id: 'd_tv', binding: 'device:d_tv', name: 'TV', space: 'f1' };
+  const { h, updates, order, allow } = refusedPosition(t, { devId: 'd_tv', name: 'Own TV' },
+    { devices: [{ id: 'd_tv', space: 'f1', marker: source }] });
+  h.host._layout.d_tv = { s: 'f1', x: 0.3, y: 0.4 };
+  await h.runtime._saveMarker();
+  allow();
+  await h.runtime._saveMarker();
+  assert.equal(h.server.config.markers.filter((item) => item.name === 'Own TV').length, 1);
+  assert.equal(updates.length, 2);
+  assert.deepEqual([updates[1].pos.x, updates[1].pos.y], [0.3, 0.4], 'the icon stays where it was');
+  assert.equal(order.filter((type) => type === 'houseplan/layout/delete').length, 1, 'the old position is dropped once');
+});

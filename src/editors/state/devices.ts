@@ -41,6 +41,8 @@ export interface MarkerDialogState extends MarkerHeightDraft {
    * write is accepted — the same copy→save→cleanup order as a rebind.
    */
   uploadId?: string;
+  /** The device is saved, this position of its icon is not yet (#2073). */
+  unsavedPosition?: { s: string; x: number; y: number };
   name: string;
   binding: string;     // 'device:<id>' | 'entity:<eid>' | 'virtual' | '' (not chosen yet)
   bindingMode: 'virtual' | 'ha';

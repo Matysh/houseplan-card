@@ -89,6 +89,15 @@ const out = await rollbackPage.evaluate(async () => {
   result.sideEffectFailureKeepsDraft = c._markerDialog?.name === virtualName
     && c._markerDialog.busy === false;
 
+  // #2073: Save again places the same device; it used to add a second one.
+  const acceptedId = c._serverCfg.markers.find((item) => item.name === virtualName)?.id;
+  rejectLayout = false;
+  await c._saveMarker();
+  await c.updateComplete;
+  const saved = c._serverCfg.markers.filter((item) => item.name === virtualName);
+  result.sideEffectRetryKeepsOneDevice = saved.length === 1 && saved[0].id === acceptedId;
+  result.sideEffectRetryClosesDialog = c._markerDialog === null;
+
   c.hass = { ...c.hass, callWS: realWS };
   return result;
 });

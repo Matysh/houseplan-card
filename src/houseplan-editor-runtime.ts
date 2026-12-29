@@ -8811,6 +8811,7 @@ public async _saveMarker(): Promise<void> {
     this.host._markerDialog = savingDraft;
     let attempt: OptimisticAttempt<ServerConfig> | null = null;
     let configAccepted = false;
+    let acceptedDraft: Partial<typeof savingDraft> = {};
     let restoreDeferred = (_rolledBack: boolean): void => undefined;
     try {
       const replacedRemovedIds = dlg.binding === 'virtual'
@@ -8948,7 +8949,7 @@ public async _saveMarker(): Promise<void> {
       // Write POINT-WISE (layout/update), not the whole layout — a full layout/set
       // overwrites positions changed in other windows (the v1.4.4 incident).
       let newPos: { s: string; x: number; y: number } | null = null;
-      const prevRec = oldId ? this.host._layout[oldId] : null;
+      const prevRec = dlg.unsavedPosition ?? (oldId ? this.host._layout[oldId] : null);
       const prevPos = prevRec
         ? { s: prevRec.s || prevDev?.space || this.host._space, x: prevRec.x, y: prevRec.y }
         : oldId && prevDev && this.host._defPos[oldId]
@@ -8956,10 +8957,10 @@ public async _saveMarker(): Promise<void> {
           : null;
       if (!replacingRemoved && prevPos && prevPos.s === targetSpaceId) {
         // stays in place; pin it under the (possibly new) id
-        if (id !== oldId || !this.host._layout[id] || roomChanged) {
+        if (dlg.unsavedPosition || id !== oldId || !this.host._layout[id] || roomChanged) {
           newPos = { s: prevPos.s, x: prevPos.x, y: prevPos.y };
         }
-      } else if (replacingRemoved || !this.host._layout[id] || roomChanged) {
+      } else if (replacingRemoved || dlg.unsavedPosition || !this.host._layout[id] || roomChanged) {
         let cx = targetSpaceModel.vb[0] + targetSpaceModel.vb[2] / 2;
         let cy = targetSpaceModel.vb[1] + targetSpaceModel.vb[3] / 2;
         const room = roomId
@@ -8985,15 +8986,12 @@ public async _saveMarker(): Promise<void> {
       restoreDeferred = supersedeDeferredWrite(this.host._saveConfigDebounced); // #842 K4
       await this._saveConfigNow(attempt, undefined, undefined, showToast);
       configAccepted = true;
-      if (newPos) {
-        const pos = canonicalizePosition(newPos);
-        this.host._layout = { ...this.host._layout, [id]: pos };
-        const writeHass = this.host.planHost, current = this.host._configWriteGuard();
-        this.host._noteLayoutRev(await sendHouseplanWrite(writeHass, {
-          type: 'houseplan/layout/update', device_id: id, pos,
-          ...(this.host._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
-        }, {isCurrent:current}));
-      }
+      // #2073: the device exists now. If its position is refused below, Save in
+      // the still open dialog edits this very device and sends the position again.
+      acceptedDraft = {
+        devId: id, pdfs: marker.pdfs || [], uploadId: cleanupOldFiles ? undefined : dlg.uploadId,
+        unsavedPosition: newPos ?? undefined,
+      };
       const obsoleteIds = new Set(replacedRemovedIds);
       if (oldId && oldId !== id) obsoleteIds.add(oldId);
       obsoleteIds.delete(id);
@@ -9009,15 +9007,25 @@ public async _saveMarker(): Promise<void> {
           .request({ type: 'houseplan/files/cleanup', marker_id: fileSrc })
           .catch(() => undefined); // leftovers are harmless; broken links are not
       }
+      // #931: metadata/settings do not retire visual Undo. Identity/space
+      // changes invalidate only this marker's commands, not another device's.
+      if (oldId !== id || previousMarker?.binding !== marker.binding || prevDev?.space !== targetSpaceId)
+        this.host._devicePositionHistory.removeWhere(({ before, after }) =>
+          [before, after].some(state => historyTouchesDevice(state, device => device === oldId || device === id)));
+      // Last, because it is the only step here whose failure is reported.
+      if (newPos) {
+        const pos = canonicalizePosition(newPos);
+        this.host._layout = { ...this.host._layout, [id]: pos };
+        const writeHass = this.host.planHost, current = this.host._configWriteGuard();
+        this.host._noteLayoutRev(await sendHouseplanWrite(writeHass, {
+          type: 'houseplan/layout/update', device_id: id, pos,
+          ...(this.host._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
+        }, {isCurrent:current}));
+      }
       if (this.host._markerDialog === savingDraft) {
         forgetMarkerBaseline(this.host);
         this._closeMarkerDialog();
         this.host._cancelDeviceDrag();
-        // #931: metadata/settings do not retire visual Undo. Identity/space
-        // changes invalidate only this marker's commands, not another device's.
-        if (oldId !== id || previousMarker?.binding !== marker.binding || prevDev?.space !== targetSpaceId)
-          this.host._devicePositionHistory.removeWhere(({ before, after }) =>
-            [before, after].some(state => historyTouchesDevice(state, device => device === oldId || device === id)));
       }
       this.host._regSignature = '';
       this.host._maybeRebuildDevices();
@@ -9033,7 +9041,7 @@ public async _saveMarker(): Promise<void> {
         this.host._maybeRebuildDevices();
         this.host.requestUpdate();
       }
-      if (this.host._markerDialog === savingDraft) this.host._markerDialog = { ...savingDraft, busy: false };
+      if (this.host._markerDialog === savingDraft) this.host._markerDialog = { ...savingDraft, ...acceptedDraft, busy: false };
       if (!isGeometryCleanupRefusal(e)) showToast(this.host._t('toast.error', { err: this.host._errText(e) }), 'toast.error');
     }
   }

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2074,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "In v2.2.1, when the plan accepts a new virtual device but the position of its icon is refused, pressing Save again adds a second device with the same name."
+}

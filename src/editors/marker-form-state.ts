@@ -39,7 +39,7 @@ export function restoreMarkerRadarRemoval(host: object, d: MarkerDialogDraft): M
 }
 
 export const MARKER_DIALOG_TRANSIENT_KEYS: ReadonlySet<string> = new Set([
-  'bindingOpen', 'bindingFilter', 'moreInfoOpen', 'moreInfoFilter', 'stateSourceOpen', 'stateSourceFilter', 'runFilter', 'controlsFilter', 'busy', 'glowRadiusBadInput', 'tapHintAnnouncement', 'uploadId', 'autoIcon',
+  'bindingOpen', 'bindingFilter', 'moreInfoOpen', 'moreInfoFilter', 'stateSourceOpen', 'stateSourceFilter', 'runFilter', 'controlsFilter', 'busy', 'glowRadiusBadInput', 'tapHintAnnouncement', 'uploadId', 'autoIcon', 'unsavedPosition',
 ]);
 
 export function markerDraftKey(d: MarkerDialogDraft): string {
