@@ -4585,6 +4585,8 @@ export class HouseplanCard extends LitElement {
   private _paintViewBefore?: { floor: string; view: HouseplanCard['_view']; zoom: number; was3d: boolean };
   private _paintRooms: Array<{ id: string; geometry: unknown }> = [];
   private _paintHit?: typeof import('./finishes/picking').resolveSurfaceSelection;
+  private _paintTouch?: { pointerId: number; space: string; revision: number; editor: PaintEditor;
+    surface: import('./finishes/picking').SurfaceSelection | undefined };
 
   private get _paintWide(): boolean { return this.clientWidth >= 1024; }
 
@@ -4629,7 +4631,8 @@ export class HouseplanCard extends LitElement {
             const id = selection.id.slice('stair:'.length);
             const stair = (this._curSpaceCfg?.stairs as Stair[] | undefined)?.find(item => item.id === id);
             if (stair) return targets.paintObjectTarget(selection, 'stairs', id, Object.entries(STAIR_FINISHES)
-              .filter(([key]) => (stair.railing && stair.railing !== 'none') || key !== 'stair.posts' && key !== 'stair.handrail')
+              .filter(([key]) => (stair.kind !== 'spiral' || key !== 'stair.riser') &&
+                ((stair.railing && stair.railing !== 'none') || key !== 'stair.posts' && key !== 'stair.handrail'))
               .map(([key, color]) => ({ key, color })));
           }
           const shape = this._decorList.find(item => item.id === selection.id);
@@ -4668,6 +4671,7 @@ export class HouseplanCard extends LitElement {
     ++this._paintEntryRequest;
     this._paint = undefined;
     this._paintHit = undefined;
+    this._paintTouch = undefined;
     this._paintRooms = [];
     const previous = this._paintViewBefore;
     this._paintViewBefore = undefined;
@@ -5445,7 +5449,7 @@ export class HouseplanCard extends LitElement {
     if (e.key === 'Escape' && this._paint && !e.defaultPrevented && e.composedPath().some(node =>
       node === this || node instanceof Node && this.renderRoot.contains(node))) {
       e.preventDefault();
-      if (!this._paint.busy) this._paint.cancel();
+      this._paint.escape();
       return;
     }
     if (e.key === 'Escape') this._editorRuntime?.interaction.dismissChoices();
@@ -10649,11 +10653,19 @@ export class HouseplanCard extends LitElement {
     if (this._navigation3d && ev.pointerType === 'mouse' && ev.button === 1) return;
     this._editorRuntime?._clearRoomFaceHover();
     if (!cameraOnly && (this._mode === 'decor' || this._mode === 'plan') && ev.button === 2) return;
+    if (ev.pointerType === 'touch' && ev.isPrimary) {
+      // Navigation may replace its displayed frame as soon as the press starts.
+      // Keep the hit from the frame that was visible under the finger.
+      this._paintTouch = this._paint && this._paintReady && this._haSurfaceFinishApi === 1
+        ? { pointerId: ev.pointerId, space: this._space, revision: this._cfgRev,
+            editor: this._paint, surface: this._paintSelectionAt(ev) }
+        : undefined;
+    }
     this._bootSoftCancel();
-    const nativeVacuum = ev.isPrimary && ev.button === 0 && this._mode === 'view'
+    const nativeVacuum = !this._paint && ev.isPrimary && ev.button === 0 && this._mode === 'view'
       && this._spatial.vacuumAt(ev.clientX, ev.clientY);
-    if (ev.isPrimary && ev.button === 0 && this._nativeStairAt(ev)) this._stairsView.pointerDown(ev);
-    const owner = this._mode === 'view' ? this._planGestureOwner(ev) : null;
+    if (!this._paint && ev.isPrimary && ev.button === 0 && this._nativeStairAt(ev)) this._stairsView.pointerDown(ev);
+    const owner = !this._paint && this._mode === 'view' ? this._planGestureOwner(ev) : null;
     const roomId = !nativeVacuum && ev.isPrimary && ev.button === 0 && owner?.kind === 'room' ? owner.roomId : null;
     this._roomPointer = roomId
       ? { pointerId: ev.pointerId, spaceId: this._space, roomId }
@@ -10951,6 +10963,11 @@ export class HouseplanCard extends LitElement {
     this._editorRuntime?._cancelPointerMove('markup-hover');
     const blockedRoomTap = this._suppressClick || !!this._pinchStart || this._panLock !== null
       || this._holdFired || this._touchSequenceMultitouch;
+    const paintTouch = this._paintTouch?.pointerId === ev.pointerId ? this._paintTouch : undefined;
+    if (paintTouch) this._paintTouch = undefined;
+    const paintTap = paintTouch && this._pointers.size === 1 && this._pointers.has(ev.pointerId)
+      && !blockedRoomTap && !this._touchClickGuard.clickBlocked && this._haSurfaceFinishApi === 1
+      && this._cfgRev === paintTouch.revision && this._space === paintTouch.space && !this._plan3dFailure;
     const acceptedRoom = this._planTaps.pointerUp(
       ev, this._roomPointer, this._space, this._doubleFitEnabled, blockedRoomTap,
     );
@@ -11029,6 +11046,11 @@ export class HouseplanCard extends LitElement {
       if (this._suppressClick) setTimeout(() => (this._suppressClick = false), 0);
     }
     if (this._pointers.size === 0 && !acceptedRoom) this._finishViewportGesture();
+    if (paintTap && paintTouch.editor === this._paint) {
+      // Consume the synthetic click for the tap handled here.
+      this._touchClickGuard.interrupt();
+      paintTouch.editor.pick(paintTouch.surface);
+    }
     if (drawingPress) {
       // Decide on release even on platforms that send contextmenu on down.
       if (drawMenu) this._editorRuntime?.interaction.context(ev);
@@ -12190,6 +12212,7 @@ export class HouseplanCard extends LitElement {
 
   /** Browser/OS cancellation is an aborted transaction, never a commit. */
   private _stagePointerCancel(ev: PointerEvent): void {
+    if (this._paintTouch?.pointerId === ev.pointerId) this._paintTouch = undefined;
     if (this._pointers.has(ev.pointerId)) this._navigation3d?.stopCameraMotion();
     this._freeDrag = null;
     if (this._pointers.size < 2) this._freePinch = null;
@@ -16449,8 +16472,8 @@ export class HouseplanCard extends LitElement {
         x=${backdropPaint.x} y=${backdropPaint.y} width=${backdropPaint.w} height=${backdropPaint.h}
         transform=${backdropPaint.transform ?? nothing}
         @load=${() => this._onBackdropLoaded(space.bg!.href, backdropHref)}></image>` : nothing}
-      ${renderRooms('view')}
-      ${this._stairsView.renderLayer(stairVolumes)}</g>`;
+      ${this._paint ? nothing : renderRooms('view')}
+      ${this._paint ? nothing : this._stairsView.renderLayer(stairVolumes)}</g>`;
     const stage = html`
 
         <div class=${this._modeProjectionSource && this._modePresenter.sourceStageClass

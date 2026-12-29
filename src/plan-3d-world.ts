@@ -1,4 +1,4 @@
-import type { PaintVisualSelection } from './finishes/editor';
+import type { PaintVisualSelection, PaintVisualTarget } from './finishes/editor';
 import type { PaintOutline } from './finishes/outline';
 import type { FinishImageSource, RoomFinishLayer } from './finishes/floor-renderer';
 import type { ArchitecturalFinishMaterials } from './finishes/surface-renderer';
@@ -1058,14 +1058,24 @@ export class Plan3dWorld {
     const selection = input.paintSelection;
     if (!selection || !input.paintSources) {
       this.paintSelectionKey = [];
+      this.paintLastFlash = undefined;
       runtime.outline.clear();
       return;
     }
-    const key = [JSON.stringify(selection), this.structureKey, this.openingKey, this.furnitureKey, input.modelAssetRevision];
+    const key = [JSON.stringify(selection), this.structureKey, this.openingKey, this.furnitureKey, this.stairKey, this.labModels.shadowKey, input.modelAssetRevision];
     if (same(this.paintSelectionKey, key)) return;
     this.paintSelectionKey = key;
+    const geometries = this.paintOutlineTargets(selection, input.paintSources, rooms, height);
+    const hover = selection.hover && this.paintOutlineTargets(selection.hover, input.paintSources, rooms, height);
+    const flash = selection.flash !== undefined && selection.flash !== this.paintLastFlash;
+    if (flash) this.paintLastFlash = selection.flash;
+    runtime.outline.update(geometries.faces, geometries.objects, selection.pulse, flash, hover);
+  }
+
+  private paintOutlineTargets(selection: PaintVisualTarget, owners: NonNullable<Plan3dWorldInput['paintSources']>,
+    rooms: readonly Plan3dRoom[], height: number) {
+    const runtime = this.architecturalFinishes!;
     const target = { material: 'paint' };
-    const owners = input.paintSources;
     const floors = new Set(selection.addresses.flatMap(row => row.kind === 'floor' ? [row.id] : []));
     const columns = new Set(selection.addresses.flatMap(row => row.kind === 'column' ? [row.id] : []));
     const parts = new Map<string, NonNullable<PartitionCfg['finish']>>();
@@ -1086,17 +1096,19 @@ export class Plan3dWorld {
         CANONICAL_VIEW_BASIS.sceneUnitsPerCm, height);
       projections.push(...wall.splitCaps(this.paintGeometry.caps).painted, ...wall.splitSides(this.paintGeometry.sides).painted);
     }
-    const openingIds = new Set(selection.addresses.flatMap(row => row.kind === 'opening' ? [row.id] : []));
-    if (selection.opening) openingIds.add(selection.opening.id);
+    const openingParts = new Map(selection.addresses.flatMap(row =>
+      row.kind === 'opening' ? [[row.id, row.part] as const] : []));
+    const opening = selection.opening;
+    const object = selection.object;
     const objects = this.paintPickMeshes().filter(mesh => {
-      const pick = mesh.userData.paintPick ?? { kind: 'object', id: mesh.userData.plan3dPick?.id };
-      return (pick.kind === 'object' && pick.id === selection.object) ||
-        (pick.kind === 'opening' && openingIds.has(pick.id) &&
-          (!selection.opening?.part || pick.part === selection.opening.part));
+      const pick = mesh.userData.paintPick ?? { kind: 'object', ...mesh.userData.plan3dPick };
+      if (pick.kind === 'object')
+        return pick.id === object?.id && (!object?.part || pick.part === object.part || pick.parts?.includes(object.part));
+      if (pick.kind !== 'opening' || pick.id !== opening?.id && !openingParts.has(pick.id)) return false;
+      const part = !opening?.part ? undefined : pick.id === opening.id ? opening.part : openingParts.get(pick.id);
+      return !part || pick.part === part;
     });
-    const flash = selection.flash !== undefined && selection.flash !== this.paintLastFlash;
-    if (flash) this.paintLastFlash = selection.flash;
-    runtime.outline.update(projections, objects, selection.pulse, flash);
+    return { faces: projections, objects };
   }
 
   animatePaintOutline(time: number): boolean { return this.architecturalFinishes?.outline.tick(time) ?? false; }
@@ -1306,8 +1318,8 @@ export class Plan3dWorld {
 
   private updateStairs(stairs: NonNullable<Plan3dWorldInput['stairs']>, unit: number,
     rooms: readonly Plan3dRoom[], floor: Paint, wall: Paint): void {
-    const key: unknown[] = stairs.flatMap(({ id, volume, color, finishes, catalog }) =>
-      [id, volume, color, finishes?.tread, finishes?.riser, finishes?.frame, finishes?.posts, finishes?.handrail, catalog, unit]);
+    const key: unknown[] = [this.paintPick, ...stairs.flatMap(({ id, volume, color, finishes, catalog }) =>
+      [id, volume, color, finishes?.tread, finishes?.riser, finishes?.frame, finishes?.posts, finishes?.handrail, catalog, unit])];
     const treads = stairs.map(({ volume }) => volume.descending
       ? this.wells.floorColor(volume.footprint, rooms, floor.color) : undefined);
     if (this.wells.outlines.length) key.push(wall.color, wall.lit, floor.grain, ...treads);
@@ -1330,7 +1342,7 @@ export class Plan3dWorld {
       const visibleFaces = visibleStairFaces(volume);
       const faces = [true, false].map(cap => visibleFaces.filter(face => face.cap === cap).map(face => [face.vertices]));
       const finishedFaces = catalog ? [[], [], visibleFaces.filter(face => face.name.startsWith('well-')).map(face => [face.vertices])]
-        : finishes || volume.descending ? [visibleFaces.filter(face => face.name.startsWith('tread-') && face.cap),
+        : finishes || volume.descending || this.paintPick ? [visibleFaces.filter(face => face.name.startsWith('tread-') && face.cap),
         visibleFaces.filter(face => face.name.startsWith('riser-') || face.name.startsWith('tread-') && !face.cap),
         visibleFaces.filter(face => !face.name.startsWith('riser-') && !face.name.startsWith('tread-'))]
         .map(group => group.map(face => [face.vertices])) : faces;
@@ -1364,7 +1376,7 @@ export class Plan3dWorld {
           }
           mesh.userData.hpLightTransparent = true;
         }
-        mesh.userData.plan3dPick = { id: `stair:${id}` };
+        mesh.userData.plan3dPick = { id: `stair:${id}`, part: ['stair.tread', 'stair.riser', 'stair.frame'][index] };
         return mesh;
       });
       if (volume.descending) {
@@ -1398,7 +1410,7 @@ export class Plan3dWorld {
         if (!surfaces.length) return [];
         const color = index ? finishes?.handrail ?? '#ae9273' : finishes?.posts ?? '#494b49';
         const mesh = this.mesh(planFaceMesh(surfaces.map(face => [face])), [{ color, opacity: 1, lit: true }]);
-        mesh.userData.plan3dPick = { id: 'stair:' + id };
+        mesh.userData.plan3dPick = { id: 'stair:' + id, part: index ? 'stair.handrail' : 'stair.posts' };
         mesh.name = 'stair:' + id + (index ? ':handrail' : ':posts');
         return [mesh];
       });

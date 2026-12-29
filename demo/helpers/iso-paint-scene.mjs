@@ -47,7 +47,7 @@ export async function startIsoPaintScene({width=1480,height=1080,referenceRoot,b
         callService:async()=>{window.__isoPaintWrites.push('service');throw Error('No device control is permitted in the paint fixture');},
         callWS:async message=>{
           window.__isoPaintCalls.push(message.type);
-          if(fixture.decorAssets && message.type==='houseplan/assets/resolve') return {assets:fixture.decorAssets};
+          if(fixture.decorAssets && (message.type==='houseplan/assets/resolve' || message.type==='houseplan/assets/list')) return {assets:fixture.decorAssets};
           if(fixture.decorAssets && message.type==='houseplan/content/sign') return {urls:Object.fromEntries(
             message.paths.map(path=>[path, window.__isoPaintAssetUrls?.[path] ?? path]))};
           if(fixture.editableFinishes && message.type==='houseplan/config/set') {

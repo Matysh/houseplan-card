@@ -57,12 +57,15 @@ export function paintTarget(space: SpaceModel, openings: readonly OpeningCfg[], 
         (owner || sides.some(other => rooms.get(edgeKey(peer))?.[other] !== undefined)))
         .map(direction => wallAddress(peer, direction))) : undefined;
     return { selection, sections: [{ address: wallAddress(edge, face), role: face === 'top' ? 'top' : 'wall', same, group }],
-      groupLabel: grouped ? owner ? 'wholeRoom' : 'facade' : undefined };
+      groupLabel: grouped ? owner ? 'wholeRoom' : 'facade' : undefined,
+      roomName: owner ? space.rooms.find(room => room.id === owner)?.name : grouped ? null : undefined };
   }
   const picked = openings.find(opening => opening.id === selection.id);
   if (!picked) return { selection, sections: [] };
-  const leaf = picked.type === 'door' || picked.type === 'gate' || picked.type === 'window'
-    && !!(picked.opening_features && 'leaves' in picked.opening_features && picked.opening_features.leaves.some(item => item.door));
+  const hasLeaf = (opening: OpeningCfg) => opening.type === 'door' || opening.type === 'gate' || opening.type === 'window'
+    && !!(opening.opening_features && 'leaves' in opening.opening_features
+      && opening.opening_features.leaves.some(item => item.door));
+  const leaf = hasLeaf(picked);
   const parts: OpeningPart[] = picked.type === 'passage' ? ['reveal']
     : picked.type === 'window' ? ['frame', 'reveal', 'sill', ...(leaf ? ['leaf_a', 'leaf_b'] as const : [])]
       : ['leaf_a', 'leaf_b', 'frame', 'reveal'];
@@ -83,7 +86,7 @@ export function paintTarget(space: SpaceModel, openings: readonly OpeningCfg[], 
       : peer.host?.kind === 'wall' && sides.some(other => hosts(peer)?.[other] === undefined)));
   return { selection, groupLabel: peers.length ? 'matchingOpenings' : undefined, sections: parts.map(part => {
     const common = part !== 'leaf_a' && part !== 'leaf_b';
-    const group = common || part === side ? peers.map(peer => ({ kind: 'opening', id: peer.id,
+    const group = common || part === side ? peers.filter(peer => common || hasLeaf(peer)).map(peer => ({ kind: 'opening', id: peer.id,
       part: common ? part : ownerAt(peer, 'leaf_a') === owner ? 'leaf_a' : 'leaf_b',
     }) as const) : undefined;
     const room = common ? undefined : ownerAt(picked, part);

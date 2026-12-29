@@ -70,12 +70,19 @@ export class PaintOutline {
   private started = 0;
   private transient = false;
 
-  update(faces: readonly FinishProjection[], objects: readonly MeshSource[], pulse: boolean, flash = false): void {
+  update(faces: readonly FinishProjection[], objects: readonly MeshSource[], pulse: boolean, flash = false,
+    hover?: { faces: readonly FinishProjection[]; objects: readonly MeshSource[] }): void {
     this.clear();
     this.transient = flash;
     pulse ||= flash;
     this.pulse = pulse;
     this.started = 0;
+    this.append(faces, objects, pulse);
+    this.pulse = pulse && this.group.children.length > 0;
+    if (hover) this.append(hover.faces, hover.objects, false);
+  }
+
+  private append(faces: readonly FinishProjection[], objects: readonly MeshSource[], pulse: boolean): void {
     if (faces.length) {
       const outline = new BufferGeometry();
       outline.setAttribute('position', finishOutline(faces));
@@ -99,7 +106,6 @@ export class PaintOutline {
         this.group.add(mesh);
       }
     }
-    this.pulse = pulse && this.group.children.length > 0;
   }
 
   private addFill(faces: readonly Face[]): void {

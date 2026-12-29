@@ -13,6 +13,7 @@ const en = {
   leaf_a: 'Leaf, side A', leaf_b: 'Leaf, side B', sill: 'Sill', reveal: 'Reveals',
   facade: 'Paint the whole facade', wholeRoom: 'Paint all walls in this room', matchingOpenings: 'Apply to matching openings',
   mixed: 'Mixed finishes', replacements: 'Existing finishes to replace',
+  lockRatio: 'Keep proportions', marginColor: 'Margin color', unknownMaterial: 'Material from a newer version', outside: 'Facade', additionalOpenings: '{count} more openings',
   materialNames: ['Paint', 'Plaster', 'Wallpaper', 'Tile', 'Wood', 'Brick', 'Stone', 'Concrete', 'Metal', 'Carpet', 'Custom image'],
 } as const;
 export type Copy = { [K in keyof typeof en]: K extends 'materialNames' ? readonly string[] : string };
@@ -32,6 +33,7 @@ const ru: Copy = {
   leaf_a: 'Полотно, сторона А', leaf_b: 'Полотно, сторона Б', sill: 'Подоконник', reveal: 'Откосы',
   facade: 'Покрасить весь фасад', wholeRoom: 'Покрасить все стены в комнате', matchingOpenings: 'Применить к таким же проёмам',
   mixed: 'Разная отделка', replacements: 'Будет заменена отделка',
+  lockRatio: 'Сохранять пропорции', marginColor: 'Цвет полей', unknownMaterial: 'Материал из более новой версии', outside: 'Фасад', additionalOpenings: 'Ещё {count}',
   materialNames: ['Краска', 'Штукатурка', 'Обои', 'Плитка', 'Дерево', 'Кирпич', 'Камень', 'Бетон', 'Металл', 'Ковролин', 'Своё изображение'],
 };
 
@@ -50,6 +52,7 @@ const de: Copy = {
   leaf_a: 'Flügel, Seite A', leaf_b: 'Flügel, Seite B', sill: 'Fensterbank', reveal: 'Laibung',
   facade: 'Ganze Fassade gestalten', wholeRoom: 'Alle Wände dieses Raums gestalten', matchingOpenings: 'Auf gleichartige Öffnungen anwenden',
   mixed: 'Unterschiedliche Oberflächen', replacements: 'Vorhandene Oberflächen werden ersetzt',
+  lockRatio: 'Proportionen beibehalten', marginColor: 'Randfarbe', unknownMaterial: 'Material aus einer neueren Version', outside: 'Fassade', additionalOpenings: '{count} weitere Öffnungen',
   materialNames: ['Farbe', 'Putz', 'Tapete', 'Fliesen', 'Holz', 'Ziegel', 'Stein', 'Beton', 'Metall', 'Teppich', 'Eigenes Bild'],
 };
 const fr: Copy = {
@@ -67,6 +70,7 @@ const fr: Copy = {
   leaf_a: 'Battant, face A', leaf_b: 'Battant, face B', sill: 'Appui de fenêtre', reveal: 'Tableaux',
   facade: 'Appliquer à toute la façade', wholeRoom: 'Appliquer à tous les murs de la pièce', matchingOpenings: 'Appliquer aux ouvertures du même type',
   mixed: 'Finitions différentes', replacements: 'Finitions à remplacer',
+  lockRatio: 'Conserver les proportions', marginColor: 'Couleur des marges', unknownMaterial: 'Matériau d’une version plus récente', outside: 'Façade', additionalOpenings: '{count} autres ouvertures',
   materialNames: ['Peinture', 'Enduit', 'Papier peint', 'Carrelage', 'Bois', 'Brique', 'Pierre', 'Béton', 'Métal', 'Moquette', 'Image personnalisée'],
 };
 const es: Copy = {
@@ -84,6 +88,7 @@ const es: Copy = {
   leaf_a: 'Hoja, lado A', leaf_b: 'Hoja, lado B', sill: 'Alféizar', reveal: 'Jambas',
   facade: 'Aplicar a toda la fachada', wholeRoom: 'Aplicar a todas las paredes de la habitación', matchingOpenings: 'Aplicar a huecos del mismo tipo',
   mixed: 'Acabados diferentes', replacements: 'Acabados que se sustituirán',
+  lockRatio: 'Mantener las proporciones', marginColor: 'Color de los márgenes', unknownMaterial: 'Material de una versión posterior', outside: 'Fachada', additionalOpenings: '{count} huecos más',
   materialNames: ['Pintura', 'Yeso', 'Papel pintado', 'Baldosa', 'Madera', 'Ladrillo', 'Piedra', 'Hormigón', 'Metal', 'Moqueta', 'Imagen propia'],
 };
 const nl: Copy = {
@@ -101,6 +106,7 @@ const nl: Copy = {
   leaf_a: 'Deur- of raamblad, zijde A', leaf_b: 'Deur- of raamblad, zijde B', sill: 'Vensterbank', reveal: 'Dagkanten',
   facade: 'Hele gevel afwerken', wholeRoom: 'Alle wanden in deze kamer afwerken', matchingOpenings: 'Toepassen op hetzelfde type opening',
   mixed: 'Verschillende afwerkingen', replacements: 'Afwerkingen die worden vervangen',
+  lockRatio: 'Verhoudingen behouden', marginColor: 'Margekleur', unknownMaterial: 'Materiaal uit een nieuwere versie', outside: 'Gevel', additionalOpenings: 'Nog {count} openingen',
   materialNames: ['Verf', 'Pleister', 'Behang', 'Tegels', 'Hout', 'Baksteen', 'Steen', 'Beton', 'Metaal', 'Tapijt', 'Eigen afbeelding'],
 };
 const tr: Copy = {
@@ -118,6 +124,7 @@ const tr: Copy = {
   leaf_a: 'Kanat, A yüzü', leaf_b: 'Kanat, B yüzü', sill: 'Pencere denizliği', reveal: 'Söveler',
   facade: 'Tüm cepheye uygula', wholeRoom: 'Odanın tüm duvarlarına uygula', matchingOpenings: 'Aynı tür açıklıklara uygula',
   mixed: 'Farklı yüzeyler', replacements: 'Değiştirilecek kaplamalar',
+  lockRatio: 'Oranları koru', marginColor: 'Kenar boşluğu rengi', unknownMaterial: 'Daha yeni bir sürümden malzeme', outside: 'Cephe', additionalOpenings: '{count} açıklık daha',
   materialNames: ['Boya', 'Sıva', 'Duvar kâğıdı', 'Fayans', 'Ahşap', 'Tuğla', 'Taş', 'Beton', 'Metal', 'Halı', 'Özel resim'],
 };
 
@@ -184,4 +191,14 @@ const roomSides: Record<string, readonly [string, string]> = {
 export function openingSideName(language: string, room: string | null): string {
   const names = roomSides[language] ?? roomSides.en;
   return room ? names[0] + room + (language === 'ru' ? '»' : '') : names[1];
+}
+
+export function openingGroupText(language: string, quantity: number, labels: readonly string[]): string {
+  const count = new Intl.NumberFormat(language).format(quantity);
+  let scope = paintCopy(language).additionalOpenings.replace('{count}', count);
+  if (language === 'ru') {
+    const number = new Intl.PluralRules(language).select(quantity);
+    scope += ' ' + (number === 'one' ? 'проём' : number === 'few' ? 'проёма' : 'проёмов');
+  }
+  return new Intl.ListFormat(language).format(labels) + ' · ' + scope;
 }

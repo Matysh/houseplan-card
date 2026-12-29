@@ -53,6 +53,9 @@ export const propertiesStyles = unsafeCSS(css`
   .hp-paint-swatch { display:grid; place-items:center; width:100%; min-width:0; border-radius:4px;
     background-size:cover; background-position:center; background-color:var(--secondary-background-color); }
   canvas.hp-paint-swatch { display:block; height:34px; object-fit:cover; }
+  .hp-paint-section-title { width:100%; justify-content:space-between; }
+  .hp-paint-section-value { display:inline-flex; align-items:center; gap:5px; font-size:12px; text-align:end; }
+  .hp-paint-section-chip { inline-size:14px; block-size:14px; flex:none; border-radius:3px; border:1px solid var(--divider-color); }
   [data-hp='paint-panel'] hp-settings-select { display:block; min-width:0; }
   [data-hp='paint-panel'] .hp-prop-tools { flex:none; }
   [data-hp='paint-panel'] .hp-prop-tools ha-icon { --mdc-icon-size:16px; }

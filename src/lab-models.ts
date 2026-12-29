@@ -440,13 +440,18 @@ export class LabModelWorld {
         if (eligible && (!object.visible || object.renderOrder || object.layers.mask !== 1)) eligible = false;
         if (!(object instanceof Mesh)) return;
         if (spiral) object.userData.plan3dPick = { id: sh.id };
-        if (individualPick) object.userData.paintPick = { kind: 'object', id: sh.id };
         // Only the flight starts a rise below the room. Finish the central
         // post just above the landing so its cap is whole at every angle.
         if (spiral === 'down' && object.material.name === 'furn.body')
           object.scale.y *= span / rise * 1.004;
         const source = object.material as ModelMaterial | ModelMaterial[];
         const materials = Array.isArray(source) ? source : [source];
+        if (individualPick) {
+          const spiralParts: Record<string, string> = { 'furn.body': 'stair.frame', 'furn.tread': 'stair.tread',
+            'furn.hardware': 'stair.posts', 'furn.trim': 'stair.handrail' };
+          object.userData.paintPick = { kind: 'object', id: sh.id,
+            parts: materials.map(material => spiral ? spiralParts[material.name] : material.name).filter(Boolean) };
+        }
         if (eligible) {
           if (Array.isArray(source) || object.type !== 'Mesh' || object.children.length) eligible = false;
           else parts.push({part: object, original: source});
