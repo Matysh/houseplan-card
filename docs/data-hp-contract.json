@@ -200,6 +200,8 @@
           "info",
           "kiosk",
           "led-picker",
+          "light-device-picker",
+          "light-picker",
           "marker",
           "marker-restore",
           "model",
@@ -503,6 +505,26 @@
           "since": "1.83.0",
           "value": "string",
           "meaning": "stable semantic command id",
+          "retiredValues": {
+            "led-show-icon": {
+              "since": "2.3.0",
+              "ownerDialogKind": "marker",
+              "replacementDialogKind": "marker",
+              "replacementField": "light-form",
+              "issue": 1778,
+              "reason": "The device settings choose icon, LED strip or 3D model in one field.",
+              "retainThrough": "At least one following stable after the first stable containing #1778; no automatic deletion."
+            },
+            "led-show-strip": {
+              "since": "2.3.0",
+              "ownerDialogKind": "marker",
+              "replacementDialogKind": "marker",
+              "replacementField": "light-form",
+              "issue": 1778,
+              "reason": "The device settings choose icon, LED strip or 3D model in one field.",
+              "retainThrough": "At least one following stable after the first stable containing #1778; no automatic deletion."
+            }
+          },
           "audience": [
             "test"
           ]
@@ -575,6 +597,11 @@
           "led-show-icon",
           "led-show-strip",
           "led-unbind",
+          "light-cancel",
+          "light-change",
+          "light-locate",
+          "light-new-device",
+          "light-unlink",
           "marker-attachment-add",
           "marker-attachment-remove",
           "marker-control-remove",
@@ -1226,6 +1253,9 @@
     "zigbee-topology-"
   ],
   "internalExactValues": [
+    "lamp-hit",
+    "lamp-model",
+    "lamp-turn",
     "agent-edit-added",
     "agent-edit-apply",
     "agent-edit-cancel",

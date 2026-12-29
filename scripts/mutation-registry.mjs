@@ -1903,7 +1903,7 @@ const MUTANT_DEFINITIONS = [
     guard: compiledNodeSmoke('smoke_editor_guides_lifecycle'),
     because: '#893 AC1: only the mounted card can compare its actual painted/LED-replaced icon roster with the lazy editor guide consumer.',
     patches: [{ file: 'src/houseplan-editor-runtime.ts',
-      find: '      for (const d of positionableIconMarkers(this.host._renderDevices, this.host._space,\n          ledStripsByMarker(spm), draggedId)) {',
+      find: '      for (const d of positionableIconMarkers(this.host._renderDevices, this.host._space,\n          shapedMarkers(spm, this.host._decorList), draggedId)) {',
       replace: "      for (const d of this.host._devices.filter(d => d.space === this.host._space && d.id !== draggedId && d.bindingStatus?.kind !== 'ha_disabled')) {" }],
   },
   {
@@ -13031,7 +13031,7 @@ const MUTANT_DEFINITIONS = [
       file: 'src/houseplan-card.ts',
       find: '        const relocating = this._areaRelocationIds;\n'
         + '        this._devicePositionHistory.removeWhere(({ before, after }) =>\n'
-        + '          relocating.has(before.deviceId) || relocating.has(after.deviceId));',
+        + '          [before, after].some(state => historyTouchesDevice(state, id => relocating.has(id))));',
       replace: '        this._devicePositionHistory.clear();',
     }],
   },

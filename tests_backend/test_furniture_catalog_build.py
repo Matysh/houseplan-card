@@ -12,10 +12,14 @@ from PIL import Image
 from custom_components.houseplan.core.furniture_catalog import digest, encode, parse_manifest
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools/furniture-catalog"
-sys.path.insert(0, str(TOOLS))
-from build import add_item_metadata, check_item_metadata, validate_catalog_model  # noqa: E402
-from extend import assemble  # noqa: E402
-from wall_tracks import COPIES, HEADS, addition, derive, joint_of, swivel  # noqa: E402
+# The scripts import each other by bare name; neither the path nor those names outlive this block.
+with pytest.MonkeyPatch.context() as scripts:
+    scripts.syspath_prepend(str(TOOLS))
+    from build import add_item_metadata, check_item_metadata, validate_catalog_model
+    from extend import assemble
+    from wall_tracks import COPIES, HEADS, addition, derive, joint_of, swivel
+for name in ("build", "extend", "wall_tracks"):
+    sys.modules.pop(name)
 
 
 def triangle(component, color):
