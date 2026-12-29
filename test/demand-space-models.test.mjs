@@ -9,6 +9,11 @@ test('floor metadata stays cheap, physical reads are lazy and paint keeps scaled
   assert.equal(cache.work.builds,0);
   const first=models[0].rooms[0].poly;assert.deepEqual(first,spaceModels(config)[0].rooms[0].poly);assert.equal(cache.work.builds,1);
   config.spaces[0].title='Paint';config.spaces[0].rooms[0].settings={fill_mode:'custom'};
+  config.spaces[0].rooms[0].finish = { floor: { material: 'paint', color: '#334455' } };
+  const repainted = cache.read(config)[0].rooms[0];
+  assert.deepEqual(repainted.finish, config.spaces[0].rooms[0].finish);
+  assert.equal(cache.work.builds, 1, 'reading a saved finish does not build the physical model');
+  delete config.spaces[0].rooms[0].finish;
   config.spaces[1].rooms[0].poly[0][0]=.07;
   models=cache.read(structuredClone(config));assert.equal(models[0].title,'Paint');
   assert.equal(models[0].rooms[0].poly,first);assert.equal(cache.work.builds,1,'A retained, hidden B not built');

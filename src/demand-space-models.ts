@@ -40,6 +40,7 @@ export class DemandSpaceModels {
       const rooms = roomRecords.map((room: RoomCfg): RoomCfg => ({
         id: room.id, name: room.name, area: room.area ?? null,
         open_to: room.open_to || undefined, settings: room.settings || undefined,
+        ...(room.finish ? { finish: room.finish } : {}),
         get x() { return fullRoom(room.id).x; }, get y() { return fullRoom(room.id).y; },
         get w() { return fullRoom(room.id).w; }, get h() { return fullRoom(room.id).h; },
         get poly() { return fullRoom(room.id).poly; },

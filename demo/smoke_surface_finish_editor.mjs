@@ -69,6 +69,11 @@ try {
   await panel.locator('[data-empty]').waitFor();
   await panel.getByRole('button', { name: 'Close editor' }).click();
   await panel.waitFor({ state: 'detached' });
+  await page.waitForFunction(id => {
+    const card = window.__isoPaint;
+    return !card._paint && card._plan3dHost?.world.floorFinishes?.covered.has(id)
+      && card._spaceModel().rooms.find(room => room.id === id)?.finish?.floor?.material === 'wood';
+  }, position.id);
   assert.deepEqual(await page.evaluate(() => window.__isoPaintWrites), []);
   if (await reportPageErrors()) throw new Error('Uncaught browser exception during paint editor scenario');
   console.log('OK: 3D paint selection, unchanged canvas, preview/cancel, one saved revision, and rejected stale revision');
