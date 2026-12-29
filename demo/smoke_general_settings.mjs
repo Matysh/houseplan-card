@@ -28,15 +28,13 @@ const res = await page.evaluate(async () => {
   out.everyCardHasContent = [...sr().querySelectorAll('hp-dialog .hpf-card')]
     .every((card) => card.querySelector('.hpf-body > *'));
   out.paletteCardHasItsOwnHeading = q('[data-card="fills"] > .hpf-head h3')
-    ?.textContent.trim() === 'Temperature and Zigbee fills';
-  // Explanations stay in immediate help. v10 keeps one visible scope caption.
+    ?.textContent.trim() === 'Room fills';
+  // Explanations stay in immediate help. Keep the 3D status caption; scope now belongs in the dialog header.
   out.movedHintsHaveHelp = !sr().querySelector('hp-dialog hp-help[data-help-key="gs.backup_group.help"]')
     && ['gs-room-tooltip','gs-radar-live','gs-volumetric-view'].every(id => {
       const row=sr().querySelector(`hp-dialog #${id}`)?.closest('.hpf-toggle');
       const caption=row?.querySelector('.hpf-toggle-caption');
-      return !!row?.querySelector('hp-help[instant]') && (id==='gs-room-tooltip'
-        ? caption?.textContent.trim()==='Global value for the whole installation'
-        : id==='gs-volumetric-view'
+      return !!row?.querySelector('hp-help[instant]') && (id==='gs-volumetric-view'
           ? caption?.textContent.trim()==='This feature is under development. Some rendering issues may occur.' : !caption);
     });
   // И ни одного абзаца-пояснения (`.rhint`) в форме не осталось вовсе (#600 AC7).
@@ -88,8 +86,8 @@ const res = await page.evaluate(async () => {
   return out;
 });
 checkAll(res, {
-  "cards": ["Display", "Temperature and Zigbee fills", "Zigbee diagnostics", "External screens", "Backups and maintenance"],
-  "groups": ["Temperature", "Zigbee signal"],
+  "cards": ["Plan view", "Room fills", "External screens", "Zigbee diagnostics", "Data and maintenance"],
+  "groups": ["Device indicators", "Temperature", "Zigbee signal"],
   "optimizeInMaintenance": true,
   "paletteInsideFillsCard": true,
   "spaceSettingsAbsentFromGeneral": true,

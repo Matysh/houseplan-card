@@ -7,7 +7,7 @@ import { html, type TemplateResult } from 'lit';
 import { langOf } from '../i18n';
 
 import { ensureSettingsDialogStyles } from './settings-styles';
-import { settingsSections, selectSettingsSection, revealSettingsField } from './settings-sections';
+import { settingsSections, revealSettingsField } from './settings-sections';
 import { settingsNorth } from './settings-north';
 import { settingsCopy } from './settings-copy';
 import { renderSpaceForm } from './space-form';
@@ -26,7 +26,7 @@ export function renderSpaceSettingsDialog(this: HouseplanEditorRuntime): Templat
     idPrefix: 'space',
     northControl: settingsNorth,
     revealField: field => revealSettingsField(this.host,field),
-    openGeneral: section => { selectSettingsSection(this.host,'general',section); this._openSettingsDialog(); },
+    openGeneral: section => this._openSettingsDialog(section),
     // Ссылка на метод, не обёртка: контракт i18n требует литеральный ключ в каждом вызове _help.
     help: this._help.bind(this),
     rangeInput: (min, max, step, value, onInput, disabled, ariaLabel, fieldId) =>

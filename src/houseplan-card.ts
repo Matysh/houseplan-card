@@ -12389,6 +12389,7 @@ export class HouseplanCard extends LitElement {
       opacity: dialog.roomOpacity,
       ...spaceDraftAppearanceOf(dialog,this._curSpaceCfg,this._settings),
       openingAccent3d: dialog.openingAccent3d,
+      deviceShadows3d: dialog.deviceShadows3d,
       fill: dialog.fillMode,
       customFill: dialog.customFill ? customFillOf(dialog.customFill) : DEFAULT_CUSTOM_FILL,
       glow: dialog.glowEnabled,
@@ -15574,7 +15575,7 @@ export class HouseplanCard extends LitElement {
       ${this._mode !== 'view' && this._revalidatingCoordinates ? this._coordinateLock.renderPauseNotice() : nothing}
       <ha-card
         ?data-hp-properties-wide=${this._editorSessions.session ? this._editorSessions.wide : this._editorRuntime?.properties.wide}
-        ?data-hp-paint-compact=${!!session && !this._editorSessions.wide}
+        ?data-hp-session-compact=${!!session && !this._editorSessions.wide}
         ?data-hp-compact-properties=${properties?.compact === true}
         ?inert=${this._mode !== 'view' && this._revalidatingCoordinates}
         data-hp-state=${failed ? 'error' : this._booting || pending ? 'booting' : 'ready'}

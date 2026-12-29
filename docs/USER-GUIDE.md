@@ -510,11 +510,11 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 | Section | Purpose and dependencies |
 |---|---|
-| Display | 3D View, centering, room hover details, radar presence, battery and Zigbee indicators. Space and device overrides still apply. |
-| Temperature and Zigbee fills | Two installation-wide colour scales. Space and Room settings choose the fill mode. Light-status colours are in **Space → Room appearance**. |
+| Plan view | 3D View, centering, room hover details, radar presence, battery and Zigbee indicators. Space and device overrides still apply. |
+| Room fills | Two installation-wide colour scales. Space and Room settings choose the fill mode. Light-status colours are in **Space → Walls and fill**. |
 | Zigbee diagnostics | Provider topics, explicit cached-data reads/scans and snapshot explanations. Signal numbers work independently; turning links on does not itself start a scan. See [Zigbee links](#zigbee-links). |
 | External screens | Create/edit named display profiles and copy their URL. Ordinary Save applies the outer draft; see [screen profiles](#screens). |
-| Backups and maintenance | Import/export, available server Undo, Optimize and the external converter link. These are explicit operations, not ordinary appearance controls; see [backups](#backup) and [maintenance](#maintenance). |
+| Data and maintenance | Import/export, available server Undo, Optimize and the external converter link. The furniture catalog shows the installed version and can be installed from a local ZIP. These are explicit operations, not ordinary appearance controls; see [backups](#backup) and [maintenance](#maintenance). |
 
 &emsp;&emsp;For example, changing a temperature palette changes the colours used wherever temperature fill is selected; it does not turn every room into a temperature map. Changing a space’s Glow radius affects inheriting sources, not a device with its own radius. An explicit zero-opacity colour stays a colour, not “inherit”.
 
@@ -558,7 +558,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 ### Choose the setting by the result you want
 
 - **The drawing does not match your measurements:** check a known wall length and align the backdrop in the Background editor. Zoom only changes the view.
-- **All room names/readings are too large:** use **Names and readings**. The room’s
+- **All room names/readings are too large:** use **Labels and readings**. The room’s
   own name/readings percentages multiply the matching space sizes.
 - **One room should look different:** use [Room settings](#room), not another space palette.
 - **Only this tablet should have larger icons:** use a [screen profile](#screens)
@@ -568,7 +568,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Space settings
 
-&emsp;&emsp;The space has separate colours for wall lines, wall fill, room fill and captions. In **Names and readings**, change **Name color** above **Font sizes** to see the caption update immediately in the preview. Room Settings → **Name color** offers **As in the space / Custom color**, affecting both name and readings. Returning to inherit removes only this caption override, not room fill or font sizes. Alpha zero is an explicit colour, not inheritance.
+&emsp;&emsp;The space has separate colours for wall lines, wall fill, room fill and captions. In **Labels and readings**, change **Name color** above **Font sizes** to see the caption update immediately in the preview. Room Settings → **Name color** offers **As in the space / Custom color**, affecting both name and readings. Returning to inherit removes only this caption override, not room fill or font sizes. Alpha zero is an explicit colour, not inheritance.
 
 &emsp;&emsp;Existing plans retain their colours and opacity before the first save; a space colour change keeps room overrides.
 
@@ -576,14 +576,15 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 |---|---|---|
 | Plan | Name and source | Draw manually or choose an image. Changing source does not delete uploaded files |
 | Plan | Decorative layer | Hides decor in View; Background still shows it for editing |
-| Room appearance | Show room borders, including doors and windows | Controls outlines and opening symbols together; sensors, physical bodies and light calculations remain |
-| Room appearance | Zero-thickness walls | Dashed passes artificial light and sunlight; Solid blocks them even if its outline is hidden |
-| Room appearance | Wall color | Wall lines, outlines and hatching, with opacity |
-| Room appearance | Custom room fill / Wall fill color | Custom room colour is used in Custom mode. Wall-body colour below hatching immediately follows it and is available in every fill mode; Zigbee, Lights and Temperature remain unchanged |
-| Names and readings | Room names, temperature, humidity, CO₂, signal and light | Readings appear only with a usable source; turning names off keeps the selected metrics. CO₂ is not added to the static card |
-| Names and readings | Name color | Colour and opacity of the entire caption, with a live preview |
-| Names and readings | Name size / readings size | Independent 50–300% sliders with exact values and a live sample; room multipliers apply to the corresponding size |
-| Names and readings | Device battery / Zigbee signal | Inherit General or use a space value; device hide options can suppress an indicator further |
+| 3D settings | Device icon shadows | On by default; turn this off to hide shadows below device icons and opening-lock icons in this space only. Furniture, room labels, 2D and lighting are unchanged. |
+| Walls and fill | Show room borders, including doors and windows | Controls outlines and opening symbols together; sensors, physical bodies and light calculations remain |
+| Walls and fill | Zero-thickness walls | Dashed passes artificial light and sunlight; Solid blocks them even if its outline is hidden |
+| Walls and fill | Wall color | Wall lines, outlines and hatching, with opacity |
+| Walls and fill | Custom room fill / Wall fill color | Custom room colour is used in Custom mode. Wall-body colour below hatching immediately follows it and is available in every fill mode; Zigbee, Lights and Temperature remain unchanged |
+| Labels and readings | Room names, temperature, humidity, CO₂, signal and light | Readings appear only with a usable source; turning labels off hides their controls without clearing the selected readings. CO₂ is not added to the static card |
+| Labels and readings | Name color | Colour and opacity of the entire caption, with a live preview |
+| Labels and readings | Name size / readings size | Independent 50–300% sliders with exact values and a live sample; room multipliers apply to the corresponding size |
+| Labels and readings | Device battery / Zigbee signal | Inherit General or use a space value; device hide options can suppress an indicator further |
 | Background | Background and images | Choose a static colour, one static image, four images or automatic sky. Missing images in a new four-image set show the automatic sky. |
 | Lighting | North and rays | Set this space’s north with the compass, an angle or the slider. Enable light through openings and choose the 2D origin. |
 | Lighting | Ambient and artificial light | Choose real or constant ambient lighting in 3D; set the default lamp colour, intensity and radius and show or hide the Moon image. |
@@ -1464,7 +1465,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;Values remain in memory only and are excluded from backups and exports.
 
-&emsp;&emsp;**General settings → Display → Show Zigbee signal**, immediately below battery status, offers **Always show** (default), **Low only** and **Do not show** for system signal numbers. Low only keeps **LQI ≤ 50**, including 50 and zero; missing data is not zero. This is a weak-link indicator, not a confirmed fault, and the colour scale stays unchanged.
+&emsp;&emsp;**General settings → Plan view → Show Zigbee signal**, under Device indicators, offers **Always show** (default), **Low only** and **Do not show** for system signal numbers. Low only keeps **LQI ≤ 50**, including 50 and zero; missing data is not zero. This is a weak-link indicator, not a confirmed fault, and the colour scale stays unchanged.
 
 &emsp;&emsp;In **Space settings → Appearance → Visible layers**, choose **Use general settings** or any of those three modes. The inherited choice shows the current shared value; saving another field does not turn inheritance into an override.
 
@@ -1485,7 +1486,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;Non-battery and virtual devices, active LED strips and the moving vacuum puck have no indicator. The normal vacuum dock marker follows the ordinary rules. The indicator does not enlarge the device's click target; Zigbee hover information appears above it.
 
-&emsp;&emsp;**General settings → Display → Show device battery status** has three choices: **All** (the default) shows every battery device, **Low only** shows just the red indicators (below 20 % or a low binary sensor) and hides the green, yellow and grey ones, **None** hides them all. The choice applies installation-wide, including static space cards and the editor preview.
+&emsp;&emsp;**General settings → Plan view → Show device battery status** has three choices: **All** (the default) shows every battery device, **Low only** shows just the red indicators (below 20 % or a low binary sensor) and hides the green, yellow and grey ones, **None** hides them all. The choice applies installation-wide, including static space cards and the editor preview.
 
 &emsp;&emsp;In an individual device's **Display on plan** section, **Hide battery status on plan** suppresses only that device in every mode; it is off by default and has no effect on the ordinary value badge. Battery icons use a soft size-aware shadow to stay legible over light and mixed plan backgrounds. Full configuration export/import preserves both settings.
 
@@ -1967,7 +1968,7 @@ cycle: 30
 |---|---|---|
 | Background around the plan | Space settings → Background | Upload a PNG, JPEG, WebP or safe SVG up to 10 MiB per file, or choose **Already uploaded** to reuse an image. Animated WebP and declarative SVG animation play in 2D and 3D. The image stays centred and fills the window during zoom. It fades in once ready on first load and appears immediately from the browser session cache on return. |
 | Backdrop image | Space settings → Plan; align it in Background editor | Does not create architectural walls or rooms by itself. |
-| Room fill | Space Room appearance; room Fill override; General temperature and Zigbee palettes | Does not control the background or the device’s actual state. |
+| Room fill | Space Walls and fill; room Fill override; General temperature and Zigbee palettes | Does not control the background or the device’s actual state. |
 
 ![The background and 3D view are configured separately from room fills.](images/guide-v2.0.0/en/appearance.png)
 
@@ -1979,7 +1980,7 @@ cycle: 30
 
 ### 3D view
 
-&emsp;&emsp;To enable 3D, use the cube button on the toolbar or open **General settings → Display → Show the plan in 3D**. The panel, full Lovelace cards and external screen profiles can show 3D. Drag with the left mouse button or one finger to orbit; use the right button or two fingers to pan. Scroll or pinch to move into or away from the plan. A short click or tap still acts on the object.
+&emsp;&emsp;To enable 3D, use the cube button on the toolbar or open **General settings → Plan view → Show the plan in 3D**. The panel, full Lovelace cards and external screen profiles can show 3D. Drag with the left mouse button or one finger to orbit; use the right button or two fingers to pan. Scroll or pinch to move into or away from the plan. A short click or tap still acts on the object.
 
 &emsp;&emsp;The rotation buttons smoothly return to one of eight exact viewpoints. In free 3D the zoom percentage is hidden and the saved exact-view zoom stays unchanged. **Fit all** in a fixed viewpoint resets that saved zoom to 100%; in free 3D it fits the plan without replacing it. In kiosk, fitting or double-tapping returns to the screen profile viewpoint. The flat view and editors keep their existing controls.
 
@@ -1991,7 +1992,7 @@ cycle: 30
 
 &emsp;&emsp;To see into rooms from a low camera angle, open **Space settings → 3D settings → Hide foreground walls**. **Exterior only** lowers the exterior walls that face the camera; **Exterior and interior** lowers the nearest walls and partitions that block the view. Walls lower to 15 cm once the camera stops and rise again smoothly when the view changes. Looking straight down keeps every wall at its own height. The default is **Do not hide**. Each space keeps its own choice; the plan, wall heights and lighting are unchanged.
 
-&emsp;&emsp;Open **Space settings → Room appearance** to set separate colours for the wall's top cut and sides. **Wall hatching color** sets the top and **Wall fill color** sets the sides. In **3D settings**, enable **Allow transparent walls in 3D** to use the opacity selected in those colours. By default the colours are painted over an opaque white base. **Accent color for 3D windows and doors** tints frames, door panels, reveals and sills. White or 0% restores the original colour.
+&emsp;&emsp;Open **Space settings → Walls and fill** to set separate colours for the wall's top cut and sides. **Wall hatching color** sets the top and **Wall fill color** sets the sides. In **3D settings**, enable **Allow transparent walls in 3D** to use the opacity selected in those colours. By default the colours are painted over an opaque white base. **Accent color for 3D windows and doors** tints frames, door panels, reveals and sills. White or 0% restores the original colour.
 
 &emsp;&emsp;When you add or drag a single piece of furniture or an imported 3D model onto a suitable surface in the Background editor, it automatically rests on that surface. You can then change its height above the floor in its properties (0 puts it on the floor). Moving a support later does not move the item on top of it. For a desktop computer without a floor-standing tower, choose **Monitor and keyboard**.
 
@@ -2005,7 +2006,7 @@ cycle: 30
 
 &emsp;&emsp;In 3D, catalog furniture and uploaded GLB models now show surface relief, gloss and metallic properties from the file. Existing placements update automatically. Changing a furniture finish replaces the base color or pattern and preserves relief and gloss. A file with only color data cannot supply missing surface details. Limited graphics hardware may show simpler materials. The 2D top view stays the same.
 
-&emsp;&emsp;3D is designed for devices with hardware graphics acceleration and a browser that supports WebGL 2. Large plans with many 3D furniture models are more demanding. If 3D is slow, press the cube button again or turn off **Show the plan in 3D** under **General settings → Display**. The 2D plan still shows live states and lets you control devices.
+&emsp;&emsp;3D is designed for devices with hardware graphics acceleration and a browser that supports WebGL 2. Large plans with many 3D furniture models are more demanding. If 3D is slow, press the cube button again or turn off **Show the plan in 3D** under **General settings → Plan view**. The 2D plan still shows live states and lets you control devices.
 
 &emsp;&emsp;If WebGL 2 is unavailable or the 3D scene cannot recover, House Plan shows the interactive 2D plan in the current session without reloading the page or changing your saved preference. Hiding wall borders also uses 2D. The shared 3D setting is off by default.
 
@@ -2283,7 +2284,7 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 
 ### Read the optimization outcome
 
-&emsp;&emsp;**General settings → Backups and maintenance → Optimize plans** first checks the plan and shows a preview. Nothing is written until Apply. During a confirmed write the dialog says it is saving; checking the saved result is not a second automatic Apply. There is no invented progress percentage.
+&emsp;&emsp;**General settings → Data and maintenance → Optimize plans** first checks the plan and shows a preview. Nothing is written until Apply. During a confirmed write the dialog says it is saving; checking the saved result is not a second automatic Apply. There is no invented progress percentage.
 
 | Outcome | What to do |
 |---|---|

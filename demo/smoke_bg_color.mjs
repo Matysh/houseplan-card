@@ -74,10 +74,10 @@ const res = await page.evaluate(async () => {
     .find((picker) => picker.label === c._t(key));
   c._openSettingsDialog();
   await c.updateComplete;
-  const settingsDialog = sr().querySelector('hp-dialog[data-kind="general"]') || sr().querySelector('hp-dialog');
+  const settingsDialog = sr().querySelector('hp-dialog[data-kind="settings"]');
   out.generalDialogOpened = !!settingsDialog;
   out.generalDialogHasNoBgRow = !!settingsDialog && !bgPickerOf(settingsDialog, 'space.bg_color')
-    && !settingsDialog.querySelector('select[name="space-bg-mode"]');
+    && !settingsDialog.querySelector('select[name="gs-bg-mode"], select[name="space-bg-mode"]');
   c._settingsDialog = null;
   await c.updateComplete;
   await setColors('#0a2a4a');
@@ -87,7 +87,7 @@ const res = await page.evaluate(async () => {
   // 7) the space dialog saves the override; an unsaved draft leaves the plan alone (#2036)
   c._openSpaceDialog('edit', c._space);
   await c.updateComplete;
-  const bgPicker = bgPickerOf(sr().querySelector('hp-dialog'), 'space.bg_color');
+  const bgPicker = bgPickerOf(sr().querySelector('hp-dialog[data-kind="space"]'), 'space.bg_color');
   out.dialogHasBgRow = !!bgPicker && bgPicker.showOpacity === false
     && !sr().querySelector('hp-dialog input[type=color]');
   c._spaceDialog = { ...c._spaceDialog, bgColor: '#4a0a2a' };

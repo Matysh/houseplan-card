@@ -42,9 +42,10 @@ export const propertiesStyles = unsafeCSS(css`
   @container hp-compact-properties (max-height: 220px) {
     .hp-properties[data-compact] .hp-prop-scroll { flex:none; overflow:visible; }
   }
-  ha-card[data-hp-paint-compact] { --hp-paint-tray-height: clamp(180px, 42dvh, 360px); }
-  ha-card[data-hp-paint-compact] > .hp-properties[data-hp='paint-panel'] {
-    position: relative; inset: auto; margin: 0; width: 100%; height: var(--hp-paint-tray-height); max-height: none;
+  /* Panel of any editor opened over View (EditorSession.panel). */
+  ha-card[data-hp-session-compact] { --hp-session-tray-height: clamp(180px, 42dvh, 360px); }
+  ha-card[data-hp-session-compact] > .hp-properties[data-compact] {
+    position: relative; inset: auto; margin: 0; width: 100%; height: var(--hp-session-tray-height); max-height: none;
   }
   .hp-paint-materials { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
   .hp-properties .hp-paint-materials > .hp-paint-material { display:grid; grid-template-columns:minmax(0,1fr);

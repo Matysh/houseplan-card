@@ -20,6 +20,22 @@ import { OPENING_LOCK_OUTLINE_RATIO } from './opening-symbol-placement';
 
 export type Plan3dRuntime = typeof import('./plan-3d-runtime');
 const ISO_RETRY_ASSET = '__HOUSEPLAN_ISO_RETRY_ASSET__';
+
+// The raw retry URL bypasses Rollup's dynamic-import namespace wrapper. A
+// shared chunk can export that namespace under a short name instead.
+function unwrapPlan3dRetry(module: Record<string, unknown>): Plan3dRuntime {
+  const isRuntime = (value: unknown): value is Plan3dRuntime => {
+    if (!value || typeof value !== 'object') return false;
+    const candidate = value as Partial<Plan3dRuntime>;
+    return typeof candidate.ISO_SCENE_RUNTIME_FINGERPRINT === 'string'
+      && typeof candidate.Plan3dHost === 'function'
+      && typeof candidate.preparePlan3dFrame === 'function';
+  };
+  if (isRuntime(module)) return module;
+  const runtimes = Object.values(module).filter(isRuntime);
+  if (runtimes.length !== 1) throw new Error('Invalid 3D retry module exports');
+  return runtimes[0];
+}
 const vacuumSelector = '.vacpuck[data-hp-3d-vacuum]';
 // Internal pick IDs must not resolve to the placed dock or any other device.
 const vacuumPickPrefix = '\0vacuum:';
@@ -299,11 +315,11 @@ export class CardPlan3d {
     load: async (attempt) => {
       const module = attempt === 0
         ? await import('./plan-3d-runtime')
-        : await import(/* @vite-ignore */ (() => {
+        : unwrapPlan3dRetry(await import(/* @vite-ignore */ (() => {
             const url = new URL(ISO_RETRY_ASSET, import.meta.url);
             this.port.setRetryNonce(url);
             return url.href;
-          })()) as Plan3dRuntime;
+          })()));
       return { fingerprint: module.ISO_SCENE_RUNTIME_FINGERPRINT, create: () => module };
     },
     install: (runtime) => {

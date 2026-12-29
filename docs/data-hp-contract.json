@@ -574,6 +574,7 @@
           "geometry-redo",
           "geometry-undo",
           "gs-bg-reset",
+          "gs-install-catalog",
           "gs-reset",
           "icon-rule-add",
           "icon-rule-delete",

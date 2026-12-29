@@ -846,18 +846,18 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'room-font-controls-lose-section-composition-1007',
-    guard: 'node demo/smoke_room_settings_946.mjs',
-    because: '#1007 AC1/AC6: two mapped font controls must remain independent sections with the approved 18px separator; only mounted layout proves the composition.',
+    guard: 'node demo/smoke_room_settings_form.mjs',
+    because: '#2053 keeps separate name and reading scales in two columns on wide cards and stacked on narrow cards.',
     patches: [{
-      file: 'src/editors/room-settings-dialog.ts',
-      find: '...sizeRows.map(([key, labelKey, value, write], index)',
-      replace: 'sizeRows.map(([key, labelKey, value, write], index)',
+      file: 'src/styles/settings-dialogs.styles.ts',
+      find: '[data-settings-kind=room] .hpf-room-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,242px),1fr));',
+      replace: '[data-settings-kind=room] .hpf-room-pair{display:grid;grid-template-columns:minmax(0,1fr);',
     }],
   },
   {
     id: 'marker-glow-fields-lose-section-composition-1007',
     guard: 'node demo/smoke_device_settings_947.mjs',
-    because: '#1007 AC1/AC6: conditional fixed Glow colour/brightness need their real section separator; the approved device fixture measures the computed 18px insets in Chromium.',
+    because: '#1007 AC1/AC6: conditional fixed Glow colour/brightness need their real section separator; the approved device fixture measures the computed 13px insets in Chromium.',
     patches: [{
       file: 'src/editors/marker-dialog.ts',
       find: '? html`<div class="markerglowvalue">${formSections([field({',
@@ -16685,14 +16685,12 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'form-kit-writes-to-a-neighbour-key',
-    guard: 'node demo/smoke_room_settings.mjs',
-    because: '#594: два источника комнаты — две одинаковые строки, отличающиеся одним словом. '
-      + 'Перепутать их местами ничего не стоит, а на глаз форма выглядит исправной: значение '
-      + 'просто уезжает в соседнее поле черновика и сохраняется туда же',
+    guard: 'node demo/smoke_room_settings_form.mjs',
+    because: '#594/#2053: room source rows share a picker but each edit must write to its own draft key.',
     patches: [{
       file: 'src/editors/room-settings-dialog.ts',
-      find: "    if (kind === 'temp') host._roomTempSrc = v;\n    else if (kind === 'hum') host._roomHumSrc = v;\n    else host._roomCo2Src = v;",
-      replace: '    host._roomTempSrc = v;',
+      find: "if (kind === 'temp') host._roomTempSrc = v;\n        else if (kind === 'hum') host._roomHumSrc = v;",
+      replace: "if (kind === 'temp') host._roomHumSrc = v;\n        else if (kind === 'hum') host._roomTempSrc = v;",
     }],
   },
   {

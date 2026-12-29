@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "issue": 2053,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Group related settings in all four existing dialogs, add a room label preview and independent 3D icon shadows per space.",
+  "summary": {
+    "ru": "Связанные настройки теперь рядом: выбирайте датчик и оформляйте подпись комнаты в одном месте, а тени значков в 3D отключайте отдельно для каждого этажа.",
+    "en": "Find related settings together: choose a room’s sensors alongside its label preview and turn off 3D icon shadows floor by floor."
+  },
+  "evidence": [
+    {
+      "frames": [
+        "admin/settings/general-changed.png",
+        "admin/settings/space-renamed.png",
+        "admin/settings/room-renamed.png",
+        "admin/settings/marker-display-changed.png",
+        "admin/settings/settings-focus-light.png",
+        "admin/settings/settings-focus-dark.png"
+      ],
+      "change": "Перегруппированы поля, заголовки и порядок разделов общих настроек и настроек пространства, комнаты и устройства; фокус остаётся на тех же содержательных элементах."
+    }
+  ]
+}

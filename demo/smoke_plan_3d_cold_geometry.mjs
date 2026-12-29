@@ -4,6 +4,7 @@ import { assertFreshDemoBundle } from './bundle-freshness.mjs';
 import { makeLargeHouseFixture } from './fixtures/large-house.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { mountResumeFixture } from './helpers/plan-3d-resume-fixture.mjs';
+import { loadBundledPlan3dHost } from './helpers/plan-3d-bundle.mjs';
 import { launchPanelCold, reportPageErrors, requirePinnedBrowser } from './serve.mjs';
 
 requirePinnedBrowser('large cold 3D geometry waits one paint and is cancellable');
@@ -19,9 +20,9 @@ try {
   await page.route('**/houseplan?panel-cold=1', r => r.fulfill({ contentType:'text/html', body:entry }));
   async function mount(retire) {
     await page.goto('http://demo.local/houseplan?panel-cold=1',{waitUntil:'domcontentloaded'});
-    await page.evaluate(async ({fixture,asset,source,retire}) => {
+    await page.evaluate(async ({fixture,asset,source,retire,loadSource}) => {
       await import('/assets/houseplan-panel.js');
-      const { Plan3dHost } = await import('/assets/' + asset);
+      const Plan3dHost = await (new Function('return (' + loadSource + ')'))()(asset);
       const audit = window.geometryAudit = { count:0, tick:false, built:0, retired:false };
       const { present, presentNow } = Plan3dHost.prototype;
       Plan3dHost.prototype.present = function (...args) {
@@ -43,7 +44,7 @@ try {
       };
       const mountResumeFixture = new Function('return (' + source + ')')();
       mountResumeFixture({data:fixture});
-    }, {fixture,asset,source:mountResumeFixture.toString(),retire});
+    }, {fixture,asset,source:mountResumeFixture.toString(),retire,loadSource:loadBundledPlan3dHost.toString()});
     await assertFreshDemoBundle(page);
   }
   await mount(false);

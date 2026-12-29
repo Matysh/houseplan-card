@@ -336,8 +336,7 @@ import {
   canonicalizeConfigWrite, canonicalizePosition,
 } from './coordinate-canonicalization';
 import { enqueueSerializedWrite, type OptimisticAttempt } from './serialized-write-queue';
-import { applyCalibrationProposal, saveAutomaticCalibration, saveManualCalibration, saveVacuumMatrix,
-   } from './vacuum-calibration-write';
+import { applyCalibrationProposal, saveAutomaticCalibration, saveManualCalibration, saveVacuumMatrix } from './vacuum-calibration-write';
 import { renderVacuumFitOverlay, vacuumFitCentre } from './editors/vacuum-fit-overlay';
 import { loadVacuumImageFit, vacuumImageFitCurrent } from './editors/vacuum-image-fit';
 import { hasTranslation, langOf, t, type I18nKey } from './i18n';
@@ -396,7 +395,7 @@ import {
   DECOR_ASSETS_API_VERSION, type DecorAsset,
 } from './decor-assets';
 import { renderLabModels, renderLabModelButton, openLabModelProperties } from './lab-model-editor';
-import { DecorImageEditor,  } from './decor-image-editor';
+import { DecorImageEditor } from './decor-image-editor';
 import {
   boxAnchors, clamp01, decorStyleOf, decorStylePatch, mergeSnapGeometry,
   normalizeAngle, resizeDecorBox, snapDecorPoint, validDecorDraft,
@@ -490,7 +489,6 @@ const NORM_W = 1000; // side of the render space — the canvas is square (v1.48
     three sequential 1.1 s waves; motion cool-down itself never animates. */
 
 /** #313: one Thickness-tool hit — a room interval or independent masonry. */
-
 type WallThickHit = { a: number[]; b: number[]; roomId: string; segs: number[][];
   open: boolean; cm: number; source: WallThickSource };
 
@@ -533,7 +531,6 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   readonly _connectionWasLost: boolean;
   readonly panelHost: boolean;
   _panelHeaderNaturalHeight(mode: HouseplanMode): number | null;
-  /** #780: the LED tool lives in its own lazy chunk; the card owns its loader. */
   _lightModels: import('./light-model-editor').LightModelEditor | null;
   _ledButton(): TemplateResult;
   _planLedAtStair?(event: MouseEvent): { id: string; marker: string; node?: number } | null;
@@ -643,9 +640,6 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   _dirtyPos: Set<string>;
   _display: (url: string | null | undefined) => string;
   _drag: { id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean; labelGesture?: object } | null;
-  /** #400: device dragging has its own state since #74; `_drag` is null in
-   *  the devices mode, so anything excluding "the thing being dragged" there
-   *  must read this instead. Only the id is needed by the editor runtime. */
   _deviceContacts: DeviceContactRenderer | undefined;
   _drawWallCm: number | null;
   _drawWallFieldValue: string;
@@ -9474,8 +9468,8 @@ public _renderImportDialog(): TemplateResult {
     }, () => this._startImport(), 'import-create-space');
   }
 
-public _openSettingsDialog = (): void => {
-    if (!this.properties.beforeIntent(() => this._openSettingsDialog(), true)) return;
+public _openSettingsDialog = (section = 'display'): void => {
+    if (!this.properties.beforeIntent(() => this._openSettingsDialog(section), true)) return;
     if (!this.host._norm || !this.host._canEdit || this.host._kiosk) return;
     this.host._settingsDialog = {
       colors: fillColorsOf(this.host._settings),
@@ -9487,6 +9481,7 @@ public _openSettingsDialog = (): void => {
     };
     // #600 К10: снимок на момент открытия — от него считается «есть изменения».
     rememberGeneralBaseline(this.host, this.host._settingsDialog);
+    selectSettingsSection(this.host, 'general', section);
   };
 
 /** #731: the card revived General settings — a new opening, so a new snapshot. */
@@ -11229,11 +11224,13 @@ private _renderRoomGear(
     if (!c) return nothing;
     const [left, top] = this.host._framePercent(c, view);
     const dragging = this.roomGear.dragging(this.roomGear.key(r.id, space.id));
+    const roomName = r.name?.trim() || (r.area && this.host.planHost.environment.registry.areas[r.area]?.name) || this.host._t('room.unnamed');
+    const gearLabel = `${this.host._t('room.settings_short')} · ${roomName}`;
     return html`<button class="rlgearbtn ${dragging ? 'dragging' : ''}"
       data-hp="room-settings" data-room=${r.id}
       style="left:${left}%;top:${top}%${this.host._markup ? '' : ';display:none'}"
       ?inert=${!this.host._markup} aria-hidden=${this.host._markup ? nothing : 'true'}
-      data-hp-tooltip=${this.host._t('room.settings_title')} aria-label=${this.host._t('room.settings_title')}
+      data-hp-tooltip=${gearLabel} aria-label=${gearLabel}
       @pointerdown=${(e: PointerEvent) => {
         if (!this.host._roofWindows.captureRoomGearPointer(e)) this.roomGear.pointerDown(e, r);
       }}

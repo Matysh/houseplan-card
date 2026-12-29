@@ -69,35 +69,22 @@ const res = await page.evaluate(async () => {
   // 5) создание новой комнаты: в диалоге есть секция настроек
   await window.__hpTest.setMode('plan'); c._tool = 'draw'; await window.__hpTest.settled();
   c._resetRoomDialogFields(); c._roomDialog = true; c.requestUpdate(); await window.__hpTest.settled();
-  // #594/#1078: пять карточек, включая отдельное солнечное освещение.
-  const groups = [...sr().querySelectorAll('hp-dialog .hpf-card')]
-    .filter((g) => g.querySelector('.hpf-head h3'));
-  // #920: Sources copy is lazy; locate form groups by their stable machine IDs,
-  // not by asking the cold View dictionary for an editor-only translation.
-  out.createHasGroups = JSON.stringify(groups.map((g) => g.dataset.card))
-    === JSON.stringify(['fill', 'sunlight', 'sources', 'sizes'])
-    && groups.every((g) => !!g.querySelector('.hpf-head h3')?.textContent.trim());
-  // #600 (Q4): «Как у пространства» — строка-тумблер, а не радио в списке.
+  // #2053 keeps Sources and caption above Fill, with sunlight in the latter.
+  const groups = [...sr().querySelectorAll('hp-dialog .hpf-card')];
+  out.createHasGroups = JSON.stringify(groups.map(g => g.dataset.card)) === JSON.stringify(['basics', 'sources', 'fill'])
+    && groups.every(g => !!g.querySelector('.hpf-head h3')?.textContent.trim());
   out.createHasInherit = sr().querySelector('hp-dialog select[name="rfill"]')?.value === ''
     && !sr().querySelector('hp-dialog #room-fill-inherit');
-  // AC6: у каждой группы есть «?» с доступным именем — пояснения не исчезли, а уехали.
-  // #600 §6.1: у Basics «?» стоит у поля зоны, а не у заголовка карточки.
   const helps = [...sr().querySelectorAll('hp-dialog .hpf-card .hpf-head hp-help'),
     sr().querySelector('hp-dialog select[name="rfill"]')?.closest('.hpf-field')?.querySelector('hp-help'),
     sr().querySelector('hp-dialog #room-area')?.closest('.hpf-field')?.querySelector('hp-help'),
-    sr().querySelector('hp-dialog .hpf-card[data-card="sunlight"] hp-help')].filter(Boolean);
-  out.everyGroupHasHelp = helps.length === 5
-    && helps.every((h) => !!h.text && !!h.ariaLabel);
-  // AC5: сегмент источника — настоящая радиогруппа с целью нажатия не меньше 44 px.
-  const segLabels = [...sr().querySelectorAll('hp-dialog .hpf-seg label')];
-  out.sourceSegmentIsRadioGroup = segLabels.length >= 2
-    && segLabels.every((l) => l.querySelector('input[type="radio"]'))
-    && !!sr().querySelector('hp-dialog .hpf-seg[role="radiogroup"][aria-label]');
-  out.sourceSegmentHitTarget = segLabels.every((l) => l.getBoundingClientRect().height >= 44);
-  const firstSeg = segLabels[0]?.querySelector('input[type="radio"]');
-  firstSeg?.focus();
-  out.sourceSegmentTakesFocus = !!firstSeg
-    && (sr().activeElement === firstSeg || document.activeElement !== document.body);
+    sr().querySelector('hp-dialog #room-sun-transparent')?.closest('.hpf-toggle')?.querySelector('hp-help')].filter(Boolean);
+  out.everyGroupHasHelp = helps.length === 4 && helps.every(h => !!h.text && !!h.ariaLabel);
+  const picks = [...sr().querySelectorAll('hp-dialog .hpf-room-source button.hpf-pick')];
+  out.sourcePickersHaveLabels = picks.length === 3 && picks.every(p => p.getAttribute('aria-expanded') === 'false' && p.getAttribute('aria-label'));
+  out.sourcePickerHitTarget = picks.every(p => p.getBoundingClientRect().height >= 44);
+  picks[0]?.focus();
+  out.sourcePickerTakesFocus = picks.length > 0 && sr().activeElement === picks[0];
   c._roomDialogCancel(); await window.__hpTest.settled();
   // 6) room fill:none не выключает независимый Glow пространства
   c._serverCfg = { ...c._serverCfg, spaces: c._serverCfg.spaces.map((s) => s.id !== spId ? s : ({
@@ -182,13 +169,6 @@ const res = await page.evaluate(async () => {
     const a = JSON.parse(before); const b = JSON.parse(after);
     return Object.keys(a).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
   };
-  const segmentOf = (kind) => sr().querySelector(`hp-dialog input[name="rsrc-${kind}"]`)
-    ?.closest('.hpf-seg');
-  const pickSecond = (group) => {
-    const input = [...group.querySelectorAll('input[type="radio"]')][1];
-    input.checked = true;
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-  };
   // Имя: меняется только имя.
   let before = draft();
   const nameInput = sr().querySelector('hp-dialog #room-name');
@@ -226,14 +206,13 @@ const res = await page.evaluate(async () => {
   await window.__hpTest.settled();
   out.fillWritesOnlyItsOwnKey = JSON.stringify(changedFields(before, draft())) === JSON.stringify(['fill'])
     && c._roomFill === 'temp';
-  // Источник влажности: сегмент открывает список и не трогает температуру.
+  // A named humidity source, or returning to average, must never write temperature.
   before = draft();
-  const humSeg = segmentOf('hum');
-  out.humiditySegmentFound = !!humSeg;
-  pickSecond(humSeg);
+  const humidity = sr().querySelector('hp-dialog #room-hum-source');
+  humidity.click();
   await window.__hpTest.settled();
-  const humCand = [...sr().querySelectorAll('hp-dialog .hpf-panel .hpf-cand')][0];
-  out.humidityCandidateOffered = !!humCand;
+  const humCand = sr().querySelector('hp-dialog .hpf-panel .hpf-cand[aria-selected="false"]');
+  out.humidityCandidateOffered = !!humCand && humidity.getAttribute('aria-expanded') === 'true';
   humCand?.click();
   await window.__hpTest.settled();
   const humChanged = changedFields(before, draft());

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 2056,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "rationale": "Browser checks follow the per-space colour settings, and the compact editor panel is selected by a shared marker. Behaviour, texts and layout do not change."
+}

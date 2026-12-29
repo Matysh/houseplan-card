@@ -1,8 +1,9 @@
 import { html, type TemplateResult } from 'lit';
+import { disclosure } from './form-kit';
 import { DAY_CYCLE_PALETTES, type DayCyclePhase } from '../sun';
 
 /** Use the same phase tokens as the real surrounding canvas, never legacy dayPhase colours. */
-export function settingsBackgroundPreviews(labels: readonly [string, string, string, string], hints: readonly string[]): TemplateResult {
+export function settingsBackgroundPreviews(labels: readonly [string, string, string, string], hints: readonly string[], detailsTitle: string): TemplateResult {
   const phases: readonly DayCyclePhase[] = ['dawn', 'day', 'dusk', 'night'];
   return html`<div class="hpf-background-examples">
     <div class="hpf-background-grid">${phases.map((phase, i) => {
@@ -12,6 +13,7 @@ export function settingsBackgroundPreviews(labels: readonly [string, string, str
         <svg viewBox="0 0 120 84" aria-hidden="true"><path class="hpf-mini-floor" d="M18 14H102V70H62V60H18Z"/><path class="hpf-mini-wall" d="M62 14V60M18 40H62M62 42H102"/></svg>
       </div><figcaption>${labels[i]}</figcaption></figure>`;
     })}</div>
-    <div class="hpf-background-rules">${hints.map(hint => html`<p class="hpf-hint">${hint}</p>`)}</div>
+    ${disclosure({ title: detailsTitle, content: html`
+      <div class="hpf-background-rules">${hints.map(hint => html`<p class="hpf-hint">${hint}</p>`)}</div>` })}
   </div>`;
 }

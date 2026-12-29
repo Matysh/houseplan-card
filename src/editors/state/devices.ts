@@ -131,6 +131,9 @@ export interface MarkerDialogState extends MarkerHeightDraft {
 export class DevicesEditorState {
   _selId: string | null = null;
   _devicePositionBusy = false;
+  /** #400: device dragging has its own state since #74; `_drag` is null in the
+   *  devices mode, so anything excluding "the thing being dragged" there must
+   *  read this instead. */
   _deviceDrag: DeviceDragState | null = null;
   _deviceMagnets = true;
   _deviceInbox: DeviceInboxDialogState | null = null;
@@ -152,6 +155,7 @@ export class DevicesEditorState {
   /** Proposed high-residual auto-calibration. Config remains untouched until Apply. */
   _vacCalConfirm: CalibrationProposal | null = null;
   /** #780: the Devices-editor LED tool, its own lazy chunk (src/led-strip-card.ts). */
+  /** #780: the LED tool lives in its own lazy chunk; the card owns its loader. */
   _ledEditor: import('../../led-strip-editor').LedStripEditor | null = null;
 }
 

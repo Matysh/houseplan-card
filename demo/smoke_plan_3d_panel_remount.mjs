@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { launchPanelCold, reportPageErrors, requirePinnedBrowser } from './serve.mjs';
 import { fixture } from './helpers/plan-3d-resume-fixture.mjs';
+import { loadBundledPlan3dHost } from './helpers/plan-3d-bundle.mjs';
 
 requirePinnedBrowser('3D panel remount with the same HA connection');
 const entry = readFileSync(new URL('./srv/demo.html', import.meta.url));
@@ -15,9 +16,9 @@ try {
   await page.route('**/houseplan?panel-cold=1', r => r.fulfill({ contentType:'text/html', body:entry }));
   async function setup(admin) {
     await page.goto('http://demo.local/houseplan?panel-cold=1', {waitUntil:'domcontentloaded'});
-    await page.evaluate(async ({ data, asset, admin }) => {
+    await page.evaluate(async ({ data, asset, admin, loadSource }) => {
       await import('/assets/houseplan-panel.js');
-      const { Plan3dHost } = await import('/assets/' + asset);
+      const Plan3dHost = await (new Function('return (' + loadSource + ')'))()(asset);
       const host = document.querySelector('#host');
       host.style.cssText = 'width:100%;max-width:none;margin:0;padding:0';
       const connection = Object.assign(new EventTarget(), {
@@ -144,7 +145,7 @@ try {
         return visible;
       };
       mount();
-    }, {data:fixture, asset, admin});
+    }, {data:fixture, asset, admin, loadSource:loadBundledPlan3dHost.toString()});
     await wait(() => {
       const a=window.remountAudit,c=a.card(), f=a.frame();
       return c?._loadOk && f.shown && f.native && !f.inert && c._continuity.state === 'steady'

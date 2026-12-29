@@ -508,7 +508,8 @@ export class Plan3dHost {
       this.world.presentOutlines(outlines, presentation.sectionHeight);
       const contrast = !!presentation.world.contrastColors;
       this.world.presentContacts(presentation.world.physical.floor, presentation.bounds,
-        contrast ? [] : markers, contrast ? [] : presentation.labelShadows ?? []);
+        contrast || presentation.world.display.deviceShadows3d === false ? [] : markers,
+        contrast ? [] : presentation.labelShadows ?? []);
       this.outlineMembers = new Set(outlines.filter(outline => outline.outline).flatMap(outline => outline.members));
       this.presentation = presentation;
       if (this.captionsDirty !== true) this.captionsDirty = changed === true ? true

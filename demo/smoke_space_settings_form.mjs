@@ -19,19 +19,19 @@ try {
   await reference.setContent('<!doctype html><html><body style="margin:0;color-scheme:light">'+readFileSync('docs/design/settings-dialogs-944/space-settings-v7.html','utf8')+'</body></html>');
   await reference.locator('.hp-after h2').waitFor();
   const expected=await reference.locator('.hp-after').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,nav:el.querySelector('[data-nav]').getBoundingClientRect().width,labels:[...el.querySelectorAll('[data-nav] button')].map(n=>n.textContent.trim())}));
-  // Match the approved #2036 navigation on the existing dialog geometry.
-  expected.labels=['План','Оформление комнат','Настройки 3D','Освещение','Названия и показатели','Фон'];
+  // Match #2053 navigation without changing the existing desktop dialog footprint.
+  expected.labels=['План','Настройки 3D','Стены и заливка','Подписи и показатели','Освещение','Фон'];
   await open();
   const original=await saved(), initial=await read();
   out.approvedStructure=await dialog.evaluate((el,expected)=>{const box=el.shadowRoot.querySelector('.surface').getBoundingClientRect(),nav=el.querySelector('.hpf-settings-nav');return Math.abs(box.width-expected.width)<2&&Math.abs(box.height-expected.height)<8&&Math.abs(nav.getBoundingClientRect().width-expected.nav)<2&&JSON.stringify([...nav.querySelectorAll('button')].map(n=>n.textContent.trim()))===JSON.stringify(expected.labels);},expected);
-  out.headerNamesTheSpace=await dialog.locator('.title-text').textContent().then(text=>text.includes('Пространство · 1 этаж · жилой')&&text.includes('Настройки одного пространства'));
+  out.headerNamesTheSpace=await dialog.locator('.title-text').textContent().then(text=>text.includes('Пространство · 1 этаж · жилой')&&text.includes('Только для этого пространства'));
   out.planWithoutManualScale=await dialog.locator('#space-title').isVisible() && await dialog.locator('#space-cell-cm').count()===0;
   out.singlePlanSource=await dialog.locator('select[name="space-plan-source"]').count()===1&&await dialog.locator('input[name="plansrc"]').count()===0;
   out.savedStatusFirst=await dialog.locator('.hpf-footer').evaluate(el=>el.firstElementChild.classList.contains('hpf-status')&&el.firstElementChild.textContent.includes('Все изменения сохранены'));
   out.legacyRawStillPreservedBeforeSave=original.settings.hide_openings===true&&initial.hideOpenings===false;
   out.sectionOrder=await dialog.locator('.hpf-settings-pane').evaluateAll(panes =>
     panes.map(pane => pane.dataset.settingsSection).join(' ')
-      === 'basics appearance 3d lighting room-cards background');
+      === 'basics 3d appearance room-cards lighting background');
   out.cleanSaveDisabled=await dialog.locator('[data-hp="dialog-confirm"]').isDisabled();
   await dialog.locator('#space-title').fill('');await tick();
   out.rawInvalidBlocksSave=(await read()).title==='' && await dialog.locator('[data-hp="dialog-confirm"]').isDisabled();
@@ -69,6 +69,15 @@ try {
   out.automaticBackgroundHasNoColorPicker=await dialog.locator('[data-field="space-bg-color"]').count()===0;
   out.automaticBackgroundHasFourPreviews=await dialog.locator('.hpf-background-grid figure').count()===4;
   await section('lighting');
+  out.sectionSwitchResetsScroll = await dialog.evaluate(async el => {
+    const scroll = el.querySelector('.hpf-settings-content');
+    scroll.scrollTop = scroll.scrollHeight;
+    if (scroll.scrollTop <= 0) return false;
+    el.querySelector('[data-section-target="3d"]').click();
+    await el.getRootNode().host.updateComplete;
+    return scroll.scrollTop === 0;
+  });
+  await section('lighting');
   await dialog.locator('#space-north-deg').fill('400');await tick();
   out.invalidNorthBlocksSave=(await read()).northDegInput==='400' && await dialog.locator('[data-hp="dialog-confirm"]').isDisabled();
   await dialog.locator('#space-north-deg').fill('32');await tick();
@@ -89,6 +98,17 @@ try {
   out.savedActualKeys=result.settings.card_name_scale===1.5 && result.settings.card_label_scale===.75 && result.settings.show_device_battery_mode==='all'
     && result.settings.show_lqi_mode==='off' && result.settings.north_deg===32 && result.settings.sun_rays===false && result.settings.temp_min===20 && result.settings.temp_max===24;
   await open();
+  await section('appearance');
+  await dialog.locator('#space-temp-min').fill('21'); await tick();
+  const beforeGeneral = await read(), currentSaved = await saved();
+  await dialog.locator('[data-action="open-general-settings"][data-value="fills"]').click();
+  const general = card.locator('hp-dialog[data-kind="settings"]');
+  out.generalLinkOpensFills = await general.locator('[data-settings-section="fills"]').isVisible();
+  await general.locator('.hpf-footer [data-hp="dialog-cancel"]').click(); await tick();
+  out.returnFromGeneralKeepsSpace = await dialog.isVisible()
+    && JSON.stringify(await read()) === JSON.stringify(beforeGeneral)
+    && JSON.stringify(await saved()) === JSON.stringify(currentSaved);
+  await dialog.locator('#space-temp-min').fill('20'); await tick();
   out.reopensSavedValues=(await read()).cardLabelScale===.75 && (await read()).deviceBatteryMode==='all';
   await section('basics');
   await dialog.locator('#space-title').fill('Discard this');await tick();
@@ -101,7 +121,7 @@ try {
   out.roomPreviewUsesBothSpaceBases=await room.locator('.cardpreview').evaluate(el=>
     parseFloat(getComputedStyle(el.querySelector('.cpname')).fontSize)===48
     && parseFloat(getComputedStyle(el.querySelector('.cpmeta')).fontSize)===13.5);
-  out.roomHintNamesBothSpaceBases=await room.locator('[data-card="sizes"] .hpf-callout').textContent().then(text=>text.includes('150%')&&text.includes('75%'));
+  out.roomHintNamesBothSpaceBases=await room.locator('[data-card="sources"] .hpf-room-pair + .hpf-hint').textContent().then(text=>/150\s*%/.test(text)&&/75\s*%/.test(text));
   await room.locator('.hpf-footer [data-hp="dialog-cancel"]').click();await confirm.locator('[data-hp="dialog-confirm"]').click();await tick();
   out.roomPreviewCancelKeepsSpace=JSON.stringify(await saved())===JSON.stringify(result);
   await open();

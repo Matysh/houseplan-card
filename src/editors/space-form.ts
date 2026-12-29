@@ -98,7 +98,7 @@ export async function revealSpaceDeleteBlocker(
  * и их подписи не должны ехать в первый кадр (К8). Прежние ключи `space.*`
  * остаются в основном каталоге и читаются через `_t`, как раньше.
  */
-/** Части формы: заголовок и бейдж оболочки, тело из четырёх карточек, футер, закрытие. */
+/** Части формы: заголовок и бейдж оболочки, разделы настроек, футер, закрытие. */
 export interface SpaceFormParts {
   title: string;
   badge: string;
@@ -164,10 +164,10 @@ export function renderSpaceForm(port: SpaceFormPort): SpaceFormParts {
 
   const sections = [
     { id: 'basics', title: st('space.section_plan'), body: renderBasics(port, d, id, problemFor) },
-    { id: 'appearance', title: st('space.section_rooms'), body: renderAppearance(port, d, id, problemFor) },
     { id: '3d', title: st('space.section_3d'), body: render3dSettings(port, d, id) },
-    { id: 'lighting', title: st('space.section_lighting'), body: renderLighting(port, d, id, problemFor) },
+    { id: 'appearance', title: st('space.section_rooms'), body: renderAppearance(port, d, id, problemFor) },
     { id: 'room-cards', title: st('space.section_metrics'), body: renderRoomCards(port, d, id) },
+    { id: 'lighting', title: st('space.section_lighting'), body: renderLighting(port, d, id, problemFor) },
     { id: 'background', title: st('space.section_background'), body: renderBackground(port, d, id) },
   ];
   const notices = d.deleteBlockers
@@ -315,7 +315,7 @@ function renderRoomColor(
   const appearance = spaceDraftAppearanceOf(d, d.mode === 'edit' ? host._curSpaceCfg : undefined, host._settings);
   const value = kind === 'border' ? {c:d.roomColor,a:d.roomOpacity} : kind === 'name' ? appearance.nameColor
     : kind === 'wall-fill' ? appearance.wallFill : d.customFill || DEFAULT_CUSTOM_FILL;
-  const label = kind === 'border' ? t('space.room_color') : kind === 'name' ? st('space.name_color')
+  const label = kind === 'border' ? (port.northControl ? st('space.wall_hatch') : t('space.room_color')) : kind === 'name' ? st('space.name_color')
     : kind === 'wall-fill' ? st('space.wall_fill') : t('space.custom_fill');
   const fieldId = id(kind === 'wall-fill' ? 'wall-fill' : `${kind}-color`);
   return colorRow({label, help:shelp(kind === 'border' ? 'space.border_color.help' : kind === 'name' ? 'space.name_color.help'
@@ -352,8 +352,9 @@ function renderAppearance(port: SpaceFormPort, d: SpaceDialogState, id: (n: stri
       name:id('zero-wall-style'),value:d.zeroWallStyle,ariaLabel:st('space.virtual_walls'),
       options:[{value:'dashed',label:st('space.virtual_dashed')},{value:'solid',label:st('space.virtual_solid')}],
       onChange:v => set(port,{...d,zeroWallStyle:v})})}),
-          color('border'),
-          color('wall-fill'),
+          ...(port.northControl
+            ? [html`<div class="hpf-space-pair">${color('border')}${color('wall-fill')}</div>`]
+            : [color('border'), color('wall-fill')]),
           field({label:t('space.fill_label'),help:port.help('space.fill_mode.help'),control:selectControl({
       name:id('fill-mode'),value:d.fillMode === 'none' ? 'custom' : d.fillMode,ariaLabel:t('space.fill_label'),
       options:SPACE_FILL_UI_MODES.filter(value => permitsRoomFill(planHostOf(host).capabilities,value) || value === d.fillMode)
@@ -365,6 +366,9 @@ function renderAppearance(port: SpaceFormPort, d: SpaceDialogState, id: (n: stri
       <div class="hpf-temperature-range">${temperature('min')}${temperature('max')}</div>
     </div>` : nothing,
           planHostOf(host).capabilities.devices ? renderLightPalette(port,d,id) : nothing,
+          (d.fillMode === 'temp' && planHostOf(host).capabilities.devices) ||
+            (d.fillMode === 'lqi' && planHostOf(host).capabilities.zigbee)
+            ? generalLink(port,'fills',st('gs.section_fills')) : nothing,
         ])});
 }
 
@@ -395,54 +399,66 @@ function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:strin
             ...(parsed.ok && !element.validity.badInput ? {[key]:parsed.value} : {})});
         }})});
   });
-  return formCard({id:'3d',title:st('space.section_3d'),body:spaceFormSections(port,[
-          host._haSceneHeightsApi === 1 ? field({label:st('space.wall_section_height'),
-            htmlFor:id('wall-section-height'),help:shelp('space.wall_section_height.help'),
-            error:d.wallSectionHeightInvalid ? st('space.error_wall_section_height') : undefined,
-            control:unitInput({id:id('wall-section-height'),fieldId:'wall-section-height',
-              value:d.wallSectionHeightInput ?? sceneHeightText(d.wallSectionHeight, host._imperial),
-              unit:t(host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
-              min:Number(sceneHeightText(WALL_CUT_BOUNDS[0], host._imperial)),
-              max:Number(sceneHeightText(WALL_CUT_BOUNDS[1], host._imperial)),
-              placeholder:sceneHeightText(140, host._imperial),step:'any',
-              invalid:!!d.wallSectionHeightInvalid,preserveBadInput:d.wallSectionHeightInvalid && d.wallSectionHeightInput === '',
-              onInput:(raw, input) => {
-                const parsed = sceneHeightInput(raw, host._imperial, WALL_CUT_BOUNDS);
-                const valid = parsed.ok && !input.validity.badInput;
-                set(port,{...d,wallSectionHeightInput:raw,wallSectionHeightInvalid:!valid,
-                  ...(valid ? {wallSectionHeight:parsed.value} : {})});
-              }})}) : nothing,
-          field({label:st('space.room_label_height'), htmlFor:id('room-label-height'),
-            help:shelp('space.room_label_height.help'), error:labelHeightInvalid ? st('scene.height.error') : undefined,
-            control:unitInput({id:id('room-label-height'), fieldId:'room-label-height',
-              value:labelHeight?.text ?? sceneHeightText(d.roomLabelHeightCm, false), unit:t('wallthick.unit_cm'),
-              min:labelHeightMin, max:labelHeightMax, placeholder:String(DEFAULT_ROOM_LABEL_HEIGHT_CM),
-              step:'any', invalid:labelHeightInvalid, preserveBadInput:labelHeight?.badInput,
-              onInput:(raw, input) => {
-                const parsed = sceneHeightInput(raw, false, ROOM_LABEL_HEIGHT_BOUNDS);
-                const badInput = input.validity.badInput;
-                set(port,{...d, roomLabelHeightInput:{text:raw,badInput},
-                  ...(parsed.ok && !badInput ? {roomLabelHeightCm:parsed.value} : {})});
-              }})}),
-          field({label:st('space.lower_walls_3d'),help:shelp('space.lower_walls_3d.help'),
-            control:selectControl<'off' | 'facade' | 'nearest'>({
-              name:id('lower-walls-3d'),value:d.lowerWalls3d ?? 'off',ariaLabel:st('space.lower_walls_3d'),
-              options:[{value:'off',label:st('space.lower_walls_3d.off')},
-                {value:'facade',label:st('space.lower_walls_3d.facade')},
-                {value:'nearest',label:st('space.lower_walls_3d.nearest')}],
-              onChange:v => set(port,{...d,lowerWalls3d:v === 'off' ? undefined : v})})}),
-          toggleRow({id:id('transparent-walls-3d'), title:st('space.transparent_walls_3d'),
-            caption:st('space.transparent_walls_3d.help'), checked:d.transparentWalls3d,
-            onChange:v => set(port,{...d,transparentWalls3d:v})}),
-          colorRow({label:st('space.opening_accent_3d'),help:shelp('space.opening_accent_3d.help'),
-            picker:colorField({hex:d.openingAccent3d?.c || '#ffffff',opacity:d.openingAccent3d?.a ?? 1,
-              picker:html`<hp-color-opacity data-hp="field" data-field=${id('opening-accent-3d')}
-                .label=${st('space.opening_accent_3d')} hide-label flat-swatch .opacityLabel=${t('space.opacity')}
-                .pickerLabels=${host._colorPickerLabels} .color=${d.openingAccent3d?.c || '#ffffff'} .opacity=${d.openingAccent3d?.a ?? 1}
-                @hp-color-opacity-change=${(e:CustomEvent<{color:string;opacity:number}>)=>set(port,{...d,openingAccent3d:{c:e.detail.color,a:e.detail.opacity}})}
-              ></hp-color-opacity>`})}),
-          ...(host._haOpeningHeightDefaultsApi === 1 ? defaults : []),
-  ])});
+  const heights: (TemplateResult | typeof nothing)[] = [
+    host._haSceneHeightsApi === 1 ? field({label:st('space.wall_section_height'),
+      htmlFor:id('wall-section-height'),help:shelp('space.wall_section_height.help'),
+      error:d.wallSectionHeightInvalid ? st('space.error_wall_section_height') : undefined,
+      control:unitInput({id:id('wall-section-height'),fieldId:'wall-section-height',wide:!!port.northControl,
+        value:d.wallSectionHeightInput ?? sceneHeightText(d.wallSectionHeight, host._imperial),
+        unit:t(host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
+        min:Number(sceneHeightText(WALL_CUT_BOUNDS[0], host._imperial)),
+        max:Number(sceneHeightText(WALL_CUT_BOUNDS[1], host._imperial)),
+        placeholder:sceneHeightText(140, host._imperial),step:'any',
+        invalid:!!d.wallSectionHeightInvalid,preserveBadInput:d.wallSectionHeightInvalid && d.wallSectionHeightInput === '',
+        onInput:(raw, input) => {
+          const parsed = sceneHeightInput(raw, host._imperial, WALL_CUT_BOUNDS);
+          const valid = parsed.ok && !input.validity.badInput;
+          set(port,{...d,wallSectionHeightInput:raw,wallSectionHeightInvalid:!valid,
+            ...(valid ? {wallSectionHeight:parsed.value} : {})});
+        }})}) : nothing,
+    field({label:st('space.room_label_height'), htmlFor:id('room-label-height'),
+      help:shelp('space.room_label_height.help'), error:labelHeightInvalid ? st('scene.height.error') : undefined,
+      control:unitInput({id:id('room-label-height'), fieldId:'room-label-height',wide:!!port.northControl,
+        value:labelHeight?.text ?? sceneHeightText(d.roomLabelHeightCm, false), unit:t('wallthick.unit_cm'),
+        min:labelHeightMin, max:labelHeightMax, placeholder:String(DEFAULT_ROOM_LABEL_HEIGHT_CM),
+        step:'any', invalid:labelHeightInvalid, preserveBadInput:labelHeight?.badInput,
+        onInput:(raw, input) => {
+          const parsed = sceneHeightInput(raw, false, ROOM_LABEL_HEIGHT_BOUNDS);
+          const badInput = input.validity.badInput;
+          set(port,{...d, roomLabelHeightInput:{text:raw,badInput},
+            ...(parsed.ok && !badInput ? {roomLabelHeightCm:parsed.value} : {})});
+        }})}),
+  ];
+  const wallVisibility = field({label:st('space.lower_walls_3d'),help:shelp('space.lower_walls_3d.help'),
+    control:selectControl<'off' | 'facade' | 'nearest'>({
+      name:id('lower-walls-3d'),value:d.lowerWalls3d ?? 'off',ariaLabel:st('space.lower_walls_3d'),
+      options:[{value:'off',label:st('space.lower_walls_3d.off')},
+        {value:'facade',label:st('space.lower_walls_3d.facade')},
+        {value:'nearest',label:st('space.lower_walls_3d.nearest')}],
+      onChange:v => set(port,{...d,lowerWalls3d:v === 'off' ? undefined : v})})});
+  const shadows = toggleRow({id:id('device-shadows-3d'), title:st('space.device_shadows_3d'),
+    caption:st('space.device_shadows_3d.help'), checked:d.deviceShadows3d,
+    onChange:v => set(port,{...d,deviceShadows3d:v})});
+  const transparency = toggleRow({id:id('transparent-walls-3d'), title:st('space.transparent_walls_3d'),
+    help:port.northControl ? shelp('space.transparent_walls_3d.help') : nothing,
+    caption:port.northControl ? undefined : st('space.transparent_walls_3d.help'), checked:d.transparentWalls3d,
+    onChange:v => set(port,{...d,transparentWalls3d:v})});
+  const accent = colorRow({label:st('space.opening_accent_3d'),help:shelp('space.opening_accent_3d.help'),
+    picker:colorField({hex:d.openingAccent3d?.c || '#ffffff',opacity:d.openingAccent3d?.a ?? 1,
+      picker:html`<hp-color-opacity data-hp="field" data-field=${id('opening-accent-3d')}
+        .label=${st('space.opening_accent_3d')} hide-label flat-swatch .opacityLabel=${t('space.opacity')}
+        .pickerLabels=${host._colorPickerLabels} .color=${d.openingAccent3d?.c || '#ffffff'} .opacity=${d.openingAccent3d?.a ?? 1}
+        @hp-color-opacity-change=${(e:CustomEvent<{color:string;opacity:number}>)=>set(port,{...d,openingAccent3d:{c:e.detail.color,a:e.detail.opacity}})}
+      ></hp-color-opacity>`})});
+  const openingHeights = host._haOpeningHeightDefaultsApi === 1 ? defaults : [];
+  const rows: FormSectionContent[] = port.northControl ? [
+    html`${subsection({title:st('space.visibility')})}${wallVisibility}
+      ${shadows}${transparency}`,
+    html`<div class="hpf-space-pair">${heights}</div>`,
+    html`${subsection({title:st('space.openings_group')})}${accent}
+      ${openingHeights.length ? html`<div class="hpf-opening-heights">${openingHeights}</div>` : nothing}`,
+  ] : [...heights, wallVisibility, shadows, transparency, accent, ...openingHeights];
+  return formCard({id:'3d',title:st('space.section_3d'),body:spaceFormSections(port,rows)});
 }
 
 function renderRoomCards(port: SpaceFormPort, d: SpaceDialogState, id: (n:string) => string): TemplateResult {
@@ -462,30 +478,70 @@ function renderRoomCards(port: SpaceFormPort, d: SpaceDialogState, id: (n:string
     onChange:(v:boolean) => set(port,{...d,[key]:v})}));
   const inheritedBattery = deviceBatteryModeOf(host._settings);
   const batteryLabel = (mode: 'all'|'low'|'off') => st(`space.battery_${mode}`);
-  const sourceLink = (section:string) => port.openGeneral ? textLink(st('space.open_general'),() => port.openGeneral!(section),{action:'open-general-settings',value:section}) : nothing;
-  return formCard({id:'room-cards',title:st('space.section_metrics'),body:spaceFormSections(port, [
-          toggleRow({id:id('show-names'),title:t('space.show_names'),help:shelp('space.names.help'),checked:d.showNames,
-      onChange:v => set(port,touchSpaceDisplay(d,'showNames',v))}),
-          c.devices ? html`<div class="hpf-field">${subsection({title:st('space.room_metrics')})}
-      <p class="hpf-hint">${st('space.metrics_source_hint')}</p>
-      <div class="hpf-room-metrics">${tiles.filter(tile => !tile.id.endsWith('labelLqi') || c.zigbee).map(tile => toggleRow({id:tile.id,title:tile.label,help:shelp(tile.helpKey),checked:tile.checked,disabled:!d.showNames,onChange:tile.onChange}))}</div></div>` : nothing,
-          renderRoomColor(port, d, id, 'name'),
-          html`${subsection({title:st('space.font_sizes')})}${sizes}`,
-          html`<div class="hpf-tint hpf-preview">${roomCardPreview(t,st('preview.room_name'),d.cardNameScale,1,1,
-      d.labelCo2 ? 820 : undefined,d.cardLabelScale,{temp:d.labelTemp,hum:d.labelHum,lqi:d.labelLqi,light:d.labelLight,showName:d.showNames},
-      spaceDraftAppearanceOf(d,d.mode === 'edit' ? host._curSpaceCfg : undefined,host._settings).nameColor)}</div>`,
-          c.devices ? html`${subsection({title:st('space.device_metrics')})}${field({label:st('space.device_battery'),control:selectControl<SpaceDeviceBatteryMode>({
-      name:id('battery-mode'),value:d.deviceBatteryMode,ariaLabel:st('space.device_battery'),
-      options:[{value:'inherit',label:st('space.inherited_value',{v:batteryLabel(inheritedBattery)})},
-        ...(['all','low','off'] as const).map(value => ({value,label:batteryLabel(value)}))],
-      onChange:deviceBatteryMode => set(port,{...d,deviceBatteryMode})})})}` : nothing,
-          c.zigbee ? html`${field({label:t('space.show_lqi'),help:shelp('gs.signal_help'),control:selectControl<SignalVisibilityMode>({
-      name:id('show-lqi'),value:d.showLqiMode,ariaLabel:t('space.show_lqi'),
-      options:[{value:'inherit',label:st('space.inherited_value',{v:st(globalSignalVisibleOf(host._settings) === 'low' ? 'space.lqi_low' : globalSignalVisibleOf(host._settings) ? 'space.lqi_on' : 'space.lqi_off')})},
-        {value:'on',label:st('space.lqi_on')},{value:'low',label:st('space.lqi_low')},{value:'off',label:st('space.lqi_off')}],
-      onChange:showLqiMode => set(port,{...d,showLqiMode})})})}
-          ${port.openGeneral ? html`<div class="hpf-context-links">${sourceLink('display')}</div>` : nothing}` : nothing,
-        ])});
+  const showLabels = toggleRow({id:id('show-names'),title:port.northControl ? st('space.show_labels') : t('space.show_names'),
+    caption:port.northControl && !d.showNames ? st('space.hidden_labels') : undefined,help:shelp('space.names.help'),checked:d.showNames,
+    onChange:v => set(port,touchSpaceDisplay(d,'showNames',v))});
+  const labelOptions: FormSectionContent[] = [
+    c.devices ? html`<div class="hpf-field">${subsection({title:st('space.room_metrics')})}
+    <p class="hpf-hint">${st('space.metrics_source_hint')}</p>
+    <div class="hpf-room-metrics">${tiles.filter(tile => !tile.id.endsWith('labelLqi') || c.zigbee).map(tile => toggleRow({id:tile.id,title:tile.label,help:shelp(tile.helpKey),checked:tile.checked,disabled:!d.showNames,onChange:tile.onChange}))}</div></div>` : nothing,
+    renderRoomColor(port, d, id, 'name'),
+    html`${subsection({title:st('space.font_sizes')})}${sizes}`,
+    html`<div class="hpf-tint hpf-preview">${roomCardPreview(t,st('preview.room_name'),d.cardNameScale,1,1,
+    d.labelCo2 ? 820 : undefined,d.cardLabelScale,{temp:d.labelTemp,hum:d.labelHum,lqi:d.labelLqi,light:d.labelLight,showName:d.showNames},
+    spaceDraftAppearanceOf(d,d.mode === 'edit' ? host._curSpaceCfg : undefined,host._settings).nameColor)}</div>`,
+  ];
+  const signal = globalSignalVisibleOf(host._settings);
+  const deviceOptions: FormSectionContent[] = [
+    c.devices ? field({
+      label: st('space.device_battery'),
+      control: selectControl<SpaceDeviceBatteryMode>({
+        name: id('battery-mode'), value: d.deviceBatteryMode, ariaLabel: st('space.device_battery'),
+        options: [
+          { value:'inherit', label:st('space.inherited_value',{v:batteryLabel(inheritedBattery)}) },
+          ...(['all','low','off'] as const).map(value => ({ value, label:batteryLabel(value) })),
+        ],
+        onChange: deviceBatteryMode => set(port,{...d,deviceBatteryMode}),
+      }),
+    }) : nothing,
+    c.zigbee ? field({
+      label: t('space.show_lqi'), help: shelp('gs.signal_help'),
+      control: selectControl<SignalVisibilityMode>({
+        name: id('show-lqi'), value: d.showLqiMode, ariaLabel: t('space.show_lqi'),
+        options: [
+          {value:'inherit',label:st('space.inherited_value',{v:st(signal === 'low' ? 'space.lqi_low' : signal ? 'space.lqi_on' : 'space.lqi_off')})},
+          {value:'on',label:st('space.lqi_on')},
+          {value:'low',label:st('space.lqi_low')},
+          {value:'off',label:st('space.lqi_off')},
+        ],
+        onChange: showLqiMode => set(port,{...d,showLqiMode}),
+      }),
+    }) : nothing,
+  ];
+  const hasIndicators = c.devices || c.zigbee;
+  if (!port.northControl) {
+    return formCard({ id:'room-cards', title:st('space.section_metrics'), body:spaceFormSections(port, [
+      showLabels, ...(d.showNames ? labelOptions : []), hasIndicators ? subsection({title:st('space.device_metrics')}) : nothing,
+      ...deviceOptions,
+    ]) });
+  }
+  return html`
+    ${formCard({ id:'room-cards', title:st('space.rooms_group'), body:formSections([
+      showLabels,
+      ...(d.showNames ? labelOptions : []),
+    ]) })}
+    ${hasIndicators ? formCard({ id:'device-indicators', title:st('space.device_metrics'), body:formSections([
+      ...deviceOptions, generalLink(port,'display',st('gs.section_display')),
+    ], {dividers:false}) }) : nothing}`;
+}
+
+function generalLink(port: SpaceFormPort, section: string, title: string): TemplateResult | typeof nothing {
+  if (!port.openGeneral) return nothing;
+  const {st} = settingsCopy(port.host);
+  return html`<div class="hpf-context-links">${textLink(
+    `${st('space.open_general')} · ${title}`, () => port.openGeneral!(section),
+    {action:'open-general-settings',value:section},
+  )}</div>`;
 }
 
 function renderLightPalette(port: SpaceFormPort, d: SpaceDialogState, id: (name:string) => string) {
@@ -569,7 +625,6 @@ function renderLighting(port: SpaceFormPort, d: SpaceDialogState, id:(n:string) 
   const group = (title: string, controls: FormSectionContent[]) =>
     html`${subsection({title})}${formSections(controls,{dividers:false})}`;
   return formCard({id:'lighting',title:st('space.section_lighting'),body:spaceFormSections(port,[
-    renderSpaceCopy(port, d, id, 'lighting', !!(northProblem || radiusProblem)),
     group(st('space.natural_light'),[
       field({label:st('space.time_lighting_3d'),help:shelp('space.time_lighting_3d.help'),control:segmented({
         name:id('time-lighting-3d'),ariaLabel:st('space.time_lighting_3d'),
@@ -623,6 +678,7 @@ function renderLighting(port: SpaceFormPort, d: SpaceDialogState, id:(n:string) 
         caption:st('space.moon_separate'), describedBy:d.moon ? id('moon-status') : undefined,checked:d.moon,onChange:v => update({moon:v})}),
       d.moon ? callout({id:id('moon-status'), text:moonStatus ? html`<span data-moon-status=${moonStatus.reason}>${moonStatusText(moonStatus,st)}</span>` : st('gs.moon_hint')}) : nothing,
     ]),
+    renderSpaceCopy(port, d, id, 'lighting', !!(northProblem || radiusProblem)),
     renderSpaceReset(port,d,'lighting'),
   ])});
 }
@@ -634,7 +690,6 @@ function renderBackground(port: SpaceFormPort, d: SpaceDialogState, id:(n:string
   const label = st('space.background_label');
   const color = d.bgColor || (d.bgMode === 'static' ? host._stageBgHex() : '');
   return formCard({id:'background', title:st('space.section_background'), body:spaceFormSections(port,[
-    renderSpaceCopy(port, d, id, 'background'),
     field({label,htmlFor:id('bg-mode'),help:shelp('space.background_choice.help'),
       control:selectControl<SpaceBackgroundChoice>({
         name:id('bg-mode'),value:d.bgMode,ariaLabel:label,disabled:d.busy,
@@ -656,8 +711,9 @@ function renderBackground(port: SpaceFormPort, d: SpaceDialogState, id:(n:string
         @hp-color-opacity-change=${(e:CustomEvent<{color:string}>) => set(port,{...d,bgColor:e.detail.color,backgroundCopyResult:undefined})}></hp-color-opacity>`})}) : nothing,
     d.bgMode === 'daynight' ? settingsBackgroundPreviews(
       [st('gs.phase_dawn'),st('gs.phase_day'),st('gs.phase_dusk'),st('gs.phase_night')],
-      [st('gs.daynight_source'),st('gs.daynight_rules'),st('gs.daynight_clock')]) : nothing,
+      [st('gs.daynight_source'),st('gs.daynight_rules'),st('gs.daynight_clock')], st('gs.phase_details')) : nothing,
     imageMode && allowImages ? renderBackgroundImages(port,d) : nothing,
+    renderSpaceCopy(port, d, id, 'background'),
     renderSpaceReset(port,d,'background'),
   ])});
 }
