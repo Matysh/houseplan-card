@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { launchColdView, reportPageErrors, requirePinnedBrowser } from './serve.mjs';
-import { fixture, loadBundledPlan3dHost, mountResumeFixture } from './helpers/plan-3d-resume-fixture.mjs';
+import { fixture, mountResumeFixture } from './helpers/plan-3d-resume-fixture.mjs';
+import { loadBundledPlan3dHost } from './helpers/plan-3d-bundle.mjs';
 
 requirePinnedBrowser('3D recovery frame sequence');
 const entry = readFileSync(new URL('./srv/demo.html', import.meta.url));

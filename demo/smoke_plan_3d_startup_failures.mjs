@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { finish, launchColdView, requirePinnedBrowser } from './serve.mjs';
 import { fixture, mountResumeFixture } from './helpers/plan-3d-resume-fixture.mjs';
+import { loadBundledPlan3dHost } from './helpers/plan-3d-bundle.mjs';
 import { evaluateRetainedAction } from './helpers/retained-page-action.mjs';
 
 requirePinnedBrowser('first complete WebGL frame and startup faults');
@@ -82,14 +83,14 @@ try {
   async function mount(fault, stale) {
     await page.goto('http://demo.local/houseplan?panel-cold=1', { waitUntil: 'domcontentloaded' });
     await page.evaluate(args => { window.__startupFaultMount = args; },
-      { chunk, source: mountResumeFixture.toString(), data: fixture, fault, stale });
+      { chunk, source: mountResumeFixture.toString(), data: fixture, fault, stale, loadSource: loadBundledPlan3dHost.toString() });
     await evaluateRetainedAction(page, async () => {
-      const { chunk, source, data, fault, stale } = window.__startupFaultMount;
+      const { chunk, source, data, fault, stale, loadSource } = window.__startupFaultMount;
       delete window.__startupFaultMount;
       if (stale) sessionStorage.setItem(...stale);
       window.__startupFault = fault;
       await import('/assets/houseplan-panel.js');
-      const { Plan3dHost } = await import('/assets/' + chunk);
+      const Plan3dHost = await (new Function('return (' + loadSource + ')'))()(chunk);
       const present = Plan3dHost.prototype.present;
       Plan3dHost.prototype.present = function (...args) {
         if (!this.viewport.__firstFrameHook) {

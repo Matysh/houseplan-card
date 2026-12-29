@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, check, finish } from './serve.mjs';
@@ -19,8 +20,7 @@ const screen90Only = process.argv.includes('--screen-90-only');
 // Freeze already built sources/assets in an owned artifact, so another author
 // cannot replace a chunk between browser requests. The ordinary freshness
 // guard still verifies the complete copied tree; no stale bypass/rebuild.
-mkdirSync(join(repoRoot,'output'),{recursive:true});
-const pinnedRoot = mkdtempSync(join(repoRoot,'output','1451-native-pinned-'));
+const pinnedRoot = mkdtempSync(join(tmpdir(),'1451-native-pinned-'));
 for(const name of [...fingerprintCorpus(repoRoot),'demo/srv/demo.html',
   'demo/srv/fixture-state.js','demo/srv/plan-host-fixture.js']) {
   const target = join(pinnedRoot,name);mkdirSync(dirname(target),{recursive:true});

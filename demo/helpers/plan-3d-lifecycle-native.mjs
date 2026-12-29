@@ -7,7 +7,8 @@ import { join, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { fixture, loadBundledPlan3dHost, mountResumeFixture } from './plan-3d-resume-fixture.mjs';
+import { fixture, mountResumeFixture } from './plan-3d-resume-fixture.mjs';
+import { loadBundledPlan3dHost } from './plan-3d-bundle.mjs';
 
 // Run in a disposable headed Chromium profile (e.g. xvfb-run -a node ...).
 // The plan tab is never attached to a debugger before the native discard.

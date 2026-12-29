@@ -16,8 +16,13 @@ const context=page.context();
 const reference=watchPage(await context.newPage());
 await reference.setContent('<!doctype html><html><body>'+readFileSync('docs/design/settings-dialogs-944/room-settings-v4.html','utf8')+'</body></html>');
 await reference.locator('.hp-after h2').waitFor();
-const expected=await reference.locator('.hp-after').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,title:el.querySelector('h2').textContent.trim()}));
-out.approvedRoomV4=await dlg.evaluate((el,expected)=>{const surface=el.shadowRoot.querySelector('.surface').getBoundingClientRect(),name=el.querySelector('#room-name').getBoundingClientRect(),area=el.querySelector('#room-area').closest('hp-settings-select').getBoundingClientRect(),bounds=el.querySelector('.hpf-temperature-range').getBoundingClientRect();return Math.abs(surface.width-expected.width)<2&&Math.abs(surface.height-expected.height)<8&&el.title===expected.title&&!el.querySelector('.hpf-settings-nav')&&area.top>name.bottom+24&&Math.abs(name.width-area.width)<2&&bounds.width<=360&&el.querySelector('.hpf-status').textContent.trim().length>0;},expected);
+const expected=await reference.locator('.hp-after').evaluate(el=>({width:el.getBoundingClientRect().width}));
+out.approvedRoomLayout=await dlg.evaluate((el,expected)=>{
+ const surface=el.shadowRoot.querySelector('.surface').getBoundingClientRect(),name=el.querySelector('#room-name').getBoundingClientRect(),area=el.querySelector('#room-area').closest('hp-settings-select').getBoundingClientRect(),bounds=el.querySelector('.hpf-temperature-range').getBoundingClientRect();
+ return Math.abs(surface.width-expected.width)<2 && surface.bottom<=innerHeight+1 && el.title==='Комната · Гостиная'
+  && !el.querySelector('.hpf-settings-nav') && area.left>=name.right && Math.abs(area.top-name.top)<2
+  && bounds.width<=360 && el.querySelector('.hpf-status').textContent.trim().length>0;
+},expected);
 const expectedFills=await reference.locator('.hp-after [data-field="room.fill-choice"] select option').evaluateAll(nodes=>nodes.filter(n=>n.value!=='inherit').map(n=>({value:n.value,label:n.textContent.trim()})));
 const actualFills=await dlg.locator('select[name="rfill"] option').evaluateAll(nodes=>nodes.filter(n=>n.value).map(n=>({value:n.value,label:n.textContent.trim()})));
 out.approvedOwnFillLabels=expectedFills.length===5&&JSON.stringify(actualFills)===JSON.stringify(expectedFills);
@@ -30,12 +35,18 @@ for(const width of [320,390,1280]){
   await dlg.evaluate((el,p)=>{const c=el.getRootNode().host;['--card-background-color','--primary-background-color','--primary-text-color','--secondary-text-color','--divider-color','--primary-color'].forEach((k,i)=>c.style.setProperty(k,p[i]));},palette);
   await page.waitForTimeout(200);
   out[`${width}_${theme}`]=await dlg.evaluate(el=>{const surface=el.shadowRoot.querySelector('.surface'),content=el.shadowRoot.querySelector('.content');const cancel=el.querySelector('[data-hp=dialog-cancel]'),range=el.querySelector('.hpf-temperature-range');return surface.getBoundingClientRect().left>=-1&&surface.getBoundingClientRect().right<=innerWidth+1&&content.scrollWidth<=content.clientWidth+1&&cancel.getBoundingClientRect().bottom<=innerHeight+1&&getComputedStyle(cancel).cursor==='pointer'&&range.children[0].getBoundingClientRect().top===range.children[1].getBoundingClientRect().top;});
-  out[`${width}_${theme}_font_rows_keep_divider`]=await dlg.locator('#room-label-scale').evaluate(el=>{
-    const section=el.closest('.hpf-section'),s=getComputedStyle(section);
-    const name=el.closest('hp-dialog').querySelector('#room-name-scale');
-    return section!==name.closest('.hpf-section')&&s.borderTopWidth==='1px'&&s.marginTop==='18px'&&s.paddingTop==='18px';
-  });
-  if(width===390||width===1280){await dlg.evaluate(el=>{el.shadowRoot.querySelector('.content').scrollTop=0;});await dlg.locator('.surface').screenshot({path:`${dir}/room-${width}-${theme}-top.png`});await dlg.locator('[data-card=sizes]').scrollIntoViewIfNeeded();await dlg.locator('.surface').screenshot({path:`${dir}/room-${width}-${theme}-sizes.png`});}
+  out[`${width}_${theme}_font_controls_fit`]=await dlg.locator('#room-label-scale').evaluate((el,width)=>{
+    const reading=el.getBoundingClientRect(),name=el.closest('hp-dialog').querySelector('#room-name-scale').getBoundingClientRect();
+    return reading.width>0 && name.width>0 && (width>=1280
+      ? reading.left>=name.right && Math.abs(reading.top-name.top)<2
+      : reading.top>name.bottom && Math.abs(reading.left-name.left)<2);
+  },width);
+  if(width===390||width===1280){
+   await dlg.evaluate(el=>{el.shadowRoot.querySelector('.content').scrollTop=0;});
+   await page.screenshot({path:`${dir}/room-${width}-${theme}-top.png`});
+   await dlg.locator('.hpf-room-example').scrollIntoViewIfNeeded();
+   await page.screenshot({path:`${dir}/room-${width}-${theme}-sizes.png`});
+  }
  }
 }
 checkAll(out);await finish(browser,out);

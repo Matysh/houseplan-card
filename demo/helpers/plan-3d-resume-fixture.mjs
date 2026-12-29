@@ -12,14 +12,6 @@ Object.assign(fixture.config.settings, {
     [device.id, { binding: 'device:' + device.id, area: device.area_id }])),
 });
 
-// Rollup can fold a dynamic entry into a namespace that is itself a short export.
-export async function loadBundledPlan3dHost(path) {
-  const bundle = await import('/assets/' + path);
-  const Host = bundle.Plan3dHost ?? Object.values(bundle).find(value => typeof value?.Plan3dHost === 'function')?.Plan3dHost;
-  if (typeof Host !== 'function') throw Error('Plan3dHost is missing from the product WebGL chunk');
-  return Host;
-}
-
 // Also executed in an isolated Chromium page without a debugger attached.
 export function mountResumeFixture({ data, deferGpu, Host }) {
   let openingGpu = deferGpu;

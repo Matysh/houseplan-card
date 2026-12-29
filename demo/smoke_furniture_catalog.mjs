@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { expect } from 'playwright/test';
 import { launchColdView, reportPageErrors } from './serve.mjs';
 import { modelGlbFixture } from './helpers/model-glb-fixture.mjs';
+import { loadBundledPlan3dHost } from './helpers/plan-3d-bundle.mjs';
 
 const preview = 'b'.repeat(64), reference = { format: 1, version: 'test-v1', sha256: 'c'.repeat(64) };
 const source = process.env.HP_FURNITURE_CATALOG_V1;
@@ -195,8 +196,8 @@ try {
 
   const bundle = JSON.parse(await readFile(new URL('./srv/assets/houseplan-assets.json', import.meta.url), 'utf8'));
   const runtime = bundle.files.find(file => /(?:^|\/)plan-3d-runtime-[^/]+\.js$/.test(file.path)).path;
-  await page.evaluate(async runtime => {
-    const { Plan3dHost } = await import('/assets/' + runtime);
+  await page.evaluate(async ({ runtime, loadSource }) => {
+    const Plan3dHost = await (new Function('return (' + loadSource + ')'))()(runtime);
     const stats = window.__stockStartup = { parallel: null, links: 0, draws: 0, first: null };
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
@@ -227,7 +228,7 @@ try {
       }
       return present.apply(this, args);
     };
-  }, runtime);
+  }, { runtime, loadSource: loadBundledPlan3dHost.toString() });
   const firstModelRequest = page.waitForRequest(/\/fixture-catalog\/[a-f0-9]+\.glb$/);
   await mount('iso');
   await firstModelRequest;
