@@ -7,7 +7,7 @@ import { join, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { fixture, mountResumeFixture } from './plan-3d-resume-fixture.mjs';
+import { fixture, loadBundledPlan3dHost, mountResumeFixture } from './plan-3d-resume-fixture.mjs';
 
 // Run in a disposable headed Chromium profile (e.g. xvfb-run -a node ...).
 // The plan tab is never attached to a debugger before the native discard.
@@ -20,13 +20,13 @@ const reports = [];
 const report = documentState => fetch('/lifecycle', {
   method: 'POST', body: JSON.stringify(documentState), keepalive: true,
 });
-async function boot(mount, data, gpuModule, report) {
+async function boot(mount, data, gpuModule, report, loadHost) {
   const id = crypto.randomUUID(), discarded = document.wasDiscarded;
   const send = (phase, details) => report({ id, discarded, phase, ...details });
   addEventListener('pageshow', e => void send('pageshow', { persisted: e.persisted }));
   addEventListener('visibilitychange', () => void send(document.visibilityState, {}));
   await import('/assets/houseplan-panel.js');
-  const Host = discarded ? (await import('/assets/' + gpuModule)).Plan3dHost : undefined;
+  const Host = discarded ? await loadHost(gpuModule) : undefined;
   mount({ data, Host, deferGpu: discarded });
   const card = () => window.__tabResume.card();
   const stage = () => card()?.renderRoot.querySelector('.stage');
@@ -91,7 +91,7 @@ async function boot(mount, data, gpuModule, report) {
   window.__lifecycleCanvas = stage().querySelector('canvas');
   window.__lifecycleCard = card();
 }
-const bootSource = `(${boot})(${mountResumeFixture}, ${JSON.stringify(fixture)}, ${JSON.stringify(gpuModule)}, ${report})
+const bootSource = `(${boot})(${mountResumeFixture}, ${JSON.stringify(fixture)}, ${JSON.stringify(gpuModule)}, ${report}, ${loadBundledPlan3dHost})
   .catch(error => void fetch('/lifecycle',{method:'POST',body:JSON.stringify({phase:'error',message:String(error)})}));`;
 const panelResponse = entry.replace('</body>', '<script src="/lifecycle-setup.js" type="module"></script></body>');
 const server = createServer(async (req, res) => {

@@ -39,12 +39,10 @@ try {
       const box = node => { const r = node.getBoundingClientRect(); return { y: r.y, bottom: r.bottom, height: r.height }; };
       const content = element.querySelector('.hpf-settings-content');
       const navigation = element.querySelector('.hpf-settings-nav');
-      const hr = navigation.querySelector('hr'), style = getComputedStyle(hr);
       return { navigation: box(navigation), first: box(navigation.querySelector('button')),
         mobile: box(element.querySelector('.hpf-settings-mobile')), content: box(content), top: content.scrollTop,
         footer: box(element.querySelector('[slot="footer"]')), header: box(element.shadowRoot.querySelector('.header')),
-        divider: { after: hr.previousElementSibling?.dataset.section, width: parseFloat(style.borderTopWidth),
-          style: style.borderTopStyle, margin: parseFloat(style.marginTop) },
+        hasDivider: !!navigation.querySelector('hr'),
         fits: content.scrollWidth <= content.clientWidth + 1 };
     });
     const before = await measure();
@@ -62,8 +60,7 @@ try {
     check(`${label}-header-footer-stay`, Math.abs(after.header.y - before.header.y) < .5 && Math.abs(after.footer.y - before.footer.y) < .5);
     check(`${label}-content-fits`, after.fits && after.content.height > 0);
     if (!mobile) {
-      check(`${label}-compact-visible-divider-after-details`, after.divider.after === 'details'
-        && after.divider.width === 1 && after.divider.style === 'solid' && after.divider.margin <= 6);
+      check(`${label}-ordinary-device-has-no-specialized-divider`, !after.hasDivider);
       const nav = dialog.locator('.hpf-settings-nav');
       await nav.evaluate(element => { element.scrollTop = element.scrollHeight; });
       check(`${label}-last-navigation-item-reachable`, await nav.evaluate(element => {
@@ -77,6 +74,17 @@ try {
     console.log(JSON.stringify({ deviceSettingsScroll: { authentic, viewport, before, after } }));
   }
   check(`${authentic ? 'ha' : 'fallback'}-scroll-and-navigation-do-not-write`, await page.evaluate(() => JSON.stringify(window.__card._serverCfg) === window.__scroll1354.config));
+  await dialog.locator('.hpf-footer [data-hp="dialog-cancel"]').click();
+  await dialog.waitFor({ state: 'detached' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openSettingsDeviceDialog(page, 'demo_radar');
+  check(`${authentic ? 'ha' : 'fallback'}-compact-visible-divider-before-specialized-section`, await dialog.evaluate(element => {
+    const hr = element.querySelector('.hpf-settings-nav hr');
+    if (!hr) return false;
+    const style = getComputedStyle(hr);
+    return hr.previousElementSibling?.dataset.section === 'light' && hr.nextElementSibling?.dataset.section === 'radar'
+      && parseFloat(style.borderTopWidth) === 1 && style.borderTopStyle === 'solid' && parseFloat(style.marginTop) <= 6;
+  }));
   await dialog.locator('.hpf-footer [data-hp="dialog-cancel"]').click();
   await dialog.waitFor({ state: 'detached' });
   if (authentic) await fixture.assertClean();

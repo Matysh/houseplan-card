@@ -48,6 +48,9 @@ const out = await page.evaluate(async () => {
     && !!q('#room-sun-transparent')?.closest('.hpf-toggle')?.querySelector('hp-help');
 
   // --- AC2: оболочка — 560, один скроллер -----------------------------------
+  const nameScale = q('#room-name-scale').getBoundingClientRect();
+  const readingScale = q('#room-label-scale').getBoundingClientRect();
+  o.desktopScalesAreSideBySide = readingScale.left >= nameScale.right && Math.abs(readingScale.top - nameScale.top) < 2;
   const shell = dlg().shadowRoot;
   o.shellIs560 = dlg().hasAttribute('form-shell') && Math.round(shell.querySelector('.surface').getBoundingClientRect().width) === 610;
   o.bodyHasNoOwnScroller = getComputedStyle(q('.body')).overflowY === 'visible' && getComputedStyle(q('.body')).maxHeight === 'none';

@@ -7,6 +7,7 @@ import { formKitTextareaCss } from './form-input.styles';
 import { checkLabelsCss, CARD_DIALOG_FORM_KIT } from './form-kit.styles';
 import { readingTextCss, readingSeparatorCss, readingGlyphCss } from './reading-kit.styles';
 import { settingsTextLinkCss, settingsInlineLinkCss, settingsActionsCss, settingsInteractiveCss } from './settings-action.styles';
+// On narrow layouts the section picker names the pane; keep headings for AT and help controls visible.
 export const settingsDialogCss = `
   
 hp-dialog[settings-layout]{--hp-dialog-wide-width:610px;--hp-dialog-icon-size:40.48px;--hp-settings-help-size:22px;--hp-settings-help-scale:1.06;}
@@ -241,7 +242,6 @@ hp-dialog[data-kind=room][settings-layout] .hpf-grid{grid-template-columns:minma
 .hpf-settings-layout:is([data-settings-kind=marker],[data-settings-kind=space],[data-settings-kind=general]){grid-template-rows:auto minmax(0,1fr);}
 .hpf-settings-nav{display:none;}
 .hpf-settings-mobile{display:block;position:sticky;top:0;z-index:2;padding:10px 14px;border-bottom:1px solid var(--hpf-line);background:var(--hpf-surface);}
-/* The section picker already names this pane. Keep the heading for assistive technology and keep all help controls visible. */
 .hpf-settings-layout:not(.hpf-settings-single) .hpf-settings-pane:is([data-settings-section=display],[data-settings-section=fills],[data-settings-section=data],[data-settings-section=basics],[data-settings-section="3d"],[data-settings-section=appearance],[data-settings-section=lighting],[data-settings-section=background],[data-settings-section=actions],[data-settings-section=light],[data-settings-section=details]) > .hpf-card:first-child > .hpf-head:not(:has(hp-help)){
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;border:0;
 }

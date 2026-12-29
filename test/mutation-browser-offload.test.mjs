@@ -123,7 +123,7 @@ test('#659 settings handlers preserve dirty, discard, inversion and field owners
   contains('src/hp-zigbee-topology-settings.ts',
     'return this._renderEmbedded();');
   contains('src/editors/room-settings-dialog.ts',
-    "if (kind === 'temp') host._roomTempSrc = v;\n    else if (kind === 'hum') host._roomHumSrc = v;\n    else host._roomCo2Src = v;",
+    "if (kind === 'temp') host._roomTempSrc = v;\n        else if (kind === 'hum') host._roomHumSrc = v;\n        else host._roomCo2Src = v;",
     'const canSave = !this.roomSaveBusy && problems.length === 0 && tempValid && (edit ? dirty : true);',
     'const requestClose = () => { void this._requestRoomDialogClose(); };',
     "name:'rfill',value:host._roomFill as '' | RoomFillMode,ariaLabel:t('room.fill_label'),",

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { launchColdView, reportPageErrors, requirePinnedBrowser } from './serve.mjs';
-import { fixture, mountResumeFixture } from './helpers/plan-3d-resume-fixture.mjs';
+import { fixture, loadBundledPlan3dHost, mountResumeFixture } from './helpers/plan-3d-resume-fixture.mjs';
 
 requirePinnedBrowser('3D recovery frame sequence');
 const entry = readFileSync(new URL('./srv/demo.html', import.meta.url));
@@ -32,10 +32,13 @@ try {
   });
   const open = (path = '/houseplan') => page.goto('http://demo.local' + path + '?panel-cold=1', { waitUntil: 'domcontentloaded' });
   const loadFixture = async (deferGpu = false) => {
-    await page.evaluate(async ({ gpuModule, deferGpu }) => {
+    await page.evaluate(async ({ gpuModule, deferGpu, loadSource }) => {
       await import('/assets/houseplan-panel.js');
-      if (deferGpu) window.__ResumeHost = (await import('/assets/' + gpuModule)).Plan3dHost;
-    }, { gpuModule: runtimePath, deferGpu });
+      if (deferGpu) {
+        const loadHost = (new Function('return (' + loadSource + ')'))();
+        window.__ResumeHost = await loadHost(gpuModule);
+      }
+    }, { gpuModule: runtimePath, deferGpu, loadSource: loadBundledPlan3dHost.toString() });
     await page.evaluate(({ source }) => {
       window.__mountResumeFixture = (new Function('return (' + source + ')'))();
     }, { source: mountResumeFixture.toString() });
