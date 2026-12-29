@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2051,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "userAffected": false,
+  "rationale": "Materials of finished tasks and the former process move from dev to an archive branch. The product and its ZIP do not change."
+}

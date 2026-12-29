@@ -1,2 +1,12 @@
-# #860: current work stays searchable; explicit history uses --no-ignore or decision-context --historical.
-/legacy/**
+# #860/#2051: search shows code and current rules. Use --no-ignore for the rest;
+# materials of finished tasks are in the archive/materials branch (see AGENTS.md).
+/docs/analysis/
+/docs/audits/
+/docs/ci/
+/docs/design/
+/docs/evidence/
+/docs/release-ledger/
+/docs/reviews/
+/docs/testing/
+/docs/ui-lab-reference/
+/demo/golden/baselines/

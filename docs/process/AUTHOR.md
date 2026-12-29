@@ -3,7 +3,7 @@
 Единый порядок работы — [корневой PROCESS.md](../../PROCESS.md).
 Этот файл помогает найти нужный раздел, не добавляя условий приёмки.
 
-Команды процесса находятся в `process-next/`; старые инструкции в `legacy/`
+Команды процесса находятся в `process-next/`; старые инструкции в [архивной ветке](https://github.com/Matysh/houseplan-card/tree/archive/materials/legacy)
 не задают дополнительных этапов. Состояние подключения:
 [отчёт переключения](../../process-next/evidence/cutover-status.md).
 

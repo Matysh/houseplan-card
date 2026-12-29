@@ -5,7 +5,7 @@
 окружения и артефактов, не добавляя этапов процесса.
 
 Исполняемая обвязка находится в `process-next/`; прежние workflows, hooks и
-гейты — в `legacy/process-v1/`. Их не устанавливают в рабочий checkout.
+гейты — в [архивной ветке](https://github.com/Matysh/houseplan-card/tree/archive/materials/legacy/process-v1). Их не устанавливают в рабочий checkout.
 Устройство подключения и восстановления: [CUTOVER.md](../process-next/CUTOVER.md).
 
 Плашка **CI** в README показывает подтверждённый результат тестов продукта,

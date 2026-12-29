@@ -9,7 +9,7 @@ tracks, statuses, checks, independent review, merge and releases. Agents start
 with [AGENTS.md](AGENTS.md).
 
 The implementation is in `process-next/`. Retired automation is kept in
-`legacy/process-v1/` for reference, not as another acceptance route. The
+the [archive branch](https://github.com/Matysh/houseplan-card/tree/archive/materials/legacy/process-v1) for reference, not as another acceptance route. The
 [cutover notes](process-next/CUTOVER.md) and
 [setup evidence](process-next/evidence/cutover-status.md) describe the switch.
 Publishing a release remains a separate owner instruction.

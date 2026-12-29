@@ -2,7 +2,7 @@
 
 Владелец поручил переход на #1105 после публикации `v1.84.0-beta.1`.
 Текущие правила — [PROCESS.md](../PROCESS.md), команды — `process-next/`.
-Старые workflows, hooks и гейты находятся в `legacy/process-v1/` и не служат
+Старые workflows, hooks и гейты находятся в [архивной ветке](https://github.com/Matysh/houseplan-card/tree/archive/materials/legacy/process-v1) и не служат
 дополнительным маршрутом приёмки.
 
 Настройка процесса на 1 ноября 2026 года описана в [отчёте переключения](../process-next/evidence/cutover-status.md). Текущие результаты проверок стабильной ветки публикуются в [сводке CI](https://github.com/Matysh/houseplan-card/blob/process-release-state/CI.md). Состояние очереди и выпуски берутся из GitHub.

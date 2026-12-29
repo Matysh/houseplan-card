@@ -5,7 +5,8 @@ PROCESS is the single description of task, review, testing and release rules.
 GitHub issue bodies and the owner's explicit decisions define the task.
 
 The process implementation is `process-next/`. Retired workflows, hooks and
-gates are archived under `legacy/process-v1/`; do not run or reinstall them.
+gates are in the [archive branch](https://github.com/Matysh/houseplan-card/tree/archive/materials/legacy/process-v1);
+do not run or reinstall them.
 [Cutover notes](process-next/CUTOVER.md) record the switch and recovery path;
 [live setup evidence](process-next/evidence/cutover-status.md) records what was
 actually connected and verified. A release still needs the owner's release command.
@@ -37,8 +38,15 @@ relevant canonical document when changing one: `SUN.md`, `LIGHT.md`,
 `CONFIG-COMPATIBILITY.md`, `TOUCH-SUPPORT.md`, `ISOMETRIC.md`,
 `VACUUM.md`, `DECOR-EDITOR.md`, `DEVICE-PRESENTATION.md`, `FILTERING.md`,
 `STAIRS.md`, `RADAR.md`, `PDF-EXPORT.md` or `STYLING-HOOKS.md`, all under
-`docs/`. Historical specs in `docs/specs/` and `legacy/` are context,
+`docs/`. Historical specs in `docs/specs/` and in the archive are context,
 not new process requirements.
+
+Materials of finished tasks and the former `legacy/` live in the
+[`archive/materials` branch](https://github.com/Matysh/houseplan-card/tree/archive/materials); its
+README lists every file. `archive:<path>` in a comment, and a `legacy/…` or
+`docs/design/…` path missing from the tree, mean the same path in that branch.
+`.ignore` keeps task materials, reference frames and the release ledger out of
+`rg` (use `--no-ignore` to search them); `git grep` does not read `.ignore`.
 
 Role notes provide entry links, not another rulebook:
 [author](docs/process/AUTHOR.md), [reviewer](docs/process/REVIEWER.md).
