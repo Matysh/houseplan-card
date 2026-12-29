@@ -8672,6 +8672,23 @@ export class HouseplanCard extends LitElement {
 
   /** #1778 prototype: the lamp form of a device (dialog block, pickers, Devices-editor layer). */
   public _lightModels = new LightModelEditor(this);
+  /** The lamp body under a 3D pointer. A chandelier is mostly gaps, so a near miss counts:
+   * hover, tap and room zoom all ask here and cannot disagree. Another device always wins. */
+  private _lampAt(event: { clientX: number; clientY: number }): DevItem | undefined {
+    const host = this._plan3dHost;
+    if (!host || !fixturesByMarker(this._spaceModel(), this._decorList).size) return;
+    const lamp = (id: string | undefined) => id && this._fixture(id)?.shown
+      ? this._renderDevices.find(d => d.id === id && d.space === this._space && !d.hidden) : undefined;
+    const { clientX: x, clientY: y } = event, exact = host.pick(x, y);
+    if (exact) return lamp(exact);
+    for (const reach of (event as PointerEvent).pointerType === 'touch' ? [6, 12] : [4])
+      for (let i = 0; i < 8; i++) {
+        const near = lamp(host.pickPaintedDevice(x + reach * Math.cos(i * Math.PI / 4), y + reach * Math.sin(i * Math.PI / 4)));
+        if (near) return near;
+      }
+    return;
+  }
+
   public get _fixtureUnit() { return CANONICAL_VIEW_BASIS.sceneUnitsPerCm; }
   /** 1.5 of the spec: `hide decor` keeps the lamps that stand for devices. */
   private _shownDecor(hidden: boolean): DecorShape[] {
@@ -10830,8 +10847,7 @@ export class HouseplanCard extends LitElement {
         this._showDeviceTip(ev, strip);
         return;
       }
-      const lampId = sceneInput && ev.pointerType === 'mouse' && !this._cameraGestureActive && this._plan3dHost?.pick(ev.clientX, ev.clientY);
-      const lamp = lampId && this._fixture(lampId)?.shown && this._renderDevices.find(d => d.id === lampId && !d.hidden);
+      const lamp = sceneInput && ev.pointerType === 'mouse' && !this._cameraGestureActive && this._lampAt(ev);
       if (lamp) {
         this._clearSpatialRoomHover();
         this._ribbonHover = true;
@@ -11692,6 +11708,8 @@ export class HouseplanCard extends LitElement {
     }
     if (!this._plan3dPresentation) return planGestureOwnerFromPath(path);
     if (this._nativeStairAt(event)) return { kind: 'interactive' } as const;
+    // A lamp body has no DOM control of its own, so the room under it would take the same tap.
+    if (sceneGestureFromPath(path) && this._lampAt(event)) return { kind: 'interactive' } as const;
     return planGestureOwnerAtSection(path, () => {
       const point = this._plan3dHost?.pointOnSection(event.clientX, event.clientY);
       const space = point && this._spaceModel();
@@ -15874,6 +15892,7 @@ export class HouseplanCard extends LitElement {
                 flip_h: shape.flip_h, flip_v: shape.flip_v, height_cm: size.height,
                 elevation_cm: size.elevation + (shape.elevation_cm == null ? liftCm * FURNITURE_NOMINAL_CM_SCALE : 0),
                 material_colors: shape.material_colors, material_patterns: shape.material_patterns, material_modes: shape.material_modes,
+                exactShadow: [...fixtures.values()].some(lamp => lamp.size.support === item.id) || undefined,
                 fixture: fixtures.get(item.light?.marker ?? '')?.item.id === item.id
                   ? { marker: item.light!.marker, glow: fixtures.get(item.light!.marker)!.light.glow } : undefined,
                 stock: { opacity: style.opacity, finishes: description.finishes } });
@@ -17314,9 +17333,7 @@ export class HouseplanCard extends LitElement {
         return;
       }
     }
-    const lampId = !control && this._plan3dHost?.pick(event.clientX, event.clientY);
-    const lamp = lampId && this._fixture(lampId)?.shown
-      && this._renderDevices.find(d => d.id === lampId && d.space === this._space && !d.hidden);
+    const lamp = !control && this._lampAt(event);
     if (lamp) { this._clickDevice(event, lamp, true); return; }
     // In free orbit the fixed SVG proxies are hidden. Use the actual visible
     // stair surface and retain the same target and touch guards as in 2D.

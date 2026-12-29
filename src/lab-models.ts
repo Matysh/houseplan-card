@@ -578,7 +578,7 @@ export class LabModelWorld {
       });
       if (eligible) candidates.push(parts);
       if (stock && stock.opacity > 0 && spiral !== 'down') {
-        const shadowRoot = stockShadowGeometry(a).clone(true), shadowWrapper = new Group();
+        const shadowRoot = ((sh as import('./editors/decor/types').StockFurnitureModel).exactShadow ? a.scene : stockShadowGeometry(a)).clone(true), shadowWrapper = new Group();
         shadowRoot.scale.copy(root.scale); shadowRoot.position.copy(root.position);
         shadowWrapper.add(shadowRoot);
         shadowWrapper.rotation.y = -(sh.angle ?? 0) * Math.PI / 180;

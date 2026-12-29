@@ -110,6 +110,9 @@ export interface DecorModel3d extends Omit<DecorImage, 'kind'> {
 export interface StockFurnitureModel extends DecorModel3d {
   /** #1795 prototype. */
   fixture?: { marker: string; glow: readonly string[] };
+  /** #1778 prototype: a lamp stands on it. The coarse shadow proxy may rise above the real top
+   * and black out the surface right under the lamp, so this item casts its exact geometry. */
+  exactShadow?: boolean;
   stock: { opacity: number; finishes?: readonly import('../../model-finishes').ModelFinish[]; spiral?: 'up' | 'down'; spiralFloor?: string };
 }
 

@@ -448,7 +448,7 @@ export class LightModelEditor {
         <image class="lamp-shimmer ${alert} ${stillMotion() ? 'still' : ''}" href=${href} x=${-w / 2} y=${-h / 2} width=${w} height=${h} preserveAspectRatio="none"
           transform=${place} filter=${`url(#${fid})`} pointer-events="none"></image>` : nothing}
       <rect x=${-hit.w / 2} y=${-hit.h / 2} width=${hit.w} height=${hit.h} transform=${`translate(${cx} ${cy}) rotate(${angle})`} fill="transparent"
-        data-hp="lamp-hit" data-id=${device.id} style=${`cursor:${editing ? 'move' : 'pointer'}`}
+        data-hp="lamp-hit" data-id=${device.id} style=${`cursor:${editing && this.host._selId === device.id ? 'move' : 'pointer'}`}
         @pointerdown=${(e: PointerEvent) => editing && this.down(e, 'move')} @pointermove=${this.move} @pointerup=${this.up} @pointercancel=${this.cancel}
         @click=${(e: MouseEvent) => this.click(e, device)}
         @contextmenu=${(e: MouseEvent) => editing && this.rt?.deviceCopy?.open(e, device)}><title>${device.name}</title></rect>
@@ -483,7 +483,11 @@ export class LightModelEditor {
 
   /** Of the overlapping 44 px targets the nearest lamp wins, so neighbouring spots stay separate. */
   private nearest(e: MouseEvent): { device: DevItem; item: DecorFurniture } | undefined {
-    const p = this.rt?._svgPoint(e) ?? this.host._svgPoint(e);
+    // View never loads the editor runtime, so the layer's own matrix gives the plan point there.
+    const matrix = this.rt ? undefined : ((e.currentTarget as Element | null)?.closest?.('[data-hp-lamp-layer]') as SVGGraphicsElement | null)?.getScreenCTM?.();
+    const at = matrix && new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+    const p = this.rt ? this.rt._svgPoint(e) : at ? [at.x, at.y] : undefined;
+    if (!p) return undefined;
     let best: { device: DevItem; item: DecorFurniture; d: number } | undefined;
     for (const [id, item] of fixturesByMarker(this.host._spaceModel(), this.host._decorList)) {
       const { cx, cy, w, h, angle } = this.box(item), a = -angle * Math.PI / 180, dx = p[0] - cx, dy = p[1] - cy;
