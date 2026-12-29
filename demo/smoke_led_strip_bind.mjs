@@ -2,8 +2,8 @@
  * #780 AC6/AC19/AC20 (ТЗ §5): binding and the «icon ↔ LED strip» switch.
  * The picker binds a light (lights first): the live marker is created with
  * the strip's explicit space, the ordinary icon disappears and comes back on
- * «Show as icon», whose shape stays hidden and is restored exactly by «Show as
- * LED strip» — no drawing, no new record, no HA service. An ordinary icon
+ * «Show as icon», whose shape stays hidden and is restored exactly by the form of
+ * the dialog — no drawing, no new record, no HA service. An ordinary icon
  * clicked while a strip is selected opens its own dialog without the LED tray.
  * Deleting the bound marker leaves an unbound strip. A failed write rolls back
  * and records no command; Undo/Redo of the switch is one command each.
@@ -81,10 +81,10 @@ await evaluate(() => window.__hpTest.close());
 await page.waitForTimeout(150);
 check('closing that dialog shows no LED tray', await evaluate(() => !/Delete strip/.test(window.__card.shadowRoot.querySelector('.editor-secondary')?.textContent || '')));
 
-// Tray: «Show as icon» hides the shape and returns the icon.
+// «Show as icon» hides the shape and returns the icon.
 await evaluate(() => window.__card._ledEditor.select('led-a'));
 await page.waitForTimeout(150);
-await page.click('[data-led-action="icon"]');
+await evaluate(() => window.__card._ledEditor.setActive('led-a', false));
 await page.waitForTimeout(500);
 check('«Show as icon» keeps the exact shape hidden', await evaluate(() => {
   const s = window.__card._serverCfg.spaces[0].led_strips[0];
@@ -98,13 +98,14 @@ check('Undo shows the strip again', await evaluate(() => window.__card._serverCf
 await page.keyboard.press('Control+Shift+z'); await page.waitForTimeout(500);
 check('Redo hides it again', await evaluate(() => window.__card._serverCfg.spaces[0].led_strips[0].active), false);
 
-// Device dialog: «Show as LED strip» restores the hidden shape at once.
+// Device dialog: the LED strip form restores the hidden shape at once.
 await evaluate(() => window.__hpTest.openMarkerDialog('d_bedlight'));
 await settingsSection(page.locator('houseplan-card hp-dialog[data-kind=marker]'),'appearance');
 await page.waitForTimeout(300);
 check('the dialog offers unbind/delete for a hidden shape', await evaluate(() => [...window.__card.shadowRoot
-  .querySelectorAll('[data-led-representation] [data-led-action]')].map((b) => b.dataset.ledAction).join()), 'show-strip,unbind,delete');
-await page.click('[data-led-representation] [data-led-action="show-strip"]');
+  .querySelectorAll('[data-light-form] input, [data-light-form] [data-action]')].map((b) => b.dataset.action ?? b.value + (b.checked ? '*' : '')).join()),
+'icon*,strip,model,light-strip-unlink,light-strip-delete');
+await page.click('label:has([data-field="light-form"][data-value="strip"])');
 await page.waitForTimeout(500);
 check('restored without drawing, same record', await evaluate(() => {
   const strips = window.__card._serverCfg.spaces[0].led_strips;
@@ -125,7 +126,7 @@ await evaluate(() => { window.__ledFail = false; });
 await evaluate(() => window.__hpTest.openMarkerDialog('d_lamp'));
 await settingsSection(page.locator('houseplan-card hp-dialog[data-kind=marker]'),'appearance');
 await page.waitForTimeout(300);
-await page.click('[data-led-representation] [data-led-action="show-strip"]');
+await page.click('label:has([data-field="light-form"][data-value="strip"])');
 await page.waitForTimeout(400);
 const toScreen = (x, y) => evaluate(([x, y]) => {
   const c = window.__card; const r = c.shadowRoot.querySelector('.stage').getBoundingClientRect();

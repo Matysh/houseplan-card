@@ -1,7 +1,7 @@
 /**
- * #1778 prototype: two wall-mounted copies of the ceiling track. The published model is turned with
- * its ceiling side to the wall and its three heads are swivelled on their stems to look into the
- * room and down, so the lab needs no new geometry and no new catalogue package.
+ * #1778: the two wall tracks for a catalogue package that does not have them yet. The same turn as
+ * `tools/furniture-catalog/wall_tracks.py`, which builds the real items: the ceiling side goes to the
+ * wall and the three heads are swivelled on their stems to look into the room and down.
  */
 import { readFileSync } from 'node:fs';
 import { digest } from './ha-runtime.mjs';
@@ -26,7 +26,6 @@ const copies = {
   light_track_wall_vertical: { turn: ([x, y, z]) => [z, -x, -y], aside: true, elevation: 90,
     name: { en: 'Wall track, vertical', ru: 'Настенный трек, вертикальный' } },
 };
-const round = value => Math.round(value * 1e4) / 1e4 || 0;
 
 /** Swivels the heads, turns the model in place, then puts the base centre back at the origin. */
 export function turnGlb(source, { turn, aside }) {
@@ -63,31 +62,26 @@ export function turnGlb(source, { turn, aside }) {
   json = Buffer.concat([json, Buffer.alloc((4 - json.length % 4) % 4, 0x20)]);
   const head = Buffer.from(data.subarray(0, 20)), rest = data.subarray(20 + jsonLength);
   head.writeUInt32LE(20 + json.length + rest.length, 8); head.writeUInt32LE(json.length, 12);
-  return { glb: Buffer.concat([head, json, rest]), move, min: move(min), max: move(max) };
+  return { glb: Buffer.concat([head, json, rest]), min: move(min), max: move(max) };
 }
 
-/** Adds the two items and their objects to a verified catalogue that already has the lamp fields. */
+/** Adds the two items and their objects; their light and seat fields come from the catalogue metadata. */
 export function withWallTracks(furniture) {
   const { manifest } = furniture, source = manifest.items[SOURCE];
-  if (!source?.light) return furniture;
+  if (!source || manifest.items.light_track_wall) return furniture;
   const items = { ...manifest.items }, rows = { ...manifest.objects }, objects = new Map(furniture.objects);
   const add = (body, kind, extra) => {
     const sha = digest(body);
     rows[sha] = { kind, bytes: body.length, ...extra }; objects.set(`${sha}.${kind}`, body);
     return sha;
   };
-  const view = name => readFileSync(new URL(`./lamp-views/${name}`, import.meta.url));
+  const view = name => readFileSync(new URL(`../../tools/furniture-catalog/wall-tracks/${name}`, import.meta.url));
   for (const [id, { turn, aside, elevation, name }] of Object.entries(copies)) {
-    const { glb, move, min, max } = turnGlb(objects.get(`${source.model}.glb`), { turn, aside });
-    const still = value => move(turn(value)).map(round), head = value => still(swivel(aside, value, jointOf(value)));
+    const { glb, min, max } = turnGlb(objects.get(`${source.model}.glb`), { turn, aside });
     const [width, height, depth] = max.map((value, n) => Math.round((value - min[n]) * 100));
-    const { light } = source;
-    items[id] = { ...source, name, width, depth, height, elevation,
-      fallback: [{ ...source.fallback[0], top: height }],
+    items[id] = { ...source, name, width, depth, height, elevation, fallback: [{ ...source.fallback[0], top: height }],
       model: add(glb, 'glb', { model: { ...rows[source.model].model, min, max } }),
-      preview: add(view(`${id}.webp`), 'webp'), mask: add(view(`${id}.png`), 'png'),
-      light: { ...light, mount: { at: 'wall', point: still(light.mount.point) }, source: head(light.source),
-        emitters: light.emitters.map(emitter => ({ ...emitter, center: head(emitter.center) })), axis: turn(swivel(aside, light.axis)).map(round) } };
+      preview: add(view(`${id}.webp`), 'webp'), mask: add(view(`${id}.png`), 'png') };
   }
   return { ...furniture, manifest: { ...manifest, items, objects: rows }, objects };
 }

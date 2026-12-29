@@ -94,9 +94,10 @@ export function createLabServer(options = {}) {
     if (options.requireFurniture) throw error;
     furnitureError = { error: 'furniture_catalog_unavailable', reason: error.reason ?? 'Furniture catalog could not be read', recovery: error.recovery ?? 'Run npm run ui-lab:prepare' };
   }
-  // #1778 prototype: optional lamp fields and one extra space, only in the lab's own answers.
+  // #1778: lamps of the next catalogue package and one extra space, only in the lab's own answers.
   if (furniture) {
-    furniture = withWallTracks({ ...furniture, manifest: withLampMetadata(furniture.manifest) });
+    furniture = withWallTracks(furniture);
+    furniture = { ...furniture, manifest: withLampMetadata(furniture.manifest) };
     if (!config.privateDataset) fixtureBytes = Buffer.from(JSON.stringify(withLampScene(fixture, furniture.manifest)));
   }
   provenance.datasetId += `-lamps-${digest(fixtureBytes).slice(0, 8)}`;

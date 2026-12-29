@@ -990,12 +990,12 @@ console.log('#899 cold-scene public timeline', await evaluate(async () => {
 await page.waitForTimeout(200);
 check('#899 cold LED conversion starts with the intended device dialog',
   await evaluate(() => window.__card._markerDialog?.devId), 'd_tv');
-check('static «Show as LED strip» without the tool chunk', await evaluate(() =>
-  !!window.__card.shadowRoot.querySelector('[data-led-representation="icon"] [data-led-action="show-strip"]')),
+check('the LED strip form without the tool chunk', await evaluate(() =>
+  !!window.__card.shadowRoot.querySelector('[data-light-form="icon"] [data-field="light-form"][data-value="strip"]')),
   true);
 check('the dialog alone loads no LED tool', ledRequests.filter((name) => name.startsWith('led-strip-editor-')).length, before);
 await page.locator('[data-section-target="appearance"]').click();
-await page.click('[data-led-representation] [data-led-action="show-strip"]');
+await page.click('label:has([data-field="light-form"][data-value="strip"])');
 await page.waitForTimeout(600);
 console.log('#899 LED tool-entry observation', await evaluate(() => {
   const c = window.__card;

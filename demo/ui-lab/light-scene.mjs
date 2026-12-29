@@ -1,23 +1,18 @@
 /**
- * #1778 prototype (#1803, #1804): a small synthetic home for judging lamps. It is put in
- * front of the default two-floor plan; the default floors stay as they are.
+ * #1778: a small synthetic home for judging lamps. It is put in front of the default
+ * two-floor plan; the default floors stay as they are.
  */
 import { readFileSync } from 'node:fs';
 import { fixtureWallKey } from '../fixtures/wall-key.mjs';
 
-const lamps = JSON.parse(readFileSync(new URL('./lamp-metadata.json', import.meta.url)));
-/** Seat heights, cm. The published catalogue has only the full height with the backrest. */
-const seats = { chair: 46, armchair: 43, armchair_office: 47, sofa: 43, sofa_three_seat: 43, sofa_corner_right: 43, bench_upholstered: 46, pouf_round: 44 };
+/** The fields the next catalogue package is built with. A package that has them already is left alone. */
+export const itemMetadata = JSON.parse(readFileSync(new URL('../../tools/furniture-catalog/item-metadata.json', import.meta.url)));
+const needed = ['light_orbit', 'light_wall', 'light_floor', 'light_task', 'light_spot', 'light_track_wall', 'light_track_wall_vertical'];
+const hasLamps = manifest => needed.every(id => manifest.items?.[id]?.light);
 
-const hasLamps = manifest => Object.keys(lamps).every(id => manifest.items?.[id]);
-
-/** The two optional catalogue fields of the specification, added only inside the lab. */
 export function withLampMetadata(manifest) {
-  if (!hasLamps(manifest)) return manifest;
-  const items = { ...manifest.items };
-  for (const [id, light] of Object.entries(lamps)) if (items[id]) items[id] = { ...items[id], light };
-  for (const [id, surface_cm] of Object.entries(seats)) if (items[id]) items[id] = { ...items[id], surface_cm };
-  return { ...manifest, items };
+  if (hasLamps(manifest)) return manifest;
+  return { ...manifest, items: Object.fromEntries(Object.entries(manifest.items).map(([id, item]) => [id, { ...item, ...itemMetadata[id] }])) };
 }
 
 const cm = value => value / 240, SPACE = 'lab_lamps', AREA = 'lab_area_lamps';
@@ -42,7 +37,7 @@ export function withLampScene(fixture, manifest) {
   if (!hasLamps(manifest)) return fixture;
   const lamp = (id, symbol, x, y, marker, angle = 0, extra = {}) => {
     const { width, depth, height } = manifest.items[symbol];
-    return item(id, symbol, x, y, width, depth, angle, { height_cm: height, ...(marker ? { light: { marker, active: true } } : {}), ...extra });
+    return item(id, symbol, x, y, width, depth, angle, { height_cm: height, ...(marker ? { elevation_auto: true, light: { marker, active: true } } : {}), ...extra });
   };
   const space = {
     id: SPACE, title: 'Светильники', plan_url: null, view_box: [0, 0, cm(1120), cm(580)], cell_cm: 1, coordinate_version: 1, plan_aspect: null,
@@ -94,13 +89,18 @@ export function withLampScene(fixture, manifest) {
   out.config.spaces.unshift(space);
   for (const [id, name] of rooms) out.areas[`${AREA}_${id}`] = { area_id: `${AREA}_${id}`, name, floor_id: null, aliases: [], labels: [] };
   for (const [key, name, room, x, y, color = { color_temp_kelvin: 3000, color_mode: 'color_temp' }] of devices) {
-    const id = `lab_lamp_${key}`, entity = `light.${id}`;
-    out.config.markers.push({ id, binding: `entity:${entity}`, name, icon: key === 'strip' ? 'mdi:led-strip-variant' : 'mdi:lightbulb', space: SPACE,
+    const id = `lab_lamp_${key}`, entity = `light.${id}`, smoke = `binary_sensor.${id}_smoke`;
+    out.config.markers.push({ id, binding: `device:${id}`, name, icon: key === 'strip' ? 'mdi:led-strip-variant' : 'mdi:lightbulb', space: SPACE,
       area: `${AREA}_${room}`, room_id: null, is_light: true, tap_action: 'toggle' });
     out.config.settings.known_devices?.push(id);
     out.layout[id] = { s: SPACE, x: cm(x), y: cm(y) };
-    out.entities[entity] = { entity_id: entity, name, platform: 'demo', area_id: `${AREA}_${room}`, device_id: null, unique_id: entity,
-      disabled_by: null, hidden_by: null, enabled: true, hidden: false, config_entry_id: 'lab_demo_entry' };
+    out.devices[id] = { id, name, name_by_user: null, area_id: `${AREA}_${room}`, manufacturer: 'UI Lab', model: 'Lamp', identifiers: [['demo', id]],
+      connections: [], config_entries: ['lab_demo_entry'], disabled_by: null, entry_type: null, via_device_id: null, labels: [] };
+    // The smoke sensor of the same device is what raises the alarm.
+    for (const [entity_id, title] of [[entity, name], [smoke, `${name}: дым`]])
+      out.entities[entity_id] = { entity_id, name: title, platform: 'demo', area_id: `${AREA}_${room}`, device_id: id, unique_id: entity_id,
+        disabled_by: null, hidden_by: null, enabled: true, hidden: false, config_entry_id: 'lab_demo_entry' };
+    out.states[smoke] = { entity_id: smoke, state: 'off', attributes: { friendly_name: `${name}: дым`, device_class: 'smoke' }, last_changed: at, last_updated: at };
     out.states[entity] = { entity_id: entity, state: 'on', attributes: { friendly_name: name, brightness: 220, supported_color_modes: ['color_temp', 'rgb'],
       ...color, supported_features: 44 }, last_changed: at, last_updated: at };
   }
