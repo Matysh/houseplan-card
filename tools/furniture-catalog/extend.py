@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import io
 import tempfile
 import zipfile
 from pathlib import Path
 
-from build import digest, encode, manifest_ref, parse_manifest, validate_catalog_model
+from build import (
+    add_item_metadata, check_item_metadata, digest, encode, manifest_ref, parse_manifest, validate_catalog_model,
+)
 from custom_components.houseplan.core.furniture_catalog import (
     CatalogStore, MAX_ARCHIVE, catalog_version_key, validate_pointer,
 )
@@ -38,10 +41,13 @@ def assemble(base: bytes, addition: bytes, notice: bytes, version: str) -> tuple
             validate_catalog_model(symbol, model)
         if not notice.strip():
             raise ValueError("Provide the extension's distribution notice")
-        manifest = {**old, "version": version, "items": old["items"] | new["items"],
+        manifest = {**old, "version": version, "items": copy.deepcopy(old["items"] | new["items"]),
                     "objects": old["objects"] | new["objects"]}
+        add_item_metadata(manifest["items"])
         raw = encode(manifest)
         ref = manifest_ref(parse_manifest(raw), digest(raw))
+        for symbol, row in manifest["items"].items():
+            check_item_metadata(symbol, row, store.object_path(row["model"], "glb").read_bytes())
         data = io.BytesIO()
         with zipfile.ZipFile(data, "w") as archive:
             def add(name: str, payload: bytes) -> None:

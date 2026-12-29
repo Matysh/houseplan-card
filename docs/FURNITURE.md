@@ -55,6 +55,10 @@ becomes the current catalog until a subsequent installation by the host.
 **Check status** rereads the active reference without restarting HA.
 Turning off automatic downloads alone does not enable host management.
 
+Catalog items may carry two optional fields (#1778): `light` describes how a
+lamp model shines, and `surface_cm` is the height of a seat cushion. Older
+integrations ignore them, and older catalogs without them keep working.
+
 See [the catalog publishing guide](../tools/furniture-catalog/README.md) for
 the format, validation, and release procedure.
 

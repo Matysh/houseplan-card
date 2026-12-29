@@ -58,6 +58,42 @@ For later v1 packs, retain published IDs and aliases, using `hidden` to remove
 an item from the picker. Add optional fields only. An incompatible schema
 needs its own `/v2/` paths, with the v1 source still published.
 
+## Lamps and seats
+
+`item-metadata.json` is the single source of two optional item fields. Both
+builders add them to the manifest; no GLB, preview or mask changes.
+
+- `light` describes a lamp that can represent a Home Assistant device (#1778).
+  Coordinates are metres of the GLB with +Y up and +Z front.
+  - `mount`: `ceiling`, `wall`, `floor` or `table`. It chooses the section of the
+    model picker, and only `wall` models snap to walls. It does not set the
+    height: that comes from `elevation`, where zero means the floor or a support.
+  - `source`: the point the light is computed from.
+  - `glow`: GLB materials that shine when the device is on.
+  - `emitters`: at most one stretched surface, `center` with `half_u` and
+    `half_v`, for long lamps.
+  - `axis` with `beam_deg`: a cone and its full angle. They always go together.
+- `surface_cm` is the height of a seat cushion above the base of the model at its
+  nominal `height`. Every `chair`, `armchair`, `sofa` and `bench` needs it.
+
+A new seat or a lamp needs its row in `item-metadata.json`. The build rejects an
+unknown mount, a glow material missing from the GLB, a point outside the model,
+a zero axis, an angle without an axis and a seat without `surface_cm`. The
+integration checks the same shape when it reads a manifest. Do not announce these
+fields in `features`: released integrations reject an unknown feature, while they
+ignore unknown item fields.
+
+The two wall tracks are derived from the published `light_track`. The first
+command writes an extension package, the second adds it to the previous catalog
+together with the metadata above:
+
+```sh
+python tools/furniture-catalog/wall_tracks.py previous.zip wall-tracks.zip
+python tools/furniture-catalog/extend.py previous.zip wall-tracks.zip notice.txt output --version 2026.12.29.1
+```
+
+## Detailed packs
+
 For a detailed designer pack, point `build.py` to the owner ZIP and pass
 `--detailed --license <license-file>`. The detailed build reads the authored GLBs
 directly from the ZIP and validates the source SHA of each GLB. The
