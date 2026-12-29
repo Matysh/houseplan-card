@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EDITORS } from '../test-build/editor-registry.js';
 import { EditorSessions } from '../test-build/editor-session.js';
+import { createModeEditors } from '../test-build/editors/mode/registry.js';
 
 function setup({ dirty = false } = {}) {
   const calls = [];
@@ -113,4 +114,67 @@ test('#2049 a failed scene drops the draft and lost rights close the session', a
   card._canEdit = false;
   sessions.frame(true, false);
   assert.equal(sessions.session, undefined);
+});
+
+test('#2049 the open session gets hover, a tap target and its panel through the shared calls', async () => {
+  const { card, calls, sessions, probe, session } = setup();
+  assert.equal(sessions.hover({ clientX: 1, buttons: 0, pointerType: 'mouse' }), false, 'View keeps its own hover');
+  await sessions.toggle(probe);
+  calls.length = 0;
+  assert.equal(sessions.hover({ clientX: 7, buttons: 0, pointerType: 'mouse' }), true);
+  assert.equal(sessions.hover({ clientX: 8, buttons: 1, pointerType: 'mouse' }), true);
+  assert.equal(sessions.hover({ clientX: 9, buttons: 0, pointerType: 'touch' }), true);
+  assert.equal(sessions.hover(), true);
+  assert.deepEqual(calls, ['hover:7', 'hover:undefined', 'hover:undefined', 'hover:undefined'],
+    'only a mouse without a pressed button points at a target');
+  sessions.frame(true, false);
+  sessions.pointerDown(touch(1, 40));
+  const tap = sessions.releaseTouch(1);
+  assert.equal(tap.session, session);
+  tap.session.pick(tap.target);
+  assert.equal(calls.at(-1), 'pick:40');
+  assert.equal(sessions.session.panel(!sessions.wide), 'panel');
+  assert.equal(sessions.wide, true);
+  card.clientWidth = 1023;
+  assert.equal(sessions.wide, false);
+});
+
+test('#2049 Escape, Undo and Redo reach the open session, but not from a dialog, a field or another card', async t => {
+  const had = Object.hasOwn(globalThis, 'Element'), before = globalThis.Element;
+  t.after(() => { if (had) globalThis.Element = before; else delete globalThis.Element; });
+  globalThis.Element = class { constructor(selector) { this.selector = selector; }
+    matches(list) { return list.split(',').includes(this.selector); } };
+  const { calls, sessions, probe } = setup();
+  const owner = {};
+  const press = (key, { path = [owner], ...rest } = {}) => {
+    const event = { key, defaultPrevented: false, composedPath: () => path,
+      preventDefault() { this.defaultPrevented = true; }, ...rest };
+    const taken = sessions.key(event, owner, () => calls.push('focus'));
+    assert.equal(event.defaultPrevented, taken || !!rest.defaultPrevented);
+    return taken;
+  };
+  assert.equal(press('Escape'), false, 'no session is open');
+  await sessions.toggle(probe);
+  calls.length = 0;
+  assert.equal(press('Escape'), true);
+  assert.equal(press('z', { ctrlKey: true }), true);
+  assert.equal(press('Z', { metaKey: true, shiftKey: true }), true);
+  assert.equal(press('y', { ctrlKey: true }), true);
+  const expected = ['focus', 'escape', 'undo', 'redo', 'redo'];
+  assert.deepEqual(calls, expected);
+  const field = new Element('input'), dialog = new Element('dialog');
+  assert.equal(press('z', { ctrlKey: true, path: [field, owner] }), false, 'a field keeps its own history');
+  assert.equal(press('Escape', { path: [dialog, owner] }), false);
+  assert.equal(press('Escape', { path: [{}] }), false);
+  assert.equal(press('Escape', { defaultPrevented: true }), false);
+  assert.equal(press('z'), false);
+  assert.equal(press('z', { ctrlKey: true, altKey: true }), false);
+  assert.deepEqual(calls, expected);
+});
+
+test('#2049 the registry and the editor code agree on who owns the device icons', () => {
+  const editors = createModeEditors({}, {});
+  const modes = EDITORS.filter(entry => entry.surface === 'mode');
+  assert.deepEqual(modes.map(entry => entry.id).sort(), Object.keys(editors).sort());
+  for (const entry of modes) assert.equal(!!entry.ownsMarkers, !!editors[entry.id].markers, entry.id);
 });

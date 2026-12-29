@@ -334,8 +334,7 @@ import {
   canonicalizeConfigWrite, canonicalizePosition,
 } from './coordinate-canonicalization';
 import { enqueueSerializedWrite, type OptimisticAttempt } from './serialized-write-queue';
-import { applyCalibrationProposal, saveAutomaticCalibration, saveManualCalibration, saveVacuumMatrix,
-   } from './vacuum-calibration-write';
+import { applyCalibrationProposal, saveAutomaticCalibration, saveManualCalibration, saveVacuumMatrix } from './vacuum-calibration-write';
 import { renderVacuumFitOverlay, vacuumFitCentre } from './editors/vacuum-fit-overlay';
 import { loadVacuumImageFit, vacuumImageFitCurrent } from './editors/vacuum-image-fit';
 import { hasTranslation, langOf, t, type I18nKey } from './i18n';
@@ -393,7 +392,7 @@ import {
   DECOR_ASSETS_API_VERSION, type DecorAsset,
 } from './decor-assets';
 import { renderLabModels, renderLabModelButton, openLabModelProperties } from './lab-model-editor';
-import { DecorImageEditor,  } from './decor-image-editor';
+import { DecorImageEditor } from './decor-image-editor';
 import {
   boxAnchors, clamp01, decorStyleOf, decorStylePatch, mergeSnapGeometry,
   normalizeAngle, resizeDecorBox, snapDecorPoint, validDecorDraft,
@@ -487,7 +486,6 @@ const NORM_W = 1000; // side of the render space — the canvas is square (v1.48
     three sequential 1.1 s waves; motion cool-down itself never animates. */
 
 /** #313: one Thickness-tool hit — a room interval or independent masonry. */
-
 type WallThickHit = { a: number[]; b: number[]; roomId: string; segs: number[][];
   open: boolean; cm: number; source: WallThickSource };
 
@@ -530,7 +528,6 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   readonly _connectionWasLost: boolean;
   readonly panelHost: boolean;
   _panelHeaderNaturalHeight(mode: HouseplanMode): number | null;
-  /** #780: the LED tool lives in its own lazy chunk; the card owns its loader. */
   _ledButton(): TemplateResult;
   _planLedAtStair?(event: MouseEvent): { id: string; marker: string; node?: number } | null;
   _editorDeviceHits(x: number, y: number): import('./device-hit-owner').DeviceHitCandidate[];
@@ -639,9 +636,6 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   _dirtyPos: Set<string>;
   _display: (url: string | null | undefined) => string;
   _drag: { id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean; labelGesture?: object } | null;
-  /** #400: device dragging has its own state since #74; `_drag` is null in
-   *  the devices mode, so anything excluding "the thing being dragged" there
-   *  must read this instead. Only the id is needed by the editor runtime. */
   _deviceContacts: DeviceContactRenderer | undefined;
   _drawWallCm: number | null;
   _drawWallFieldValue: string;

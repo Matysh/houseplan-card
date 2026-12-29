@@ -15442,7 +15442,7 @@ export class HouseplanCard extends LitElement {
       ${this._mode !== 'view' && this._revalidatingCoordinates ? this._coordinateLock.renderPauseNotice() : nothing}
       <ha-card
         ?data-hp-properties-wide=${this._editorSessions.session ? this._editorSessions.wide : this._editorRuntime?.properties.wide}
-        ?data-hp-paint-compact=${!!session && !this._editorSessions.wide}
+        ?data-hp-session-compact=${!!session && !this._editorSessions.wide}
         ?data-hp-compact-properties=${properties?.compact === true}
         ?inert=${this._mode !== 'view' && this._revalidatingCoordinates}
         data-hp-state=${failed ? 'error' : this._booting || pending ? 'booting' : 'ready'}

@@ -40,6 +40,7 @@ export interface EditorSession {
   reset(): void;
   dispose?(): void;
   opened?(): void;
+  /** The panel is one `.hp-properties` element; `data-compact` on it follows `compact`. */
   panel(compact: boolean): TemplateResult;
   escape(): void;
   history(direction: 'undo' | 'redo'): void;
@@ -78,7 +79,8 @@ interface EditorEntryBase {
 export interface ModeEditorEntry extends EditorEntryBase {
   readonly id: 'plan' | 'devices' | 'decor';
   readonly surface: 'mode';
-  /** Device icons are selected and moved here; in other modes they are landmarks. */
+  /** Device icons are selected and moved here; in other modes they are landmarks.
+   *  Known before the editor code loads; true exactly when its `ModeEditor` has `markers`. */
   readonly ownsMarkers?: boolean;
 }
 
