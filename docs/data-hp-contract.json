@@ -57,6 +57,10 @@
     "vacuum-history-banner": { "elements": ["div"], "since": "1.83.0", "audience": ["test"] },
     "vacuum-map-preview": { "elements": ["image"], "since": "1.82.0", "audience": ["test"] },
     "ecovacs-source-hint": { "elements": ["div"], "since": "1.82.0", "audience": ["test"] },
+    "paint-panel": {
+      "elements": ["aside"], "since": "2.3.0", "audience": ["styling", "test"],
+      "description": "Paint editor Properties panel. It is present before selection and while browsing or editing 3D surfaces."
+    },
     "properties-panel": { "elements": ["aside"], "since": "1.82.0", "audience": ["styling", "test"] },
     "editor-target-menu": { "elements": ["div"], "since": "2.2.0", "audience": ["test"] },
     "editor-hit-choices": { "elements": ["button"], "since": "2.2.0", "audience": ["test"] },
@@ -244,7 +248,7 @@
       "elements": ["button"],
       "since": "1.78.0-beta.2",
       "audience": ["test"],
-      "attributes": { "data-mode": ["plan", "devices", "decor"] }
+      "attributes": { "data-mode": ["plan", "devices", "decor", "paint"] }
     },
     "merge-removed-openings": {
       "elements": ["ul"],

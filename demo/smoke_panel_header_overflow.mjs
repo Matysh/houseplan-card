@@ -328,7 +328,7 @@ try {
   await page.evaluate(()=>document.getElementById('native-outside-focus').remove());
   // Same owner width, real public locale changes: captions must update while
   // the original full accessible names remain attached to compact controls.
-  for(const [language,labels] of [['ru',['План','Устройства','Подложка']],['en',['Plan','Devices','Background']]]) {
+  for(const [language,labels] of [['ru',['План','Устройства','Подложка','Покраска']],['en',['Plan','Devices','Background','Paint']]]) {
     await page.evaluate(async language=>{
       const panel=window.__overflowPanel;panel.hass={...panel.hass,language,locale:{...panel.hass.locale,language}};
       await window.__overflowSettle();

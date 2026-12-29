@@ -46,6 +46,16 @@ export const propertiesStyles = unsafeCSS(css`
   ha-card[data-hp-paint-compact] > .hp-properties[data-hp='paint-panel'] {
     position: relative; inset: auto; margin: 0; width: 100%; height: var(--hp-paint-tray-height); max-height: none;
   }
+  .hp-paint-materials { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+  .hp-properties .hp-paint-materials > .hp-paint-material { display:grid; grid-template-columns:minmax(0,1fr);
+    grid-template-rows:34px minmax(22px,auto); min-width:0; min-height:64px; height:auto; gap:4px;
+    align-content:start; text-align:center; white-space:normal; overflow-wrap:anywhere; padding:4px; }
+  .hp-paint-swatch { display:grid; place-items:center; width:100%; min-width:0; border-radius:4px;
+    background-size:cover; background-position:center; background-color:var(--secondary-background-color); }
+  canvas.hp-paint-swatch { display:block; height:34px; object-fit:cover; }
+  [data-hp='paint-panel'] hp-settings-select { display:block; min-width:0; }
+  [data-hp='paint-panel'] .hp-prop-tools { flex:none; }
+  [data-hp='paint-panel'] .hp-prop-tools ha-icon { --mdc-icon-size:16px; }
   /* A tool group temporarily takes the same slot. Preserve the mounted draft. */
   ha-card:has(.editor-secondary-host.open) > .hp-properties[data-compact] { display:none; }
   .hp-properties[data-compact] .hp-prop-head { padding: 8px 12px; }

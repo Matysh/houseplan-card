@@ -4646,7 +4646,7 @@ export class HouseplanCard extends LitElement {
       save: (scope, revision, edits) => this._savePaint(scope, revision, edits),
       reload: () => this._reloadConfigOnly(true),
       images: () => this._decorAssetCatalog.map(image => ({ id: image.asset_id, label: image.name,
-        url: this._display(image.url), allowed: image.bytes <= 2 * 1024 * 1024 && Math.max(image.width, image.height) <= 2048 })),
+        url: this._display(image.url), width: image.width, height: image.height, allowed: image.bytes <= 2 * 1024 * 1024 && Math.max(image.width, image.height) <= 2048 })),
       upload: file => runtime.uploadFinishImage(file),
       close: () => this._exitPaint(),
       undo: runtime._undoGeometry,

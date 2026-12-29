@@ -3,6 +3,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import '../hp-color-opacity';
 import { propertiesT, type PropertiesString } from '../editors/properties/strings';
 import type { langOf } from '../i18n';
+import { selectControl, unitInput } from '../editors/form-kit';
 import { emptySketch } from '../editors/properties/empty-sketch';
 import { jsonValueEqual } from '../json-value-equal';
 import type { OpeningPart, SurfaceFinish } from '../surface-finish';
@@ -45,7 +46,7 @@ export interface PaintEditorPort {
   save(scope: string, revision: number, edits: readonly FinishChange[]): Promise<void>;
   reload(): Promise<void>;
   selectTarget(selection: SurfaceSelection): PaintTarget;
-  images(): readonly { id: string; label: string; url: string; allowed: boolean }[];
+  images(): readonly { id: string; label: string; url: string; width: number; height: number; allowed: boolean }[];
   upload(file: File): Promise<string>;
   enabled(): boolean;
   failure(): string | undefined;
@@ -76,7 +77,7 @@ export class PaintEditor {
   private error = '';
   private galleryPart?: PaintSection;
   private recent: string[] = [];
-  private readonly previews = new Map<BuiltInMaterial, string>();
+  private readonly previews = new Map<BuiltInMaterial, HTMLCanvasElement>();
   private preview = new Map<string, FinishChange>();
 
   constructor(private readonly host: PaintEditorPort) {
@@ -166,7 +167,8 @@ export class PaintEditor {
   }
 
   pick(selection?: SurfaceSelection): void {
-    const same = jsonValueEqual(selection ?? null, this.target?.selection ?? null);
+    const same = jsonValueEqual(selection ?? null, this.target?.selection ?? null) ||
+      selection?.kind === 'wall' && this.target?.sections[0]?.same.some(peer => addressKey(peer) === addressKey(selection));
     this.beforeLeave(() => this.open(same ? undefined : selection));
   }
 
@@ -248,10 +250,12 @@ export class PaintEditor {
     this.set(section, former || (material ? defaultFinish(material, current?.color) : undefined));
   }
 
-  private previewOf(material: BuiltInMaterial): string {
+  private previewOf(material: BuiltInMaterial): HTMLCanvasElement {
     const found = this.previews.get(material);
     if (found) return found;
-    const tile = drawFinishTile(document, resolveFinish(defaultFinish(material))!, undefined, 64).toDataURL();
+    const tile = drawFinishTile(document, resolveFinish(defaultFinish(material))!, undefined, 64);
+    tile.className = 'hp-paint-swatch';
+    tile.setAttribute('aria-hidden', 'true');
     this.previews.set(material, tile);
     return tile;
   }
@@ -263,11 +267,22 @@ export class PaintEditor {
 
   private number(label: string, value: number, minimum: number, maximum: number, update: (value: number) => void,
     step = 1): TemplateResult {
-    return html`<label class="hp-prop-field">${label}<input type="number" .value=${String(Number(value.toFixed(2)))}
-      min=${minimum} max=${maximum} step=${step} @change=${(event: Event) => {
-        const input = event.target as HTMLInputElement;
-        if (input.value && Number.isFinite(input.valueAsNumber)) update(Math.max(minimum, Math.min(maximum, input.valueAsNumber)));
-      }}></label>`;
+    const match = /^(.*) \((.*)\)$/.exec(label);
+    const title = match?.[1] ?? label, unit = match?.[2] ?? '';
+    return html`<div class="hp-prop-field">
+      <label>${title}</label>
+      ${unitInput({ ariaLabel: title, unit, value: String(Number(value.toFixed(2))), min: minimum, max: maximum, step,
+        onInput: () => undefined, onChange: (raw, input) => {
+          if (raw && Number.isFinite(input.valueAsNumber)) update(Math.max(minimum, Math.min(maximum, input.valueAsNumber)));
+        } })}
+    </div>`;
+  }
+
+  private select<T extends string>(name: string, label: string, value: T, options: readonly T[], nameOf: (value: T) => string,
+    onChange: (value: T) => void): TemplateResult {
+    return html`<div class="hp-prop-field"><label for=${name}>${label}</label>${selectControl({
+      name, value, options: options.map(item => ({ value: item, label: nameOf(item) })), onChange, ariaLabel: label,
+    })}</div>`;
   }
 
   private fields(section: PaintSection, text: Copy): TemplateResult {
@@ -290,18 +305,24 @@ export class PaintEditor {
       const current = this.draft?.get(section.address);
       const source = current?.material === 'image' ? current : defaultFinish('image');
       this.galleryPart = undefined;
-      this.set(section, { ...source, image: { asset_id: id, fit: source.image?.fit ?? 'tile' } });
+      const asset = this.host.images().find(item => item.id === id);
+      const dimensions: [number, number] = [60, asset ? Math.max(1, Math.min(600, 60 * asset.height / asset.width)) : 60];
+      this.set(section, { ...source, cell_cm: current?.image?.asset_id === id ? current.cell_cm ?? dimensions : dimensions,
+        image: { asset_id: id, fit: source.image?.fit ?? 'tile' } });
     };
     return html`
-      <div class="hp-prop-fields">
-        <button type="button" class="btn ghost" aria-pressed=${!raw} @click=${() => this.setMaterial(section)}>${text.inherit}</button>
+      <div class="hp-paint-materials">
+        <button type="button" class="hp-prop-choice hp-paint-material ${raw ? '' : 'active'}" aria-pressed=${!raw}
+          @click=${() => this.setMaterial(section)}>
+          <span class="hp-paint-swatch" aria-hidden="true"><ha-icon icon="mdi:layers-outline"></ha-icon></span>
+          <span>${text.inherit}</span>
+        </button>
         ${materialsFor(section.role).map(material => html`
-          <button type="button" class="btn ghost" aria-pressed=${key === material} data-hp-material=${material}
-            @click=${() => this.setMaterial(section, material)}>
-            ${material !== 'image' ? html`<span aria-hidden="true" style=${styleMap({
-              display: 'block', height: '30px', backgroundImage: "url('" + this.previewOf(material) + "')",
-            })}></span>` : nothing}
-            ${text.materialNames[materials.indexOf(material)]}
+          <button type="button" class="hp-prop-choice hp-paint-material ${key === material ? 'active' : ''}"
+            aria-pressed=${key === material} data-hp-material=${material} @click=${() => this.setMaterial(section, material)}>
+            ${material === 'image' ? html`<span class="hp-paint-swatch" aria-hidden="true"><ha-icon icon="mdi:image-outline"></ha-icon></span>`
+              : this.previewOf(material)}
+            <span>${text.materialNames[materials.indexOf(material)]}</span>
           </button>`)}
       </div>
       ${this.galleryPart === section ? html`
@@ -309,7 +330,8 @@ export class PaintEditor {
           ${this.host.images().map(item => html`<button type="button" class="btn ghost" ?disabled=${!item.allowed}
             title=${item.allowed ? item.label : text.unsupportedImage} @click=${() => customImage(item.id)}>
             <img alt="" src=${item.url} width="50" height="34" loading="lazy"> ${item.label}</button>`)}
-          <label class="hp-prop-field wide">${text.upload}<input type="file" accept="image/*" @change=${async (event: Event) => {
+          ${this.error ? html`<p class="hp-prop-field wide hp-prop-error" role="alert">${this.error}</p>` : nothing}
+          <label class="hp-prop-field wide">${text.upload}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"  @change=${async (event: Event) => {
             const file = (event.target as HTMLInputElement).files?.[0];
             if (!file) return;
             try {
@@ -329,22 +351,16 @@ export class PaintEditor {
       ` : nothing}
       ${image && !this.host.images().some(item => item.id === image.asset_id) ? html`<p>${text.missing}</p>` : nothing}
       <div class="hp-prop-fields">
-        ${choices && choices.variants.length > 1 ? html`<label class="hp-prop-field">${text.pattern}
-          <select .value=${finish?.variant ?? ''} @change=${(event: Event) => update({ variant: (event.target as HTMLSelectElement).value })}>
-            ${choices.variants.map(item => html`<option value=${item}>${variantName(this.host.language(), item)}</option>`)}
-          </select></label>` : nothing}
-        ${finish && canSetGloss(finish) ? html`<label class="hp-prop-field">${text.gloss}
-          <select .value=${finish.gloss ?? 'matte'} @change=${(event: Event) =>
-            update({ gloss: (event.target as HTMLSelectElement).value as SurfaceFinish['gloss'] })}>
-            <option value="matte">${text.matte}</option><option value="satin">${text.satin}</option><option value="gloss">${text.shiny}</option>
-          </select></label>` : nothing}
-        ${image && ['wall', 'floor', 'leaf'].includes(section.role) ? html`<label class="hp-prop-field">${text.fit}
-          <select .value=${image.fit ?? 'tile'} @change=${(event: Event) =>
-            update({ image: { ...image, fit: (event.target as HTMLSelectElement).value as NonNullable<SurfaceFinish['image']>['fit'] } })}>
-            ${(['cover', 'contain', 'stretch', 'tile'] as const).map(fit => html`<option value=${fit}>${text[fit]}</option>`)}
-          </select></label>` : nothing}
+        ${choices && choices.variants.length > 1 ? this.select('paint-pattern', text.pattern,
+          (finish?.variant as (typeof choices.variants)[number]) ?? choices.variants[0], choices.variants,
+          item => variantName(this.host.language(), item), variant => update({ variant })) : nothing}
+        ${finish && canSetGloss(finish) ? this.select('paint-gloss', text.gloss, finish.gloss ?? 'matte', ['matte', 'satin', 'gloss'] as const,
+          value => value === 'gloss' ? text.shiny : text[value], gloss => update({ gloss })) : nothing}
+        ${image && ['wall', 'floor', 'leaf'].includes(section.role) ? this.select('paint-fit', text.fit, image.fit ?? 'tile',
+          ['cover', 'contain', 'stretch', 'tile'] as const, value => text[value], fit => update({ image: { ...image, fit } })) : nothing}
+        ${finish && key !== 'paint' && (!image || image.fit === 'tile' || section.role === 'floor')
+          ? this.number(text.angle + ' (°)', finish.angle ?? 0, 0, 359, angle => update({ angle })) : nothing}
         ${finish && key !== 'paint' && (!image || image.fit === 'tile') ? html`
-          ${this.number(text.angle + ' (°)', finish.angle ?? 0, 0, 359, angle => update({ angle }))}
           ${this.number(text.offsetX + ' (' + count.label + ')', shift[0] / count.factor,
             -2400 / count.factor, 2400 / count.factor, value => update({ offset_cm: [value * count.factor, shift[1]] }), .1)}
           ${this.number(text.offsetY + ' (' + count.label + ')', shift[1] / count.factor,
@@ -358,10 +374,8 @@ export class PaintEditor {
           ${key === 'tile' ? html`<div class="hp-prop-field wide">${TILE_SIZES.map(size =>
             html`<button type="button" class="btn ghost" @click=${() => update({ cell_cm: [...size] })}>${size
               .map(cm => Number((cm / count.factor).toFixed(2))).join(' × ')}</button>`)}</div>
-            <label class="hp-prop-field">${text.layout}<select .value=${layout} @change=${(event: Event) =>
-              update({ layout: (event.target as HTMLSelectElement).value as 'grid' | 'half' })}>
-              <option value="grid">${text.grid}</option><option value="half">${text.half}</option>
-            </select></label>` : nothing}
+            ${this.select('paint-layout', text.layout, layout, ['grid', 'half'] as const,
+              value => text[value], layout => update({ layout }))}` : nothing}
           ${key === 'tile' || key === 'brick' ? html`
             ${this.number(text.joint, finish.joint?.mm ?? 2, 0, 50, mm => update({ joint: { ...finish.joint, mm } }), .1)}
             ${this.color(text.jointColor, finish.joint?.color ?? '#d0d0cc', color => update({ joint: { ...finish.joint, color } }))}`
@@ -381,12 +395,14 @@ export class PaintEditor {
     return html`<aside class="hp-properties" data-hp="paint-panel" ?data-compact=${compact} aria-label=${text.title}>
       <header class="hp-prop-head">
         <div class="hp-prop-name"><div class="hp-prop-title">${this.target?.title ?? (this.target ? text[this.target.selection.kind] : text.title)}</div></div>
-        <button type="button" class="btn ghost hp-prop-action" aria-label=${history.undo || paintAction(this.host.language(), 0)} ?disabled=${!history.undo || this.saving}
+        <div class="hp-prop-tools">
+        <button type="button" class="hp-prop-action" aria-label=${history.undo || paintAction(this.host.language(), 0)} ?disabled=${!history.undo || this.saving}
           @click=${() => this.stepHistory('undo')}><ha-icon icon="mdi:undo-variant"></ha-icon></button>
-        <button type="button" class="btn ghost hp-prop-action" aria-label=${history.redo || paintAction(this.host.language(), 1)} ?disabled=${!history.redo || this.saving}
+        <button type="button" class="hp-prop-action" aria-label=${history.redo || paintAction(this.host.language(), 1)} ?disabled=${!history.redo || this.saving}
           @click=${() => this.stepHistory('redo')}><ha-icon icon="mdi:redo-variant"></ha-icon></button>
-        <button type="button" class="btn ghost hp-prop-action" aria-label=${text.close}
+        <button type="button" class="hp-prop-action" aria-label=${text.close}
           @click=${() => this.beforeLeave(() => this.host.close())}><ha-icon icon="mdi:close"></ha-icon></button>
+        </div>
       </header>
       <div class="hp-prop-scroll" ?data-empty=${!this.target || !!inaccessible} ?inert=${this.saving}>
         ${inaccessible ? html`<p class="hp-prop-group" role="status">${this.host.enabled() ? text.unavailable + ' ' + this.host.failure() : text.incompatible}</p>`

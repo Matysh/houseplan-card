@@ -13,8 +13,8 @@ const res = await page.evaluate(async () => {
     while (c._modeTransitionBusy && performance.now() - started < 1500);
     await c.updateComplete;
   };
-  // 1) две вкладки, Просмотра нет, крестиков в неактивных нет
-  out.twoTabs = tabs().length === 3; // третья — Редактор подложки (v1.33.0)
+  // View has no tab. Paint has a separate 3D workflow covered by its own smoke.
+  out.editorTabs = tabs().length === 4;
   out.labels = tabs().map((t) => t.getAttribute('aria-label'));
   out.visibleShortLabels = tabs().map((t) => t.textContent.trim());
   // X is a separate group segment after the active mode (#1207 UI-006).
@@ -217,8 +217,8 @@ const res = await page.evaluate(async () => {
   // active segment, retaining the 13px glyph and expanded edge hit target.
   // Exercise the segment edge, and verify View removes its empty reservation.
   const tabCrossChecks = [];
-  for (let index = 0; index < tabs().length; index++) {
-    tabs()[index].click(); await settleMode();
+  for (const tab of tabs().filter(tab => tab.dataset.mode !== 'paint')) {
+    tab.click(); await settleMode();
     const cross = headerCross();
     const rect = cross.getBoundingClientRect();
     const slot = sr().querySelector('.editor-close-slot').getBoundingClientRect();
@@ -409,7 +409,7 @@ const res = await page.evaluate(async () => {
 });
 // значения зафиксированы прогоном на v1.43.1 и сверены с кодом (audit T1)
 checkAll(res, {
-  "labels": ["Plan editor", "Device editor", "Background editor"],
-  "visibleShortLabels": ["Plan", "Devices", "Background"],
+  "labels": ["Plan editor", "Device editor", "Background editor", "Paint"],
+  "visibleShortLabels": ["Plan", "Devices", "Background", "Paint"],
 });
 await finish(browser, res);

@@ -40,6 +40,8 @@ try {
   const before = await canvas.boundingBox();
   await page.mouse.click(position.x, position.y);
   await panel.locator('[data-hp-material="tile"]').waitFor();
+  assert.ok(await panel.locator('[data-hp-material="tile"] canvas').evaluate(canvas =>
+    canvas.getContext('2d').getImageData(1, 1, 1, 1).data[3] === 255), 'the catalog renders the actual material preview');
   assert.deepEqual(await canvas.boundingBox(), before, 'selecting a room must not resize the canvas');
   await panel.locator('[data-hp-material="tile"]').click();
   assert.equal(await page.evaluate(() => window.__paintConfigWrites.length), 0);

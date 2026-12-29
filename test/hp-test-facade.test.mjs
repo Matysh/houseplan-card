@@ -73,7 +73,7 @@ test('#629 AC7, F3: фасад читает только разрешённые 
 });
 
 test('#629 P1: хук вкладки режима объявлен со словарём режимов редакторов', () => {
-  assert.deepEqual(contract.hooks['mode-tab'].attributes['data-mode'], ['plan', 'devices', 'decor']);
+  assert.deepEqual(contract.hooks['mode-tab'].attributes['data-mode'], ['plan', 'devices', 'decor', 'paint']);
   assert.deepEqual(contract.hooks['mode-tab'].audience, ['test']);
   assert.ok(SELECTORS.modeTab.includes('[data-hp="mode-tab"]'));
 });

@@ -111,16 +111,25 @@ export class RoomFinishLayer {
     }
     if (old) this.remove(old);
     const geometry = this.makeMesh(input.geometry);
-    geometry.computeBoundingBox();
-    const box = geometry.boundingBox!;
-    const spanX = box.max.x - box.min.x, spanZ = box.max.z - box.min.z;
+    const fit = finish.image?.fit ?? 'tile';
+    const planar = !!image && fit !== 'tile';
+    const position = geometry.getAttribute('position');
+    const angle = planar ? (finish.angle ?? 0) * Math.PI / 180 : 0;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const planarX = (index: number) => position.getX(index) * c + position.getZ(index) * s;
+    const planarY = (index: number) => position.getZ(index) * c - position.getX(index) * s;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (let index = 0; index < position.count; index++) {
+      const x = planarX(index), y = planarY(index);
+      minX = Math.min(minX, x); minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+    }
+    const spanX = maxX - minX, spanZ = maxY - minY;
     if (!Number.isFinite(spanX) || !Number.isFinite(spanZ) || !(spanX > 0) || !(spanZ > 0)) {
       geometry.dispose();
       this.floors.delete(input.id);
       return;
     }
-    const fit = finish.image?.fit ?? 'tile';
-    const planar = !!image && fit !== 'tile';
     const textureKey = finish.material === 'paint' ? undefined : JSON.stringify([
       finish.material, finish.color, finish.variant, finish.layout, finish.joint, finish.cell_cm,
       input.image?.id, this.scale, ...(planar ? [fit, spanX / spanZ] : []),
@@ -149,11 +158,10 @@ export class RoomFinishLayer {
       this.textures.set(textureKey, map);
     }
     if (textureKey) liveTextures.add(textureKey);
-    const position = geometry.getAttribute('position');
     const uv = new Float32Array(position.count * 2);
     for (let index = 0; index < position.count; index++) {
       const x = position.getX(index), z = position.getZ(index);
-      const point = planar ? [(x - box.min.x) / spanX, 1 - (z - box.min.z) / spanZ]
+      const point = planar ? [(planarX(index) - minX) / spanX, 1 - (planarY(index) - minY) / spanZ]
         : finishTileUv(x / this.unitsPerCm, z / this.unitsPerCm, finish);
       uv.set(point, index * 2);
     }
