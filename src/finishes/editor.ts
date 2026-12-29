@@ -6,7 +6,7 @@ import type { langOf } from '../i18n';
 import { selectControl, unitInput } from '../editors/form-kit';
 import { emptySketch } from '../editors/properties/empty-sketch';
 import { jsonValueEqual } from '../json-value-equal';
-import type { OpeningPart, SurfaceFinish } from '../surface-finish';
+import { finishCellDimensions, type OpeningPart, type SurfaceFinish } from '../surface-finish';
 import { canSetGloss, defaultFinish, FINISH_MATERIALS, materialsFor, resolveFinish, TILE_SIZES,
   type BuiltInMaterial, type FinishMaterial, type FinishRole } from './catalog';
 import { findFinish, SurfaceFinishDraft, type FinishAddress, type FinishChange, type FinishSpace } from './draft';
@@ -304,7 +304,7 @@ export class PaintEditor {
     const key = finish?.material;
     const count = this.host.units();
     const update = (patch: Partial<SurfaceFinish>) => this.set(section, { ...(finish ?? defaultFinish('paint')), ...patch });
-    const dimensions = finish?.cell_cm ?? [60, 60];
+    const dimensions = finishCellDimensions(finish) ?? [60, 60];
     const shift = finish?.offset_cm ?? [0, 0];
     const layout = finish?.layout ?? 'grid';
     const choices = key && key !== 'image' ? FINISH_MATERIALS[key] : undefined;
@@ -314,7 +314,7 @@ export class PaintEditor {
       this.galleryPart = undefined;
       const asset = this.host.images().find(item => item.id === id);
       const dimensions: [number, number] = [60, asset ? Math.max(1, Math.min(600, 60 * asset.height / asset.width)) : 60];
-      this.set(section, { ...source, cell_cm: current?.image?.asset_id === id ? current.cell_cm ?? dimensions : dimensions,
+      this.set(section, { ...source, cell_cm: current?.image?.asset_id === id ? finishCellDimensions(current) ?? dimensions : dimensions,
         image: { asset_id: id, fit: source.image?.fit ?? 'tile' } });
     };
     return html`

@@ -15,6 +15,11 @@ export interface SurfaceFinish {
   image?: { asset_id: string; fit?: 'tile' | 'cover' | 'contain' | 'stretch' };
 }
 
+/** Width and height of a material repeat, in physical centimetres. */
+export function finishCellDimensions(finish?: SurfaceFinish): [number, number] | undefined {
+  return finish?.cell_cm;
+}
+
 export type WallFace = 'left' | 'right' | 'top' | 'start' | 'end';
 export type OpeningPart = 'frame' | 'sill' | 'leaf_a' | 'leaf_b' | 'reveal';
 export type WallFinish = Partial<Record<WallFace, SurfaceFinish>>;

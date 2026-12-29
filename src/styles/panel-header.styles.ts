@@ -45,6 +45,9 @@ export const panelHeaderStyles = css`
   .zoomctl :is([data-hp='zoom-out'],[data-hp='zoom-fit'],[data-hp='zoom-in']) { display:none; }
 .hdr:is([data-panel-flow='3'],[data-panel-flow='4'],[data-panel-flow='5']) .header-actions > .view-3d-button { display:none; }
 /* Cancel the spacer's second gap so the physical minimum is one10px gap. */
+.hdr[data-panel-flow='4'] .compact-space-select {
+  flex-basis:148px; width:148px; min-width:148px; max-width:148px;
+}
 .hdr[data-panel-flow='4'] .head > .spacer {
   flex:1 0 0; margin-inline-start:-10px;
 }

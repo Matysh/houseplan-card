@@ -11023,8 +11023,8 @@ const MUTANT_DEFINITIONS = [
       + 'projection/roundtrip тест обязан увидеть HA Area даже при нулевых markers',
     patches: [{
       file: "custom_components/houseplan/core/import_export.py",
-      find: '_ROOM_PLAN_FIELDS = ("id", "name", "open_to", "x", "y", "w", "h", "poly", "wall_ids")',
-      replace: '_ROOM_PLAN_FIELDS = ("id", "name", "area", "open_to", "x", "y", "w", "h", "poly", "wall_ids")',
+      find: '_ROOM_PLAN_FIELDS = ("finish", "id", "name", "open_to", "x", "y", "w", "h", "poly", "wall_ids")',
+      replace: '_ROOM_PLAN_FIELDS = ("finish", "id", "name", "area", "open_to", "x", "y", "w", "h", "poly", "wall_ids")',
     }],
   },
   {
@@ -19226,7 +19226,7 @@ const editorLatency1075Cases = [
   {id:'node-delete-repeated-opening-proof-1075',
     guard:'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs && node --test test/wall-node-delete-menu.test.mjs',
     because:'#1075 AC3: an unchanged frozen menu source is proved once, not again when choosing its command.',
-    patches:[{file:'src/wall-node-delete-menu.ts',find:'      void this.write(menu);',replace:'      this.reason(menu); void this.write(menu);'}]},
+    patches:[{file:'src/wall-node-delete-menu.ts',find:'      void this.write(menu, finishSource);',replace:'      this.reason(menu); void this.write(menu, finishSource);'}]},
   {id:'node-delete-materializes-foreign-floors-1075',
     guard:'node scripts/backend-test-guard.mjs current_target_proof tests_backend/test_wall_node_delete.py',
     because:'#1075 AC5: passive accounting of the original materializer must see only the selected current floor, not unchanged foreign floors.',

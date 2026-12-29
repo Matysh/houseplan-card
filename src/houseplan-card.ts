@@ -214,7 +214,7 @@ import type {
 } from './types';
 import type { RadarEditorDraft } from './radar-editor';
 import {
-  adoptAuthoritativeGated, createConfigAdoption, preservesSpaceGeometry, isGeometryCleanupRefusal,
+  adoptAuthoritativeGated, createConfigAdoption, preservesSpaceGeometry, isGeometryCleanupRefusal, supersedeDeferredWrite,
   type ConfigAdoption, type ConfigAdoptionHostPort, type GatedAdoptionInput, type GatedAdoptionResult,
 } from './config-adoption';
 import { recoverConfigWriteConflict } from './config-write-conflict';
@@ -4680,31 +4680,30 @@ export class HouseplanCard extends LitElement {
     this.requestUpdate();
   }
 
-  private _savePaint(scope: string, revision: number, edits: readonly FinishChange[]): Promise<void> {
-    const current = this._configWriteGuard(), ownsPending = this._configWriteGuard(true);
-    this._writesPending++;
-    this._writeChain = enqueueSerializedWrite(this._writeChain, async () => {
-      if (!current() || !this._paint || this._haSurfaceFinishApi !== 1 || this._space !== scope || !this._serverCfg)
-        throw Object.assign(new Error('config authority changed'), { code: 'context-changed' });
-      if (this._cfgRev !== revision) throw Object.assign(new Error('conflict'), { code: 'conflict' });
-      const { updateFinishes } = await import('./finishes/draft');
-      if (!current() || this._cfgRev !== revision || this._space !== scope)
-        throw Object.assign(new Error('conflict'), { code: 'conflict' });
-      const base = this._serverCfg;
-      const before = this._editorRuntime?._geometrySnapshot(scope) ?? null;
-      const candidate = { ...base, spaces: base.spaces.map(item => item.id === scope ? updateFinishes(item, edits) : item) };
-      await this._sendConfigCandidate(candidate);
-      if (!current()) return;
-      const accepted = this._adoption.snapshot(null)?.config ?? candidate;
-      if (this._serverCfg === base) this._serverCfg = accepted;
-      else if (this._serverCfg) {
-        const saved = accepted.spaces.find(item => item.id === scope);
-        this._serverCfg = { ...this._serverCfg, spaces: this._serverCfg.spaces.map(item => item.id === scope ? saved : item) };
-      }
-      this._cfgEpoch++;
-      this._editorRuntime?._recordGeometry(this._t('mode.paint'), before);
-    });
-    return this._writeChain.finally(() => { if (ownsPending()) this._writesPending--; });
+  private async _savePaint(scope: string, revision: number, edits: readonly FinishChange[]): Promise<void> {
+    const current = this._configWriteGuard();
+    const paint = this._paint;
+    const runtime = this._editorRuntime;
+    const ownsDraft = () => current() && this._paint === paint && this._space === scope && this._haSurfaceFinishApi === 1;
+    const [{ updateFinishes }] = await Promise.all([import('./finishes/draft'), this._writeChain.catch(() => undefined)]);
+    const base = this._serverCfg;
+    if (!ownsDraft() || !runtime || !base)
+      throw Object.assign(new Error('config authority changed'), { code: 'context-changed' });
+    if (this._cfgRev !== revision) throw Object.assign(new Error('conflict'), { code: 'conflict' });
+
+    const before = runtime._geometrySnapshot(scope);
+    const candidate = { ...base, spaces: base.spaces.map(item => item.id === scope ? updateFinishes(item, edits) : item) };
+    const attempt = runtime._stageOptimisticConfig(base, candidate);
+    const restoreDeferred = supersedeDeferredWrite(this._saveConfigDebounced);
+    try {
+      await runtime._saveConfigNow(attempt, () => ownsDraft() && this._cfgRev === revision
+        && contentFingerprint(this._serverCfg) === attempt.attemptedFingerprint, ownsDraft);
+      if (ownsDraft()) runtime._recordGeometry(this._t('mode.paint'), before);
+    } catch (error) {
+      if (ownsDraft()) restoreDeferred(this._rollbackOptimistic(attempt));
+      this.requestUpdate();
+      throw error;
+    }
   }
 
   private get _isoEnabled(): boolean {

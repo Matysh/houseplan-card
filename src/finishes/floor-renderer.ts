@@ -2,7 +2,7 @@ import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Group, Mesh, MeshS
   RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Material } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Plan3dLightField } from '../plan-3d-light-field';
-import type { SurfaceFinish } from '../surface-finish';
+import { finishCellDimensions, type SurfaceFinish } from '../surface-finish';
 import { canSetGloss, resolveFinish } from './catalog';
 import { finishTileUv, fittedImageRect, imageBudgetScale } from './projection';
 import { drawFinishTile } from './texture';
@@ -131,7 +131,7 @@ export class RoomFinishLayer {
       return;
     }
     const textureKey = finish.material === 'paint' ? undefined : JSON.stringify([
-      finish.material, finish.color, finish.variant, finish.layout, finish.joint, finish.cell_cm,
+      finish.material, finish.color, finish.variant, finish.layout, finish.joint, finishCellDimensions(finish),
       input.image?.id, this.scale, ...(planar ? [fit, spanX / spanZ] : []),
     ]);
     let map = textureKey && this.textures.get(textureKey);

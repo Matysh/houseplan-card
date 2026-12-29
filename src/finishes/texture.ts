@@ -1,4 +1,4 @@
-import type { SurfaceFinish } from '../surface-finish';
+import { finishCellDimensions, type SurfaceFinish } from '../surface-finish';
 
 type Painter = CanvasRenderingContext2D;
 
@@ -27,7 +27,7 @@ function grain(ctx: Painter, side: number, amount: number, rand: () => number): 
 
 function drawHexagons(ctx: Painter, finish: SurfaceFinish, side: number): void {
   const radius = side / Math.sqrt(3);
-  const width = finish.cell_cm?.[0] ?? 30;
+  const width = finishCellDimensions(finish)?.[0] ?? 30;
   ctx.save();
   ctx.scale(1, 1 / Math.sqrt(3));
   ctx.strokeStyle = finish.joint?.color ?? '#d0d0cc';
@@ -49,7 +49,7 @@ function drawHexagons(ctx: Painter, finish: SurfaceFinish, side: number): void {
 
 function drawCells(ctx: Painter, finish: SurfaceFinish, side: number, rand: () => number, image?: CanvasImageSource): void {
   const cell = side / 2;
-  const [width, height] = finish.cell_cm ?? [30, 30];
+  const [width, height] = finishCellDimensions(finish) ?? [30, 30];
   const joint = (finish.joint?.mm ?? 0) / 10;
   const gapX = Math.min(cell - 1, cell * joint / width), gapY = Math.min(cell - 1, cell * joint / height);
   if (gapX || gapY) block(ctx, finish.joint?.color ?? '#d0d0cc', 0, 0, side, side);

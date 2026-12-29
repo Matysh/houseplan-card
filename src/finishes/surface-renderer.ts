@@ -3,7 +3,7 @@ import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Mesh, MeshStandard
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Plan3dLightField } from '../plan-3d-light-field';
 import { planFaceMesh } from '../plan-3d-mesh';
-import type { SurfaceFinish } from '../surface-finish';
+import { finishCellDimensions, type SurfaceFinish } from '../surface-finish';
 import { canSetGloss, resolveFinish } from './catalog';
 import type { FinishImageSource } from './floor-renderer';
 import { finishTileUv, fittedImageRect, imageBudgetScale } from './projection';
@@ -52,7 +52,7 @@ export class ArchitecturalFinishMaterials {
     if (finish.material === 'paint') return;
     const fit = finish.image?.fit ?? 'tile';
     const ratio = width / height;
-    const key = JSON.stringify([finish.material, finish.color, finish.variant, finish.layout, finish.joint, finish.cell_cm,
+    const key = JSON.stringify([finish.material, finish.color, finish.variant, finish.layout, finish.joint, finishCellDimensions(finish),
       finish.image && [finish.image.asset_id, this.images.get(finish.image.asset_id)?.source.url, this.imageScale, fit,
         fit === 'tile' ? 1 : ratio]]);
     const cached = this.textures.get(key);

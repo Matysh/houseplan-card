@@ -101,7 +101,7 @@ function nativeMetric(node: Node, doc: Document): Node | null {
     const metric = doc.createElement('span');
     if (node.classList.contains('compact-space-select')) { metric.classList.add('compact-space-select'); metric.dataset.hp='space-select'; }
     if (node.classList.contains('compact-space-select'))
-      metric.style.cssText = 'display:block;flex:0 0 180px;width:180px;min-width:180px;height:44px;';
+      metric.style.height = '44px';
     return metric;
   }
   const metric = node.namespaceURI === 'http://www.w3.org/2000/svg'
@@ -129,8 +129,7 @@ function spaceMetrics(doc: Document, nav: PanelHeaderSpaces, compact: boolean, c
       const text = doc.createElement('span'); text.textContent = nav.spaces[0].title; title.append(text); tabs.append(title);
     } else {
       const field = doc.createElement('span'); field.className = 'compact-space-select'; field.dataset.hp='space-select';
-      field.style.cssText = collapsed ? 'display:block;height:44px;'
-        : 'display:block;flex:0 0 180px;width:180px;min-width:180px;height:44px;';
+      field.style.height = '44px';
       tabs.appendChild(field);
     }
     if (nav.configure) { const settings=button('tabedit compact-space-settings');settings.dataset.hp='space-settings';settings.appendChild(iconMetric(doc, headerNavigationIconSize)); }

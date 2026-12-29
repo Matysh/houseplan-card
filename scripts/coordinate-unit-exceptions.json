@@ -1,6 +1,8 @@
 {
   "schema": 1,
   "exceptions": [
+    {"file":"src/surface-finish.ts","scope":"finishCellDimensions","rule":"stored-cell","reason":"Reads the canonical material repeat width and height in centimetres on a SurfaceFinish. These values never set a plan coordinate unit."},
+    {"file":"src/surface-finish.ts","scope":"finishCellDimensions","rule":"variable-geometry-unit","reason":"Returns the fixed centimetre dimensions of the material pattern, independent of geometry, projection and import scale."},
     {"file":"scripts/sh3d-convert/output.mjs","scope":"currentCoordinateSpace","rule":"converter-cell-write","reason":"Emit the literal 1 cm compatibility shadow required by older House Plan readers; the converter never reads it back."},
     {"file":"custom_components/houseplan/core/archive_conformance.py","scope":"run_archives","rule":"stored-cell","count":2,"reason":"Reports preserve the original source frame for archived diagnostics; reports never authorize writes."},
     {"file":"custom_components/houseplan/core/archive_conformance.py","scope":"run_archives","rule":"variable-geometry-unit","count":3,"reason":"Reports preserve the original source frame for archived diagnostics; reports never authorize writes."},

@@ -1,4 +1,4 @@
-import type { SurfaceFinish } from '../surface-finish';
+import { finishCellDimensions, type SurfaceFinish } from '../surface-finish';
 
 export type FinishRole = 'wall' | 'top' | 'end' | 'floor' | 'column' | 'frame' | 'leaf' | 'reveal' | 'sill';
 
@@ -73,8 +73,9 @@ export function resolveFinish(value?: SurfaceFinish): (SurfaceFinish & { materia
 
 /** Repeating canvas tile dimensions in centimetres, shared by preview and rendering. */
 export function finishRepeat(finish: SurfaceFinish): readonly [number, number] {
-  if (finish.cell_cm) {
-    const [width, height] = finish.cell_cm;
+  const dimensions = finishCellDimensions(finish);
+  if (dimensions) {
+    const [width, height] = dimensions;
     if (finish.variant === 'hexagon') return [width, Math.sqrt(3) * width];
     return [width * 2, height * 2];
   }

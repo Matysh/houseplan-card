@@ -86,9 +86,12 @@ const inspect = page => page.evaluate(sceneScale => {
     return pixel(500 + dx * cs - dz * sn, 500 + dx * sn + dz * cs);
   }
   let contrast = 0, samples = 0;
-  for (let x = 320; x <= 704; x += 8) {
-    const green = chart(x + 2, 512), purple = chart(x + 6, 512);
-    contrast += green[1] - purple[1]; samples++;
+  // The diagonal projection shifts the stripes against the pixel grid by row.
+  for (const row of [416, 448, 480, 512, 544, 576, 608]) {
+    for (let x = 320; x <= 704; x += 8) {
+      const green = chart(x + 2, row), purple = chart(x + 6, row);
+      contrast += green[1] - purple[1]; samples++;
+    }
   }
   return { contrast: contrast / samples, overlap: pixel(463, 463), corner: chart(500, 289),
     base: world.floorInkTexture?.uuid, detail: world.floorDetail?.texture.uuid, area: world.floorDetail?.area,
@@ -177,7 +180,9 @@ try {
 const wide = await openScene(3200, 1600);
 try {
   await waitForFloorInk(wide.page);
-  const medium = await compareAtZoom(wide.page, 2.5, 6);
+  // Use an intermediate zoom where the raster resolves the four-texel bars
+  // after filtering, while the detail tile still fits its viewport budget.
+  const medium = await compareAtZoom(wide.page, 3.5, 6);
   assert.ok(medium.crisp.area.w / sceneScale < 300 && medium.crisp.area.h / sceneScale < 300,
     'intermediate zoom must spend the texture budget around the visible image');
   await zoom(wide.page, 1);
