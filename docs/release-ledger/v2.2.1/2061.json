@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2061,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "Restore the heading spacing on narrow screens in the device indicators block that #2053 added and that is still unreleased."
+}
