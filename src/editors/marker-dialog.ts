@@ -182,6 +182,7 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
     const heightMax = heightMaxCm / (this.host._imperial ? GRID_IMPERIAL_CELL_CM : 1);
     const heightUnit = st(this.host._imperial ? 'marker.height.in' : 'marker.height.cm');
     const heightMaxText = new Intl.NumberFormat(lang, { maximumFractionDigits: 6, roundingMode: 'floor' } as Intl.NumberFormatOptions).format(heightMax);
+    const lampHeight = d.devId ? this.host._lightModels?.automaticHeight(d.devId) : undefined;
     const heightRange = { max: heightMaxText, unit: heightUnit };
     const problems = markerProblems(d, effectiveTapAction, moreInfoDraftInvalid(d, this.host._planHass, this.host._fullRegistryHass), this.host._imperial, heightMaxCm);
     const problemFor = (fieldId: string) => problems.find((p) => p.field === fieldId);
@@ -634,10 +635,11 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
         loading:st('marker.icon_loading'), error:st('marker.icon_load_error'), retry:st('marker.icon_retry') }}
       @value-changed=${(e:CustomEvent<{value:string}>) => {this.host._markerDialog={...d,icon:e.detail.value};}}></hp-icon-picker>`;
     const badgeToggleDisabled = displayIsNeutral(d.display) || (!badgeCandidates.length && !d.valueBadgeSource);
-    // Retain access to existing strips even if a binding changes or a strip is inactive.
-    const ownsStrip = d.devId && this.host._serverCfg?.spaces.some(space =>
-      space.led_strips?.some((item: { marker: string | null }) => item.marker === d.devId));
-    const ledControl = ownsStrip || autoHasSpatialSource || statefulSource || d.lightRole === 'always' || isVirtual
+    // Retain access to an existing strip or lamp model even if a binding changes or it is hidden.
+    const ownsForm = d.devId && this.host._serverCfg?.spaces.some(space =>
+      space.led_strips?.some((item: { marker: string | null }) => item.marker === d.devId)
+      || space.decor?.some((item: { light?: { marker: string } }) => item.light?.marker === d.devId));
+    const ledControl = ownsForm || autoHasSpatialSource || statefulSource || d.lightRole === 'always' || isVirtual
       ? this.host._ledSection(d.devId) : nothing;
     const appearance = formCard({
       id: 'appearance',
@@ -816,11 +818,11 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
         ])}
             ${field({
               label: st('marker.height.label'), htmlFor: 'marker-height', help: shelp('marker.height.help'),
-              hint: st('marker.height.hint', heightRange),
+              hint: st(lampHeight == null ? 'marker.height.hint' : 'marker.height.hint_model', heightRange),
               error: problemFor('marker-height') ? st('marker.height.error', heightRange) : undefined,
               control: unitInput({ id: 'marker-height', unit: heightUnit,
                 value: markerHeightDraftText(d, this.host._imperial), min: 0, max: heightMax, step: 'any', wide: true,
-                placeholder: st('marker.height.auto'),
+                placeholder: lampHeight == null ? st('marker.height.auto') : String(+(lampHeight / (this.host._imperial ? GRID_IMPERIAL_CELL_CM : 1)).toFixed(1)),
                 invalid: !!problemFor('marker-height'), preserveBadInput: d.heightBadInput,
                 onInput: (raw, input) => {
                   this.host._markerDialog = { ...d, heightText: raw, heightTouched: true, heightBadInput: input.validity.badInput };

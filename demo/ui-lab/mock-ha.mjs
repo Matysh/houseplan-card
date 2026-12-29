@@ -101,7 +101,7 @@ export async function createMockHa(notify) {
       }
       const result = store.handle(message, Object.values(runtime.entities));
       if (result !== undefined) {
-        if (type === 'houseplan/config/get') return { ...result, integration_version: provenance.productVersion, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1, wall_segment_height_api: 1, decor_assets_api: 1, model_assets_api: 1, summary_panel_api: 1, external_screens_api: 3, wall_node_move_api: 1, radar_stage1_api: 1, zigbee_scan_api: 1, zigbee_maps_api: 1, virtual_lights: { rev: virtualRev, config_rev: store.configRev, off: [...virtualOff] } };
+        if (type === 'houseplan/config/get') return { ...result, integration_version: provenance.productVersion, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1, wall_segment_height_api: 1, decor_assets_api: 1, model_assets_api: 1, light_models_api: 1, summary_panel_api: 1, external_screens_api: 3, wall_node_move_api: 1, radar_stage1_api: 1, zigbee_scan_api: 1, zigbee_maps_api: 1, virtual_lights: { rev: virtualRev, config_rev: store.configRev, off: [...virtualOff] } };
         if (type !== 'houseplan/layout/get' && !await persist()) throw Error('Локальная сессия не сохранена');
         return result;
       }
@@ -146,5 +146,13 @@ export async function createMockHa(notify) {
   };
   return { hass, snapshot, identity, sessionKey: KEY, datasetId: identity.datasetId, capturedAt: fixture.capturedAt,
     attach(p) { panel = p; },
+    /** #1778: the lamp panel changes local states only. */
+    patchStates(patches) {
+      const next = { ...runtime.states };
+      for (const [id, { state, attributes }] of Object.entries(patches)) if (next[id])
+        next[id] = { ...next[id], ...(state ? { state } : {}), attributes: { ...next[id].attributes, ...attributes }, last_updated: new Date().toISOString() };
+      runtime.states = next; hass.states = next; if (panel) panel.hass = { ...hass };
+      return persist();
+    },
     setDarkMode(value) { hass.themes = { ...hass.themes, darkMode: value }; if (panel) panel.hass = { ...hass }; }, persist };
 }

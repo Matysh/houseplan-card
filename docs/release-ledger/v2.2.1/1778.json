@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 1778,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "A light can be shown as a 3D lamp model from the furniture catalog. The model replaces the icon, keeps the device, its light settings and actions, and is the emitter of its light in 3D. Existing plans are unchanged until a model is chosen.",
+  "summary": {
+    "ru": "Светильник можно показать 3D-моделью из каталога мебели.",
+    "en": "A light can be shown as a 3D lamp model from the furniture catalog."
+  }
+}

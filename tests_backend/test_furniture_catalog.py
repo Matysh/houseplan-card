@@ -367,6 +367,47 @@ def test_detailed_manifest_checks_materials_and_rail_references():
     with pytest.raises(CatalogError, match="invalid_stair_variants"):
         parse_manifest(encode(manifest))
 
+def lamp(**fields):
+    # The fixture model spans x 0..2, y 0..2 and z 0..1 metres.
+    return {"mount": "ceiling", "source": [1, .1, .5], "glow": ["furn.lights"], **fields}
+
+
+SURFACE = {"center": [1, .1, .5], "half_u": [.5, 0, 0], "half_v": [0, 0, .1]}
+
+
+@pytest.mark.parametrize("light", [
+    lamp(), lamp(mount="wall", axis=[0, -1, .5], beam_deg=80), lamp(emitters=[SURFACE], future_note="ignored"),
+])
+def test_lamp_description_is_optional_and_read_back(light):
+    manifest, _ = catalog()
+    assert parse_manifest(encode(manifest)) == manifest
+    manifest["items"]["chair"].update(light=light, surface_cm=45.5)
+    assert parse_manifest(encode(manifest)) == manifest
+
+
+@pytest.mark.parametrize("light", [
+    None, [], lamp(mount="desk"), lamp(mount=["wall"]), lamp(source=[1, .1]), lamp(source=[1, True, .5]),
+    lamp(source=[1, 2.2, .5]), lamp(glow=[]), lamp(glow=["furn.lights", "furn.lights"]), lamp(glow="furn.lights"),
+    lamp(axis=[0, 0, 0], beam_deg=80), lamp(axis=[0, -1, 0]), lamp(beam_deg=80),
+    lamp(axis=[0, -1, 0], beam_deg=180), lamp(emitters=[]), lamp(emitters=[SURFACE, SURFACE]),
+    lamp(emitters=[{**SURFACE, "half_u": [3, 0, 0]}]), lamp(emitters=[{**SURFACE, "half_v": [.1, 0, 0]}]),
+    lamp(emitters=[{"center": [1, .1, .5]}]),
+])
+def test_malformed_lamp_description_rejects_the_catalog(light):
+    manifest, _ = catalog()
+    manifest["items"]["chair"]["light"] = light
+    with pytest.raises(CatalogError, match="invalid_light"):
+        parse_manifest(encode(manifest))
+
+
+@pytest.mark.parametrize("surface", [0, 201, "45", True])
+def test_seat_surface_stays_within_the_model(surface):
+    manifest, _ = catalog()
+    manifest["items"]["chair"]["surface_cm"] = surface
+    with pytest.raises(CatalogError, match="invalid_item"):
+        parse_manifest(encode(manifest))
+
+
 def test_house_v2_references_catalog_and_keeps_user_bytes(tmp_path):
     store = CatalogStore(tmp_path / "catalog")
     manifest, files = catalog()

@@ -522,6 +522,7 @@ const GRAPH_LABELS = {
   lazyOnboardingFiles: 'lazy onboarding graph',
   lazyNamespaceLocaleFiles: 'lazy namespace locale graph',
   lazyLedEditorFiles: 'lazy LED editor graph',
+  lazyLightEditorFiles: 'lazy light model editor graph',
 };
 
 /**
@@ -603,7 +604,7 @@ export const NAMESPACE_ENGLISH_CONSUMERS = {
   support: ['lazyEditorFiles'],
   topology: ['lazyEditorFiles'],
   tools: ['lazyEditorFiles'],
-  led: ['lazyLedEditorFiles'],
+  led: ['lazyLedEditorFiles', 'lazyLightEditorFiles'],
 };
 
 /**

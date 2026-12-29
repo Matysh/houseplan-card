@@ -4,6 +4,7 @@ import type { PropertiesDictionary } from '../properties';
 export const fingerprint = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
 
 export const dictionary: PropertiesDictionary = {
+  light_device: 'Cihaz', light_link: 'Cihaza bağla', light_unlink: 'Bağlantıyı kaldır', light_change: 'Modeli değiştir', light_lamp: 'Lamba', light_elevation: 'Yerden yükseklik',
   tv_diagonal: 'Ekran köşegeni', tv_current: 'Geçerli boyut ({value}″)', furniture_plan_color: 'Renk ve opaklık',
   stair_railing: 'Çıkışta korkuluk', rail_left: 'Sol', rail_right: 'Sağ', rail_both: 'Her iki yan', rail_none: 'Korkuluk yok',
   pattern: 'Yüzey', pattern_default: 'Katalogdaki', pattern_solid: 'Düz', pattern_oak: 'Meşe', pattern_linen: 'Keten',

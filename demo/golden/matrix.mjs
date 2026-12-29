@@ -1654,6 +1654,10 @@ export const GOLDEN_SCENARIOS = Object.freeze([
   { id: 'zigbee-led-iso-dark', fixture: 'visual', zigbeeLed: true, space: 'golden-zigbee-led',
     mode: 'view', projection: 'iso', fillMode: 'none', language: 'en', theme: 'dark',
     viewport: { width: 1100, height: 900 }, ...stage },
+  // #1778: lamp models on the floor, on a table, on a wall and under the ceiling.
+  ...['flat', 'iso'].flatMap(projection => [['day', 'light', false], ['night', 'dark', true]].map(([time, theme, on]) => ({
+    id: `light-models-${projection}-${time}`, fixture: 'visual', lightModels: { on }, space: 'golden-light-models', projection,
+    mode: 'view', fillMode: 'none', language: 'en', theme, viewport: { width: 1000, height: 760 }, ...stage }))),
   ...['light', 'dark'].map(theme => ({ id: `device-offline-${theme}`, fixture: 'visual', offlineBoard: true,
     space: 'golden-offline', mode: 'view', fillMode: 'none', iconSize: 6, language: 'en', theme,
     viewport: { width: 1100, height: 1100 }, ...stage })),

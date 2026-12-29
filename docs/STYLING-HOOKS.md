@@ -563,6 +563,11 @@ including imported aliases, rather than trusting the shared template alone.
 Text links expose semantic actions such as `review-fields` and
 `open-general-settings[data-value=<section>]`; LED commands use `led-*` and
 the LED picker uses `field-option[data-field="led-device"][data-value=<id>]`.
+The view of a device in its settings (icon, LED strip, 3D model) is
+`field[data-field="light-form"]`; its commands use `light-*`, and the two
+dialogs are `light-picker` and `light-device-picker`. #1778 retires the
+`led-show-icon` and `led-show-strip` commands: the field replaces them, as
+`hooks.action.attributeMetadata["data-action"].retiredValues` records.
 
 Colour hosts identify their owner: `gs-fill-<palette key>`,
 `gs-bg-color`, `gs-glow-color`, `space-border-color`, `space-name-color`,

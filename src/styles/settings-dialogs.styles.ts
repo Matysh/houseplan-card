@@ -223,7 +223,6 @@ hp-dialog[data-kind=room][settings-layout] .hpf-grid{grid-template-columns:minma
 .hpf-settings-form .iconbtn:hover{background:var(--hpf-tint);border-color:var(--hpf-accent,var(--primary-color));}
 .hpf-settings-form .hpf-seg:has(input[name=bmode]){grid-template-columns:repeat(2,minmax(0,1fr));}
 .hpf-settings-form .hpf-seg:has(input[name=bmode]) label{min-width:0;white-space:nowrap;font-size:12px;}
-.hpf-settings-form .led-representation > .row{justify-content:flex-start;border:0;padding:0;}
 .hpf-settings-form .hpf-toolbar{flex-wrap:wrap;}
 .hpf-settings-form .hpf-toolbar > .hpf-callout{flex-basis:100%;}
 .hpf-settings-pane[data-settings-section=details] .hpf-field > .hpf-hint{margin-top:12px;}

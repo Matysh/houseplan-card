@@ -257,6 +257,28 @@ def test_config_minimum_joins_value_route_area_summary_led_and_radar_references(
     assert space["decor"][0]["has_resource"] is True
 
 
+def test_a_lamp_link_follows_the_pseudonym_of_its_marker():
+    from custom_components.houseplan.support_wire_schema import CONFIG, validate
+
+    lamp = {"id": "private-lamp", "kind": "furniture", "symbol": "lamp", "x": 0.1, "y": 0.2, "w": 0.1, "h": 0.1}
+    config = {
+        "model_version": 10,
+        "spaces": [{"id": "s", "rooms": [], "decor": [
+            {**lamp, "elevation_auto": True, "light": {"marker": "private-marker", "active": False}},
+            {**lamp, "id": "private-plain"},
+        ]}],
+        "markers": [{"id": "private-marker", "binding": "entity:light.private", "space": "s"}],
+    }
+    result, _ids = project(config)
+    result["model_version"] = 10
+    validate(result, CONFIG)
+    linked, plain = result["spaces"][0]["decor"]
+    assert linked["light"] == {"marker": result["markers"][0]["id"], "active": False}
+    assert linked["elevation_auto"] is True
+    assert "light" not in plain and "elevation_auto" not in plain
+    assert "private" not in json.dumps(result)
+
+
 def test_absent_null_false_empty_routes_and_malformed_matrix_do_not_revive_data():
     marker = {
         "id": "m",

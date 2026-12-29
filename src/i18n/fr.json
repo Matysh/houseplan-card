@@ -824,7 +824,6 @@
   "title.icon_rules": "Règles d’icônes : quelle icône MDI attribuer aux appareils selon leur nom",
   "devbar.add": "Ajouter",
   "devbar.led": "Ruban LED",
-  "devbar.led_show": "Afficher en ruban LED",
   "devbar.rules": "Règles d’icônes",
   "device_inbox.button": "Appareils",
   "device_inbox.title": "Appareils sur le plan",

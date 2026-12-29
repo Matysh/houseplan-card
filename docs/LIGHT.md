@@ -593,6 +593,22 @@ slower and remains a performance watch item. During pinch/pan and the bounded
 frozen; the final screen-space feather is restored once after the transition
 instead of rebuilding and evaluating the filter for every animation frame.
 
+## Lamp models: the light of a fixture (#1778)
+
+A device shown as a lamp model is still one source with one colour, brightness
+and radius. The catalog item says where it leaves the fixture and how:
+several shades of a chandelier share the output of the source, they do not add
+to it. A shade or a spot emits only where its opening looks, so a model never
+lights the inside of the wall it hangs on.
+
+- **Own body.** The fixture does not shadow its own light, but it receives and
+  casts the shadows of other sources.
+- **Shade.** Glass and fabric parts glow together with the source and go dark
+  together with it.
+- **2D.** The round pool stays centred on the model; there is no beam in 2D.
+- **Laziness.** The runtime loads only for a space with a lamp that is or was linked. Until it
+  or the catalog data is ready, the device lights the plan as an icon does.
+
 ## LED strips: a linear source (#780)
 
 A marker shown as an LED strip is one source whose emitter is the whole

@@ -824,7 +824,6 @@
   "title.icon_rules": "Reglas de iconos: qué icono MDI recibe cada dispositivo según su nombre",
   "devbar.add": "Añadir",
   "devbar.led": "Tira LED",
-  "devbar.led_show": "Mostrar como tira LED",
   "devbar.rules": "Reglas de iconos",
   "device_inbox.button": "Dispositivos",
   "device_inbox.title": "Dispositivos en el plano",

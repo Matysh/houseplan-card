@@ -102,6 +102,7 @@ const ADDRESS = [
     [/^(?:src\/furniture-catalog\.ts|custom_components\/houseplan\/(?:core\/)?furniture_catalog\.py|tools\/furniture-catalog\/)/,
         ['tests_backend/test_furniture_catalog.py', 'test/furniture-catalog.test.mjs'],
         ['demo/smoke_furniture_catalog.mjs']],
+    [/^tools\/furniture-catalog\//, ['tests_backend/test_furniture_catalog_build.py']],
     [/^(?:src\/furniture-catalog(?:-about)?\.ts|custom_components\/houseplan\/furniture_catalog(?:\.py|_recommendation\.json))$/,
         ['demo/smoke_about_furniture_catalog.mjs'], ['demo/smoke_support_feedback.mjs']],
     [/^(?:src\/(?:furniture-catalog|stock-model-shadow|stair-rail|model-finishes|furniture-patterns)\.ts|tools\/furniture-catalog\/)/,

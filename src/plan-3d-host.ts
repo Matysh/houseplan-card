@@ -705,6 +705,22 @@ export class Plan3dHost {
       // ownership come from the painted camera; only keyboard focus needs
       // the DOM position while moving. Settle reprojects every target.
       if (moving && (room || element.hasAttribute('data-hp-3d-native')) && !element.matches(':focus-within')) continue;
+      const lampBox = element.dataset.hpLampBox?.split(',').map(Number);
+      if (lampBox) {
+        // #1778: the badge sits on the corner of the painted silhouette, never over the body.
+        let right = -Infinity, top = Infinity, behind = false;
+        for (let i = 0; i < 8; i++) {
+          point.set(lampBox[i & 1 ? 1 : 0], lampBox[i & 2 ? 3 : 2], lampBox[i & 4 ? 5 : 4]).project(camera);
+          behind ||= point.z > 1;
+          right = Math.max(right, (point.x + 1) * 50); top = Math.min(top, (1 - point.y) * 50);
+        }
+        element.toggleAttribute('data-hp-free-hidden', behind || right < -2 || right > 102 || top < -2 || top > 102);
+        // Half way out from the axis: beside the rod of a pendant and beside a shade alike.
+        point.set((lampBox[0] + lampBox[1]) / 2, lampBox[3], (lampBox[4] + lampBox[5]) / 2).project(camera);
+        element.style.setProperty('--hp-free-x', `${((point.x + 1) * 50 + right) / 2}%`);
+        element.style.setProperty('--hp-free-y', `${top}%`);
+        continue;
+      }
       const [x,z,worldHeight]=element.dataset.hpWorld!.split(',').map(Number);
       if(!Number.isFinite(x+z+worldHeight))continue;
       target.set(x,worldHeight,z);point.copy(target).project(camera);
@@ -825,7 +841,8 @@ export class Plan3dHost {
     this.world.presentLights(state.sources, this.light.skyAt(now));
     if(this.world.cut?.active)this.lastExactPick=undefined;
     const movingWalls=this.world.tickCut(now);
-    const paint = this.world.animatePaintOutline(now);
+    const alerts = this.world.animateLampAlerts(now);
+    const paint = this.world.animatePaintOutline(now) || alerts;
     const live = this.world.drawGateLifts(now) || movingWalls || state.active || paint;
     return live;
   }

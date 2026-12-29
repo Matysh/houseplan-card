@@ -104,12 +104,12 @@ try{
       const walker=document.createTreeWalker(parent,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.textContent.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});let text,last;while(text=walker.nextNode())last=text;if(!last)return false;
       const range=document.createRange();range.selectNodeContents(last);const a=parent.querySelector('label')?.getBoundingClientRect()||[...range.getClientRects()].at(-1),b=h.shadowRoot.querySelector('svg').getBoundingClientRect();return Math.abs((a.top+a.bottom-b.top-b.bottom)/2)<=1.25&&(!parent.matches('.hpf-label-tail')||Math.abs(h.getBoundingClientRect().left-a.right-4)<=.25);
      }));
-     if(kind==='marker'&&id==='appearance')out[prefix+'_led_single_separator']=await d.locator('.led-representation').filter({visible:true}).evaluateAll(groups=>groups.every(group=>{
-      const row=group.querySelector('.row'),button=row?.querySelector('button');if(!row||!button)return false;
-      // The explicit section owns the divider; neither the LED group nor its
-      // internal row may add a second one. Keep checking the visible result.
+     if(kind==='marker'&&id==='appearance')out[prefix+'_led_single_separator']=await d.locator('.light-representation').filter({visible:true}).evaluateAll(groups=>groups.every(group=>{
+      const row=group.querySelector('.hpf-seg'),button=row;if(!row||!button)return false;
+      // The explicit section owns the divider; the representation group may not
+      // add a second one. Its segmented control has a frame of its own.
       const section=group.closest('.hpf-section');if(!section)return false;
-      const separators=[section,group,row].filter(n=>parseFloat(getComputedStyle(n).borderTopWidth)>0).length;
+      const separators=[section,group].filter(n=>parseFloat(getComputedStyle(n).borderTopWidth)>0).length;
       return separators===1&&Math.abs(button.getBoundingClientRect().left-section.getBoundingClientRect().left)<=.25;
      }));
      if(name==='general'&&id==='zigbee')out[prefix+'_zigbee_wrap']=await toggles.first().evaluate(el=>{

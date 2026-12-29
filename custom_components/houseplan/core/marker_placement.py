@@ -1,6 +1,8 @@
 """Room-proved marker space repair, without registry guesses or layout writes."""
 from collections import defaultdict
 
+from .light_models import light_model_spaces
+
 
 def repair_marker_spaces(config: dict) -> int:
     areas, rooms = defaultdict(list), defaultdict(list)
@@ -14,6 +16,9 @@ def repair_marker_spaces(config: dict) -> int:
         for strip in space.get("led_strips") or []:
             if strip.get("marker"):
                 strips[strip["marker"]].append(space["id"])
+    # #1803: a linked model, shown or hidden, holds its marker like a strip does.
+    for marker_id, space_id in light_model_spaces(config).items():
+        strips[marker_id].append(space_id)
     existing_spaces = {space["id"] for space in config.get("spaces") or []}
     changed = 0
     for marker in config.get("markers") or []:

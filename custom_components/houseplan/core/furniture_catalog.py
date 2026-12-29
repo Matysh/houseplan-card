@@ -37,6 +37,9 @@ RAIL_SIDES = {"left", "right", "both", "none"}
 FINISH_KEY = re.compile(r"[a-z][a-z0-9_]{0,20}\.[a-z][a-z0-9_]{0,20}")
 FINISH_COLOR = re.compile(r"#[a-fA-F0-9]{6}")
 FINISH_PATTERNS = {"solid", "oak", "linen", "felt", "ticking", "oak_fine", "stone"}
+LIGHT_MOUNTS = {"ceiling", "wall", "floor", "table"}
+# A light may sit just off the shell that carries it, never away from the model.
+LIGHT_MARGIN_M = .05
 CACHE_GRACE = 7 * 24 * 60 * 60
 
 
@@ -127,6 +130,46 @@ def _fallback(value: Any) -> bool:
                and part["bottom"] < part["top"] for part in value)
 
 
+def _vector(value: Any) -> bool:
+    return isinstance(value, list) and len(value) == 3 and all(number(part, -100, 100) for part in value)
+
+
+def _light(value: Any, model: dict) -> bool:
+    """The optional lamp description of an item, in metres of its GLB (#1804)."""
+    if (not isinstance(value, dict) or not isinstance(value.get("mount"), str) or value["mount"] not in LIGHT_MOUNTS
+            or not _vector(value.get("source"))):
+        return False
+    glow = value.get("glow")
+    if (not isinstance(glow, list) or not 1 <= len(glow) <= 8 or not all(matches(key, FINISH_KEY) for key in glow)
+            or len(set(glow)) != len(glow)):
+        return False
+
+    def inside(point: list) -> bool:
+        return all(low - LIGHT_MARGIN_M <= part <= high + LIGHT_MARGIN_M
+                   for part, low, high in zip(point, model["min"], model["max"], strict=True))
+
+    if not inside(value["source"]):
+        return False
+    if "emitters" in value:
+        # One stretched surface at most: every lamp stays one source of the plan.
+        surfaces = value["emitters"]
+        if not isinstance(surfaces, list) or len(surfaces) != 1 or not isinstance(surfaces[0], dict):
+            return False
+        parts: list[Any] = [surfaces[0].get(key) for key in ("center", "half_u", "half_v")]
+        center, u, v = parts
+        if not all(map(_vector, parts)):
+            return False
+        if math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) < 1e-7:
+            return False
+        if not all(inside([c + i * a + j * b for c, a, b in zip(center, u, v, strict=True)])
+                   for i in (-1, 1) for j in (-1, 1)):
+            return False
+    if ("axis" in value) != ("beam_deg" in value):
+        return False
+    return "axis" not in value or (_vector(value["axis"]) and math.hypot(*value["axis"]) > 1e-6
+                                   and number(value["beam_deg"], 1, 179))
+
+
 def parse_manifest(raw: bytes) -> dict:
     value = decode_json(raw, MAX_MANIFEST)
     if not isinstance(value, dict) or type(value.get("format")) is not int:
@@ -171,6 +214,10 @@ def parse_manifest(raw: bytes) -> dict:
             raise CatalogError("invalid_item")
         require_object(item.get("model"), "glb")
         require_object(item.get("preview"), "webp")
+        if "light" in item and not _light(item["light"], objects[item["model"]]["model"]):
+            raise CatalogError("invalid_light")
+        if "surface_cm" in item and not number(item["surface_cm"], .1, item["height"]):
+            raise CatalogError("invalid_item")
         if "mask" in item:
             require_object(item["mask"], "png")
         if "neutral" in item:

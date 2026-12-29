@@ -38,7 +38,8 @@ import {
 import { LED_LANGUAGE_RUNTIME, ledT, type LedI18nKey } from './i18n/led';
 import { markerHeightLimitCm } from './marker-height';
 import { langOf } from './i18n';
-import type { DevItem, LedStripModel, Marker, OpeningCfg, ServerConfig, SpaceModel } from './types';
+import { hideLightModel, lightFormChange, pinDeviceMarker } from './light-model-links';
+import type { DevItem, LedStripModel, OpeningCfg, ServerConfig, SpaceModel } from './types';
 import type { EditorSecondaryModel } from './editor-secondary';
 import type { OptimisticAttempt } from './serialized-write-queue';
 import { isGeometryCleanupRefusal, supersedeDeferredWrite, type DeferredConfigWrite } from './config-adoption';
@@ -513,17 +514,10 @@ export class LedStripEditor {
     else strips.splice(index, 1);
     space.led_strips = strips;
     const markerId = after?.marker;
+    if (markerId && after.active !== false) hideLightModel(space, markerId); // #1778: one form at a time
     if (markerId) {
       // ТЗ §5: the link creates or reuses the live marker and writes its explicit space.
-      let marker = candidate.markers?.find((item) => item.id === markerId && !item.removed);
-      const dev = this.device(markerId);
-      if (!marker && dev?.bindingKind) {
-        const binding = dev.bindingKind === 'virtual' ? 'virtual' : `${dev.bindingKind}:${dev.bindingRef}`;
-        candidate.markers = (candidate.markers || []).filter((item) => item.id !== markerId
-          && (binding === 'virtual' || item.binding !== binding));
-        candidate.markers.push(marker = { id: markerId, binding } as Marker);
-      }
-      if (marker && !marker.space) marker.space = spaceId;
+      pinDeviceMarker(candidate, this.device(markerId), markerId, spaceId);
     }
     candidate = this.rt._prepareConfigCandidate(candidate);
     // The command keeps the record as stored (after canonicalisation), so Undo can recognise it.
@@ -537,7 +531,11 @@ export class LedStripEditor {
     this.host.requestUpdate();
     try {
       await this.rt._saveConfigNow(attempt);
-      if (record) {
+      // Drawing or binding over a shown lamp hides it: one command restores both forms (#1778).
+      const forms = record && lightFormChange(cfg, candidate, spaceId);
+      if (forms && Object.keys(forms.before.rows).some(key => key.startsWith('decor:'))) {
+        this.host._devicePositionHistory.push({ name, ...forms });
+      } else if (record) {
         this.host._devicePositionHistory.push({
           name,
           before: { kind: 'led', spaceId, stripId, strip: before } satisfies LedHistoryState,
@@ -950,22 +948,6 @@ export class LedStripEditor {
     </hp-dialog>`;
   }
 
-  /** Close the device dialog through its own `hp-close` path (save/discard guard). */
-  private async leaveDialog(): Promise<boolean> {
-    const dialog = this.host.renderRoot.querySelector('#marker-dialog');
-    dialog?.dispatchEvent(new CustomEvent('hp-close'));
-    const tick = () => new Promise((resolve) => setTimeout(resolve, 30));
-    await tick();
-    while (this.host._dangerConfirm) await tick();
-    await tick();
-    return !this.host._markerDialog;
-  }
-
-  /** «Show as LED strip» pressed before the tool was loaded: same guard, then draw. */
-  async convertFromDialog(devId: string): Promise<void> {
-    if (await this.leaveDialog()) this.open(devId);
-  }
-
   private crossings = new WeakMap<object, { n: number; spaces: string[] }>();
 
   /**
@@ -994,38 +976,6 @@ export class LedStripEditor {
     }
     return found.n ? html`<div class="rhint" data-led-walls=${found.n}>${this.t('led.optimize_walls',
       { n: found.n, spaces: found.spaces.join(', ') })}</div>` : nothing;
-  }
-
-  /**
-   * The representation section of the device dialog (ТЗ §5): "Show as LED
-   * strip" (restoring a hidden shape at once, or drawing one) or "Show as
-   * icon"; for a hidden shape also unbind/delete. The dialog is left through
-   * its own close path first — the shared save/discard guard decides, and a
-   * kept dialog cancels the action.
-   */
-  markerSection(devId: string): TemplateResult {
-    const owner = ownerOf(this.host._serverCfg, devId);
-    const active = !!owner && owner.strip.active !== false;
-    const then = (action: () => unknown) => async () => { if (await this.leaveDialog()) await action(); };
-    const button = (name: string, icon: string, text: string, run: () => unknown, cls = 'ghost') =>
-      html`<button data-hp="action" data-action=${`led-${name}`} class="btn ${cls}" type="button" data-led-action=${name} ?disabled=${this.busy}
-        @click=${then(run)}><ha-icon icon=${icon}></ha-icon>${text}</button>`;
-    return html`<div class="hpf-group led-representation" data-led-representation=${active ? 'strip' : 'icon'}>
-      <div class="row" style="flex-wrap:wrap;gap:4px">
-        ${active
-          ? button('show-icon', 'mdi:lightbulb-outline', this.t('led.show_icon'),
-            () => this.setActive(owner.strip.id, false, owner.spaceId))
-          : button('show-strip', 'mdi:led-strip-variant', this.t('led.show_strip'),
-            () => (owner ? this.setActive(owner.strip.id, true, owner.spaceId) : this.open(devId)))}
-        ${active ? html`<hp-help instant .text=${this.t('led.type_note')}
-          .ariaLabel=${this.t('led.type_note')}></hp-help>` : nothing}
-        ${owner && !active ? html`
-          ${button('unbind', 'mdi:link-variant-off', this.t('led.unbind'),
-            () => this.bind(owner.strip.id, null, owner.spaceId))}
-          ${button('delete', 'mdi:delete-outline', this.t('led.delete'),
-            () => this.remove(owner.strip.id, owner.spaceId), 'danger')}` : nothing}
-      </div>
-    </div>`;
   }
 }
 

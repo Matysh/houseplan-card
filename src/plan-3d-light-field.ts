@@ -50,6 +50,10 @@ export interface Plan3dLight {
   /** A model replaces the marker with its luminous parts, never its mount.
    * One shared transport mask covers their union. */
   surfaces?: readonly LightSurface[];
+  /** #1778: full beam angle around a world direction. */
+  beam?: { axis: readonly [number, number, number]; degrees: number };
+  /** #1778: the body with this owner does not block its own light. */
+  owner?: string;
   /** Plan points for ordinary lamps, strips and solar apertures. */
   points: readonly PlanPoint[];
   height: number;
@@ -76,7 +80,7 @@ const LED_RECEIVER_MASK_SIDE = 512;
 const PAD = LIGHT_MASK_PAD;
 const SOLAR_FEATHER_TEXELS = 4;
 const STRIDE = 1024;
-const LIGHT_TEXELS = 8;
+const LIGHT_TEXELS = 9;
 const NO_OPENINGS: readonly IsoOpeningBasis[] = [];
 type MaskBounds = LightBounds;
 type PortalLimit = { data: readonly number[]; bounds: MaskBounds };
@@ -655,6 +659,11 @@ const LIGHT_GLSL = `
         #endif
       #endif
       visible += skyScatter;
+      if (!solar) {
+        vec4 beam = hpData(index+8);
+        if (beam.w > -1.5) visible *= smoothstep(beam.w, mix(beam.w,1.0,.35), dot(beam.xyz,-delta)/max(length(delta),.00001));
+        if (visible < .001) continue;
+      }
       float energy = 1.20*pigment.a*visible*fall;
       #ifdef HP_WINDOW_OPTICS
         if (solar && maskData.z > 0.0) energy *= mix(1.0, hpMoonVisibility(localLight), maskData.z);
@@ -881,8 +890,8 @@ export class Plan3dLightField {
     }
     const recipes = usable.map(({ points, surfaces, receivers, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
       JSON.stringify([points, surfaces, receivers, sun && radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
-    const opticalKey = JSON.stringify(usable.map(({ color, levels, height, radius, intensity, sun, haze, fog, lunar, ribbon, automaticRibbon, lowWalls }) =>
-      [color, levels, height, radius, intensity, sun, haze, fog, lunar, ribbon, automaticRibbon, lowWalls]));
+    const opticalKey = JSON.stringify(usable.map(({ color, levels, height, radius, intensity, sun, haze, fog, lunar, ribbon, automaticRibbon, lowWalls, beam }) =>
+      [beam, color, levels, height, radius, intensity, sun, haze, fog, lunar, ribbon, automaticRibbon, lowWalls]));
     const sameMask = !this.maskFormatDirty && recipes.length === this.maskRecipes.length
       && recipes.every((recipe, i) => recipe === this.maskRecipes[i]);
     const openingChanged = openings !== this.openings;
@@ -1012,7 +1021,8 @@ export class Plan3dLightField {
         ...this.wallBounds[index], firstHead, heads.length, Number.isFinite(lowest) ? lowest : 1e10, highestSill,
         ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, this.maskSlots[index],
         // Parallel beams never use the low-wall offset in maskData.z.
-        sun ? (source.lunar ?? 0) : firstLow, wallCount);
+        sun ? (source.lunar ?? 0) : firstLow, wallCount,
+        ...(source.beam ? [...source.beam.axis, Math.cos(source.beam.degrees * Math.PI / 360)] : [0, 0, 0, -2]));
     }
     const texture = dataTexture(values.concat(points), this.texture);
     if (texture !== this.texture) this.texture?.dispose();

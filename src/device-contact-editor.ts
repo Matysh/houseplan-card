@@ -1,7 +1,7 @@
 /** Optional editor adapters; none belongs to the initial View graph. */
 import { svg, type TemplateResult } from 'lit';
 import { positionableIconMarkers } from './device-icon-roster';
-import { ledStripsByMarker } from './led-strip-gate';
+import { shapedMarkers } from './light-model-gate';
 import { effectiveDeviceBaseSize } from './device-marker-geometry';
 import type { DeviceContactRenderer } from './device-contact-render';
 import type { DeviceContactFaceEvidence } from './device-contact-maintenance';
@@ -11,6 +11,7 @@ import type { ResolvedDevicePresentation } from './device-presentation';
 import type { DevItem, SpaceModel } from './types';
 
 interface ContactEditor {
+  _serverCfg?: { spaces: readonly { id: string; decor?: import('./editors/decor/types').DecorShape[] }[] } | null;
   renderRoot: ParentNode; hass: { language?: string; locale?: { language?: string } };
   _config?: { icon_size?: number; language?: string };
   _devices: DevItem[]; _model: SpaceModel[]; _layout: DeviceLayout; _mode: string;
@@ -34,7 +35,8 @@ export function deviceContactMaintenanceFaces(value: object): DeviceContactFaceE
   if (!parent || !host._deviceContacts) return [];
   const size = host._config?.icon_size ?? 2.5, base = effectiveDeviceBaseSize(size > 8 ? 2.5 : size) / 100;
   const out: DeviceContactFaceEvidence[] = [];
-  for (const space of host._model) for (const d of positionableIconMarkers(host._devices, space.id, ledStripsByMarker(space))) {
+  for (const space of host._model) for (const d of positionableIconMarkers(host._devices, space.id,
+    shapedMarkers(space, host._serverCfg?.spaces.find(item => item.id === space.id)?.decor))) {
     if (!host._layout[d.id]) continue;
     const p = host._devicePresentation(d), box = host._deviceContacts.faceMetric(parent,p);
     if (box) out.push({id:d.id,space:d.space,diameterRatio:base*p.scale,box});

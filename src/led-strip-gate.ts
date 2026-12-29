@@ -19,13 +19,13 @@ type LedRuntime = typeof import('./led-strip-runtime');
 type LedEditorModule = typeof import('./led-strip-editor');
 
 /** One page-wide lazy chunk; `failed` is the entry that failed last, '' = a foreign build. */
-interface Slot<M> { module: M | null; loading: Promise<unknown> | null; failed?: string }
+export interface LazySlot<M> { module: M | null; loading: Promise<unknown> | null; failed?: string }
 
-const runtimeSlot: Slot<LedRuntime> = { module: null, loading: null };
-const editorSlot: Slot<LedEditorModule> = { module: null, loading: null };
+const runtimeSlot: LazySlot<LedRuntime> = { module: null, loading: null };
+const editorSlot: LazySlot<LedEditorModule> = { module: null, loading: null };
 
-function lazy<M>(
-  slot: Slot<M>, entry: string, ready: () => void,
+export function lazyChunk<M>(
+  slot: LazySlot<M>, entry: string, ready: () => void,
   first: () => Promise<M>, retry: string, fingerprint: (module: M) => string,
 ): M | null {
   if (!slot.module && !slot.loading && slot.failed !== entry && slot.failed !== '') {
@@ -88,7 +88,7 @@ export function ledAnchor(points: readonly number[][], scale: number): { x: numb
  * it lands. `entry` names the explicit entry (space id or the LED tool).
  */
 export function ledRuntime(entry: string, ready: () => void): LedRuntime | null {
-  return lazy(runtimeSlot, entry, ready, () => import('./led-strip-runtime'),
+  return lazyChunk(runtimeSlot, entry, ready, () => import('./led-strip-runtime'),
     '__HOUSEPLAN_LED_RETRY_ASSET__', (module) => module.LED_RUNTIME_FINGERPRINT);
 }
 
@@ -97,6 +97,6 @@ export function ledRelease(owner: object): void { runtimeSlot.module?.releaseLed
 
 /** The Devices-editor LED tool chunk (ТЗ §13.1): only on an explicit entry. */
 export function ledEditorModule(entry: string, ready: () => void): LedEditorModule | null {
-  return lazy(editorSlot, entry, ready, () => import('./led-strip-editor'),
+  return lazyChunk(editorSlot, entry, ready, () => import('./led-strip-editor'),
     '__HOUSEPLAN_LED_EDITOR_RETRY_ASSET__', (module) => module.LED_EDITOR_FINGERPRINT);
 }

@@ -61,6 +61,11 @@ from .import_export import live_layout
 from .input_policy import HA_INPUT_POLICY, STRICT_INPUT_POLICY, InputLimit
 from .junction_limits import JunctionLimitError, validate_junction_limits
 from .led_strips import led_strip_link_report, preserve_led_strips
+from .light_models import (
+    LIGHT_MODELS_API,
+    light_model_changes,
+    light_model_links,
+)
 from .lighting_settings import LIGHTING_API, prepare_lighting_write
 from .marker_height import validate_marker_height_changes
 from .marker_placement import repair_marker_spaces
@@ -128,7 +133,7 @@ PLAN_APIS = {"wall_node_move_api": 1, "wall_node_merge_api": 1, "wall_node_attac
              "scene_heights_api": SCENE_HEIGHTS_API, "opening_height_defaults_api": OPENING_HEIGHT_DEFAULTS_API,
              "opening_span_height_api": OPENING_SPAN_HEIGHT_API, "wall_segment_height_api": 1,
              "decor_assets_api": DECOR_ASSETS_API_VERSION, "furniture_workstation_api": 1, "furniture_tv_mount_api": 1,
-             "model_assets_api": MODEL_ASSETS_API, "coordinate_api": 1, LIGHTING_API: 1, SURFACE_FINISH_API: 1}
+             "model_assets_api": MODEL_ASSETS_API, "coordinate_api": 1, "light_models_api": LIGHT_MODELS_API, LIGHTING_API: 1, SURFACE_FINISH_API: 1}
 
 
 _ROOM_LABEL_FIELDS = frozenset({"x", "y", "s", "k"})
@@ -589,6 +594,7 @@ class PlanCommands:
             readable = environment.evidence.readable_entity_ids(entity_ids) if entity_ids is not None else set()
             radar = environment.evidence.radar_registry() if radar_changed(candidate, previous) else None
             scoped = transaction.cache.schema_clean_rev == current_rev and bool(previous)
+            sent_models = light_model_links(candidate)
             preserve_led_strips(candidate, previous)
             preserve_missing_roof_windows(candidate, previous)
             led_report = led_strip_link_report(candidate)
@@ -727,6 +733,9 @@ class PlanCommands:
                           layout_changes=layout_changes)
         if any(led_report.values()):
             result["led_strips"] = led_report
+        if changed_models := light_model_changes(sent_models, candidate):
+            # The client re-reads the plan when the server settled a link (#1803).
+            result["light_models"] = {"changed": changed_models}
         return result
 
     async def space_delete(self, message: dict) -> dict:

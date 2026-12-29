@@ -452,5 +452,11 @@ def extend_config_projection(config: dict, projected: dict, ids: DiagnosticIds) 
             if row.get("kind") == "image":
                 _refs(row, original, ids, {"asset_id": "asset"})
                 row["has_resource"] = bool(original.get("asset_id"))
+            if row.get("kind") == "furniture":
+                if isinstance(original.get("light"), dict):
+                    row["light"] = {"marker": ids.get("marker", original["light"].get("marker")),
+                                    **_scalars(original["light"], booleans=("active",))}
+                if original.get("elevation_auto") is True:
+                    row["elevation_auto"] = True
             if row.get("kind") == "text":
                 _refs(row, original, ids, {"attr": "attribute"})

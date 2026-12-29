@@ -8,6 +8,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 
 from .const import DEFAULT_CONFIG, FILES_DIR
+from .core.light_models import resolve_light_models
 from .marker_history import MAX_COMMANDS, HistoryError, MarkerHistory, delete_candidate
 from .store import get_data
 from .structural_websocket import structural_websocket_command
@@ -84,6 +85,7 @@ async def _validate(hass, candidate, previous):
     registry = ws.radar_registry_evidence(hass)
 
     def validate():
+        resolve_light_models(candidate["config"], previous)
         config, positions = CONFIG_SCHEMA(candidate["config"]), LAYOUT_SCHEMA(candidate["layout"])
         if len(json.dumps(config, separators=(",", ":"))) > MAX_CONFIG_BYTES:
             raise vol.Invalid("Configuration is too large")

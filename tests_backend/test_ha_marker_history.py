@@ -189,3 +189,37 @@ async def test_structural_commit_failure_is_complete_or_restored_before_receipt(
         after = await _pair(client)
         assert after[0]["rev"] == before[0]["rev"] + 1
         assert after[1]["rev"] == before[1]["rev"] + 1
+
+
+async def test_issue_1778_model_copy_and_delete_travel_through_history_as_one_pair(hass, hass_ws_client):
+    client, before = await _seed(hass, hass_ws_client, active_strip=False)
+    config = copy.deepcopy(before[0]["config"])
+    config["spaces"][0]["decor"] = [
+        {"id": "sofa", "kind": "furniture", "symbol": "sofa_2", "x": 1, "y": 1, "w": .4, "h": .2},
+        {"id": "lamp", "kind": "furniture", "symbol": "light_table", "x": .5, "y": .5, "w": .2, "h": .2,
+         "elevation_auto": True, "light": {"marker": "source", "active": True}}]
+    saved = await _send(client, {"type": "houseplan/config/set", "config": config, "expected_rev": before[0]["rev"]})
+    assert saved["success"], saved
+    before = await _pair(client)
+    copied = await _send(client, _request(before, history_session=SESSION, operation_id="operation_1778_copy"))
+    assert copied["success"], copied
+    after = await _pair(client)
+    space = after[0]["config"]["spaces"][0]
+    replica = space["decor"][2]
+    assert replica["light"] == {"marker": "v_copy", "active": True} and replica["elevation_auto"] is True
+    assert [replica["x"] + replica["w"] / 2, replica["y"] + replica["h"] / 2] == pytest.approx([5.5, -.5], abs=1e-6)
+    assert len(space["led_strips"]) == 1
+    undone = await _send(client, _action(after, "undo", "operation_1778_undo", token=copied["result"]["history_token"]))
+    assert undone["success"], undone
+    assert (await _pair(client))[0]["config"] == before[0]["config"]
+    pair = await _pair(client)
+    deleted = await _send(client, _action(pair, "delete", "operation_1778_delete",
+                                          targets=[{"id": "source", "binding": "virtual"}]))
+    assert deleted["success"], deleted
+    pair = await _pair(client)
+    lamp = pair[0]["config"]["spaces"][0]["decor"][1]
+    assert "light" not in lamp and lamp["elevation_auto"] is True and "elevation_cm" not in lamp
+    restored = await _send(client, _action(pair, "undo", "operation_1778_restore",
+                                           token=deleted["result"]["history_token"]))
+    assert restored["success"], restored
+    assert (await _pair(client))[0]["config"] == before[0]["config"]

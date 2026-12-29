@@ -417,6 +417,8 @@ DECOR = Object(
         "symbol": re.compile(r"[a-z0-9_-]{1,80}\Z"),
         "text": enum("[redacted text]"),
         **fields("entity attr asset_id", REF_OR_NULL),
+        "light": Object({"marker": REF_OR_NULL, "active": BOOL}),
+        "elevation_auto": BOOL,
     }
 )
 GRAPH_RATIONAL = "graph_rational"

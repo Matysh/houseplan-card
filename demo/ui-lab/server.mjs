@@ -7,12 +7,14 @@ import { pathToFileURL } from 'node:url';
 import { parseOptions, resolveOptions } from './config.mjs';
 import { HA_LOCK, digest, safeFile, verifyHaRuntime } from './ha-runtime.mjs';
 import { renderDemoIcons } from '../gen_icons.mjs';
+import { withLampMetadata, withLampScene } from './light-scene.mjs';
+import { withWallTracks } from './wall-track.mjs';
 import { catalogSnapshot, loadFurnitureCatalog } from './furniture-catalog.mjs';
 
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.woff': 'font/woff', '.woff2': 'font/woff2' };
-const labFiles = new Set(['index.html', 'app.mjs', 'mock-ha.mjs', 'session.mjs', 'ha-bootstrap.mjs', 'theme.css', 'lab.css',
+const labFiles = new Set(['index.html', 'app.mjs', 'mock-ha.mjs', 'session.mjs', 'ha-bootstrap.mjs', 'theme.css', 'lab.css', 'lamps.mjs',
   'plan-host.html', 'plan-host.mjs', 'furniture-gallery.html', 'furniture-gallery.css']);
 const overrides = new Set(['houseplan-card.css', 'houseplan-panel.css', 'hp-dialog.css', 'ha-dialog.css']);
 const csp = "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; font-src 'self' data:; img-src 'self' data: blob:; media-src 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'";
@@ -59,7 +61,7 @@ function validHost(value, port) {
 export function createLabServer(options = {}) {
   const config = resolveOptions(options), product = productFiles(config.repoRoot);
   const runtime = verifyHaRuntime(config.haCache, options.haLock ?? HA_LOCK);
-  const fixtureBytes = readFileSync(config.fixture);
+  let fixtureBytes = readFileSync(config.fixture);
   let fixture;
   try { fixture = JSON.parse(fixtureBytes); } catch { throw new Error('UI Lab fixture must contain valid JSON'); }
   const record = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -92,6 +94,13 @@ export function createLabServer(options = {}) {
     if (options.requireFurniture) throw error;
     furnitureError = { error: 'furniture_catalog_unavailable', reason: error.reason ?? 'Furniture catalog could not be read', recovery: error.recovery ?? 'Run npm run ui-lab:prepare' };
   }
+  // #1778: lamps of the next catalogue package and one extra space, only in the lab's own answers.
+  if (furniture) {
+    furniture = withWallTracks(furniture);
+    furniture = { ...furniture, manifest: withLampMetadata(furniture.manifest) };
+    if (!config.privateDataset) fixtureBytes = Buffer.from(JSON.stringify(withLampScene(fixture, furniture.manifest)));
+  }
+  provenance.datasetId += `-lamps-${digest(fixtureBytes).slice(0, 8)}`;
   const furnitureReply = furniture && jsonReply(catalogSnapshot(furniture));
   provenance.furnitureCatalog = furniture ? { state: 'ready', version: furniture.recommendation.version }
     : { state: 'unavailable', message: `${furnitureError.reason}. ${furnitureError.recovery}.` };

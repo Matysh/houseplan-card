@@ -443,6 +443,25 @@ async def test_copy_category_selection_is_proved_without_losing_geometry(hass,ha
     assert saved['config']['spaces'][1]['openings'][0]['length']==.2
 
 
+async def test_a_lamp_is_copied_without_its_device(hass, hass_ws_client):
+    """#1803: the copy has the lamp in its place, but the device stays with the original."""
+    source = await setup_source(hass, "wall", 11)
+    source["markers"] = [{"id": "lamp-marker", "binding": "entity:light.lamp", "space": "source"}]
+    source["spaces"][0]["decor"] = [
+        {"id": "lamp", "kind": "furniture", "symbol": "lamp", "x": .2, "y": .3, "w": .1, "h": .1,
+         "elevation_auto": True, "light": {"marker": "lamp-marker", "active": True}},
+    ]
+    source = CONFIG_SCHEMA(source)
+    await get_data(hass).config_store.async_save({"rev": 7, "config": source})
+    client = await hass_ws_client(hass)
+    reply = await write(client, frontend_copy(source, furniture=True), 7)
+    assert reply["success"], reply
+    original, copied = (space["decor"][0] for space in (await read(client))["config"]["spaces"])
+    assert original["light"] == {"marker": "lamp-marker", "active": True}
+    assert "light" not in copied and copied["elevation_auto"] is True
+    assert copied["id"] != "lamp" and (copied["x"], copied["y"]) == (original["x"], original["y"])
+
+
 @pytest.mark.parametrize("model", [10, 11])
 async def test_ordinary_space_creation_survives_an_uncopyable_source(hass, hass_ws_client, model):
     source = await setup_source(hass, "wall", 10)

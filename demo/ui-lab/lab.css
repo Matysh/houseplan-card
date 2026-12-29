@@ -27,3 +27,17 @@
 #lab-confirm div { display:flex; justify-content:flex-end; gap:10px; }
 #lab-confirm button { border:1px solid #686a75; color:#eee; background:transparent; border-radius:7px; padding:8px 14px; cursor:pointer; }
 #lab-confirm #lab-confirm-accept { background:#e08a00; border-color:#e08a00; color:#111; }
+/* #1778: the lamp switchboard. */
+#lamp-panel { position:fixed; z-index:210; left:12px; bottom:52px; width:268px; font:12px/1.4 Roboto,sans-serif; color:#e4e4e7; pointer-events:none; }
+#lamp-panel > * { pointer-events:auto; }
+#lamp-toggle { padding:6px 10px; border:1px solid #e08a00; border-radius:8px; background:#17181ce8; color:#ffbb50; font:600 11px Roboto,sans-serif; cursor:pointer; }
+#lamp-body { margin-top:6px; padding:10px 12px; border:1px solid #4c4e59; border-radius:12px; background:#1c1d21f2; box-shadow:0 10px 30px #0007; max-height:calc(100vh - 170px); overflow:auto; }
+#lamp-panel[data-open=false] #lamp-body { display:none; }
+#lamp-body label, #lamp-body [data-g] { display:block; margin:0 0 9px; color:#a7a8b1; }
+#lamp-body select, #lamp-body input[type=range] { display:block; width:100%; margin-top:3px; box-sizing:border-box; }
+#lamp-body select { padding:6px; background:#2e3038; color:#eee; border:1px solid #4c4e59; border-radius:6px; }
+#lamp-body .seg { display:flex; margin-top:3px; }
+#lamp-body .seg button { flex:1; padding:6px 4px; border:1px solid #4c4e59; margin-left:-1px; background:#2e3038; color:#eee; font:inherit; cursor:pointer; }
+#lamp-body .seg button[aria-pressed=true] { background:#e08a00; border-color:#e08a00; color:#111; }
+#lamp-panel[data-side=right] { left:auto; right:12px; }
+@media (max-width:870px) { #lamp-panel, #lamp-panel[data-side=right] { left:12px; right:12px; width:auto; bottom:auto; top:132px; pointer-events:none; } #lamp-panel[data-side=left] { top:auto; bottom:110px; right:auto; width:268px; } #lamp-panel[data-side=right] { top:auto; bottom:52px; } #lamp-body { max-height:38vh; } }

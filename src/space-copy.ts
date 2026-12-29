@@ -201,7 +201,11 @@ export function createSpaceCopyCandidate(
     return clearOpeningBindings(copied as unknown as OpeningCfg);
   });
   const decorIds = new Map(decor.map(item => [item.id, nextId('cd')]));
-  const copiedDecorRows = decor.map(item => ({ ...clone(item), id: decorIds.get(item.id)! }));
+  const copiedDecorRows = decor.map(item => {
+    // Devices are not copied, so their models become ordinary items (#1778).
+    const { light: _link, ...row } = clone(item) as SpaceRecord & { light?: unknown };
+    return { ...row, id: decorIds.get(item.id)! };
+  });
   const copiedDecor = remapWorkstationItems(copiedDecorRows as unknown as DecorShape[], decorIds) as unknown as SpaceRecord[];
   const copiedColumns = columns.map((item) => ({ ...clone(item), id: nextId('cc') }));
   const copiedStairs = stairs.map((item) => ({ ...clone(item), id: nextId('cs') }));

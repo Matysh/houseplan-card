@@ -34,7 +34,14 @@ export interface DeviceStructureState {
   kind: 'structure'; token: string; deviceId: string; spaceId: string;
 }
 
-export type DeviceEditorHistoryState = DevicePositionState | DeviceVisualState | DeviceStructureState;
+export type DeviceEditorHistoryState = DevicePositionState | DeviceVisualState | DeviceStructureState
+  | import('./light-model-links').LightFormHistory;
+
+/** Whether a command belongs to one of these devices, whatever it recorded. */
+export function historyTouchesDevice(state: DeviceEditorHistoryState, has: (id: string) => boolean): boolean {
+  if (!('kind' in state) || state.kind !== 'light-form') return has(state.deviceId);
+  return Object.values(state.rows).some(row => row.devices.some(has));
+}
 
 /** Foreign baselines retire optimistic placements; structural deltas revalidate
  * their own touched data on the server. Fully guarded Devices stacks validate

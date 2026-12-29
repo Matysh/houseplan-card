@@ -2,7 +2,7 @@
 import { deviceContactWalls, type ContactMasonry } from './device-contact-walls';
 import type { DeviceContactRenderer } from './device-contact-render';
 import { positionableIconMarkers } from './device-icon-roster';
-import { ledStripsByMarker } from './led-strip-gate';
+import { shapedMarkers } from './light-model-gate';
 import { effectiveDeviceBaseSize } from './device-marker-geometry';
 import { nominalDeviceCore } from './iso-overlay-fit-inputs';
 import { iconUnit } from './space-geometry';
@@ -26,6 +26,7 @@ interface ContactCard extends FloorKeySource {
   readonly _isoFloorCamera?: IsoCamera;
   readonly _effectiveKioskScale: { icon: number };
   _renderDevices: readonly DevItem[];
+  readonly _decorList?: readonly import('./editors/decor/types').DecorShape[];
   _deviceHits: DeviceHitController;
   _spaceModel(): SpaceModel | undefined;
   _spaceDisplayForRender(): { showBorders: boolean };
@@ -92,7 +93,7 @@ export function syncHouseplanDeviceContacts(value: object, renderer: DeviceConta
   const surfaceBase = effectiveDeviceBaseSize(size > 8 ? 2.5 : size) * unit;
   const neutralBase = effectiveDeviceBaseSize(2.5) * unit;
   const iconScale = host._mode === 'view' ? host._effectiveKioskScale.icon : 1;
-  const icons = positionableIconMarkers(host._renderDevices, space.id, ledStripsByMarker(space));
+  const icons = positionableIconMarkers(host._renderDevices, space.id, shapedMarkers(space, host._decorList));
   const basis = CANONICAL_VIEW_BASIS;
   const wallTop = camera ? sceneWallSectionHeight(basis, (host as any)._curSpaceCfg) : 0;
   const elevations = camera ? new Map(icons.flatMap(d => {

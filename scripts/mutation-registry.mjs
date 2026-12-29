@@ -1229,12 +1229,12 @@ const MUTANT_DEFINITIONS = [
   {
     id:'settings-led-actions-inherit-footer-border-955',
     guard:'node demo/smoke_settings_polish_955.mjs --case=led --geometry',
-    because:"#1148/#955: the retired broad footer no longer supplies body-row paint. Injecting an accidental divider/inset at the remaining LED layout row must fail the native border-box contract.",
+    because:"#1148/#955: the retired broad footer no longer supplies body-row paint. Injecting an accidental divider/inset at the representation group must fail the native border-box contract.",
     patches:[
   {
-    "file": "src/styles/settings-dialogs.styles.ts",
-    "find": ".hpf-settings-form .led-representation > .row{justify-content:flex-start;border:0;padding:0;}",
-    "replace": ".hpf-settings-form .led-representation > .row{justify-content:flex-start;border-top:1px solid var(--hpf-line);padding:12px 16px;}"
+    "file": "src/light-model-styles.ts",
+    "find": ".light-representation { display:flex; flex-direction:column; gap:10px; }",
+    "replace": ".light-representation { display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--divider-color); padding:12px 16px; }"
   }
 ],
   },
@@ -1903,7 +1903,7 @@ const MUTANT_DEFINITIONS = [
     guard: compiledNodeSmoke('smoke_editor_guides_lifecycle'),
     because: '#893 AC1: only the mounted card can compare its actual painted/LED-replaced icon roster with the lazy editor guide consumer.',
     patches: [{ file: 'src/houseplan-editor-runtime.ts',
-      find: '      for (const d of positionableIconMarkers(this.host._renderDevices, this.host._space,\n          ledStripsByMarker(spm), draggedId)) {',
+      find: '      for (const d of positionableIconMarkers(this.host._renderDevices, this.host._space,\n          shapedMarkers(spm, this.host._decorList), draggedId)) {',
       replace: "      for (const d of this.host._devices.filter(d => d.space === this.host._space && d.id !== draggedId && d.bindingStatus?.kind !== 'ha_disabled')) {" }],
   },
   {
@@ -13031,7 +13031,7 @@ const MUTANT_DEFINITIONS = [
       file: 'src/houseplan-card.ts',
       find: '        const relocating = this._areaRelocationIds;\n'
         + '        this._devicePositionHistory.removeWhere(({ before, after }) =>\n'
-        + '          relocating.has(before.deviceId) || relocating.has(after.deviceId));',
+        + '          [before, after].some(state => historyTouchesDevice(state, id => relocating.has(id))));',
       replace: '        this._devicePositionHistory.clear();',
     }],
   },

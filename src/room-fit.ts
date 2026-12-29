@@ -143,7 +143,7 @@ const ROOM_FIT_INTERACTIVE_OWNER = [
   '.dev', '.vacpuck', '.oplock', '.op-hit', '.opening', '.rlgo',
   'a', 'button', 'input', 'select', 'textarea',
   '[contenteditable]:not([contenteditable="false"])',
-  '[data-room-fit-block]', '[role="link"]', '[role="button"]',
+  '[data-hp="lamp-hit"]', '[data-room-fit-block]', '[role="link"]', '[role="button"]',
 ].join(',');
 
 const EDITOR_FIT_INTERACTIVE_OWNER = [

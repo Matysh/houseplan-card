@@ -52,6 +52,29 @@ def validate_catalog_model(symbol: str, raw: bytes) -> dict:
     return metrics.wire()
 
 
+# A lamp set on a seat stands on the cushion, not on the back of the model (#1778).
+SEAT_CATEGORIES = {"chair", "armchair", "sofa", "bench"}
+
+
+def add_item_metadata(items: dict[str, dict]) -> None:
+    """Lamp descriptions and seat heights, authored once for every generation of the catalog."""
+    metadata = json.loads(Path(__file__).with_name("item-metadata.json").read_bytes())
+    for symbol, fields in metadata.items():
+        if symbol in items:
+            items[symbol].update(fields)
+
+
+def check_item_metadata(symbol: str, item: dict, raw: bytes) -> None:
+    """What a manifest reader cannot see: the parts inside the GLB and the seats without a height."""
+    if light := item.get("light"):
+        doc, _ = _decode(raw)
+        missing = set(light["glow"]) - {material.get("name") for material in doc.get("materials", [])}
+        if missing:
+            raise ValueError(f"{symbol}: glow names missing materials {sorted(missing)}")
+    if item["category"] in SEAT_CATEGORIES and "surface_cm" not in item:
+        raise ValueError(f"{symbol}: a seat needs surface_cm, the height of its cushion")
+
+
 def dimensions_match(metrics, row: dict) -> bool:
     return all(abs(100 * (metrics.maximum[axis] - metrics.minimum[axis]) - row[field]) <= .05
                for axis, field in ((0, "width"), (2, "depth"), (1, "height")))
@@ -151,6 +174,10 @@ def build(archive_path: Path, normalized: Path, output: Path, version: str, comp
                     }
             items[symbol] = item
         license_text = license_path.read_bytes() if license_path else source.read("LICENSE-furniture.txt")
+    if detailed:
+        add_item_metadata(items)
+        for symbol, item in items.items():
+            check_item_metadata(symbol, item, files[f"objects/{item['model']}.glb"])
     manifest = {"format": 1, "version": version, "items": items, "objects": objects,
                 "aliases": {"cactus": "exercise"}}
     if detailed:

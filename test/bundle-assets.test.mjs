@@ -1315,6 +1315,10 @@ const budgetManifest = initialViewGzipBytes => ({
   lazyLedEditorGzipBytes: 100,
   lazyLedFiles: ['led.js'],
   lazyLedGzipBytes: 100,
+  lazyLightFiles: ['light.js'],
+  lazyLightGzipBytes: 100,
+  lazyLightEditorFiles: ['light-editor.js'],
+  lazyLightEditorGzipBytes: 100,
   // #593: у ленивых графов теперь свои потолки, и фикстура обязана лежать
   // внутри полосы — иначе CLI краснеет не на том, что проверяет тест.
   lazyEditorGzipBytes: LAZY_EDITOR_GZIP_CEILING - 1_000,
@@ -1363,6 +1367,8 @@ const runBudgetCli = (initialViewGzipBytes) => {
     writeFileSync(join(dir, 'dist/onboarding.js'), english('settings'));
     writeFileSync(join(dir, 'dist/led-editor.js'), english('led'));
     writeFileSync(join(dir, 'dist/led.js'), 'lazy LED runtime');
+    writeFileSync(join(dir, 'dist/light-editor.js'), english('led'));
+    writeFileSync(join(dir, 'dist/light.js'), 'lazy light model runtime');
     for (const entry of NAMESPACE_LOCALE_CHUNKS) {
       const marker = namespaceMarkers.find((candidate) => candidate.namespace === entry.namespace
         && candidate.language === entry.language)?.text ?? 'lazy TypeScript dictionary';

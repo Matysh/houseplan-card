@@ -7,7 +7,7 @@ import { resolveSurface } from './furniture-patterns';
 import { patternTexture } from './furniture-pattern-texture';
 import { cloneModelForPreview, withModelPreviewRenderer } from './model-preview-renderer';
 import { disposePlacementGeometry, prepareModelGeometry, stockPrimitiveSeparated } from './model-stock-geometry';
-import {LoadingManager, Matrix3, Vector3, Group, Mesh, Float32BufferAttribute, Uint32BufferAttribute, BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, type WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, LessEqualDepth, type Material, type MeshBasicMaterialParameters, MeshStandardMaterial, type Object3D} from 'three';
+import {LoadingManager, Matrix3, Vector3, Group, Mesh, Float32BufferAttribute, Uint32BufferAttribute, BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, type WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, LessEqualDepth, ShaderMaterial, Color, type Material, type MeshBasicMaterialParameters, MeshStandardMaterial, type Object3D} from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
@@ -359,11 +359,60 @@ function texturedBatchKey(mesh: StockMesh, paint: ModelMaterial): string | undef
   return JSON.stringify([geometry.id, paint.map.id, paint.side, paint.color.r, paint.color.g, paint.color.b]);
 }
 
+function lampCoat(color: string, speed: number): ShaderMaterial {
+  return new ShaderMaterial({
+    uniforms: { color: { value: new Color(color) }, speed: { value: speed }, time: { value: 0 }, still: { value: 0 } },
+    vertexShader: 'varying vec3 at;void main(){vec4 p=modelMatrix*vec4(position,1.);at=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+    fragmentShader: `uniform vec3 color;uniform float speed,time,still;varying vec3 at;
+      void main(){float beat=.5+.5*sin(time*speed*4.2);float band=pow(.5+.5*sin((at.y*.11+at.x*.045+at.z*.045)-time*speed*5.),6.);
+        vec3 tone=mix(color,vec3(1.),band*.55*(1.-still));gl_FragColor=vec4(tone,mix(.34+.34*beat+.3*band,.68,still));
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  });
+}
+
 export class LabModelWorld {
   readonly group = new Group();
   readonly stockBatches = new Group();
   readonly instances = new StockInstances();
   readonly stockShadowCasters = new Group();
+  /** #1778: exact picking geometry of lamps whose bodies are batched. */
+  readonly fixturePicks = new Group();
+  private readonly glow = new Map<string, MeshStandardMaterial[]>();
+  /** #1778: a coat over the whole body. The body itself keeps its materials and batches. */
+  readonly fixtureCoats = new Group();
+  private readonly coats = { alarm: lampCoat('#ff2d1f', 1), unavailable: lampCoat('#8d97a3', .55) };
+  setAlerts(alerts: ReadonlyMap<string, 'alarm' | 'unavailable'>, still: boolean): void {
+    this.coating = false;
+    for (const coat of this.fixtureCoats.children as Mesh[]) {
+      const kind = alerts.get(coat.userData.hpFixture as string);
+      coat.visible = !!kind;
+      if (!kind) continue;
+      coat.material = this.coats[kind];
+      this.coating = !still;
+    }
+    for (const material of Object.values(this.coats)) material.uniforms.still.value = still ? 1 : 0;
+  }
+  private coating = false;
+  tickAlerts(time: number): boolean {
+    if (this.coating) for (const material of Object.values(this.coats)) material.uniforms.time.value = time / 1000;
+    return this.coating;
+  }
+  /** Power, brightness and colour never rebuild or re-batch a model. The shades read the very
+   * sources that light the room in this frame, so a fade cannot leave them a state behind. */
+  setGlow(lights: readonly { owner?: string; color: unknown; intensity: number }[]): void {
+    this.lit = lights;
+    for (const [marker, materials] of this.glow) {
+      const lamp = lights.find(light => light.owner === marker && light.intensity > 0);
+      for (const material of materials) {
+        // A lit shade must read brighter than an unlit one, whatever the colour of the lamp or the fabric.
+        if (lamp) material.emissive.set(String(lamp.color)).lerp(new Color(0xffffff), .35).multiply(material.color); else material.emissive.set(0);
+        material.emissiveIntensity = lamp ? Math.min(1, lamp.intensity * 6) * .35 + .65 * lamp.intensity : 0;
+      }
+    }
+  }
+  private lit: Parameters<LabModelWorld['setGlow']>[0] = [];
   private key = '';
   shadows:LabModelFloorShadow[]=[];
   private assetOwners: (() => void)[] = [];
@@ -409,7 +458,8 @@ export class LabModelWorld {
       const ambientMaterials: ModelMaterial[] = [];
       const parts: {part: Mesh; original: Material}[] = [];
       const spiral = stock?.spiral;
-      let eligible = !individualPick && !!stock && !spiral && !!this.physical && contrastInk === undefined && separated.has(sh.id);
+      const fixture = 'fixture' in sh ? (sh as import('./editors/decor/types').StockFurnitureModel).fixture : undefined;
+      let eligible = !individualPick && !!stock && !spiral && !fixture && !!this.physical && contrastInk === undefined && separated.has(sh.id);
       // Handrails extend above the landing. Fit the rise to the last tread,
       // not the bounding box of the complete GLB.
       let rise = s[1], treadCount = 0;
@@ -445,6 +495,21 @@ export class LabModelWorld {
         if (spiral === 'down' && object.material.name === 'furn.body')
           object.scale.y *= span / rise * 1.004;
         const source = object.material as ModelMaterial | ModelMaterial[];
+        const glowing = fixture && !Array.isArray(source) && fixture.glow.includes(source.name);
+        if (fixture) {
+          object.userData.plan3dPick = { id: fixture.marker };
+          const coat = new Mesh(object.geometry, this.coats.alarm);
+          Object.assign(coat, { visible: false, matrixAutoUpdate: false, renderOrder: 3 });
+          coat.userData = { hpFixture: fixture.marker, hpFixtureSource: object, plan3dPick: { occludes: false } };
+          this.fixtureCoats.add(coat);
+          if (!glowing) {
+            const proxy = new Mesh(object.geometry, new MeshBasicMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+            proxy.userData.plan3dPick = object.userData.plan3dPick;
+            proxy.userData.hpFixtureSource = object;
+            proxy.layers.disableAll();
+            this.fixturePicks.add(proxy);
+          }
+        }
         const materials = Array.isArray(source) ? source : [source];
         if (individualPick) {
           const spiralParts: Record<string, string> = { 'furn.body': 'stair.frame', 'furn.tread': 'stair.tread',
@@ -499,7 +564,9 @@ export class LabModelWorld {
           });
         object.material = Array.isArray(source) ? display : display[0];
         const [paint] = display;
-        if (!individualPick && stock && !spiral && lit && contrastInk === undefined && !Array.isArray(source)) {
+        if (glowing && paint instanceof MeshStandardMaterial)
+          this.glow.set(fixture.marker, [...this.glow.get(fixture.marker) ?? [], paint]);
+        if (!individualPick && stock && !spiral && !glowing && lit && contrastInk === undefined && !Array.isArray(source)) {
           const mesh = object as StockMesh;
           const key = physicalBatchKey(paint, paint.map ? (separated.has(sh.id) ? texturedBatchKey(mesh, paint) : undefined)
             : !paint.transparent && !paint.alphaMap && !paint.alphaTest ? paint.side : undefined);
@@ -517,11 +584,12 @@ export class LabModelWorld {
       });
       if (eligible) candidates.push(parts);
       if (stock && stock.opacity > 0 && spiral !== 'down') {
-        const shadowRoot = stockShadowGeometry(a).clone(true), shadowWrapper = new Group();
+        const shadowRoot = ((sh as import('./editors/decor/types').StockFurnitureModel).exactShadow ? a.scene : stockShadowGeometry(a)).clone(true), shadowWrapper = new Group();
         shadowRoot.scale.copy(root.scale); shadowRoot.position.copy(root.position);
         shadowWrapper.add(shadowRoot);
         shadowWrapper.rotation.y = -(sh.angle ?? 0) * Math.PI / 180;
         shadowWrapper.position.set((sh.x + sh.w / 2) * width, sh.elevation_cm * unit, (sh.y + sh.h / 2) * depth);
+        if (fixture) shadowRoot.traverse(part => { part.userData.hpFixtureOwner = fixture.marker; });
         this.stockShadowCasters.add(shadowWrapper);
       }
       wrapper.add(root);wrapper.rotation.y=-(sh.angle??0)*Math.PI/180;wrapper.position.set((sh.x+sh.w/2)*width,sh.elevation_cm*unit,(sh.y+sh.h/2)*depth);this.group.add(wrapper);
@@ -533,7 +601,15 @@ export class LabModelWorld {
         for (const material of ambientMaterials) LabModelAmbient.baseLight(material);
       }
     }
+    this.setGlow(this.lit);
     this.group.updateMatrixWorld(true);
+    for (const proxy of [...this.fixturePicks.children, ...this.fixtureCoats.children]) {
+      proxy.matrixAutoUpdate = false;
+      proxy.matrix.copy((proxy.userData.hpFixtureSource as Mesh).matrixWorld);
+      proxy.userData.hpFixtureSource = undefined;
+    }
+    this.fixturePicks.updateMatrixWorld(true);
+    this.fixtureCoats.updateMatrixWorld(true);
     this.stockShadowCasters.updateMatrixWorld(true);
     for (const [key,meshes] of batches) {
       if (meshes.length < 2) continue;
@@ -602,6 +678,10 @@ export class LabModelWorld {
     this.retry = undefined;
     this.stockBatches.clear();
     this.stockShadowCasters.clear();
+    for (const proxy of this.fixturePicks.children) ((proxy as Mesh).material as Material).dispose();
+    this.fixturePicks.clear();
+    this.fixtureCoats.clear();
+    this.glow.clear();
     for (const ao of this.ambient) ao.dispose();
     this.ambient = [];
     this.group.traverse(object => {
