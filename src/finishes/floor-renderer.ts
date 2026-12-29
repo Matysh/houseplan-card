@@ -1,5 +1,6 @@
 import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Group, Mesh, MeshStandardMaterial,
   RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Material } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Plan3dLightField } from '../plan-3d-light-field';
 import type { SurfaceFinish } from '../surface-finish';
 import { canSetGloss, resolveFinish } from './catalog';
@@ -32,6 +33,8 @@ export class RoomFinishLayer {
   readonly group = new Group();
   readonly covered = new Set<string>();
   private readonly floors = new Map<string, DrawnFloor>();
+  private readonly batches: Mesh<BufferGeometry, Material>[] = [];
+  private reshape = false;
   private readonly textures = new Map<string, CanvasTexture>();
   private readonly images = new Map<string, { url: string; decoded?: HTMLImageElement }>();
   private inputs: readonly RoomFinishInput[] = [];
@@ -44,7 +47,13 @@ export class RoomFinishLayer {
   update(inputs: readonly RoomFinishInput[]): void {
     this.inputs = inputs;
     const wantedImages = new Map(inputs.flatMap(({ image }) => image ? [[image.id, image] as const] : []));
-    this.scale = imageBudgetScale([...wantedImages.values()]);
+    // Each distinct planar fit can allocate a square texture. Reserve the
+    // other half of the 24 Mtexel pool for wall, column and opening textures.
+    this.scale = imageBudgetScale(inputs.flatMap(({ image }) => {
+      if (!image) return [];
+      const side = Math.max(image.width, image.height);
+      return [{ width: side, height: side }];
+    }), 12_000_000);
     for (const id of this.images.keys()) {
       if (!wantedImages.has(id)) this.images.delete(id);
     }
@@ -83,6 +92,7 @@ export class RoomFinishLayer {
       this.remove(floor);
       this.floors.delete(id);
     }
+    if (this.reshape) this.renderBatches();
     for (const [key, texture] of this.textures) {
       if (liveTextures.has(key)) continue;
       texture.dispose();
@@ -163,15 +173,42 @@ export class RoomFinishLayer {
       material = this.light.material(parameters, false, true);
     }
     material.userData.finishTextureKey = textureKey;
+    material.userData.floorBatchKey = JSON.stringify([textureKey, parameters.color, physical ? finish.gloss : null,
+      finish.material === 'metal']);
     const mesh = new Mesh(geometry, material);
     mesh.renderOrder = -2.5;
     mesh.userData.plan3dPick = { occludes: false };
-    this.group.add(mesh);
+    this.reshape = true;
     this.floors.set(input.id, { input, key: signature, mesh });
   }
 
+  private renderBatches(): void {
+    this.reshape = false;
+    this.group.clear();
+    for (const batch of this.batches) batch.geometry.dispose();
+    this.batches.length = 0;
+    const groups = new Map<string, DrawnFloor[]>();
+    for (const surface of this.floors.values()) {
+      const key = surface.mesh.material.userData.floorBatchKey as string;
+      const group = groups.get(key) ?? [];
+      group.push(surface);
+      groups.set(key, group);
+    }
+    for (const group of groups.values()) {
+      const geometry = group.length > 1 ? mergeGeometries(group.map(surface => surface.mesh.geometry)) : null;
+      if (!geometry) this.group.add(...group.map(surface => surface.mesh));
+      else {
+        const batch = new Mesh(geometry, group[0].mesh.material);
+        batch.renderOrder = -2.5;
+        batch.userData.plan3dPick = { occludes: false };
+        this.batches.push(batch);
+        this.group.add(batch);
+      }
+    }
+  }
+
   private remove(floor: DrawnFloor): void {
-    this.group.remove(floor.mesh);
+    this.reshape = true;
     floor.mesh.geometry.dispose();
     floor.mesh.material.dispose();
   }

@@ -15,45 +15,14 @@ import { paintObjectColor, type PaintObjectCollection } from './object-color';
 import { drawFinishTile } from './texture';
 
 const materials = ['paint', 'plaster', 'wallpaper', 'tile', 'wood', 'brick', 'stone', 'concrete', 'metal', 'carpet', 'image'] as const;
-const en = {
-  title: 'Paint', help: 'Select a surface or object on the plan.', unavailable: '3D is unavailable.',
-  incompatible: 'Update the Houseplan integration to edit finishes.', inherit: 'Use space settings',
-  color: 'Color', pattern: 'Pattern', gloss: 'Sheen', matte: 'Matte', satin: 'Satin', shiny: 'Gloss',
-  angle: 'Rotation', offsetX: 'Horizontal offset', offsetY: 'Vertical offset', width: 'Width', height: 'Height',
-  scale: 'Scale', joint: 'Joint width (mm)', jointColor: 'Joint color', layout: 'Layout',
-  grid: 'Straight', half: 'Staggered', image: 'Image', fit: 'Fit', tile: 'Tile', cover: 'Fill', contain: 'Fit', stretch: 'Stretch',
-  missing: 'Image unavailable', unsupportedImage: 'Image exceeds the gallery limit', upload: 'Upload image',
-  leave: 'Save the changes to this surface?', discard: 'Discard changes', stay: 'Keep editing', close: 'Close editor',
-  save: 'Save', cancel: 'Cancel', error: 'Could not save the finish.', conflict: 'The plan changed in another session.',
-  reload: 'Discard draft and reload plan', unpaintable: 'This model has no editable colors.',
-  floor: 'Floor', wall: 'Wall', column: 'Column', opening: 'Opening', object: 'Object', frame: 'Frame',
-  leaf_a: 'Leaf, side A', leaf_b: 'Leaf, side B', sill: 'Sill', reveal: 'Reveals',
-  facade: 'Paint the whole facade', wholeRoom: 'Paint all walls in this room', matchingOpenings: 'Apply to matching openings',
-  mixed: 'Mixed finishes', replacements: 'Existing finishes to replace',
-  materialNames: ['Paint', 'Plaster', 'Wallpaper', 'Tile', 'Wood', 'Brick', 'Stone', 'Concrete', 'Metal', 'Carpet', 'Custom image'],
-} as const;
-type Copy = { [K in keyof typeof en]: K extends 'materialNames' ? readonly string[] : string };
-const ru: Copy = {
-  title: 'Покраска', help: 'Выберите поверхность или предмет на плане.', unavailable: '3D недоступно.',
-  incompatible: 'Обновите интеграцию Houseplan, чтобы редактировать отделку.', inherit: 'Как в настройках пространства',
-  color: 'Цвет', pattern: 'Рисунок', gloss: 'Блеск', matte: 'Матовый', satin: 'Полуматовый', shiny: 'Глянцевый',
-  angle: 'Поворот', offsetX: 'Сдвиг по горизонтали', offsetY: 'Сдвиг по вертикали', width: 'Ширина', height: 'Высота',
-  scale: 'Масштаб', joint: 'Ширина шва (мм)', jointColor: 'Цвет шва', layout: 'Раскладка',
-  grid: 'Ровная', half: 'Со смещением', image: 'Изображение', fit: 'Размещение', tile: 'Замостить',
-  cover: 'Заполнить', contain: 'Вписать', stretch: 'Растянуть', missing: 'Изображение недоступно',
-  unsupportedImage: 'Изображение превышает лимит галереи', upload: 'Загрузить изображение',
-  leave: 'Сохранить правки этой поверхности?', discard: 'Не сохранять', stay: 'Остаться', close: 'Закрыть редактор',
-  save: 'Сохранить', cancel: 'Отмена', error: 'Не удалось сохранить отделку.', conflict: 'План изменился в другом сеансе.',
-  reload: 'Отбросить черновик и загрузить план', unpaintable: 'У этой модели нельзя поменять цвет.',
-  floor: 'Пол', wall: 'Стена', column: 'Колонна', opening: 'Проём', object: 'Предмет', frame: 'Рама или коробка',
-  leaf_a: 'Полотно, сторона А', leaf_b: 'Полотно, сторона Б', sill: 'Подоконник', reveal: 'Откосы',
-  facade: 'Покрасить весь фасад', wholeRoom: 'Покрасить все стены в комнате', matchingOpenings: 'Применить к таким же проёмам',
-  mixed: 'Разная отделка', replacements: 'Будет заменена отделка',
-  materialNames: ['Краска', 'Штукатурка', 'Обои', 'Плитка', 'Дерево', 'Кирпич', 'Камень', 'Бетон', 'Металл', 'Ковролин', 'Своё изображение'],
-};
+import { paintCopy, paintAction, variantName, replacementText, type Copy } from './strings';
 
-const locales: Record<string, Copy> = { en, ru };
-export function paintCopy(language: string): Copy { return locales[language] ?? en; }
+export interface PaintVisualSelection {
+  addresses: readonly FinishAddress[];
+  object?: string;
+  opening?: { id: string; part?: OpeningPart };
+  pulse: boolean;
+}
 
 export interface PaintSection {
   address: FinishAddress;
@@ -96,6 +65,8 @@ export class PaintEditor {
   private target?: PaintTarget;
   private baseline?: ReturnType<PaintEditorPort['baseline']>;
   private draft?: SurfaceFinishDraft;
+  private hovered?: PaintTarget;
+  private detailed = false;
   private readonly alternates = new Map<string, SurfaceFinish>();
   private group = false;
   private section = 0;
@@ -104,10 +75,21 @@ export class PaintEditor {
   private conflict = false;
   private error = '';
   private galleryPart?: PaintSection;
+  private recent: string[] = [];
   private readonly previews = new Map<BuiltInMaterial, string>();
   private preview = new Map<string, FinishChange>();
 
-  constructor(private readonly host: PaintEditorPort) {}
+  constructor(private readonly host: PaintEditorPort) {
+    try {
+      const colors: unknown = JSON.parse(localStorage.getItem('houseplan.paint.recent-colors') || '[]');
+      if (Array.isArray(colors)) this.recent = colors.filter(color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)).slice(0, 8);
+    } catch { /* Storage can be disabled or cleared by the browser. */ }
+  }
+
+  private rememberColor(color: string): void {
+    this.recent = [color, ...this.recent.filter(saved => saved !== color)].slice(0, 8);
+    try { localStorage.setItem('houseplan.paint.recent-colors', JSON.stringify(this.recent)); } catch {}
+  }
 
   get busy() { return this.saving; }
   get dirty() { return !!this.draft?.dirty; }
@@ -136,6 +118,28 @@ export class PaintEditor {
     return edit ? edit.after : saved;
   }
 
+  hover(selection?: SurfaceSelection): void {
+    if (jsonValueEqual(selection ?? null, this.hovered?.selection ?? null)) return;
+    this.hovered = selection && this.host.selectTarget(selection);
+    this.host.changed();
+  }
+
+  outline(reduced: boolean): PaintVisualSelection | undefined {
+    const target = this.hovered && !jsonValueEqual(this.hovered.selection, this.target?.selection ?? null)
+      ? this.hovered : this.target;
+    if (!target) return;
+    const selected = target === this.target;
+    const current = target.sections[selected ? this.section : 0];
+    const addresses = current ? [current.address, ...current.same, ...(selected && this.group ? current.group ?? [] : [])] : [];
+    const pulse = selected && !this.dirty && !reduced;
+    switch (target.selection.kind) {
+      case 'opening': return { addresses, pulse,
+        opening: { id: target.selection.id, part: selected && this.detailed ? current?.label : undefined } };
+      case 'object': return { addresses, pulse, object: target.selection.id };
+      default: return { addresses, pulse };
+    }
+  }
+
   objectVisual<T extends SurfaceMaps & { id: string }>(record: T, collection: PaintObjectCollection): T {
     let candidate = record;
     for (const change of this.preview.values()) {
@@ -147,10 +151,12 @@ export class PaintEditor {
   }
 
   private open(selection?: SurfaceSelection): void {
+    this.hovered = undefined;
     this.target = selection && this.host.selectTarget(selection);
     this.baseline = this.host.baseline();
     this.draft = this.target && this.baseline && new SurfaceFinishDraft(this.baseline.space);
     this.group = false;
+    this.detailed = false;
     this.section = 0;
     this.error = '';
     this.conflict = false;
@@ -269,7 +275,7 @@ export class PaintEditor {
     if (section.colorOnly) return html`
       ${this.color(text.color, raw?.color ?? section.colorOnly.original, color => this.set(section, { material: 'paint', color }))}
       <button type="button" class="btn ghost" @click=${() => this.set(section)}>
-        ${this.host.language() === 'ru' ? 'Вернуть исходный' : 'Restore original'}
+        ${paintAction(this.host.language(), 2)}
       </button>`;
     const finish = resolveFinish(raw);
     const image = finish?.image;
@@ -316,16 +322,16 @@ export class PaintEditor {
           }}></label>
         </div>` : nothing}
       ${!image ? html`
-        ${this.color(text.color, finish?.color ?? '#e8e4de', color => update({ color }))}
-        ${choices?.colors.map(color => html`<button type="button" class="btn ghost" aria-label=${color}
+        ${this.color(text.color, finish?.color ?? '#e8e4de', color => { this.rememberColor(color); update({ color }); })}
+        ${[...new Set([...(choices?.colors ?? []), ...this.recent])].map(color => html`<button type="button" class="btn ghost" aria-label=${color}
           style=${styleMap({ background: color, minWidth: '26px', minHeight: '26px' })}
-          @click=${() => update({ color })}></button>`)}
+          @click=${() => { this.rememberColor(color); update({ color }); }}></button>`)}
       ` : nothing}
       ${image && !this.host.images().some(item => item.id === image.asset_id) ? html`<p>${text.missing}</p>` : nothing}
       <div class="hp-prop-fields">
         ${choices && choices.variants.length > 1 ? html`<label class="hp-prop-field">${text.pattern}
           <select .value=${finish?.variant ?? ''} @change=${(event: Event) => update({ variant: (event.target as HTMLSelectElement).value })}>
-            ${choices.variants.map(item => html`<option value=${item}>${item}</option>`)}
+            ${choices.variants.map(item => html`<option value=${item}>${variantName(this.host.language(), item)}</option>`)}
           </select></label>` : nothing}
         ${finish && canSetGloss(finish) ? html`<label class="hp-prop-field">${text.gloss}
           <select .value=${finish.gloss ?? 'matte'} @change=${(event: Event) =>
@@ -375,9 +381,9 @@ export class PaintEditor {
     return html`<aside class="hp-properties" data-hp="paint-panel" ?data-compact=${compact} aria-label=${text.title}>
       <header class="hp-prop-head">
         <div class="hp-prop-name"><div class="hp-prop-title">${this.target?.title ?? (this.target ? text[this.target.selection.kind] : text.title)}</div></div>
-        <button type="button" class="btn ghost hp-prop-action" aria-label=${history.undo || 'Undo'} ?disabled=${!history.undo || this.saving}
+        <button type="button" class="btn ghost hp-prop-action" aria-label=${history.undo || paintAction(this.host.language(), 0)} ?disabled=${!history.undo || this.saving}
           @click=${() => this.stepHistory('undo')}><ha-icon icon="mdi:undo-variant"></ha-icon></button>
-        <button type="button" class="btn ghost hp-prop-action" aria-label=${history.redo || 'Redo'} ?disabled=${!history.redo || this.saving}
+        <button type="button" class="btn ghost hp-prop-action" aria-label=${history.redo || paintAction(this.host.language(), 1)} ?disabled=${!history.redo || this.saving}
           @click=${() => this.stepHistory('redo')}><ha-icon icon="mdi:redo-variant"></ha-icon></button>
         <button type="button" class="btn ghost hp-prop-action" aria-label=${text.close}
           @click=${() => this.beforeLeave(() => this.host.close())}><ha-icon icon="mdi:close"></ha-icon></button>
@@ -394,7 +400,7 @@ export class PaintEditor {
               !jsonValueEqual(findFinish(this.baseline!.space, address) ?? null, findFinish(this.baseline!.space, section.address) ?? null));
             return html`<section class="hp-prop-group">
               ${label ? html`<button type="button" class="hp-prop-group-title" aria-expanded=${active}
-                @click=${() => { this.section = index; this.host.changed(); }}>${label}</button>` : nothing}
+                @click=${() => { this.section = index; this.detailed = true; this.host.changed(); }}>${label}</button>` : nothing}
               ${mixed && active ? html`<p>${text.mixed}</p>` : nothing}
               ${active ? this.fields(section, text) : nothing}
             </section>`;
@@ -403,7 +409,7 @@ export class PaintEditor {
       ${hasDraft && !inaccessible ? html`<footer class="hp-prop-foot">
         ${this.target?.groupLabel ? html`<label><input type="checkbox" .checked=${this.group}
           @change=${(event: Event) => { this.group = (event.target as HTMLInputElement).checked; this.change(); }}>
-          ${text[this.target.groupLabel]}</label>${this.group && replacements ? html`<p>${text.replacements} ${replacements}</p>` : nothing}` : nothing}
+          ${text[this.target.groupLabel]}</label>${this.group && replacements ? html`<p>${replacementText(this.host.language(), replacements)}</p>` : nothing}` : nothing}
         ${this.pending ? html`<p role="status">${text.leave}</p>` : nothing}
         ${this.conflict ? html`<p role="alert">${text.conflict}</p>
           <button type="button" class="btn ghost" @click=${() => void this.reload()}>${text.reload}</button>`

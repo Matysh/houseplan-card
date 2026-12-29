@@ -1,8 +1,10 @@
+import type { PaintVisualSelection } from './finishes/editor';
+import type { PaintOutline } from './finishes/outline';
 import type { FinishImageSource, RoomFinishLayer } from './finishes/floor-renderer';
 import type { ArchitecturalFinishMaterials } from './finishes/surface-renderer';
-import type { FinishFaceParts, FinishProjection, MasonryFinishFaces } from './finishes/wall-faces';
-import type { OpeningCfg, PartitionCfg, WallColumnCfg, WallSegmentEntry } from './types';
-import type { OpeningFinish, SurfaceFinish } from './surface-finish';
+import type { FinishFaceParts, FinishProjection, MasonryFinishFaces, PaintedWall } from './finishes/wall-faces';
+import type { OpeningCfg, PartitionCfg, WallColumnCfg } from './types';
+import type { OpeningFinish, OpeningPart, SurfaceFinish } from './surface-finish';
 import { ForegroundCut } from './plan-3d-cutaway';
 import { RoofWindowWorld } from './roof-window-world';
 import { LabModelWorld } from './lab-models';
@@ -10,7 +12,7 @@ import type { LoadedModelAsset } from './model-assets';
 import { ICON_DEPTH_RATIO } from './marker-height';
 import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, DoubleSide, EdgesGeometry, Float32BufferAttribute,
   FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor,
-  PlaneGeometry, Quaternion, Vector3, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
+  PlaneGeometry, Quaternion, Vector3, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Material, type Object3D, type WebGLRenderer } from 'three';
 import { difference, intersection, union, type Geom } from 'polyclip-ts';
 import { geometryArea } from './physical-geometry';
 import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
@@ -136,7 +138,9 @@ export interface Plan3dOutline {
 
 export interface Plan3dArchitectureFinish {
   scope: string;
-  walls: readonly (PartitionCfg | WallSegmentEntry)[];
+  walls: readonly PaintedWall[];
+  graph?: import('./plan-graph').PlanGraph;
+  allWalls?: readonly PaintedWall[];
   columns: readonly WallColumnCfg[];
   openings: readonly OpeningCfg[];
   images: readonly FinishImageSource[];
@@ -145,6 +149,8 @@ export interface Plan3dArchitectureFinish {
 export interface Plan3dWorldInput {
   architectureFinish?: Plan3dArchitectureFinish;
   paintPick?: boolean;
+  paintSelection?: PaintVisualSelection;
+  paintSources?: Omit<Plan3dArchitectureFinish, 'openings' | 'images' | 'scope'>;
   sky?: import('./plan-3d-sky').SkyRGB;
   cameraCut?: SpaceDisplay['lowerWalls3d'];
   physical: IsoRenderScene['physical'];
@@ -621,11 +627,23 @@ export class Plan3dWorld {
     scope?: string;
     key?: string;
     masonry?: MasonryFinishFaces;
+    topology?: string;
+    outline: PaintOutline;
     openings?: Map<string, OpeningFinish>;
   };
   private architectureFinishReady?: Promise<void>;
   private finishInput?: Plan3dWorldInput;
   private paintPick = false;
+  private paintSelectionKey: readonly unknown[] = [];
+  private paintGeometry?: { caps: Face[]; sides: Face[] };
+  private preparedMasonry?: {
+    physical: IsoRenderScene['physical'];
+    hidden: boolean;
+    coating: MasonryFinishFaces;
+    cap: FinishFaceParts;
+    low: FinishFaceParts;
+    upright: FinishFaceParts;
+  };
   private finishImageReady: readonly Promise<void>[] = [];
   private floorFinishLoading = false;
   private floorFinishRooms: readonly Plan3dRoom[] = [];
@@ -962,7 +980,9 @@ export class Plan3dWorld {
       if (!(child instanceof Mesh) && !(child instanceof LineSegments)) continue;
       child.geometry.dispose();
       const materials = Array.isArray(child.material) ? child.material : [child.material];
-      for (const material of materials) material.dispose();
+      for (const material of materials) {
+        if (!this.architecturalFinishes?.materials.owns(material)) material.dispose();
+      }
     }
     target.clear();
     if (meshes.length) target.add(...meshes);
@@ -973,9 +993,9 @@ export class Plan3dWorld {
     const finishes = input.contrastColors ? undefined : input.architectureFinish;
     const runtime = this.architecturalFinishes;
     if (!runtime) {
-      if (!finishes || this.architectureFinishReady) return;
-      this.architectureFinishReady = Promise.all([import('./finishes/wall-faces'), import('./finishes/surface-renderer')])
-        .then(([classes, { ArchitecturalFinishMaterials }]) => {
+      if ((!finishes && !input.paintSelection) || this.architectureFinishReady) return;
+      this.architectureFinishReady = Promise.all([import('./finishes/wall-faces'), import('./finishes/surface-renderer'), import('./finishes/outline')])
+        .then(([classes, { ArchitecturalFinishMaterials }, { PaintOutline }]) => {
           if (this.floorFinishDisposed || !this.finishInput) return;
           const repaint = () => {
             if (!this.finishInput || this.floorFinishDisposed) return;
@@ -985,7 +1005,9 @@ export class Plan3dWorld {
           };
           const materials = new ArchitecturalFinishMaterials(this.document, this.light,
             CANONICAL_VIEW_BASIS.sceneUnitsPerCm, repaint);
-          this.architecturalFinishes = { classes, materials };
+          const outline = new PaintOutline();
+          this.scene.add(outline.group);
+          this.architecturalFinishes = { classes, materials, outline };
           repaint();
         }, () => { this.architectureFinishReady = undefined; });
       return;
@@ -995,8 +1017,18 @@ export class Plan3dWorld {
     if (runtime.scope !== finishes?.scope) runtime.materials.dispose();
     runtime.key = key;
     runtime.scope = finishes?.scope;
-    runtime.masonry = finishes && new runtime.classes.MasonryFinishFaces(finishes.walls, finishes.columns,
-      CANONICAL_VIEW_BASIS.sceneUnitsPerCm, height);
+    const topology = finishes && JSON.stringify([height,
+      finishes.walls.map(({ id, a, b, cm, height_cm, finishKind, finish }) =>
+        [id, a, b, cm, height_cm, finishKind, Object.entries(finish ?? {}).map(([face, style]) => [face, style.image?.fit])]),
+      finishes.columns.map(({ finish, ...column }) => column),
+      finishes.allWalls?.map(({ id, a, b, cm, height_cm, finishKind }) => [id, a, b, cm, height_cm, finishKind]),
+      finishes.graph && [finishes.graph.nodes, finishes.graph.rooms, finishes.graph.edges.map(({ from, to }) => [from, to])]]);
+    if (runtime.topology !== topology || !runtime.masonry) {
+      runtime.topology = topology;
+      this.preparedMasonry = undefined;
+      runtime.masonry = finishes && new runtime.classes.MasonryFinishFaces(finishes.walls, finishes.columns,
+        CANONICAL_VIEW_BASIS.sceneUnitsPerCm, height, finishes.graph, finishes.allWalls);
+    } else if (finishes) runtime.masonry.restyle(finishes.walls, finishes.columns);
     runtime.openings = new Map((finishes?.openings ?? []).flatMap(opening =>
       opening.id && opening.finish ? [[opening.id, opening.finish] as const] : []));
     const images = new Map<string, number>();
@@ -1019,6 +1051,53 @@ export class Plan3dWorld {
     }, !!paint.shadeSides);
   }
 
+  private presentPaintOutline(input: Plan3dWorldInput, rooms: readonly Plan3dRoom[], height: number): void {
+    const runtime = this.architecturalFinishes;
+    if (!runtime) return;
+    const selection = input.paintSelection;
+    if (!selection || !input.paintSources) {
+      this.paintSelectionKey = [];
+      runtime.outline.clear();
+      return;
+    }
+    const key = [JSON.stringify(selection), this.structureKey, this.openingKey, this.furnitureKey, input.modelAssetRevision];
+    if (same(this.paintSelectionKey, key)) return;
+    this.paintSelectionKey = key;
+    const target = { material: 'paint' };
+    const owners = input.paintSources;
+    const floors = new Set(selection.addresses.flatMap(row => row.kind === 'floor' ? [row.id] : []));
+    const columns = new Set(selection.addresses.flatMap(row => row.kind === 'column' ? [row.id] : []));
+    const parts = new Map<string, NonNullable<PartitionCfg['finish']>>();
+    for (const address of selection.addresses) {
+      if (address.kind !== 'wall') continue;
+      const wall = address.edge.id;
+      const data = parts.get(wall) ?? {};
+      data[address.face] = target;
+      parts.set(wall, data);
+    }
+    const projections: FinishProjection[] = rooms.filter(row => floors.has(row.id)).map(row => ({
+      finish: target, basis: 'flat', faces: polygons(row.geometry).map(polygon => horizontal(polygon, 0)),
+    }));
+    if (this.paintGeometry && (parts.size || columns.size)) {
+      const wall = new runtime.classes.MasonryFinishFaces(
+        owners.walls.filter(item => parts.has(item.id)).map(item => ({ ...item, finish: parts.get(item.id) })),
+        owners.columns.filter(item => columns.has(item.id)).map(item => ({ ...item, finish: target })),
+        CANONICAL_VIEW_BASIS.sceneUnitsPerCm, height);
+      projections.push(...wall.splitCaps(this.paintGeometry.caps).painted, ...wall.splitSides(this.paintGeometry.sides).painted);
+    }
+    const openingIds = new Set(selection.addresses.flatMap(row => row.kind === 'opening' ? [row.id] : []));
+    if (selection.opening) openingIds.add(selection.opening.id);
+    const objects = this.paintPickMeshes().filter(mesh => {
+      const pick = mesh.userData.paintPick ?? { kind: 'object', id: mesh.userData.plan3dPick?.id };
+      return (pick.kind === 'object' && pick.id === selection.object) ||
+        (pick.kind === 'opening' && openingIds.has(pick.id) &&
+          (!selection.opening?.part || pick.part === selection.opening.part));
+    });
+    runtime.outline.update(projections, objects, selection.pulse);
+  }
+
+  animatePaintOutline(time: number): boolean { return this.architecturalFinishes?.outline.tick(time) ?? false; }
+
   paintPickMeshes(): Mesh[] {
     if (!this.paintPick) return [];
     const meshes: Mesh[] = [];
@@ -1032,10 +1111,10 @@ export class Plan3dWorld {
 
   private openingMeshes(surfaces: readonly (IsoOpeningSurface & { id?: string })[], palette: Record<string, string>,
     top: Paint, side: Paint, panel?: Pick<IsoOpeningPanel, 'id' | 'finishPose'>): Mesh[] {
-    const batches = new Map<string, { paint: Paint; faces: Face[]; id?: string }>();
+    const batches = new Map<string, { paint: Paint; faces: Face[]; id?: string; part?: OpeningPart }>();
     const translucent: Mesh[] = [];
-    const mark = (mesh: Mesh, id: string | undefined) => {
-      if (id) mesh.userData.paintPick = { kind: 'opening', id };
+    const mark = (mesh: Mesh, id: string | undefined, part?: OpeningPart) => {
+      if (id) mesh.userData.paintPick = { kind: 'opening', id, part };
       return mesh;
     };
     const translucentMasonry = top.opacity < 1 || side.opacity < 1;
@@ -1054,13 +1133,15 @@ export class Plan3dWorld {
       const paint = useFacing ? { ...color, front: true } : color;
       const points = surface.points.map(({ point: [x, y], z }): Plan3dVertex => [x, y, z]);
       const face: Face = [useFacing && surface.masonrySide === 'reverse' ? points.reverse() : points];
-      const id = this.paintPick ? panel?.id ?? surface.id : undefined;
+      const id = this.paintPick && !['window-apron-side', 'window-apron-top', 'opening-lintel-side', 'opening-lintel-top'].includes(surface.kind)
+        ? panel?.id ?? surface.id : undefined;
+      const part = id && coatings?.classes.paintableOpeningPart(surface, face[0], panel?.finishPose) || undefined;
       const finish = panel ? panelFinish : surface.id && coatings?.openings?.get(surface.id);
       if (finish && coatings) {
         const projection = coatings.classes.openingFinishProjection(surface, face, finish, panel?.finishPose);
         const mesh = projection && this.paintedMesh(projection, paint);
         if (mesh) {
-          coated.push(mark(mesh, id));
+          coated.push(mark(mesh, id, part));
           continue;
         }
       }
@@ -1071,22 +1152,22 @@ export class Plan3dWorld {
           const mesh=this.mesh(planFaceMesh([face]), [paint]);
           mesh.userData.hpLightTransparent = surface.material === 'glass-side' || surface.material === 'glass-top'
             || surface.material === 'glass-over-fabric' || surface.material === 'light-window';
-          translucent.push(mark(mesh, id));
+          translucent.push(mark(mesh, id, part));
         }
         continue;
       }
-      const key = JSON.stringify(id ? [id, paint] : paint);
+      const key = JSON.stringify(id ? [id, part, paint] : paint);
       let batch = batches.get(key);
-      if (!batch) batches.set(key, batch = { paint, faces: [], id });
+      if (!batch) batches.set(key, batch = { paint, faces: [], id, part });
       batch.faces.push(face);
     }
-    return [...batches.values()].map(({ paint, faces, id }) =>
-      mark(this.mesh(planFaceMesh(faces), [paint]), id)).concat(translucent, coated);
+    return [...batches.values()].map(({ paint, faces, id, part }) =>
+      mark(this.mesh(planFaceMesh(faces), [paint]), id, part)).concat(translucent, coated);
   }
 
   private wallMeshes(walls: readonly Polygon[], shell: ReturnType<typeof plan3dWallShell>, height: number,
     surfaces: readonly IsoOpeningSurface[], top: Paint, side: Paint, lowWallHeights: ReadonlySet<number>,
-    caps?: ReturnType<typeof plan3dWallCaps>): Mesh[] {
+    caps?: ReturnType<typeof plan3dWallCaps>, authority?: { physical: IsoRenderScene['physical']; hidden: boolean }): Mesh[] {
     // Do not split plain opaque walls into separate cap and side batches.
     // A gate has no joined masonry but still needs the shared jamb clipping.
     const masonry = this.architecturalFinishes?.masonry;
@@ -1094,7 +1175,7 @@ export class Plan3dWorld {
       && !surfaces.some(surface => surface.kind === 'jamb-reveal')) {
       return [this.mesh(planPrismMesh(walls, 0, height), [top, side, side])];
     }
-    const meshes: Mesh[] = [];
+    const meshes: Mesh[] = [], coated: Mesh[] = [];
     const append = (faces: Face[], paint: Paint) => {
       if (!faces.length || paint.opacity <= 0) return;
       if (paint.opacity >= 1) meshes.push(this.mesh(planFaceMesh(faces), [paint]));
@@ -1118,14 +1199,21 @@ export class Plan3dWorld {
       append(cutFaces.plain, paint);
       for (const projection of cutFaces.painted) {
         const mesh = this.paintedMesh(projection, paint);
-        if (mesh) meshes.push(mesh);
+        if (mesh) coated.push(mesh);
         else append(projection.faces, paint);
       }
     };
-    const upright = plan3dCladWallSides(shell.bands, surfaces).map(face => [face]);
-    clad(sectionCaps, top, masonry?.splitCaps(sectionCaps));
-    clad(lowCaps, side.lit ? { ...top, lit: true, shadeSides: true } : top, masonry?.splitCaps(lowCaps));
-    clad(upright, side, masonry?.splitSides(upright));
+    let prepared = authority && this.preparedMasonry?.physical === authority.physical &&
+      this.preparedMasonry.hidden === authority.hidden && this.preparedMasonry.coating === masonry ? this.preparedMasonry : undefined;
+    const upright = prepared ? [] : plan3dCladWallSides(shell.bands, surfaces).map(face => [face]);
+    if (authority && masonry && !prepared) {
+      prepared = this.preparedMasonry = { ...authority, coating: masonry,
+        cap: masonry.splitCaps(sectionCaps), low: masonry.splitCaps(lowCaps), upright: masonry.splitSides(upright) };
+    }
+    clad(sectionCaps, top, prepared?.cap ?? masonry?.splitCaps(sectionCaps));
+    clad(lowCaps, side.lit ? { ...top, lit: true, shadeSides: true } : top, prepared?.low ?? masonry?.splitCaps(lowCaps));
+    clad(upright, side, prepared?.upright ?? masonry?.splitSides(upright));
+    if (coated.length) meshes.push(...(caps ? coated : this.architecturalFinishes!.materials.batch(coated)));
     return meshes;
   }
 
@@ -2136,7 +2224,12 @@ export class Plan3dWorld {
         && (!display.hideOpenings || surface.material === 'wall-top'
           || surface.material === 'wall-side' || surface.material === 'reveal')));
       const isDoorFrame=(s:typeof surfaces[number])=>mode && s.type==='door' && s.kind==='door-frame';
-      const masonry = this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 }, lowWallHeights);
+      this.paintGeometry = this.paintPick ? {
+        caps: plan3dWallCaps(shell.bands, shell.varied).flatMap(cap => cap.polygons.map(wall => horizontal(wall, cap.high))),
+        sides: plan3dCladWallSides(shell.bands, surfaces).map(side => [side]),
+      } : undefined;
+      const masonry = this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 },
+        lowWallHeights, undefined, { physical, hidden: display.hideOpenings });
       const meshes = [
         this.mesh(planFaceMesh(base.map(polygon => horizontal(polygon, 0))), [floor]),
         ...masonry,
@@ -2227,6 +2320,19 @@ export class Plan3dWorld {
       }));
       this.furnitureKey = furnitureKey;
     }
+    this.presentPaintOutline(input, rooms, sectionHeight);
+    const coatingMaterials = this.architecturalFinishes?.materials;
+    if (coatingMaterials) {
+      const active = new Set<Material>();
+      for (const node of [this.structure, this.openings, this.joinedCut, this.shadowBody, this.shadowPanels, this.shadowGates, this.gateLifts]) {
+        node.traverse(object => {
+          if (!(object instanceof Mesh)) return;
+          const values = Array.isArray(object.material) ? object.material : [object.material];
+          for (const material of values) if (coatingMaterials.owns(material)) active.add(material);
+        });
+      }
+      coatingMaterials.retain(active);
+    }
     this.prepareGateLifts(display.hideOpenings ? [] : panels, palette, top, side, time, animateGates);
     if(!this.liftingGates.size||!this.cut)this.replace(this.shadowGates,[]);
     this.updateShadowGeometry();
@@ -2298,6 +2404,7 @@ export class Plan3dWorld {
     this.floorFinishDisposed = true;
     this.finishInput = undefined;
     this.architecturalFinishes?.materials.dispose();
+    this.architecturalFinishes?.outline.dispose();
     this.floorFinishRooms = [];
     this.floorFinishes?.dispose();
     this.updateRooms([]);

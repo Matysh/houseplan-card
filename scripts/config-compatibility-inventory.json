@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "2945aaa669702cdea95725bb2111ea9bc192ea1aada18ad1b13a321ccd8ef26a",
+  "matchesSha256": "e02d15aa6e2cbdda573b1605b1b4620e6f6bf04a7838311ee609b23c5428630a",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -357,6 +357,16 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+    },
+    {
+      "id": "dfc13216639af6b06f3ea524",
+      "path": "custom_components/houseplan/core/graph_node_write.py",
+      "line": 203,
+      "text": "legacy_intent[\"finish_source\"] = intent[\"finish_source\"]",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Carries the chosen saved finish through the existing canonical node-collapse projection."
     },
     {
       "id": "bc03e61abea9b34aac981eac",
@@ -4487,6 +4497,96 @@
       "kind": "branch",
       "owner": "external-screen-projection",
       "reason": "The original quarter-turn profile decoder remains for v1/v2 while only v3 accepts authored independent view/rotation."
+    },
+    {
+      "id": "fcda0bb87866a93ed5a36510",
+      "path": "src/finishes/editor.ts",
+      "line": 430,
+      "text": "${inaccessible ? html`<p class=\"hp-prop-group\" role=\"status\">${this.host.enabled() ? text.unavailable + ' ' + this.host.failure() : text.incompatible}</p>`",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Explains the server capability required for the current Paint editor; no stored-data decoder."
+    },
+    {
+      "id": "de9bfca668e916d008e9b6b0",
+      "path": "src/finishes/strings.ts",
+      "line": 3,
+      "text": "incompatible: 'Update the Houseplan integration to edit finishes.', inherit: 'Use space settings',",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Explains the server capability required for the Paint editor; no stored-data decoder."
+    },
+    {
+      "id": "ac99753afe59fc90a04b61de",
+      "path": "src/finishes/strings.ts",
+      "line": 21,
+      "text": "incompatible: 'Обновите интеграцию Houseplan, чтобы редактировать отделку.', inherit: 'Как в настройках пространства',",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Explains the server capability required for the Paint editor; no stored-data decoder."
+    },
+    {
+      "id": "b232dc4e4aef241eb8233be2",
+      "path": "src/finishes/strings.ts",
+      "line": 40,
+      "text": "incompatible: 'Aktualisieren Sie die Houseplan-Integration, um Oberflächen zu bearbeiten.', inherit: 'Raumeinstellungen übernehmen',",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Explains the server capability required for the Paint editor; no stored-data decoder."
+    },
+    {
+      "id": "6fff6e46ba63dde4a23d69e3",
+      "path": "src/finishes/strings.ts",
+      "line": 57,
+      "text": "incompatible: 'Mettez à jour l’intégration Houseplan pour modifier les finitions.', inherit: 'Utiliser les réglages de l’espace',",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Explains the server capability required for the Paint editor; no stored-data decoder."
+    },
+    {
+      "id": "3b31a4aaad5e801e6a5ccc52",
+      "path": "src/finishes/strings.ts",
+      "line": 74,
+      "text": "incompatible: 'Actualiza la integración Houseplan para editar los acabados.', inherit: 'Usar los ajustes del espacio',",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Explains the server capability required for the Paint editor; no stored-data decoder."
+    },
+    {
+      "id": "25699a5703c2bf6c6f575869",
+      "path": "src/finishes/strings.ts",
+      "line": 91,
+      "text": "incompatible: 'Werk de Houseplan-integratie bij om afwerkingen te bewerken.', inherit: 'Ruimte-instellingen gebruiken',",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Explains the server capability required for the Paint editor; no stored-data decoder."
+    },
+    {
+      "id": "aa217a015903c4d245d8d572",
+      "path": "src/finishes/strings.ts",
+      "line": 108,
+      "text": "incompatible: 'Yüzeyleri düzenlemek için Houseplan entegrasyonunu güncelleyin.', inherit: 'Mekân ayarlarını kullan',",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Explains the server capability required for the Paint editor; no stored-data decoder."
+    },
+    {
+      "id": "53413536ea0365d489b2622d",
+      "path": "src/finishes/wall-faces.ts",
+      "line": 173,
+      "text": "// A malformed legacy contour keeps the ordinary material.",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Describes the fallback after a failed renderer contour split; no stored-data decoder."
     },
     {
       "id": "10e785dae4af477d430fa493",

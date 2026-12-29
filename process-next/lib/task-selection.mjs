@@ -66,6 +66,11 @@ const AGGREGATION_BOUNDARIES = new Map([
         show: ['demo/smoke_device_icon_picker.mjs'] }],
 ]);
 const ADDRESS = [
+    [/^(?:src\/(?:finishes\/.+|surface-finish|wall-finish-binding)\.ts|demo\/smoke_surface_finish_editor\.mjs)$/,
+        ['test/surface-finish.test.mjs', 'demo/smoke_surface_finish_editor.mjs'], ['demo/smoke_plan_3d_gpu.mjs']],
+    [/^custom_components\/houseplan\/(?:core\/)?(?:surface_finish|wall_finish_binding)\.py$/,
+        ['tests_backend/test_surface_finish.py', 'tests_backend/test_graph_node_write.py', 'tests_backend/test_agent_floor_edit.py']],
+
     // #1864: every door to the historical decoders, and the frozen files of old tags.
     [/^(?:custom_components\/houseplan\/core\/(?:historical\/[^/]+|plan_format|pair_admission|graph_write)\.py|tests_backend\/historical_home\.py|test\/fixtures\/historical-producers\/.+)$/,
         ['tests_backend/test_historical_boundary.py', 'tests_backend/test_ha_historical_upgrade.py']],

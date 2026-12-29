@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use Paint to change the materials of walls, floors, columns and opening parts in 3D, or recolor details of catalog furniture and stairs. [#1779](https://github.com/Matysh/houseplan-card/issues/1779)
+
 - Set 3D lighting by the Sun, Moon and weather, or fix the ambient light while rays still follow the sky. Configure lighting and backgrounds per space, with separate copy and reset actions. [#2036](https://github.com/Matysh/houseplan-card/issues/2036)
 
 - Document how a TV takes the cabinet height automatically, and clarify that the detach command only applies to saved links. [#2045](https://github.com/Matysh/houseplan-card/issues/2045)

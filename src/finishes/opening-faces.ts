@@ -5,9 +5,8 @@ import type { FinishProjection } from './wall-faces';
 
 type Face = readonly (readonly Plan3dVertex[])[];
 
-export function openingFinishProjection(surface: IsoOpeningSurface, face: Face, finish: OpeningFinish,
-  pose?: IsoOpeningPanel['finishPose']): FinishProjection | undefined {
-  const ring = face[0];
+export function paintableOpeningPart(surface: IsoOpeningSurface, ring: readonly Plan3dVertex[],
+  pose?: IsoOpeningPanel['finishPose']): OpeningPart | undefined {
   const kind = surface.kind;
   let part: OpeningPart;
   if (kind === 'jamb-reveal' || kind === 'opening-lintel-underside') part = 'reveal';
@@ -23,6 +22,13 @@ export function openingFinishProjection(surface: IsoOpeningSurface, face: Face, 
       part = centre >= 0 ? pose.front : pose.front === 'leaf_a' ? 'leaf_b' : 'leaf_a';
     }
   } else return;
+  return part;
+}
+
+export function openingFinishProjection(surface: IsoOpeningSurface, face: Face, finish: OpeningFinish,
+  pose?: IsoOpeningPanel['finishPose']): FinishProjection | undefined {
+  const ring = face[0], part = paintableOpeningPart(surface, ring, pose);
+  if (!part) return;
   const style = finish[part];
   if (!style) return;
   const flat = ring.every(vertex => vertex[2] === ring[0][2]);

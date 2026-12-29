@@ -4714,7 +4714,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private get _canToggle3dView(): boolean {
-    return this._canEdit && !this._kiosk && this._viewOverride === undefined;
+    return this._canEdit && !this._kiosk && !this._paint && this._viewOverride === undefined;
   }
 
   private _view3dWriting = false;
@@ -12265,12 +12265,16 @@ export class HouseplanCard extends LitElement {
       && p[1] >= r.y! && p[1] <= r.y! + r.h!;
   }
 
+  private _paintSelectionAt(event: MouseEvent) {
+    const hit = this._plan3dHost?.paintPick(event.clientX, event.clientY), space = this._spaceModel();
+    return hit && space && this._paintHit?.(hit, space, this._paintRooms, RENDER_UNITS_PER_CM, this._openingsR);
+  }
+
   private _markupClick(ev: MouseEvent): void {
     if (!sceneGestureFromPath(ev.composedPath())) return;
     if (this._paint) {
       if (this._suppressClick || !this._paintReady || this._haSurfaceFinishApi !== 1) return;
-      const hit = this._plan3dHost?.paintPick(ev.clientX, ev.clientY), space = this._spaceModel();
-      this._paint.pick(hit && space && this._paintHit?.(hit, space, this._paintRooms, RENDER_UNITS_PER_CM, this._openingsR));
+      this._paint.pick(this._paintSelectionAt(ev));
       return;
     }
     if (!this._editorRuntime) return;
@@ -15334,7 +15338,7 @@ export class HouseplanCard extends LitElement {
                     <span class="panel-mode-full">${this._t(('mode.' + m + '_short') as I18nKey)}</span>
                   </button>${this._mode === m ? editorClose : nothing}`,
                 )}
-                <button class="modetab hpf-nav-item ${this._paint ? 'active' : ''}" data-hp="mode-tab" data-mode="paint"
+                <button class="modetab hpf-nav-item ${this._paint ? 'active' : ''}" data-hp="mode-tab" data-mode="paint" data-editor-navigation="paint"
                   data-hp-tooltip=${this._t('mode.paint_tip')} aria-label=${this._t('mode.paint')}
                   @click=${() => void this._enterPaint()}>
                   <ha-icon class="panel-mode-compact" icon="mdi:format-paint"></ha-icon>
@@ -15921,8 +15925,11 @@ export class HouseplanCard extends LitElement {
         });
         return { ...wall, finish: result.length ? Object.fromEntries(result) : undefined };
       };
-      const coatedWalls = [...(space.wall_segments ?? []).map(wall => editWall(wall, 'wall')),
-        ...(space.partitions ?? []).map(wall => editWall(wall, 'partition'))].filter(wall => !!wall.finish);
+      const allFinishWalls = [
+        ...(space.wall_segments ?? []).map(wall => ({ ...editWall(wall, 'wall'), finishKind: 'wall' as const })),
+        ...(space.partitions ?? []).map(wall => ({ ...editWall(wall, 'partition'), finishKind: 'partition' as const })),
+      ];
+      const coatedWalls = allFinishWalls.filter(wall => !!wall.finish);
       const coatedColumns = (space.wall_columns ?? []).map(column => this._paint ? {
         ...column, finish: this._paint.visual({ kind: 'column', id: column.id }, column.finish),
       } : column).filter(column => !!column.finish);
@@ -15942,8 +15949,11 @@ export class HouseplanCard extends LitElement {
       };
       for (const owner of [...coatedWalls, ...coatedOpenings]) Object.values(owner.finish ?? {}).forEach(addMasonryImage);
       for (const column of coatedColumns) addMasonryImage(column.finish);
+      const fittedWallImages = coatedWalls.some(wall => Object.values(wall.finish ?? {}).some(style =>
+        style.image?.fit && style.image.fit !== 'tile'));
       const architectureFinish = coatedWalls.length || coatedColumns.length || coatedOpenings.length
-        ? { scope: space.id, walls: coatedWalls, columns: coatedColumns, openings: coatedOpenings, images: [...masonryImages.values()] }
+        ? { scope: space.id, walls: coatedWalls, columns: coatedColumns, openings: coatedOpenings, images: [...masonryImages.values()],
+          ...(fittedWallImages && { graph: space.plan_graph, allWalls: allFinishWalls }) }
         : undefined;
       const rooms3d = (fills: typeof roomFills) => space.rooms.flatMap((room, index) => {
         const color = fills.byRoom.get(room);
@@ -16016,7 +16026,9 @@ export class HouseplanCard extends LitElement {
           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
           roomHover: this._spatialRoomHoverPaint(roomHover, content.all),
           panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems,
-          rooms: paintedRoomInputs, architectureFinish, paintPick: !!this._paint, furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
+          rooms: paintedRoomInputs, architectureFinish, paintPick: !!this._paint,
+          paintSources: this._paint ? { walls: [...(space.wall_segments ?? []), ...space.partitions], columns: space.wall_columns ?? [] } : undefined,
+          paintSelection: this._paint?.outline(this._reducedMotion), furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
           furnitureVolumeState: useFurnitureVolume && furniture3d.length ? FURNITURE_VOLUME_RUNTIME.state() : undefined,
           stairs: stairs3d.map(item => ({ ...item, catalog: !!item.volume.helix && stockIds.has('stair:' + item.id) })),
           modelShapes: [...customShapes, ...stockShapes],
@@ -16493,8 +16505,12 @@ export class HouseplanCard extends LitElement {
               if (this._decorMove?.draft && e.touches.length === 1 && e.cancelable) e.preventDefault();
             } : nothing}
           @pointerdown=${(e: PointerEvent) => { this._notePointer(e); this._stagePointerDown(e); }}
-          @pointermove=${(e: PointerEvent) => { this._editorRuntime?.interaction.hover(e); this._stagePointerMove(e); }}
-          @pointerleave=${(e: PointerEvent) => { this._editorRuntime?.interaction.leave(); this._editorRuntime?.properties.clearPlanHover(); this._stagePointerLeave(e); }}
+          @pointermove=${(e: PointerEvent) => {
+            if (this._paint) this._paint.hover(!e.buttons && e.pointerType === 'mouse' ? this._paintSelectionAt(e) : undefined);
+            else this._editorRuntime?.interaction.hover(e);
+            this._stagePointerMove(e);
+          }}
+          @pointerleave=${(e: PointerEvent) => { this._paint?.hover(); this._editorRuntime?.interaction.leave(); this._editorRuntime?.properties.clearPlanHover(); this._stagePointerLeave(e); }}
           @pointerup=${(e: PointerEvent) => this._stagePointerUp(e)}
           @lostpointercapture=${(e: PointerEvent) => {
             if (this._pointers.has(e.pointerId) && (this._drawingPanPointer === e.pointerId
@@ -17172,7 +17188,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _clickNativePlanMarker(event: MouseEvent): void {
-    if (this._mode !== 'view' || !event.detail || this._suppressClick || this._holdFired
+    if (this._paint || this._mode !== 'view' || !event.detail || this._suppressClick || this._holdFired
       || !this.planHost.environment.permissions.read) return;
     const control = event.composedPath().find((node): node is Element => node instanceof Element
       && node.matches('button,input,select,textarea,a[href]'));
@@ -18095,6 +18111,7 @@ export class HouseplanCard extends LitElement {
     shadow?: IsoFloorShadow,
     flatRotation?: PlanRotation,
   ): TemplateResult {
+    if (this._paint) return html``;
     const items = this._openingsR.filter(
       (o) => !o.orphanReason && (o.type === 'door' || o.type === 'gate')
         && o.lock && this._renderOpeningEntityAvailable(o.lock),

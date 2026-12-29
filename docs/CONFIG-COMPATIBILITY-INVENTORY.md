@@ -503,3 +503,10 @@ Evidence links are named existing witnesses, not a claim that every referred tes
 - Removal gate: Keep compatible output and direct old-file import. Require tested old-version consumption, original coordinate fixtures and an explicit policy before retiring either target. Evidence: [converter-output.test.mjs](../test/converter-output.test.mjs), [test_sh3d_convert.py](../tests_backend/test_sh3d_convert.py), [test_ifc_converter.py](../tests_backend/test_ifc_converter.py).
 
 <!-- generated audit end -->
+
+## Surface-finish extension in v2.3.0 (#1779)
+
+The optional graph, room, opening and column fields, portable export version
+6, and `surface_finish_api` write gate are recorded in
+[Architectural surface finishes](CONFIG-COMPATIBILITY.md#architectural-surface-finishes-1779).
+Pre-existing formats retain their original inventory entries.

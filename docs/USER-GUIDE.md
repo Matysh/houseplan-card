@@ -1997,7 +1997,7 @@ cycle: 30
 
 &emsp;&emsp;For a TV, choose a diagonal preset or set a custom width. The diagonal is always shown in inches, regardless of the plan's other units. The width and default height follow the 16:9 screen size; an explicitly set height is kept.
 
-&emsp;&emsp;Point lights and sunlight through windows and glazed exterior doors illuminate 3D objects and cast shadows. The visible glass bounds the incoming sunlight. LED strips light the floor and nearby walls from their configured height. Editors and static space cards use 2D. SVG export from 3D downloads a flat vector plan and leaves the live view on screen.
+&emsp;&emsp;Point lights and sunlight through windows and glazed exterior doors illuminate 3D objects and cast shadows. The visible glass bounds the incoming sunlight. LED strips light the floor and nearby walls from their configured height. The Plan, Devices and Background editors and the static space card use 2D. SVG export from 3D downloads a flat vector plan and leaves the live view on screen.
 
 &emsp;&emsp;In the plan editor, select a window or door to open **Opening settings**. The opening’s context menu also offers settings and the applicable hinge or opening-direction actions. Use **Skylight** to place a window inside a room. It is drawn over the 2D plan and above the wall cut in 3D. Devices beneath the glass remain interactive.
 
@@ -2008,6 +2008,16 @@ cycle: 30
 &emsp;&emsp;3D is designed for devices with hardware graphics acceleration and a browser that supports WebGL 2. Large plans with many 3D furniture models are more demanding. If 3D is slow, press the cube button again or turn off **Show the plan in 3D** under **General settings → Display**. The 2D plan still shows live states and lets you control devices.
 
 &emsp;&emsp;If WebGL 2 is unavailable or the 3D scene cannot recover, House Plan shows the interactive 2D plan in the current session without reloading the page or changing your saved preference. Hiding wall borders also uses 2D. The shared 3D setting is off by default.
+
+### Paint 3D surfaces
+
+&emsp;&emsp;Open **Paint** next to **Background**. Select a room floor, wall face, column, window, door or piece of furniture directly on the 3D plan. Windows and doors have separate controls for their visible parts. On catalog furniture and stairs, select the part whose color you want to change.
+
+&emsp;&emsp;Pick a material to start with its color, pattern and sheen. Enter physical dimensions for tile, brick and repeating images. If you have an image in the Background gallery, you can reuse it. Choose how an image fits a flat surface, or **Tile** to repeat it. **Use space settings** brings a surface back to its default appearance.
+
+&emsp;&emsp;The preview uses even daylight. Moving the camera leaves the selection and draft in place. Press **Save** to keep your changes or **Cancel** to see the last saved appearance. If another client saved the plan first, you can keep your draft open or discard it and load the newer plan.
+
+![The finish preview and material settings in Paint.](images/paint-1779/desktop-floor.png)
 
 ### Room fills and light
 

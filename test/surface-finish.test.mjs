@@ -83,3 +83,51 @@ test('one draft changes multiple opening parts and restores mixed floor finishes
   next.rooms[1] = { ...next.rooms[1], finish: { floor: red } };
   assert.throws(() => updateFinishes(next, changes, 'undo'), /stale-surface-finish/);
 });
+
+test('style edits reuse the prepared wall boundaries', async () => {
+  const { MasonryFinishFaces } = await import('../test-build/finishes/wall-faces.js');
+  const paint = color => ({ material: 'paint', color });
+  const a = { id: 'masonry', a: [0, 0], b: [20, 0], cm: 2, finishKind: 'wall',
+    finish: { left: paint('#aa0000') } };
+  const boundaries = [[[[0, -1, 0], [20, -1, 0], [20, -1, 10], [0, -1, 10]]]];
+  const masonry = new MasonryFinishFaces([a], [], 1, 10);
+  const old = masonry.splitSides(boundaries).painted[0];
+  const coordinates = old.faces;
+  assert.equal(old.finish.color, '#aa0000');
+  masonry.restyle([{ ...a, finish: { left: paint('#00aa00') } }], []);
+  assert.equal(old.finish.color, '#00aa00');
+  assert.equal(old.faces, coordinates);
+});
+
+test('outlining adjacent masonry bands removes seams but keeps an aperture', async () => {
+  const { finishOutline } = await import('../test-build/finishes/outline.js');
+  const rectangle = (x1, x2, y1, y2) => [[[x1, 0, y1], [x2, 0, y1], [x2, 0, y2], [x1, 0, y2]]];
+  const rendered = finishOutline([{ basis: { tangent: [1, 0], start: 0 }, finish: { material: 'paint' },
+    faces: [rectangle(0, 20, 0, 3), rectangle(0, 6, 3, 7), rectangle(14, 20, 3, 7), rectangle(0, 20, 7, 10)] }]);
+  const horizontal = [];
+  for (let index = 0; index < rendered.count; index += 2) {
+    if (rendered.getY(index) === rendered.getY(index + 1)) horizontal.push([
+      Math.min(rendered.getX(index), rendered.getX(index + 1)),
+      Math.max(rendered.getX(index), rendered.getX(index + 1)), rendered.getY(index),
+    ]);
+  }
+  assert.deepEqual(horizontal.sort((a, b) => a[2] - b[2]), [[0, 20, 0], [6, 14, 3], [6, 14, 7], [0, 20, 10]]);
+});
+
+test('an object finish uses its existing part colors without affecting another instance', async () => {
+  const { findFinish, updateFinishes } = await import('../test-build/finishes/draft.js');
+  const chair = { id: 'chair', kind: 'furniture', material_colors: { 'furn.body': '#778899', 'furn.legs': '#332211' },
+    material_patterns: { 'furn.body': 'original' } };
+  const other = { ...chair, id: 'other' };
+  const space = { rooms: [], decor: [chair, other] };
+  const address = { kind: 'object', collection: 'decor', id: chair.id, part: 'furn.body' };
+  const change = { address, before: findFinish(space, address), after: { material: 'paint', color: '#113355' } };
+  const next = updateFinishes(space, [change]);
+  assert.equal(next.decor[0].material_colors['furn.body'], '#113355');
+  assert.equal(next.decor[0].material_colors['furn.legs'], '#332211');
+  assert.equal(next.decor[0].material_patterns, chair.material_patterns);
+  assert.equal(next.decor[1], other);
+  const reset = updateFinishes(next, [{ address, before: change.after }]);
+  assert.deepEqual(reset.decor[0].material_colors, { 'furn.legs': '#332211' });
+  assert.equal(reset.decor[0].material_modes, undefined);
+});

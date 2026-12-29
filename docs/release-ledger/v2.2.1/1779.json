@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "issue": 1779,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Paint adds per-surface 3D finishes, part colors and gallery textures with preview, revision-aware save and portable persistence.",
+  "summary": {
+    "ru": "Подбирайте отделку стен, полов, колонн и проёмов прямо на объёмном плане. Картинки можно взять из галереи подложки.",
+    "en": "Choose finishes for walls, floors, columns and opening parts directly on the 3D plan, including images from the Background gallery."
+  },
+  "evidence": [
+    {
+      "frames": [
+        "paint-editor/surfaces/desktop-idle.png",
+        "paint-editor/surfaces/desktop-floor.png",
+        "paint-editor/surfaces/mobile-idle.png"
+      ],
+      "change": "Показаны начальный экран редактора, предпросмотр покрытия выбранного пола и панель под планом на телефоне."
+    }
+  ]
+}

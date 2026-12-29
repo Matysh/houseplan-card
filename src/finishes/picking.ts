@@ -5,7 +5,7 @@ import type { OpeningCfg, SpaceModel } from '../types';
 
 export type PaintWorldHit =
   | { kind: 'floor' | 'wall'; point: readonly [number, number, number]; normal: readonly [number, number, number] }
-  | { kind: 'opening' | 'object'; id: string; point: readonly [number, number, number]; normal: readonly [number, number, number] };
+  | { kind: 'opening' | 'object'; id: string; approach?: readonly [number, number, number]; point: readonly [number, number, number]; normal: readonly [number, number, number] };
 
 export type SurfaceSelection =
   | { kind: 'floor'; id: string }
@@ -22,7 +22,8 @@ export function resolveSurfaceSelection(hit: PaintWorldHit, space: SpaceModel, r
   if (hit.kind === 'opening') {
     const opening = openings.find(item => item.id === hit.id);
     const radians = (opening?.angle ?? 0) * Math.PI / 180;
-    const direction = hit.normal[0] * Math.sin(radians) - hit.normal[2] * Math.cos(radians);
+    const facing = hit.approach ?? hit.normal;
+    const direction = facing[0] * Math.sin(radians) - facing[2] * Math.cos(radians);
     return { kind: 'opening', id: hit.id, side: direction >= 0 ? 'leaf_a' : 'leaf_b' };
   }
   const [x, height, y] = hit.point;

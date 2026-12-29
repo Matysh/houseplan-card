@@ -713,3 +713,16 @@ binding of furniture or standalone static-card expansion. Dedicated cache
 optimization and cast shadows from opening leaves remain deferred.
 Testing, review, merge and releases follow `PROCESS.md`; this document adds
 no new global gate or owner-GPU requirement.
+
+## Architectural finishes (#1779)
+
+A surface finish changes how the existing 3D faces are drawn. Apertures,
+stairs and the cut wall shell retain their geometry and light blockers.
+Tile repeats are expressed in centimetres. Room state fills draw above
+the authored floor coating. Standard appearance and the content
+fallback are used if a configured material or image cannot be drawn.
+
+Paint uses a temporary, evenly lit 3D scene. It enables picking the
+current visible floor, masonry and opening surfaces and reserves the
+Properties panel before a selection. The draft stays outside the saved
+plan until the server accepts the expected revision.

@@ -1,4 +1,7 @@
 import { difference, intersection, type Geom } from 'polyclip-ts';
+import { edgeKey, type EdgeRef, type PlanGraph } from '../plan-graph';
+import { faceRooms } from '../wall-finish-binding';
+import { straightWall, type WallSide } from './wall-selection';
 import { columnBody } from '../physical-geometry';
 import type { Plan3dVertex } from '../plan-3d-mesh';
 import type { SurfaceFinish } from '../surface-finish';
@@ -16,15 +19,16 @@ interface Plane {
   hi: number;
   start: number;
   height?: number;
-  finish: SurfaceFinish;
+  frame?: readonly [number, number, number, number];
+  pigment: () => SurfaceFinish;
 }
 
 interface Top {
   ring: Point[];
-  finish: SurfaceFinish;
+  pigment: () => SurfaceFinish;
 }
 
-type Wall = WallSegmentEntry | PartitionCfg;
+export type PaintedWall = (WallSegmentEntry | PartitionCfg) & { finishKind?: EdgeRef['kind'] };
 export interface FinishProjection {
   finish: SurfaceFinish;
   basis: 'flat' | { tangent: Point; start: number; frame?: readonly [number, number, number, number] };
@@ -69,12 +73,42 @@ function visibleRing(ring: Ring): boolean {
 export class MasonryFinishFaces {
   private readonly sides: Plane[] = [];
   private readonly caps: Top[] = [];
+  private wallsById = new Map<string, PaintedWall>();
+  private columnsById = new Map<string, WallColumnCfg>();
 
-  constructor(walls: readonly Wall[], columns: readonly WallColumnCfg[], unitsPerCm: number, sectionHeight: number) {
+  restyle(walls: readonly PaintedWall[], columns: readonly WallColumnCfg[]): void {
+    this.wallsById = new Map(walls.map(wall => [this.key(wall), wall]));
+    this.columnsById = new Map(columns.map(column => [column.id, column]));
+  }
+
+  private key(wall: PaintedWall): string { return (wall.finishKind ?? '') + ':' + wall.id; }
+
+  constructor(walls: readonly PaintedWall[], columns: readonly WallColumnCfg[], unitsPerCm: number, sectionHeight: number,
+    graph?: PlanGraph, allWalls: readonly PaintedWall[] = walls) {
+    this.restyle(walls, columns);
+    const rooms = graph && faceRooms(graph);
+    const resolved = new Map(allWalls.filter(wall => !!wall.finishKind)
+      .map(wall => [edgeKey({ id: wall.id, kind: wall.finishKind! }), wall]));
+    const fittedWall = (wall: PaintedWall, side: WallSide, axis: Point, style?: SurfaceFinish) => {
+      if (!graph || !wall.finishKind || !style?.image || !style.image.fit || style.image.fit === 'tile') return;
+      const run = straightWall(graph, { edge: { kind: wall.finishKind, id: wall.id }, side }, rooms);
+      let min = Infinity, max = -Infinity, height = 0;
+      for (const { edge } of run) {
+        const part = resolved.get(edgeKey(edge));
+        if (!part) continue;
+        const a = part.a[0] * axis[0] + part.a[1] * axis[1];
+        const b = part.b[0] * axis[0] + part.b[1] * axis[1];
+        min = Math.min(min, a, b);
+        max = Math.max(max, a, b);
+        height = Math.max(height, Math.min(sectionHeight, (part.height_cm ?? Infinity) * unitsPerCm));
+      }
+      return Number.isFinite(min) ? [min, -height, max, 0] as const : undefined;
+    };
     for (const column of columns) {
       if (!column.finish) continue;
       const ring = columnBody(column, unitsPerCm).map(([x, y]): Point => [x, y]);
-      this.caps.push({ ring, finish: column.finish });
+      const pigment = () => this.columnsById.get(column.id)!.finish!;
+      this.caps.push({ ring, pigment });
       let distance = 0;
       for (let i = 0; i < ring.length; i++) {
         const a = ring[i], b = ring[(i + 1) % ring.length];
@@ -84,13 +118,15 @@ export class MasonryFinishFaces {
         const normal: Point = [tangent[1], -tangent[0]];
         const lo = dot(a, tangent);
         this.sides.push({ normal, offset: dot(a, normal), tangent, lo, hi: lo + length,
-          start: lo - distance, finish: column.finish });
+          start: lo - distance, pigment });
         distance += length;
       }
     }
     for (const wall of walls) {
       const finish = wall.finish;
       if (!finish || !(wall.cm > 0)) continue;
+      const id = this.key(wall);
+      const pigment = (face: keyof NonNullable<PaintedWall['finish']>) => () => this.wallsById.get(id)!.finish![face]!;
       const [x, y] = wall.a, [u, v] = wall.b;
       const length = Math.hypot(u - x, v - y);
       if (!(length > 0)) continue;
@@ -102,19 +138,19 @@ export class MasonryFinishFaces {
       if (finish.top) this.caps.push({
         ring: [[x + normal[0] * half, y + normal[1] * half], [u + normal[0] * half, v + normal[1] * half],
           [u - normal[0] * half, v - normal[1] * half], [x - normal[0] * half, y - normal[1] * half]],
-        finish: finish.top,
+        pigment: pigment("top"),
       });
       if (finish.left) this.sides.push({ normal, offset: across + half, tangent, lo: along, hi: along + length,
-        start: 0, height, finish: finish.left });
+        start: 0, height, frame: fittedWall(wall, 'left', tangent, finish.left), pigment: pigment("left") });
       if (finish.right) {
         const other: Point = [-tangent[0], -tangent[1]];
         this.sides.push({ normal, offset: across - half, tangent: other, lo: -along - length, hi: -along,
-          start: 0, height, finish: finish.right });
+          start: 0, height, frame: fittedWall(wall, 'right', other, finish.right), pigment: pigment("right") });
       }
       if (finish.start) this.sides.push({ normal: tangent, offset: along, tangent: normal, lo: across - half,
-        hi: across + half, start: 0, finish: finish.start });
+        hi: across + half, start: 0, pigment: pigment("start") });
       if (finish.end) this.sides.push({ normal: tangent, offset: along + length, tangent: normal, lo: across - half,
-        hi: across + half, start: 0, finish: finish.end });
+        hi: across + half, start: 0, pigment: pigment("end") });
     }
   }
 
@@ -134,9 +170,9 @@ export class MasonryFinishFaces {
           if (!visibleRing(section)) return [ring];
           let projection = painted.get(region);
           if (!projection) {
-            const frame: [number, number, number, number] | undefined = region.height
-              ? [region.lo - region.start, -region.height, region.hi - region.start, 0] : undefined;
-            projection = { finish: region.finish, basis: { tangent: region.tangent, start: region.start, frame }, faces: [] };
+            const frame: readonly [number, number, number, number] | undefined = region.frame ?? (region.height
+              ? [region.lo - region.start, -region.height, region.hi - region.start, 0] : undefined);
+            projection = { get finish() { return region.pigment(); }, basis: { tangent: region.tangent, start: region.start, frame }, faces: [] };
             painted.set(region, projection);
           }
           projection.faces.push([section]);
@@ -165,7 +201,7 @@ export class MasonryFinishFaces {
           remaining = difference(remaining, ring);
           let projection = painted.get(cap);
           if (!projection) {
-            projection = { finish: cap.finish, basis: 'flat', faces: [] };
+            projection = { get finish() { return cap.pigment(); }, basis: 'flat', faces: [] };
             painted.set(cap, projection);
           }
           projection.faces.push(...elevate(shared));
@@ -179,4 +215,4 @@ export class MasonryFinishFaces {
   }
 }
 
-export { openingFinishProjection } from './opening-faces';
+export { openingFinishProjection, paintableOpeningPart } from './opening-faces';

@@ -824,7 +824,8 @@ export class Plan3dHost {
     this.world.presentLights(state.sources, this.light.skyAt(now));
     if(this.world.cut?.active)this.lastExactPick=undefined;
     const movingWalls=this.world.tickCut(now);
-    const live = this.world.drawGateLifts(now) || movingWalls || state.active;
+    const paint = this.world.animatePaintOutline(now);
+    const live = this.world.drawGateLifts(now) || movingWalls || state.active || paint;
     return live;
   }
 
@@ -999,7 +1000,8 @@ export class Plan3dHost {
       const point = hit.point.toArray();
       const picked = mesh.userData.paintPick;
       if (picked?.kind === 'floor' || picked?.kind === 'wall') return { kind: picked.kind, point, normal };
-      if (picked?.kind === 'opening' || picked?.kind === 'object') return { kind: picked.kind, id: picked.id, point, normal };
+      if (picked?.kind === 'opening' || picked?.kind === 'object') return { kind: picked.kind, id: picked.id, point, normal,
+        approach: this.ray.ray.direction.clone().negate().toArray() };
       const id = mesh.userData.plan3dPick?.id;
       if (id) return { kind: 'object', id, point, normal };
     }

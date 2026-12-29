@@ -2702,3 +2702,18 @@ value goes into a name that starts with `_`, as in `{ width: _old }`.
 `width`, `size`, `scale` and `glow` are also names of current settings, so a
 search for the bare word would report working code. A review of a new reader of
 drawn objects, vacuums or Glow still has to check the field it reads.
+
+## Architectural surface finishes (#1779)
+
+Graph model 11 keeps finishes optional. Canonical owners are
+edge `props.finish`, room `finish.floor`, column `finish`, and opening
+`finish`. Portable export version 6 is used when a document contains one of
+these values. Whole-house archives declare `surface_finish_api` when needed.
+The media references keep their content IDs and count as uses of gallery files.
+
+Clients advertise `surface_finish_api: 1` for authored config writes.
+The backend refuses a write without this capability if the accepted or
+candidate plan contains finishes. Opening a plan without finishes needs
+no migration. A well-formed unknown material is retained and displayed
+using the ordinary appearance. An unavailable image uses the same
+fallback and retains its media reference.

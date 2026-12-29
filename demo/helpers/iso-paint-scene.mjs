@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { projectViewPlanPair } from '../../test-build/view-source-coordinates.js';
 
 export async function startIsoPaintScene({width=1480,height=1080,referenceRoot,browserArgs=[],createPage,
-  dpr=1, launchOptions, editableFinishes=false, configureFixture, beforeFixture, initScript, reducedMotion='reduce', hasTouch=false, isMobile=false}={}) {
+  dpr=1, launchOptions, editableFinishes=false, startFlat=false, configureFixture, beforeFixture, initScript, reducedMotion='reduce', hasTouch=false, isMobile=false}={}) {
   if (!launchOptions) requirePinnedBrowser('#1470 paired paint/raster evidence');
   const fixture=makeIsoPaintFixture();
   configureFixture?.(fixture);
@@ -16,6 +16,8 @@ export async function startIsoPaintScene({width=1480,height=1080,referenceRoot,b
     fixture.layout = pair.layout;
   }
   fixture.editableFinishes = editableFinishes;
+  fixture.startFlat = startFlat;
+  if (startFlat) delete fixture.config.settings.volumetric_view;
   const openPage = initScript ? async (context, browser) => {
     await context.addInitScript(initScript);
     return createPage ? createPage(context, browser) : context.newPage();
@@ -69,7 +71,8 @@ export async function startIsoPaintScene({width=1480,height=1080,referenceRoot,b
         }};
       host.replaceChildren(card);window.__isoPaint=card;
       const deadline=performance.now()+20000;
-      while(!card._loadOk||card._booting||!card.renderRoot.querySelector('.stage[data-hp-iso-readiness="ready"] .plan-svg')) {
+      const stage = fixture.startFlat ? '.stage .plan-svg' : '.stage[data-hp-iso-readiness="ready"] .plan-svg';
+      while(!card._loadOk||card._booting||!card.renderRoot.querySelector(stage)) {
         if(performance.now()>deadline)throw Error('Paint scene did not become ready');
         await new Promise(resolve=>setTimeout(resolve,20));
       }

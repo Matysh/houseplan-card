@@ -443,3 +443,17 @@ opening, stored graph or exact endpoint is removed or joined. Face boundary
 provenance excludes those non-cyclic edges, so Draw does not claim an old face
 when adding a dead end. The derived bridge search is iterative and linear in
 vertices/atoms; genuinely open perimeters remain unclosed.
+
+## Surface finishes on graph edges (#1779)
+
+Edge `props.finish` addresses `left`, `right`, `top`, `start` and `end`
+relative to the authored `from → to` vector. Reversal swaps left/right
+and start/end. Splits carry the long faces and top to both descendants
+and keep the outside endpoint finishes on the corresponding descendant.
+An automatic coalesce requires the same facing finishes. An explicit
+node collapse with different paints asks which edge to retain and
+preserves the two surviving outer ends.
+
+The open span across a host does not break when the face finishes differ.
+Rooms store their floors separately. Both descendants of a room split
+inherit its floor, and a room merge keeps the floor of the chosen survivor.

@@ -606,3 +606,12 @@ persistence never restores an editor here.
 The original hold's release and delayed click stay inert after the size dialog
 appears. Fresh click/tap and Enter/Space on its focused button work immediately
 after release, without tapping the plan to unlock the dialog (#831).
+
+## Paint editor (#1779)
+
+Paint follows Background in the edit tabs and is also available in the
+compact header menu. It opens the current floor in a temporary 3D
+presentation with even daylight, a reserved Properties panel, and no
+device controls. Selecting a surface opens its material controls.
+A dirty draft stays local until Save, and changing the selection,
+changing floors or leaving offers Save, Discard and Keep editing.

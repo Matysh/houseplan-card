@@ -1,5 +1,6 @@
 import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Mesh, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace,
-  type Material, type MeshBasicMaterialParameters } from 'three';
+  type BufferGeometry, type Material, type MeshBasicMaterialParameters, type Texture } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Plan3dLightField } from '../plan-3d-light-field';
 import { planFaceMesh } from '../plan-3d-mesh';
 import type { SurfaceFinish } from '../surface-finish';
@@ -12,8 +13,11 @@ import type { FinishProjection } from './wall-faces';
 type DecodedImage = { source: FinishImageSource; image?: HTMLImageElement };
 
 export class ArchitecturalFinishMaterials {
+  private readonly tessellations = new WeakMap<FinishProjection['faces'], BufferGeometry>();
   private readonly images = new Map<string, DecodedImage>();
   private readonly textures = new Map<string, CanvasTexture>();
+  private readonly paints = new Map<string, Material>();
+  private readonly ownedPaints = new Set<Material>();
   private imageScale = 1;
 
   constructor(private readonly document: Document, private readonly light: Plan3dLightField,
@@ -80,7 +84,12 @@ export class ArchitecturalFinishMaterials {
     if (!finish) return;
     const image = finish.image && this.images.get(finish.image.asset_id)?.image;
     if (finish.material === 'image' && !image) return;
-    const geometry = planFaceMesh(projection.faces);
+    let template = this.tessellations.get(projection.faces);
+    if (!template) {
+      template = planFaceMesh(projection.faces);
+      this.tessellations.set(projection.faces, template);
+    }
+    const geometry = template.clone();
     const position = geometry.getAttribute('position');
     if (!position.count) {
       geometry.dispose();
@@ -116,8 +125,13 @@ export class ArchitecturalFinishMaterials {
       };
     }
     const options = { ...paint, color: map ? '#ffffff' : finish.color, map };
+    const physical = canSetGloss(finish) && (finish.gloss !== 'matte' || finish.material === 'metal');
+    const materialKey = JSON.stringify([options.color, paint, map?.uuid, physical ? finish.gloss : null,
+      finish.material === 'metal', shadeSides]);
+    const cached = this.paints.get(materialKey);
+    if (cached) return new Mesh(geometry, cached);
     let material: Material;
-    if (canSetGloss(finish) && (finish.gloss !== 'matte' || finish.material === 'metal')) {
+    if (physical) {
       const model = new MeshStandardMaterial({ ...options, roughness: finish.gloss === 'gloss' ? .26 : .56,
         metalness: finish.material === 'metal' ? .7 : 0 });
       const lit = this.light.modelMaterial(model);
@@ -127,13 +141,58 @@ export class ArchitecturalFinishMaterials {
     } else {
       material = this.light.material(options, shadeSides);
     }
-    if (material.transparent) material.userData.plan3dSurfaceKey = JSON.stringify([finish, paint]);
+    if (material.transparent) material.userData.plan3dSurfaceKey = materialKey;
+    material.userData.finishMap = map;
+    this.paints.set(materialKey, material);
+    this.ownedPaints.add(material);
     return new Mesh(geometry, material);
+  }
+
+  batch(meshes: readonly Mesh[]): Mesh[] {
+    const groups = new Map<Material, Mesh[]>();
+    const individual: Mesh[] = [];
+    for (const mesh of meshes) {
+      const material = mesh.material as Material;
+      if (material.transparent) individual.push(mesh);
+      else {
+        const batch = groups.get(material) ?? [];
+        batch.push(mesh);
+        groups.set(material, batch);
+      }
+    }
+    for (const [material, group] of groups) {
+      const geometry = group.length > 1 ? mergeGeometries(group.map(mesh => mesh.geometry)) : null;
+      if (!geometry) individual.push(...group);
+      else {
+        individual.push(new Mesh(geometry, material));
+        for (const mesh of group) mesh.geometry.dispose();
+      }
+    }
+    return individual;
+  }
+
+  owns(material: Material): boolean { return this.ownedPaints.has(material); }
+
+  retain(active: ReadonlySet<Material>): void {
+    const textureSet = new Set<Texture>();
+    for (const [key, material] of this.paints) {
+      if (active.has(material)) {
+        const map = material.userData.finishMap as Texture | undefined;
+        if (map) textureSet.add(map);
+      } else {
+        material.dispose();
+        this.ownedPaints.delete(material);
+        this.paints.delete(key);
+      }
+    }
+    for (const [key, texture] of this.textures) if (!textureSet.has(texture)) {
+      texture.dispose();
+      this.textures.delete(key);
+    }
   }
 
   dispose(): void {
     this.images.clear();
-    for (const texture of this.textures.values()) texture.dispose();
-    this.textures.clear();
+    this.retain(new Set());
   }
 }
