@@ -124,7 +124,7 @@ const out = await evaluateRetainedAction(page, async () => {
   const press = atUnits(2.6 * NORM_W, 2.6 * NORM_W);
   c._decorTool = 'select';
   c._editorRuntime._decorShapeDown(press, sh);
-  c._editorRuntime._decorMoveUpdate(atUnits(3.2 * NORM_W, 3.1 * NORM_W));
+  c._editorRuntime._queuePointerMove('decor-move', () => c._editorRuntime._decorMoveUpdate(atUnits(3.2 * NORM_W, 3.1 * NORM_W)));
   await c.updateComplete;
   const sh2 = c._decorList.find((x) => x.id === sh.id);
   o.decorMovedFurtherOut = near(sh2.x, 3.2) && near(sh2.y, 3.1);

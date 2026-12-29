@@ -98,7 +98,7 @@ const decor=await page.evaluate(async()=>{
     clientX:stage.left+(x-view.x)/view.w*stage.width,clientY:stage.top+(y-view.y)/view.h*stage.height,
     stopPropagation(){},preventDefault(){},currentTarget:null,target:null});
   c._dtStart(pointer(box.x+box.w,box.y+box.h),'scale',[1,1]);await c.updateComplete;await frame();
-  for(let i=1;i<=4;i++){c._editorRuntime._dtMove(pointer(box.x+box.w+i*20,box.y+box.h+i*10));await frame();}
+  for(let i=1;i<=4;i++){{const move=pointer(box.x+box.w+i*20,box.y+box.h+i*10);c._editorRuntime._queuePointerMove('decor-transform',()=>c._editorRuntime._dtMove(move));}await frame();}
   const changed=JSON.stringify(c._curSpaceCfg.decor)!==before.shape;
   c._editorRuntime._cancelDecorGesture();await c.updateComplete;await frame();
   return {changed,walls:c._floorCacheBuilds.wallUnion-before.walls,contacts:c._deviceContacts.work.rebuilds-before.contacts,

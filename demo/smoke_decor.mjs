@@ -351,7 +351,7 @@ const res = await page.evaluate(async () => {
   const rect = c._decorList.find((x) => x.kind === 'rect');
   c._decorTool = 'select';
   c._decorMove = { id: rect.id, start: [0, 0], orig: JSON.parse(JSON.stringify(rect)), pid: 7, moved: false };
-  c._editorRuntime._decorMoveUpdate({ clientX: 0, clientY: 0, }); // без смещения
+  c._editorRuntime._queuePointerMove('decor-move', () => c._editorRuntime._decorMoveUpdate({ clientX: 0, clientY: 0, })); // без смещения
   const before = { ...c._decorList.find((x) => x.id === rect.id) };
   c._decorMove.start = [0, 0];
   // сдвиг на 5 клеток по x: подделаем _svgPoint? проще напрямую:
