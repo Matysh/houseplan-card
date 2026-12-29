@@ -11,7 +11,13 @@ const directory = process.env.HP_FURNITURE_SHOWROOMS_V1;
 const evidence = process.env.HP_FURNITURE_EVIDENCE;
 const get = async name => {
   if (directory) return readFile(join(directory, name));
-  const result = await fetch(online + name);
+  let result = await fetch(online + name);
+  // The host limits requests per address, and CI runners share theirs.
+  for (const seconds of [5, 15, 30]) {
+    if (result.status !== 429 && result.status < 500) break;
+    await new Promise(resolve => setTimeout(resolve, seconds * 1000));
+    result = await fetch(online + name);
+  }
   if (!result.ok) throw Error('Showroom catalog unavailable: ' + result.status);
   return Buffer.from(await result.arrayBuffer());
 };
