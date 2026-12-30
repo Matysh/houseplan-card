@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.3.0-beta.4 — 2026-12-30
+
 - The camera checks in Home Assistant now cover the combinations of transitions that have failed: a new floor after a closer look, a window resized on the way to 3D or an editor, and leaving Paint. [#2052](https://github.com/Matysh/houseplan-card/issues/2052)
 - Walls of clearly different thickness meet at an obtuse angle with one clean outer edge, without a tooth and a notch. [#2065](https://github.com/Matysh/houseplan-card/issues/2065)
 - 3D wall-top finishes also cover an outer corner without a mitre point. [#2067](https://github.com/Matysh/houseplan-card/issues/2067)
@@ -15,6 +17,7 @@
 - Release records older than the two last stables move to an archive by version, and a write refused for its size is reported as such. [#2050](https://github.com/Matysh/houseplan-card/issues/2050)
 - A write refused for its size now names the file that GitHub refused. [#2087](https://github.com/Matysh/houseplan-card/issues/2087)
 - The server accepts and keeps a light link on an uploaded 3D model, which a later version writes, so a plan stays editable after a rollback to 2.3.0. [#2092](https://github.com/Matysh/houseplan-card/issues/2092)
+- Update the settings visual checks and keep the temperature range visible in both desktop and mobile captures. [#2094](https://github.com/Matysh/houseplan-card/issues/2094)
 
 ## v2.3.0-beta.3 — 2026-12-29
 

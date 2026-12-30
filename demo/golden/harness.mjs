@@ -2531,6 +2531,21 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
           || !reset || dialog.scrollWidth > dialog.clientWidth + 1) {
         throw new Error(`golden room-temperature controls are incomplete or clipped: ${scenario.id}`);
       }
+      // The room settings are longer after #2053. Verify the temperature
+      // controls in the frame, not merely their presence below the scroll.
+      const range = inputs[0].closest('.hpf-temprange');
+      const body = dialog.shadowRoot?.querySelector('ha-dialog')?.shadowRoot?.querySelector('.body')
+        || dialog.shadowRoot?.querySelector('.content');
+      const rangeVisible = () => {
+        const clip = body?.getBoundingClientRect(), box = range?.getBoundingClientRect();
+        return clip && box && box.height > 0 && box.top >= Math.max(0, clip.top) - 1
+          && box.bottom <= Math.min(innerHeight, clip.bottom) + 1;
+      };
+      if (!rangeVisible()) {
+        range?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        await frame();
+      }
+      if (!rangeVisible()) throw new Error(`golden room-temperature range is outside the visible dialog: ${scenario.id}`);
     } else if (scenario.dialog === 'device') {
       card._setMode('devices');
       await card.updateComplete;
