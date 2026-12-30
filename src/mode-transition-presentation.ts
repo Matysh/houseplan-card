@@ -353,6 +353,8 @@ export class ModeTransitionPresentation {
       // The plan and the HTML layers both use display coordinates. The mode
       // controller's canonical box is unrotated, including at settlement.
       this.rebaseHtml(from ?? endpoint, endpoint, raster);
+      for (const layer of this.nodes('.hp-mode-scene-svg'))
+        this.styles.forgetTransient(layer, ['transform', 'transform-origin', 'will-change', 'clip-path', 'overflow']);
       set('.hp-mode-scene-svg', 'clip-path', this.clip || 'inset(-25%)');
       set('.hp-mode-scene-svg', 'will-change', 'auto');
       set('.hp-mode-crossfade', 'isolation', 'auto');

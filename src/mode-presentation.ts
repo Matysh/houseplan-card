@@ -95,6 +95,14 @@ export class ModePresentation {
     }
   }
 
+  /** The live camera writes its own transient styles to the same surface. One
+   * already there at the first capture is not a value to return to: the camera
+   * has settled and would no longer remove it. */
+  public forgetTransient(element: HTMLElement | SVGElement, names: readonly string[]): void {
+    const record = this.styles.get(element);
+    if (record) for (const name of names) if (record.values.delete(name)) record.text = undefined;
+  }
+
   /** Temporarily reveal the current authored CSS before a fresh data read. */
   public restoreProperty(element: HTMLElement | SVGElement, name: string): void {
     const record = this.styles.get(element);
