@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Centre the native node-move smoke on the moved wall node before each new drag. [#2112](https://github.com/Matysh/houseplan-card/issues/2112)
 - Require a new saved furniture ID when testing placement after returning from 3D. [#2109](https://github.com/Matysh/houseplan-card/issues/2109)
 - Keep the TV detach and pinned deletion warning checks aligned with shared properties and current settings layout. [#2110](https://github.com/Matysh/houseplan-card/issues/2110)
 - Fit the test plan before clicking an orphan skylight or a distant room contour. [#2107](https://github.com/Matysh/houseplan-card/issues/2107)

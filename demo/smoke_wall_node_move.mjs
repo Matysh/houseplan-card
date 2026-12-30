@@ -132,9 +132,16 @@ await page.keyboard.press('Control+Shift+z');
 await page.waitForFunction(() => !window.__card._editorRuntime.nodeMove.busy && window.__card._geometryHistory.size === 1);
 check('Redo uses the same server-owned operation', writes.map(w => w.direction), ['apply', 'undo', 'apply']);
 const accepted = structuredClone(server), count = writes.length;
+// The Plan camera survives the preceding mode changes. Start the new native
+// gesture on the visible node, not on the corresponding off-screen point.
+const centreNodeForGesture = () => page.evaluate(async ([x, y]) => {
+  window.__card._applyView(1, x * 1000, y * 1000);
+  await window.__hpTest.settled();
+}, server.spaces[0].partitions[0].a);
+await centreNodeForGesture();
 const movedStart = await screen(server.spaces[0].partitions[0].a), valid = await screen(sourceToPlan([0.27, 0.54])), collapsed = await screen(sourceToPlan([0.6, 0.4]));
 await page.mouse.move(movedStart.x, movedStart.y); await page.mouse.down();
-await page.mouse.move(valid.x, valid.y); await page.waitForFunction(() => window.__card._editorRuntime.nodeMove.preview !== null);
+await page.mouse.move(valid.x, valid.y, { steps: 4 }); await page.waitForFunction(() => window.__card._editorRuntime.nodeMove.preview !== null);
 await page.mouse.move(collapsed.x, collapsed.y); await page.waitForFunction(() => window.__card._editorRuntime.nodeMove.invalid !== null);
 await page.mouse.up(); await page.waitForFunction(() => !window.__card._editorRuntime.nodeMove.dragging);
 check('invalid last release never saves the older valid candidate', [writes.length, server], [count, accepted]);
@@ -148,6 +155,7 @@ check('idle Esc after accepted move/Redo is not Undo and makes no write',
 // capture guard consumes pointerdown before the ordinary stage handler.
 await page.evaluate(async () => { await window.__hpTest.setMode('plan'); await window.__hpTest.setTool('select'); });
 await page.waitForFunction(() => !window.__card._modeTransitionBusy && window.__card.renderRoot.querySelector('.hp-node-handle'));
+await centreNodeForGesture();
 const cameraBaseline = await inspect(), cameraWrites = writes.length;
 const cameraNode = await screen(server.spaces[0].partitions[0].a);
 await page.mouse.move(cameraNode.x, cameraNode.y);
