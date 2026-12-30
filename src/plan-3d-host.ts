@@ -652,13 +652,16 @@ export class Plan3dHost {
       }
       // Reconcile projected glyph density after motion settles, not on every
       // gesture tick. Free-camera pose is independent of the authored crop.
-      if (!cameraOnly) {
-        const { width, height } = this.viewport.pixelSize();
+      const raster = cameraOnly ? undefined : { camera, ...this.viewport.pixelSize() };
+      let rasterMoved = false;
+      if (raster) {
+        const { width, height } = raster;
         const markerFrame = [width, height, ...camera.projectionMatrix.elements, ...camera.matrixWorldInverse.elements].join('|');
-        if (markerFrame !== this.markerFrame || this.markers !== this.paintedMarkers) {
+        rasterMoved = markerFrame !== this.markerFrame;
+        if (rasterMoved || this.markers !== this.paintedMarkers) {
           this.markerFrame = markerFrame;
           this.paintedMarkers = this.markers;
-          this.world.presentMarkers(this.markers, width / crop.w, { camera, width, height });
+          this.world.presentMarkers(this.markers, width / crop.w, raster);
         }
       }
       const stage=this.canvas.closest('.stage');
@@ -671,9 +674,9 @@ export class Plan3dHost {
       this.captions.group.visible=true;
       if(stage) {
         if(this.captionsDirty) {
-          this.captions.present(stage, box.width/crop.w, this.now(), this.captionsDirty, this.markers);
+          this.captions.present(stage, box.width/crop.w, this.now(), this.captionsDirty, this.markers, raster);
           this.captionsDirty=undefined;
-        }
+        } else if (raster && rasterMoved) this.captions.refine(stage, raster);
         this.captions.update(box.height,box.width/crop.w,this.now());
       }
       stage?.setAttribute('data-hp-3d-room-captions','');

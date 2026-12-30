@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2119,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "The stable room-label raster was capped at its authored resolution. Settled 3D close-ups now refine the visible glyphs and extruded edges.",
+  "summary": {
+    "ru": "Названия и показатели комнат в 3D стали чётче при сильном приближении.",
+    "en": "Room names and readings stay sharper in close-up 3D views."
+  }
+}

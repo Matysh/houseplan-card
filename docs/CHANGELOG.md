@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep 3D room names, icons and readings sharp in close-ups. [#2119](https://github.com/Matysh/houseplan-card/issues/2119)
 - Refresh the six reviewed screenshots of the furniture library and placement flow. [#2118](https://github.com/Matysh/houseplan-card/issues/2118)
 - Find furniture in one library by room, category, name or synonym, with typo and keyboard-layout fallback. [#2117](https://github.com/Matysh/houseplan-card/issues/2117)
 - Keep the chosen plan view when closing the editor while updated floor geometry is still loading. [#2116](https://github.com/Matysh/houseplan-card/issues/2116)

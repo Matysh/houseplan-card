@@ -181,8 +181,11 @@ Original geometry remains available to the separate device and stair pick pass.
 The partition is rebuilt only when the contributing meshes change, not for
 camera motion or a live LED paint update. A bounded build falls back to the
 complete original scene for unusually complex input rather than dropping geometry.
-High zoom can refine the glyph raster on each visible device cap without
-moving any scene objects. The soft device and label shadows are
+High zoom can refine the glyph raster on visible device caps and room labels
+without moving scene objects. On a settled close-up, room labels can use a
+denser texture for the name and readings and regenerate their extruded edges
+from the same raster. Motion reuses the existing atlas, and normal zoom uses
+the original density. The soft device and label shadows are
 non-interactive floor paint and do not enter neutral previews.
 The per-space `device_shadows_3d` setting defaults to enabled. Setting it to
 `false` hides device icon contact shadows only; furniture and room-label

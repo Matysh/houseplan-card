@@ -1,15 +1,16 @@
 import { Plan3dPulseRing, pulseStyles, type PulseStyle } from './plan-3d-pulse';
 import {
   BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute, Group, LinearFilter, Mesh,
-  MeshBasicMaterial, SRGBColorSpace,
+  MeshBasicMaterial, SRGBColorSpace, Vector3,
 } from 'three';
 import { isoDeviceFaceBounds } from './iso-device-face';
 import { ICON_DEPTH_RATIO } from './marker-height';
-import { iconGlyph, type Plan3dMarker } from './plan-3d-markers';
+import { iconGlyph, type MarkerRaster, type Plan3dMarker } from './plan-3d-markers';
 import { captionSides } from './plan-3d-caption-depth';
 
 const SATELLITES = '.lqi,.device-battery,.device-maintenance,.device-attention,.newdot,.activity-dot,.habadge,.vacwarn';
 const PAGE = 2048;
+const CLOSE_ROOM_LIMIT = 2;
 type Rect = { x: number; y: number; w: number; h: number };
 type Paint = { rect: Rect; opacity: number; color: string } & (
   { kind: 'text'; text: string; font: string; spacing: number } |
@@ -45,15 +46,54 @@ interface Page {
 interface CaptionTile extends Rect { caption: Caption }
 interface Sheet { width: number; height: number; tiles: CaptionTile[] }
 
-// Pack at the authored density first. Skip unused rows/columns on upload,
-// especially when only a few indicators change with the room lights.
-function layoutPages(captions: readonly Caption[]): Sheet[] {
+function authoredDensity({ w, h }: Rect): number {
+  return Math.min(4, 1020 / Math.max(w, h));
+}
+
+function visibleDensity(caption: Caption, unit: number, { camera, width, height }: MarkerRaster): number {
+  const { bounds: r, anchor: [x, y, z] } = caption;
+  const corners = [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]]
+    .map(([dx, dz]) => new Vector3(x + dx / unit, Math.max(y, .05), z + dz / unit).applyMatrix4(camera.matrixWorldInverse));
+  if (corners.every(point => point.z >= 0)) return 0;
+  // A caption can straddle the near plane at the end of a dolly. Keep its
+  // projected bounds conservative and let the normal 3D depth test clip it.
+  for (const point of corners) {
+    point.z = Math.min(point.z, -.01);
+    point.applyMatrix4(camera.projectionMatrix);
+  }
+  if (corners.every(p => p.x < -1) || corners.every(p => p.x > 1)
+      || corners.every(p => p.y < -1) || corners.every(p => p.y > 1)) return 0;
+  const span = (a: Vector3, b: Vector3) => Math.hypot((b.x - a.x) * width, (b.y - a.y) * height) / 2;
+  const [a, b, c, d] = corners;
+  return Math.max(span(a, b) / r.w, span(d, c) / r.w, span(a, d) / r.h, span(b, c) / r.h);
+}
+
+function roomDetail(captions: readonly Caption[], unit: number, raster: MarkerRaster): Map<number, number> {
+  const work: { index: number; demand: number; density: number }[] = [];
+  captions.forEach((caption, index) => {
+    if (!caption.planar) return;
+    const demand = visibleDensity(caption, unit, raster);
+    const base = authoredDensity(caption.bounds);
+    if (!(demand > base * 1.2)) return;
+    const { w, h } = caption.bounds;
+    const density = Math.min(2 ** Math.ceil(Math.log2(demand)), (PAGE - 8) / Math.max(w, h));
+    if (density > base) work.push({ index, demand, density });
+  });
+  // Near the floor only a few captions occupy enough pixels to need detail.
+  // Bound the extra texture and contour work even on an unusually dense floor.
+  work.sort((a, b) => b.demand - a.demand);
+  return new Map(work.slice(0, CLOSE_ROOM_LIMIT).map(({ index, density }) => [index, density]));
+}
+
+// Skip unused rows/columns on upload, especially when only a few indicators
+// change with the room lights. A close-up tile still fits on the same page.
+function layoutPages(captions: readonly Caption[], detail: ReadonlyMap<number, number>): Sheet[] {
   const sheets: Sheet[] = [];
   let x = 2, y = 2, row = 0, sheet: Sheet | undefined;
-  for (const caption of captions) {
+  for (const [index, caption] of captions.entries()) {
     if (caption.pulse) continue;
     const { bounds } = caption;
-    const density = Math.min(4, 1020 / Math.max(bounds.w, bounds.h));
+    const density = (caption.planar ? detail.get(index) : undefined) ?? authoredDensity(bounds);
     const w = Math.ceil(bounds.w * density), h = Math.ceil(bounds.h * density);
     if (!(w > 0 && h > 0)) continue;
     if (x + w + 4 > PAGE) { x = 2; y += row; row = 0; }
@@ -77,12 +117,14 @@ function union(rects: Rect[]): Rect {
 }
 
 /** These are ordinary depth-tested 3D surfaces. DOM is read only when the
- * authored presentation changes. Camera movement updates four uniforms;
- * it neither rasterizes text nor intersects walls for each label. */
+ * authored presentation changes. Camera motion reuses the atlas; a settled
+ * close-up can refine both the glyph texture and its extruded contour. */
 export class Plan3dCaptionLayer {
   readonly group = new Group();
   private pages: Page[] = [];
   private rings: Plan3dPulseRing[] = [];
+  private paintOrder: Caption[] = [];
+  private detail = new Map<number, number>();
   private signature = '';
   private pulseUntil = 0;
   private builds = 0;
@@ -104,7 +146,8 @@ export class Plan3dCaptionLayer {
   animated(now: number): boolean { return this.group.visible && now < this.pulseUntil; }
   get pulseRings(): readonly Plan3dPulseRing[] { return this.rings; }
 
-  present(stage: Element, unit: number, now: number, changed: true | ReadonlySet<HTMLElement> = true, markers: readonly Plan3dMarker[] = []): void {
+  present(stage: Element, unit: number, now: number, changed: true | ReadonlySet<HTMLElement> = true,
+    markers: readonly Plan3dMarker[] = [], raster?: MarkerRaster): void {
     const captions: Caption[] = [], win = this.document.defaultView;
     if (!win || !(unit > 0)) return;
     const markerById = new Map(markers.map(marker => [marker.id, marker]));
@@ -244,21 +287,39 @@ export class Plan3dCaptionLayer {
     this.measured = next;
     this.measuredUnit = unit;
     for (const root of roots) captions.push(...next.get(root)!);
-    // Positions are world units, so a dolly never changes the atlas key.
     const signature = JSON.stringify([unit, captions]);
-    if (signature === this.signature) return;
-    this.clear(); this.signature = signature; this.pulseUntil = 0;
-    this.builds++;
+    if (signature === this.signature) {
+      if (raster) this.refine(stage, raster);
+      return;
+    }
+    this.signature = signature;
+    this.clearRings();
+    this.pulseUntil = 0;
     // Like the 2D stacking order, device indicators sit above room text
     // where both are visible. They still depth-test against the scene.
-    const paintOrder = [...captions.filter(caption => caption.planar), ...captions.filter(caption => !caption.planar)];
-    for (const caption of paintOrder) {
+    this.paintOrder = [...captions.filter(caption => caption.planar), ...captions.filter(caption => !caption.planar)];
+    if (raster) this.detail = roomDetail(this.paintOrder, unit, raster);
+    for (const caption of this.paintOrder) {
       if (caption.pulseLift && caption.pulse?.[0] === 2) this.pulseUntil = Infinity;
       else if (caption.pulse?.[0] === 1) this.pulseUntil = Math.max(this.pulseUntil,
         (caption.pulse[1] + caption.pulse[2]) * 1000);
       if (caption.pulse) this.addRing(caption, unit);
     }
-    for (const sheet of layoutPages(paintOrder)) {
+    this.paintAtlas(stage);
+  }
+
+  refine(stage: Element, raster: MarkerRaster): void {
+    if (!(this.measuredUnit > 0)) return;
+    const detail = roomDetail(this.paintOrder, this.measuredUnit, raster);
+    if (detail.size === this.detail.size && [...detail].every(([index, density]) => this.detail.get(index) === density)) return;
+    this.detail = detail;
+    this.paintAtlas(stage);
+  }
+
+  private paintAtlas(stage: Element): void {
+    this.clearPages();
+    this.builds++;
+    for (const sheet of layoutPages(this.paintOrder, this.detail)) {
       const canvas = this.document.createElement('canvas');
       // Keep UVs on exact binary pixel boundaries, as on a full page.
       canvas.width = 2 ** Math.ceil(Math.log2(sheet.width));
@@ -268,10 +329,10 @@ export class Plan3dCaptionLayer {
       texture.minFilter = texture.magFilter = LinearFilter; texture.generateMipmaps = false;
       const page: Page = { canvas, context, texture, positions: [], offsets: [], uv: [], pulses: [], sides: [] };
       this.pages.push(page);
-      for (const tile of sheet.tiles) this.add(tile, unit, page);
+      for (const tile of sheet.tiles) this.add(tile, this.measuredUnit, page);
       this.finish(page);
     }
-    stage.setAttribute('data-hp-caption-cache', JSON.stringify({ builds: this.builds, captions: captions.length,
+    stage.setAttribute('data-hp-caption-cache', JSON.stringify({ builds: this.builds, captions: this.paintOrder.length, detailTiles: this.detail.size,
       batches: this.pages.length, sideTriangles: this.pages.reduce((sum, page) => sum + page.sides.length / 9, 0) }));
   }
 
@@ -376,15 +437,22 @@ export class Plan3dCaptionLayer {
     }
   }
 
-  private clear(): void {
+  private clearPages(): void {
     for (const page of this.pages) {
-      page.mesh?.geometry.dispose(); page.mesh?.material.dispose(); page.texture.dispose();
-      page.sideMesh?.geometry.dispose(); page.sideMesh?.material.dispose();
+      page.mesh?.removeFromParent(); page.mesh?.geometry.dispose(); page.mesh?.material.dispose(); page.texture.dispose();
+      page.sideMesh?.removeFromParent(); page.sideMesh?.geometry.dispose(); page.sideMesh?.material.dispose();
     }
-    for (const ring of this.rings) ring.dispose();
-    this.rings = [];
-    this.pages = []; this.group.clear();
+    this.pages = [];
   }
 
-  dispose(): void { this.clear(); this.measured.clear(); this.group.removeFromParent(); }
+  private clearRings(): void {
+    for (const ring of this.rings) { ring.mesh.removeFromParent(); ring.dispose(); }
+    this.rings = [];
+  }
+
+  dispose(): void {
+    this.clearPages(); this.clearRings();
+    this.measured.clear(); this.paintOrder = []; this.detail.clear();
+    this.group.removeFromParent();
+  }
 }
