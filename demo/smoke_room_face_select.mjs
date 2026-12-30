@@ -59,6 +59,8 @@ try{
  await tool('select');await settle();
  const original=(await state()).cfg;
  for(const [i,point]of [[350,400],[-200,1240]].entries()){
+  // After the View/Plan round trip, fit both disjoint contours for native input.
+  await page.evaluate(() => { window.__card._fitAll(); return window.__hpTest.settled(); });
   await move(point);let s=await state();
   check(`contour${i}: Select paints exact free candidate`,s.painted&&!!s.hover&&!s.roomDialog&&s.path===0);
   for(const theme of ['light','dark']){

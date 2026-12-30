@@ -188,6 +188,9 @@ try {
   await card.locator(windowSelector + '[data-orphan="true"]').waitFor();
   assert.equal((await state()).room_id, 'lost-room', 'an orphan remains recoverable in Plan');
 
+  // Returning from 3D preserves the user camera. Fit the fixture so the
+  // deletion below exercises a native pick of the actual orphan aperture.
+  await page.evaluate(async () => { await window.__hpTest.setTool('select'); window.__card._fitAll(); await window.__hpTest.settled(); });
   await clickPlan(...panePoint(edited));
   await panel.locator('.hp-prop-action.delete').click();
   await writesIdle();

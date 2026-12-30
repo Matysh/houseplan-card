@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fit the test plan before clicking an orphan skylight or a distant room contour. [#2107](https://github.com/Matysh/houseplan-card/issues/2107)
 - Verify that onboarding in a writable empty panel starts only after the user chooses an action. [#2103](https://github.com/Matysh/houseplan-card/issues/2103)
 - Use visible canvas positions for real wall drawing in the node history browser test. [#2104](https://github.com/Matysh/houseplan-card/issues/2104)
 - Use per-floor lighting settings and complete Home Assistant sun attributes in the WebGL solar smoke. [#2105](https://github.com/Matysh/houseplan-card/issues/2105)
