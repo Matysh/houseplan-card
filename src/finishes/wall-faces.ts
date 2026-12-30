@@ -214,6 +214,26 @@ export class MasonryFinishFaces {
         distance += length;
       }
     }
+    // Of several raised neighbours the first in the plan owns their shared
+    // column, painted or not: picking resolves it in the same order (#2084).
+    const order = new Map(allWalls.map((wall, index) => [wall, index]));
+    const reserved = new Set<PaintedWall>();
+    const reserve = (wall: PaintedWall) => {
+      if (reserved.has(wall)) return;
+      reserved.add(wall);
+      const length = Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]);
+      const tangent: Point = [(wall.b[0] - wall.a[0]) / length, (wall.b[1] - wall.a[1]) / length];
+      const normal: Point = [tangent[1], -tangent[0]];
+      const half = wall.cm * unitsPerCm / 2, along = dot(wall.a, tangent), across = dot(wall.a, normal);
+      for (const { face, reach, planes, top: ring, above, upTo } of raisedAt(wall)) {
+        if (ring) this.raisedCaps.push({ ring, above, upTo });
+        const node = face === 'start' ? along : along + length, out = face === 'start' ? -1 : 1;
+        const sides = (['left', 'right'] as const).map(side => ({ normal, tangent, offset: across + (side === 'left' ? half : -half),
+          lo: Math.min(node, node + out * reach[side]), hi: Math.max(node, node + out * reach[side]) }));
+        for (const plane of [...planes, ...sides]) if (plane.hi > plane.lo) this.raisedSides.push({ plane,
+          lo: plane.lo - BOOLEAN_COORD_QUANTUM, hi: plane.hi + BOOLEAN_COORD_QUANTUM, above, upTo });
+      }
+    };
     for (const wall of walls) {
       const finish = wall.finish;
       if (!finish || !(wall.cm > 0)) continue;
@@ -228,6 +248,7 @@ export class MasonryFinishFaces {
       const along = dot([x, y], tangent), across = dot([x, y], normal);
       const height = wallFinishHeight(wall, unitsPerCm, sectionHeight);
       const ends = raisedAt(wall);
+      for (const { peers } of ends) for (const peer of peers) if (order.get(peer)! < order.get(wall)!) reserve(peer);
       if (finish.top) {
         const top = pigment('top');
         // Use the physical boolean grid for the cap and its adjoining pieces.

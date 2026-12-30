@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2084,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "Wall painting is new in 2.3.0 and is not in v2.2.1. A small top area above a joint of three walls took the colour of the wrong wall."
+}

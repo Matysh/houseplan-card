@@ -82,12 +82,50 @@ test('#2067/#2069/#2070 every visible face of a joint is painted by a wall and p
     const { caps, top, side, pick } = joint(walls);
     assert.ok(caps.length);
     assert.deepEqual(top.plain, [], `${title}: no bare cap`);
+    for (const row of top.painted) for (const [ring] of row.faces) {
+      const point = middle(ring);
+      if (width(ring) > .01 && pointInPhysicalBody(point, ring)) assert.equal(pick(point, [0, 0, 1]), row.finish.tag, `${title}: top at ${point}`);
+    }
     assert.deepEqual(side.plain.filter(([ring]) => width(ring) > .01), [], `${title}: no bare side`);
     for (const projection of side.painted) for (const [ring] of projection.faces) {
       if (width(ring) <= .01) continue;
       assert.equal(pick(middle(ring), facing(ring)), projection.finish.tag, `${title}: side at ${middle(ring)}`);
     }
   }
+});
+
+/** A low wall and two tall ones from one node; only some of them are painted. */
+const threeWalls = (first, second, cm = 10) => [{ id: 'v', a: [0, 0], b: [100, 0], cm: 20, height_cm: 90 },
+  { id: 'u', a: [100, 0], b: at(first), cm: 10, height_cm: 240 }, { id: 'w', a: [100, 0], b: at(second), cm, height_cm: 240 }];
+
+test('#2084 paint and picking agree when only one wall of a three-wall joint is painted', () => {
+  for (const [first, second, cm] of [[45, -45, 10], [-45, 45, 10], [90, -90, 10], [60, 120, 10], [90, 45, 20], [135, -45, 10]]) {
+    for (const only of ['v', 'u', 'w']) for (const order of [[0, 1, 2], [0, 2, 1], [2, 1, 0]]) {
+      const walls = threeWalls(first, second, cm), title = `${first}°/${second}° ${cm}, ${only} painted, order ${order}`;
+      const { top, side, pick } = joint(order.map(index => walls[index]),
+        { finish: wall => wall.id === only ? Object.fromEntries(FACES.map(face => [face, paint(wall.id + ':' + face)])) : undefined });
+      const check = (faces, painted, normal) => {
+        for (const [ring] of faces) {
+          if (width(ring) <= .01 || normal && Math.max(...ring.map(p => p[2])) - Math.min(...ring.map(p => p[2])) <= .01) continue;
+          const point = middle(ring);
+          if (!normal && !pointInPhysicalBody(point, ring)) continue;
+          const hit = pick(point, normal ?? [0, 0, 1]);
+          if (painted) assert.equal(hit, painted, `${title}: painted at ${point}`);
+          else assert.ok(!hit?.startsWith(only + ':'), `${title}: bare at ${point} picks ${hit}`);
+        }
+      };
+      for (const row of top.painted) check(row.faces, row.finish.tag);
+      for (const row of side.painted) for (const face of row.faces) check([face], row.finish.tag, facing(face[0]));
+    }
+  }
+});
+
+test('#2084 the shared top of two tall walls belongs to the first one in the plan', () => {
+  const walls = [{ id: 'v', a: [-100, 0], b: [0, 0], cm: 20, height_cm: 90 }, { id: 'u', a: [0, 0], b: [100, 100], cm: 10, height_cm: 240 },
+    { id: 'w', a: [0, 0], b: [100, -100], cm: 10, height_cm: 240 }];
+  const { top, pick } = joint(walls, { finish: wall => wall.id === 'w' ? { top: paint('w:top') } : undefined });
+  assert.equal(pick([-3, 0, 240], [0, 0, 1]), 'u:top');
+  assert.ok(covered(top.plain, [-3, 0, 240]));
 });
 
 const low = { id: 'a', a: [0, 0], b: [100, 0], cm: 20, height_cm: 140 };
