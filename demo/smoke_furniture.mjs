@@ -721,7 +721,11 @@ const res = await page.evaluate(async walls => {
   c._curSpaceCfg.decor = [legacy]; c._cfgEpoch++; c.requestUpdate(); await window.__hpTest.settled();
   await window.__hpTest.setMode('decor');
   while (c._modeTransitionBusy || c._refitRaf || c._pendingRefitSize) await new Promise(requestAnimationFrame);
-  c._decorTool = 'select'; await c.updateComplete; furnitureDialog(legacy.id);
+  c._decorTool = 'select';
+  // The editor preserves the current camera; the legacy piece is outside it.
+  c._fitAll();
+  while (c._cameraTransition.active || c._modeTransitionBusy || c._refitRaf || c._pendingRefitSize) await new Promise(requestAnimationFrame);
+  await c.updateComplete; furnitureDialog(legacy.id);
   await c.updateComplete;
   const symbolSelect = () => sr().querySelector('hp-dialog select.namein');
   out.legacyPropertiesShowExercise = symbolSelect()?.selectedOptions[0]?.value === 'exercise'
