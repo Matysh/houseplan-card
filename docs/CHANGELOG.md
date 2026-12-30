@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Wait for the line tool hint to finish fading out in the browser test. [#2096](https://github.com/Matysh/houseplan-card/issues/2096)
+
 ## v2.3.0-beta.4 — 2026-12-30
 
 - The camera checks in Home Assistant now cover the combinations of transitions that have failed: a new floor after a closer look, a window resized on the way to 3D or an editor, and leaving Paint. [#2052](https://github.com/Matysh/houseplan-card/issues/2052)

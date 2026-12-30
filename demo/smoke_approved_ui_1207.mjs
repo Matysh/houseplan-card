@@ -39,9 +39,14 @@ await mode('decor');await page.evaluate(()=>window.__hpTest.setTool('line'));awa
 const line=card.locator('input[data-field="decor-stroke-width"]');
 await line.fill('1.5');await line.press('End');await line.press('7');
 out.lineInsertionBounded=await line.inputValue()==='1.5';
-out.lineShiftHint=await card.locator('.editor-secondary').textContent().then(text=>/Shift.*45/.test(text));
+const lineHint=card.locator('.editor-secondary .hint').filter({hasText:/Shift.*45/});
+out.lineShiftHint=await lineHint.isVisible();
 await page.evaluate(()=>window.__hpTest.setTool('select'));await settle();
-out.lineHintRetires=await card.locator('.editor-secondary').textContent().then(text=>!/Shift.*45/.test(text));
+// The inactive toolbar stays in the DOM until its exit animation finishes.
+out.lineHintRetires=await lineHint.waitFor({state:'detached',timeout:2000}).then(()=>true,error=>{
+ if(error.name!=='TimeoutError')throw error;
+ return false;
+});
 await mode('plan');
 out.headerTooltips=await card.locator('.head').evaluate(head=>{
  const snap=head.querySelector('select[data-field="snap-step"]');
