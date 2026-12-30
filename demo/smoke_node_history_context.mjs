@@ -184,11 +184,14 @@ await step('AC4 next attempt', () => page.keyboard.press('Control+Shift+z'), 'Re
 
 // ---- AC7: a move while the own Save flies, accepted in the middle of the gesture
 await page.evaluate(() => window.__hpTest.setTool('draw'));
+// The camera survives the preceding floor switch. Fit only the test setup
+// so the native clicks below target visible canvas rather than editor chrome.
+await page.evaluate(() => { window.__card._fitAll(); return window.__hpTest.settled(); });
 gate = hold('houseplan/config/set');
-for (const p of [[0.3, 0.75], [0.7, 0.75]]) { const at = await screen(p); await page.mouse.click(at.x, at.y); }
+for (const p of [[0.3, 0.67], [0.7, 0.67]]) { const at = await screen(p); await page.mouse.click(at.x, at.y); }
 await page.keyboard.press('Escape');
 for (let i = 0; i < 200 && !gate.arrived; i++) await page.waitForTimeout(20);
-check('AC7: the own wall Save is in flight', gate.arrived, true);
+if (!gate.arrived) throw new Error('AC7: native Draw did not start a wall Save');
 await page.evaluate(() => window.__hpTest.setTool('select'));
 await page.waitForFunction(() => window.__card.renderRoot.querySelector('.hp-node-handle'));
 const node = await screen([0.25, 0.55]), next = await screen([0.3, 0.6]);
@@ -209,7 +212,7 @@ await toasts();
 // ---- AC2: two quick Ctrl+Z — an ordinary command above the node command
 await page.evaluate(() => window.__hpTest.setTool('draw'));
 // Clear of the wall settings bar that opens at the bottom with the first point.
-for (const p of [[0.3, 0.2], [0.7, 0.2]]) { const at = await screen(p); await page.mouse.click(at.x, at.y); }
+for (const p of [[0.3, 0.34], [0.7, 0.34]]) { const at = await screen(p); await page.mouse.click(at.x, at.y); }
 await page.keyboard.press('Escape');
 const quickAt = log.length;
 await page.keyboard.press('Control+z');
