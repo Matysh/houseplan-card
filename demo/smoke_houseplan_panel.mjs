@@ -198,20 +198,25 @@ const result = await page.evaluate(async () => {
   const writerCard = await waitFor(
     () => writerPanel.shadowRoot?.querySelector('houseplan-card'), 'writer empty child',
   );
-  await waitFor(
-    () => writerCard._loadOk && writerCard._serverCanWrite === true
-      && writerCard._onboardingRuntime && writerCard._spaceDialog,
-    'writer onboarding',
-  );
-  await writerCard.updateComplete;
   const writerRoot = writerCard.shadowRoot || writerCard.renderRoot;
+  const trace = await waitFor(
+    () => writerCard._loadOk && writerCard._serverCanWrite === true
+      && writerRoot.querySelector('.first-plan [data-hp="trace-space"]'),
+    'writer start choices',
+  );
+  const writerWaitsForChoice = !writerCard._onboardingRuntime && !writerCard._spaceDialog;
+  const canCreate = !!writerRoot.querySelector('.first-plan [data-hp="create-space"]');
+  trace.click();
+  await waitFor(() => writerCard._onboardingRuntime && writerCard._spaceDialog, 'writer trace onboarding');
+  await writerCard.updateComplete;
   writerPanel.hass = { ...emptyWriterHass, themes: { darkMode: true } };
   await writerCard.updateComplete;
   const onboardingImports = performance.getEntriesByType('resource')
     .map((entry) => new URL(entry.name).pathname)
     .filter((path) => path.includes('houseplan-onboarding-runtime')).length;
   const writerResult = {
-    emptyNonAdminWriterCanCreate: !!writerRoot.querySelector('.empty button'),
+    emptyNonAdminWriterCanCreate: canCreate,
+    emptyWriterWaitsForChoice: writerWaitsForChoice,
     emptyWriterOpensOneOnboarding: writerRoot.querySelectorAll('hp-dialog').length === 1,
     emptyWriterLoadsOnboardingOnce: onboardingImports === 1,
     emptyWriterConfiguresChildOnce: window.__hpPanelSetConfigCalls(writerCard) === 1,
