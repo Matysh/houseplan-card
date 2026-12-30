@@ -79,7 +79,11 @@ function indexText(rows) {
 
 /** Add the files of HEAD to the archive branch without touching the checkout. */
 export function commitArchive(root, moved) {
-  const head = ref(root, 'HEAD'), parent = ref(root, `refs/remotes/origin/${ARCHIVE_BRANCH}`) ?? ref(root, `refs/heads/${ARCHIVE_BRANCH}`);
+  const head = ref(root, 'HEAD'), remote = ref(root, `refs/remotes/origin/${ARCHIVE_BRANCH}`), local = ref(root, `refs/heads/${ARCHIVE_BRANCH}`);
+  // Files of an earlier move live only here until it is pushed.
+  if (remote && local && git(root, ['rev-list', '--count', `${remote}..${local}`]).trim() !== '0')
+    throw Error(`The local ${ARCHIVE_BRANCH} has commits that are not on GitHub. Push it first: git push origin ${ARCHIVE_BRANCH}`);
+  const parent = remote ?? local;
   const dir = mkdtempSync(join(tmpdir(), 'hp-archive-')), env = { ...process.env, GIT_INDEX_FILE: join(dir, 'index') };
   try {
     if (parent) git(root, ['read-tree', parent], { env });

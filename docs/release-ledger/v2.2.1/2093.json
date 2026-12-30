@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2093,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "userAffected": false,
+  "rationale": "The archive move refuses to overwrite an unpushed archive branch, and its monthly command is documented. The product does not change."
+}

@@ -41,4 +41,13 @@ test('#2051 a second run adds to the archive and keeps the earlier files and the
   assert.deepEqual(JSON.parse(git('show', ARCHIVE_BRANCH + ':INDEX.json')), { 'docs/design/7/b.md': second, 'legacy/a.md': first });
   assert.equal(git('rev-list', '--count', ARCHIVE_BRANCH), '2');
   assert.equal(git('status', '--porcelain'), '');
+
+  // A move that never reached GitHub is not written over by the next one.
+  const pushed = git('rev-parse', ARCHIVE_BRANCH + '~1'), local = git('rev-parse', ARCHIVE_BRANCH);
+  git('update-ref', 'refs/remotes/origin/' + ARCHIVE_BRANCH, pushed);
+  assert.throws(() => commitArchive(root, ['docs/design/7/b.md']), /not on GitHub/);
+  assert.equal(git('rev-parse', ARCHIVE_BRANCH), local);
+  git('update-ref', 'refs/remotes/origin/' + ARCHIVE_BRANCH, local);
+  commitArchive(root, ['src/x.ts']);
+  assert.equal(git('rev-list', '--count', ARCHIVE_BRANCH), '3');
 });

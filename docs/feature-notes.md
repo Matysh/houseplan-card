@@ -4648,7 +4648,7 @@ and start a new request; editing the variable alone does not change its snapshot
 The actual Review prompt embeds the server-side prepare snapshot; the JSON
 file is a checkable copy, refreshed after setup. A mismatch stops the reviewer
 without issue creation; the mutable file cannot choose another route.
-File mode publishes `archive:docs/reviews/findings/<issue>-<stage>-r<round>.md` with the
+File mode publishes `docs/reviews/findings/<issue>-<stage>-r<round>.md` with the
 review; the regular archive link repair keeps its link reachable later. These
 companions remain under reviews, not implementation/release membership.
 Publication normalizes line endings and records an exact Git blob binding
@@ -5518,7 +5518,7 @@ empty, archive the line's review documents (`PROCESS.md` §2.10):
 `node scripts/reviews-archive.mjs --through=vX.Y.Z` prints the plan,
 `--apply` moves the files into `legacy/reviews/vX.Y.Z/` with `git mv`, rewrites
 the relative Markdown links in and to the moved documents and rebuilds
-`archive:docs/reviews/INDEX.md` (`--check-links` lists what is still broken); commit the result as one class C commit
+`docs/reviews/INDEX.md` (`--check-links` lists what is still broken); commit the result as one class C commit
 whose `Issue:` trailer names the issue doing the move or the repository-hygiene
 umbrella (`PROCESS.md` §11.3).
 
