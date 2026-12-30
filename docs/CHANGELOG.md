@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.3.0-beta.5 — 2026-12-30
+
 - Show the search and clear icons in the standalone furniture library. [#2120](https://github.com/Matysh/houseplan-card/issues/2120)
 - Keep furniture-filter keyboard selection independent of the browser language. [#2121](https://github.com/Matysh/houseplan-card/issues/2121)
 - Keep 3D room names, icons and readings sharp in close-ups. [#2119](https://github.com/Matysh/houseplan-card/issues/2119)
