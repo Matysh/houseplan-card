@@ -34,6 +34,10 @@ from .core.plans import atomic_write
 _LOGGER = logging.getLogger(__name__)
 _CATALOG = "houseplan_stock_furniture"
 _CHECK_INTERVAL = 24 * 60 * 60
+_REQUEST_TIMEOUT = ClientTimeout(total=40)
+# The whole package is one request on a first install, and a retry starts it over.
+# A stalled download still ends early: it holds the lock a manual upload waits for.
+_ARCHIVE_TIMEOUT = ClientTimeout(total=300, sock_connect=40, sock_read=40)
 _LATEST_POINTER = "latest-material-finishes.json"
 _FALLBACK_POINTER = "latest.json"
 _RECOMMENDATION = Path(__file__).with_name("furniture_catalog_recommendation.json")
@@ -240,11 +244,12 @@ class FurnitureCatalog:
             await self._save_options()
 
     async def _get(self, path: str, limit: int, *, conditional: bool = False,
-                   optional: bool = False) -> tuple[bytes | None, str | None]:
+                   optional: bool = False,
+                   timeout: ClientTimeout = _REQUEST_TIMEOUT) -> tuple[bytes | None, str | None]:
         session = async_get_clientsession(self.hass)
         headers = {"If-None-Match": self.etag} if conditional and self.etag and self.etag_source == path else None
         async with session.get(f"{CATALOG_ORIGIN}/v1/{path}", headers=headers, allow_redirects=False,
-                               timeout=ClientTimeout(total=40)) as response:
+                               timeout=timeout) as response:
             if headers and response.status == 304:
                 return None, self.etag
             if optional and response.status == 404:
@@ -357,7 +362,8 @@ class FurnitureCatalog:
         ref = _pointer_ref(pointer)
         if not self.active:
             archive = pointer["archive"]
-            raw_zip, _ = await self._get(f"packages/{archive['sha256']}.zip", archive["bytes"])
+            raw_zip, _ = await self._get(f"packages/{archive['sha256']}.zip", archive["bytes"],
+                                         timeout=_ARCHIVE_TIMEOUT)
             if raw_zip is None or len(raw_zip) != archive["bytes"] or digest(raw_zip) != archive["sha256"]:
                 raise CatalogError("archive_integrity")
             installed = await self.hass.async_add_executor_job(self.store.import_archive, raw_zip, ref, False)

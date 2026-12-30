@@ -62,8 +62,7 @@ integrations ignore them, and older catalogs without them keep working.
 See [the catalog publishing guide](../tools/furniture-catalog/README.md) for
 the format, validation, and release procedure.
 
-The detailed catalog (#1714) contains 92 visible entries, including holiday
-decor. Use **Properties → Appearance** on a selected item to set supported
+The detailed catalog (#1714) also contains holiday decor. Use **Properties → Appearance** on a selected item to set supported
 finishes by part. The same choice appears in the 2D plan and in WebGL 3D.
 For a catalog stair, **Handrails on ascent** offers left, right, both and none.
 The selected side follows the climb even after reflecting the stair. Its

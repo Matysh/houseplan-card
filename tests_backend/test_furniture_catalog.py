@@ -429,6 +429,51 @@ def test_house_v2_references_catalog_and_keeps_user_bytes(tmp_path):
 
 
 @pytest.mark.asyncio
+async def test_first_install_gives_the_whole_package_more_time_than_other_requests(tmp_path, monkeypatch):
+    monkeypatch.setattr(catalog_api, "_read_recommendation", lambda: None)
+    service = FurnitureCatalog(catalog_hass(tmp_path))
+    manifest, files = catalog("2026.12.07.1")
+    package = archive(manifest, files)
+    metadata = pointer(manifest, package)
+    zip_path = f"packages/{metadata['archive']['sha256']}.zip"
+    responses = {"latest-material-finishes.json": encode(metadata), zip_path: package}
+    timeouts = {}
+
+    class Response:
+        status = 200
+        headers = {}
+
+        def __init__(self, body):
+            self.content_length = len(body)
+            self.content = self
+            self.body = body
+
+        async def iter_chunked(self, _size):
+            yield self.body
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_error):
+            return False
+
+    def get(url, *, timeout, **_kwargs):
+        path = url.removeprefix(f"{catalog_api.CATALOG_ORIGIN}/v1/")
+        timeouts[path] = timeout
+        return Response(responses[path])
+
+    monkeypatch.setattr(catalog_api, "async_get_clientsession", lambda _hass: SimpleNamespace(get=get))
+    await service.initialize()
+    service.start()
+    await service.job
+    assert service.active[0]["version"] == "2026.12.07.1"
+    assert timeouts["latest-material-finishes.json"].total == 40
+    # A slow line gets minutes; a stalled one still ends as early as before.
+    assert timeouts[zip_path].total == 300
+    assert timeouts[zip_path].sock_read == timeouts[zip_path].sock_connect == 40
+
+
+@pytest.mark.asyncio
 async def test_two_viewers_share_initial_zip_and_updates_download_only_new_hashes(tmp_path, monkeypatch):
     # This legacy fixture tests a source without a release recommendation.
     monkeypatch.setattr(catalog_api, "_read_recommendation", lambda: None)

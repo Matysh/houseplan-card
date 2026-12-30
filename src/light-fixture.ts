@@ -1,5 +1,6 @@
 /** #1778: where a catalog lamp stands and shines. Pure geometry; loaded with the lazy lamp chunks. */
 import type { DecorFurniture, DecorShape } from './editors/decor/types';
+import { canonicalFurnitureId } from './furniture-id';
 import { furnitureStackSize, isSeat, supportTopFor } from './furniture-stacking';
 import type { LightSurface } from './plan-3d-light-field';
 
@@ -61,6 +62,8 @@ export interface LightCatalog {
 export interface LampSize { height: number; elevation: number; from: 'user' | 'own' | 'support' | 'floor'; support?: string }
 
 const SEAT_CATEGORIES = new Set(['chair', 'armchair', 'sofa', 'bench']);
+/** Its `surface_cm` is the bench, but a lamp stands on the table between the benches. */
+const TABLES_WITH_SEATS = new Set(['yard_picnic']);
 /** Feet and plinths of floor furniture are lower than this; what hangs starts above it. */
 const HANGS_CM = 10;
 
@@ -71,7 +74,9 @@ function supportUnder(shape: DecorFurniture, items: readonly DecorShape[], catal
     if (entry?.light || candidate.light) return null;
     const size = furnitureStackSize(candidate, item => catalog.renderedVerticalSize(item));
     if (!size || size.nominalElevation > HANGS_CM) return null;
-    if (!isSeat(candidate.symbol) && !SEAT_CATEGORIES.has(entry?.category ?? '')) return size;
+    if (TABLES_WITH_SEATS.has(canonicalFurnitureId(candidate.symbol))) return size;
+    // Garden seats have their own menu sections: the cushion height marks a seat in any category.
+    if (!entry?.surface_cm && !isSeat(candidate.symbol) && !SEAT_CATEGORIES.has(entry?.category ?? '')) return size;
     // The full height of a seat is its back. An older catalog does not know the seat, so the lamp stays on the floor.
     return entry?.surface_cm ? { ...size, surfaceTop: size.elevation + entry.surface_cm * size.height / entry.height } : null;
   });

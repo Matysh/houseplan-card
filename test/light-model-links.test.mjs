@@ -134,11 +134,13 @@ const ENTRIES = {
   table: { category: 'table', width: 160, depth: 90, height: 75, elevation: 0, model: 't' },
   chair: { category: 'chair', width: 50, depth: 50, height: 100, elevation: 0, model: 'c', surface_cm: 45 },
   oldchair: { category: 'chair', width: 50, depth: 50, height: 100, elevation: 0, model: 'c' },
+  yard_sofa: { category: 'yard_furniture', width: 200, depth: 80, height: 75, elevation: 0, model: 'y', surface_cm: 41.55 },
+  yard_picnic: { category: 'yard_furniture', width: 180, depth: 150, height: 75, elevation: 0, model: 'p', surface_cm: 44.88 },
   bookshelf: { category: 'storage', width: 80, depth: 40, height: 128, elevation: 2, model: 'b' },
   cabinet: { category: 'storage', width: 80, depth: 40, height: 60, elevation: 150, model: 'k' },
 };
-const catalog = { variant: shape => ENTRIES[shape.symbol.slice(8)],
-  renderedVerticalSize: shape => { const e = ENTRIES[shape.symbol.slice(8)]; return { height: shape.height_cm ?? e.height, elevation: shape.elevation_cm ?? e.elevation }; } };
+const catalog = { variant: shape => ENTRIES[shape.symbol.replace('catalog:', '')],
+  renderedVerticalSize: shape => { const e = ENTRIES[shape.symbol.replace('catalog:', '')]; return { height: shape.height_cm ?? e.height, elevation: shape.elevation_cm ?? e.elevation }; } };
 const at = (symbol, extra = {}) => ({ id: symbol, kind: 'furniture', symbol: 'catalog:' + symbol, x: .4, y: .4, w: .2, h: .2, ...extra });
 const small = extra => at('lamp', { x: .48, y: .48, w: .04, h: .04, elevation_auto: true, ...extra });
 const size = (item, ...items) => lampSize(item, [...items, item], catalog, 1000, 1000);
@@ -152,6 +154,12 @@ test('AC12 #1778 own height ignores what is below, the others stand on it', () =
   assert.equal(size(small({ elevation_cm: 12 }), at('table')).elevation, 12, 'the user wins');
   assert.equal(size(at('chandelier', { elevation_cm: 0 })).elevation, 0, 'zero is a height too');
   assert.equal(size(small(), at('table', { height_cm: 90 })).elevation, 90);
+});
+
+test('#2108 a lamp stands on the cushion of a garden seat and on the top of a picnic table', () => {
+  assert.equal(size(small(), at('yard_sofa')).elevation, 41.55, 'the cushion, not the back');
+  assert.equal(size(small(), at('yard_sofa', { height_cm: 150 })).elevation, 83.1, 'the cushion follows a resized seat');
+  assert.equal(size(small(), at('yard_picnic', { symbol: 'yard_picnic' })).elevation, 75, 'the table, not its bench');
 });
 
 test('AC12 #1778 nothing that hangs and no other lamp lifts a table lamp', () => {
