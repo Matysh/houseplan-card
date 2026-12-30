@@ -1,4 +1,4 @@
-# 2.3.0-beta.4
+# 2.3.0-beta.5
 
 ## Скриншоты E2E
 
@@ -25,10 +25,10 @@
 | admin/selective-invalidation/save-real-refusal.png | изменился, 0.59 % | 2.3.0-beta.3 | не разобрано |
 | admin/transfer-import/import-old-json-preview.png | изменился, 0.00 %; в этом выпуске не проверялся | 2.2.0 | не разобрано |
 | admin/zz-restart/after-restart.png | изменился, 0.00 % | 2.2.0-beta.6 | не разобрано |
-| first-run-admin/first-space/beta5-native-diagonal-saved.png | изменился, 2.33 % | 2.3.0-beta.4 | не разобрано |
+| first-run-admin/first-space/beta5-native-diagonal-saved.png | изменился, 3.64 % | 2.3.0-beta.4 | не разобрано |
 | first-run-admin/first-space/beta5-native-optimize-no-op.png | изменился, 0.20 % | 2.3.0-beta.3 | не разобрано |
 | first-run-admin/first-space/exact-first-space-moved.png | изменился, 3.64 % | 2.3.0-beta.4 | не разобрано |
-| first-run-admin/first-space/exact-first-space-reloaded.png | изменился, 2.45 % | 2.3.0-beta.4 | не разобрано |
+| first-run-admin/first-space/exact-first-space-reloaded.png | изменился, 10.08 % | 2.3.0-beta.4 | не разобрано |
 | first-run-admin/first-space/first-space-dialog.png | изменился, 0.02 % | 2.3.0-beta.4 | не разобрано |
 | first-run-admin/first-space/single-space-narrow-header.png | изменился, 7.25 % | 2.3.0-beta.4 | не разобрано |
 | upgrade/upgrade.old-plan/old-plan-repairs.png | новый; в этом выпуске не проверялся | 2.2.1 | не разобрано |
