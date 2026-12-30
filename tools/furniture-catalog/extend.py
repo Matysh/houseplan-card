@@ -1,4 +1,4 @@
-"""Assemble an additive, immutable v1 furniture package from two verified ZIPs."""
+"""Extend an immutable v1 furniture package from two verified ZIPs."""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +16,21 @@ from custom_components.houseplan.core.furniture_catalog import (
 )
 
 
-def assemble(base: bytes, addition: bytes, notice: bytes, version: str) -> tuple[dict, bytes, dict]:
+# A redrawn model must fit the plans that already hold it (#2108).
+KEPT_FIELDS = ("width", "depth", "height", "elevation", "group", "category", "anchor", "front", "hidden")
+
+
+def check_replacement(symbol: str, old: dict, new: dict) -> None:
+    changed = [field for field in KEPT_FIELDS if old.get(field) != new.get(field)]
+    if changed:
+        raise ValueError(f"{symbol}: a replacement must keep {', '.join(changed)}")
+    lost = {slot["key"] for slot in old.get("finishes", [])} - {slot["key"] for slot in new.get("finishes", [])}
+    if lost:
+        raise ValueError(f"{symbol}: a replacement must keep the finish parts {sorted(lost)}")
+
+
+def assemble(base: bytes, addition: bytes, notice: bytes, version: str,
+             replace: frozenset[str] = frozenset()) -> tuple[dict, bytes, dict]:
     # Verify both ZIPs using the same store as an actual offline installation.
     # A bad manifest, object, duplicate member or path fails before publication.
     with tempfile.TemporaryDirectory(prefix="furniture-extension-") as work:
@@ -31,8 +45,12 @@ def assemble(base: bytes, addition: bytes, notice: bytes, version: str) -> tuple
         if old.get("features") != new.get("features") or new.get("aliases"):
             raise ValueError("An extension must preserve the format features and existing aliases")
         conflicts = new["items"].keys() & (old["items"].keys() | old.get("aliases", {}).keys())
-        if conflicts:
-            raise ValueError(f"Existing model IDs: {sorted(conflicts)}")
+        if conflicts - replace:
+            raise ValueError(f"Existing model IDs: {sorted(conflicts - replace)}")
+        for symbol in sorted(replace):
+            if symbol not in old["items"] or symbol not in new["items"]:
+                raise ValueError(f"{symbol}: a replacement must be in both packages")
+            check_replacement(symbol, old["items"][symbol], new["items"][symbol])
         for sha, row in new["objects"].items():
             if sha in old["objects"] and old["objects"][sha] != row:
                 raise ValueError(f"Conflicting object metadata: {sha}")
@@ -41,8 +59,13 @@ def assemble(base: bytes, addition: bytes, notice: bytes, version: str) -> tuple
             validate_catalog_model(symbol, model)
         if not notice.strip():
             raise ValueError("Provide the extension's distribution notice")
-        manifest = {**old, "version": version, "items": copy.deepcopy(old["items"] | new["items"]),
-                    "objects": old["objects"] | new["objects"]}
+        items = copy.deepcopy(old["items"] | new["items"])
+        # Files that only the replaced models used leave the package; older generations keep their own.
+        used = {row[kind] for row in items.values() for kind in ("model", "preview", "mask", "neutral") if kind in row}
+        orphaned = {old["items"][symbol][kind] for symbol in replace
+                    for kind in ("model", "preview", "mask", "neutral") if kind in old["items"][symbol]} - used
+        objects = {sha: row for sha, row in (old["objects"] | new["objects"]).items() if sha not in orphaned}
+        manifest = {**old, "version": version, "items": items, "objects": objects}
         add_item_metadata(manifest["items"])
         raw = encode(manifest)
         ref = manifest_ref(parse_manifest(raw), digest(raw))
@@ -78,12 +101,15 @@ def main() -> None:
     for path in ("base", "addition", "notice", "output"):
         parser.add_argument(path, type=Path)
     parser.add_argument("--version", required=True)
+    parser.add_argument("--replace", action="append", default=[], metavar="SYMBOL",
+                        help="take this published model from the addition; repeat for several")
     args = parser.parse_args()
     for path in (args.base, args.addition):
         if not 1 <= path.stat().st_size <= MAX_ARCHIVE:
             raise ValueError(f"Package outside catalog size budget: {path.name}")
     pointer, pack, manifest = assemble(
         args.base.read_bytes(), args.addition.read_bytes(), args.notice.read_bytes(), args.version,
+        frozenset(args.replace),
     )
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "catalog.zip").write_bytes(pack)

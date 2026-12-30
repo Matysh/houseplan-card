@@ -92,6 +92,11 @@ python tools/furniture-catalog/wall_tracks.py previous.zip wall-tracks.zip
 python tools/furniture-catalog/extend.py previous.zip wall-tracks.zip notice.txt output --version 2026.12.29.1
 ```
 
+To redraw a published model under its own ID, name it with `--replace <symbol>`
+(repeat for several). The new row must keep the size, elevation, placement in the
+menu and every finish part of the old one, because saved plans refer to them.
+Without the option an existing ID stops the build.
+
 ## Detailed packs
 
 For a detailed designer pack, point `build.py` to the owner ZIP and pass

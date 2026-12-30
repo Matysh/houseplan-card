@@ -166,3 +166,74 @@ def test_glow_must_name_a_material_of_the_model():
     check_item_metadata("light_track", {"category": "lighting", "light": light}, track())
     with pytest.raises(ValueError, match=r"light_track.*furn\.shade"):
         check_item_metadata("light_track", {"category": "lighting", "light": {"glow": ["furn.shade"]}}, track())
+
+
+def fir(colour, **fields):
+    finishes = [{"key": key, "color": colour} for key in fields.pop("parts", ("furn.body", "furn.trim"))]
+    mask = io.BytesIO()
+    Image.new("RGBA", (2, 2), colour).save(mask, "PNG")
+    return track(), {"category": "holiday", "group": "other", "finishes": finishes, "mask_bytes": mask.getvalue(),
+                     "name": {"en": colour, "ru": colour}, **fields}
+
+
+def fir_package(rows, version):
+    """``package`` knows no masks, so finishes are added here with the recolour mask they require."""
+    masks = {symbol: fields.pop("mask_bytes") for symbol, (_, fields) in rows.items()}
+    data = package({symbol: (glb, {**fields, "mask": digest(masks[symbol])}) for symbol, (glb, fields) in rows.items()}
+                   | {"light_track": (track(), {})}, version)
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as source, zipfile.ZipFile(out, "w") as target:
+        manifest = json.loads(source.read("manifest.json"))
+        for name in source.namelist():
+            if name != "manifest.json":
+                target.writestr(name, source.read(name))
+        for raw in {digest(raw): raw for raw in masks.values()}.values():
+            manifest["objects"][digest(raw)] = {"kind": "png", "bytes": len(raw)}
+            target.writestr(f"objects/{digest(raw)}.png", raw)
+        target.writestr("manifest.json", encode(manifest))
+    return out.getvalue()
+
+
+def only(data, symbol):
+    """The same package without its other models."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as source, zipfile.ZipFile(out, "w") as target:
+        manifest = json.loads(source.read("manifest.json"))
+        manifest["items"] = {symbol: manifest["items"][symbol]}
+        for name in source.namelist():
+            target.writestr(name, encode(manifest) if name == "manifest.json" else source.read(name))
+    return out.getvalue()
+
+
+def test_a_named_model_is_redrawn_under_its_id():
+    base = fir_package({"holiday_fir": fir("#577e49")}, "2026.12.29.1")
+    update = only(fir_package({"holiday_fir": fir("#224422", parts=("furn.body", "furn.trim", "furn.lights"))},
+                              "2026.12.30.1"), "holiday_fir")
+    with pytest.raises(ValueError, match="Existing model IDs.*holiday_fir"):
+        assemble(base, update, b"redrawn", "2026.12.30.1")
+    _, pack, manifest = assemble(base, update, b"redrawn", "2026.12.30.1", frozenset({"holiday_fir"}))
+    old = json.loads(zipfile.ZipFile(io.BytesIO(base)).read("manifest.json"))
+    assert manifest["items"]["holiday_fir"]["name"]["en"] == "#224422"
+    assert manifest["items"]["light_track"].items() >= old["items"]["light_track"].items()
+    # The old mask served the old drawing alone; the shared GLB stays.
+    assert old["items"]["holiday_fir"]["mask"] not in manifest["objects"]
+    assert old["items"]["light_track"]["model"] in manifest["objects"]
+    assert parse_manifest(zipfile.ZipFile(io.BytesIO(pack)).read("manifest.json")) == manifest
+
+
+@pytest.mark.parametrize(("fields", "message"), [
+    ({"width": 150}, "keep width"), ({"category": "plant"}, "keep category"),
+    ({"parts": ("furn.body",)}, r"finish parts.*furn\.trim"),
+])
+def test_a_redrawn_model_must_fit_saved_plans(fields, message):
+    base = fir_package({"holiday_fir": fir("#577e49")}, "2026.12.29.1")
+    update = only(fir_package({"holiday_fir": fir("#224422", **fields)}, "2026.12.30.1"), "holiday_fir")
+    with pytest.raises(ValueError, match=message):
+        assemble(base, update, b"redrawn", "2026.12.30.1", frozenset({"holiday_fir"}))
+
+
+def test_a_replacement_must_be_in_both_packages():
+    base = fir_package({"holiday_fir": fir("#577e49")}, "2026.12.29.1")
+    update = only(fir_package({"new_fir": fir("#224422")}, "2026.12.30.1"), "new_fir")
+    with pytest.raises(ValueError, match="both packages"):
+        assemble(base, update, b"redrawn", "2026.12.30.1", frozenset({"holiday_fir"}))
