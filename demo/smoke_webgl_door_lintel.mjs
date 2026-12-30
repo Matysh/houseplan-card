@@ -39,6 +39,9 @@ try {
         },
       }, (fixture, scenario) => {
         const space = fixture.config.spaces.find(space => space.id === scenario.space);
+        // Keep 8-bit lamp-on/off comparisons independent of the ambient sky.
+        // This scenario isolates occlusion and local light falloff.
+        Object.assign(space.settings, {time_lighting_3d:false,constant_light_3d:'day'});
         if (fineGrid) {
           // Preserve the physical floor width and light placement at a 1 cm cell.
           const scalePoint = point => point.map(value => value * planScale);
