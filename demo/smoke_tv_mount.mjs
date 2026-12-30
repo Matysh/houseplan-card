@@ -2,7 +2,7 @@ import { launch, check, finish } from './serve.mjs';
 
 const { page, browser } = await launch({ width:1000, height:840 }, 1, [], {}, undefined, undefined, '/demo.html?tv-mount=1');
 page.setDefaultTimeout(10000);
-const mount = page.locator('button[data-action="tv-mount"]:visible');
+const mount = page.locator('button:is([data-action="decor-tv-mount"],[data-action="properties-tv-mount"]):visible');
 const undo = page.locator('button[data-action="geometry-undo"]:visible');
 const redo = page.locator('button[data-action="geometry-redo"]:visible');
 const furniture = '.stage.mode-decor .decorlayer path.dfurniturehit:not(.dfurniturefill)[data-id="cabinet"][data-symbol="cabinet_tv"]:visible';
@@ -107,7 +107,7 @@ try {
   check('the raised TV follows the cabinet in WebGL 3D', translated.x > raised.x);
   await page.evaluate(() => window.__hpTest.setMode('decor'));
   await selectCabinet();
-  check('linked cabinet offers the remove command', (await mount.textContent()).trim(), 'Remove from TV cabinet');
+  check('linked cabinet offers the remove command', await mount.evaluate(button => button.getAttribute('aria-label') || button.textContent.trim()), 'Remove from TV cabinet');
   await mount.click();
   check('remove persists a free television', !Object.hasOwn((await savedDecor())[0], 'tv_cabinet_id'));
   check('the freed television is selected', await page.evaluate(() => window.__card._decorSel), 'tv');

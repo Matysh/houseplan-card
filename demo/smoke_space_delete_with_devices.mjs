@@ -330,7 +330,8 @@ const pass = (viewport) => page.evaluate(async ({ full, mustScroll }) => {
   return result;
 }, viewport);
 
-const desktop = await pass({ full: true, mustScroll: true });
+// The new desktop form fits its fields; the short phone below must still scroll.
+const desktop = await pass({ full: true, mustScroll: false });
 // The phone pass also runs with reduced motion: the reveal must not depend on it.
 await page.setViewportSize({ width: 375, height: 812 });
 await page.emulateMedia({ reducedMotion: 'reduce' });
