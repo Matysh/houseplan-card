@@ -729,7 +729,8 @@ export async function executeRemoteCommand({ command, config = {}, event = {}, e
   const queue = dependencies.queue ?? new QueueController(new GitHubQueueStore(api, {
     branch: config.queue?.branch ?? 'process-state', path: config.queue?.path ?? 'queue.json' }), { backoffMs: 250 });
   const releaseStore = dependencies.releaseStore ?? new GitHubQueueStore(api, {
-    branch: config.release?.branch ?? 'process-release-state', path: config.release?.path ?? 'releases.json', initial: initialReleaseState });
+    branch: config.release?.branch ?? 'process-release-state', path: config.release?.path ?? 'releases.json', initial: initialReleaseState,
+    tooLargeAdvice: 'move finished releases out with "release archive"' });
   const review = dependencies.review ?? new WorkflowReviewAdapter({ api, ...config.review });
   const refreshCiStatus = async () => {
     const { state } = await releaseStore.read();

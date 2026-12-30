@@ -149,15 +149,25 @@ test('a size refusal is reported as size at once; another refusal keeps its reas
   const large = [{ message: 'Sorry, your input was too large to process.', errors: [{ code: 'too_large' }] }, 422];
   for (const answer of [large, [{ message: 'Validation Failed', errors: [{ code: 'too_large' }] }, 422], [null, 413]]) {
     const github = remote(history(4), { refuse: () => answer }), { state, version } = await github.store.read();
-    for (const files of [{}, { 'release-archive/v1.0.0.json': {} }]) {
+    github.store.tooLargeAdvice = 'move finished releases out';
+    for (const [files, refused, advice] of [[{}, 'releases.json', true], [{ 'release-archive/v1.0.0.json': {} }, 'release-archive/v1.0.0.json', false]]) {
       github.writes.length = 0;
       await assert.rejects(github.store.compareAndSwap(version, state, files), error => {
         assert.ok(!(error instanceof StateConflict)); assert.equal(error.code, 'STATE_TOO_LARGE');
-        assert.match(error.message, /releases\.json: the data is too large for one write \(state \d+\.\d MB\)/); return true;
+        assert.match(error.message, /^GitHub refused to store (\S+): \d+\.\d MB is too large for one write\./);
+        assert.equal(error.message.split(/ store |: /)[1], refused);
+        assert.equal(error.message.endsWith('; move finished releases out'), advice); return true;
       });
       assert.equal(github.writes.length, 1);
     }
   }
+  // The state itself, refused as the last file of a move, is named too; a queue gets no advice about releases.
+  let blobs = 0;
+  const last = remote(history(4), { refuse: () => ++blobs === 2 ? large : null }), snapshot = await last.store.read();
+  await assert.rejects(last.store.compareAndSwap(snapshot.version, { ...snapshot.state, padding: 'x'.repeat(2e6) }, { 'release-archive/v1.0.0.json': {} }),
+    /refused to store releases\.json: 2\.0 MB .* cannot help$/);
+  const queue = remote(history(4), { refuse: () => large }), queued = await queue.store.read();
+  await assert.rejects(queue.store.compareAndSwap(queued.version, queued.state), /cannot help$/);
   const command = refuse => executeRemoteCommand({ command: 'release-event', execute: true, env: { HP_PROCESS_NEXT_ACTIVATE: '1' },
     config: { enabled: true, owner: 'o', repo: 'r' }, event: { id: 'note', type: 'diagnostic', candidate: 'beta5', result: {} },
     dependencies: { api: {}, git: {}, queue: {}, releaseStore: Object.assign(remote({ ...history(4),

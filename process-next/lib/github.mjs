@@ -215,9 +215,9 @@ const megabytes = text => (Buffer.byteLength(text) / 1e6).toFixed(1);
 
 /** One dedicated state file/branch. Never creates a missing branch as a side effect of reading. */
 export class GitHubQueueStore {
-  constructor(client, { branch = 'process-state', path = 'queue.json', initial = initialQueueState, wait = sleep } = {}) {
+  constructor(client, { branch = 'process-state', path = 'queue.json', initial = initialQueueState, wait = sleep, tooLargeAdvice = null } = {}) {
     if (!/^[\w./-]+$/.test(path) || path.split('/').includes('..')) throw Error('Unsafe state path');
-    Object.assign(this, { client, branch: checkedRef(branch), path, initial, wait });
+    Object.assign(this, { client, branch: checkedRef(branch), path, initial, wait, tooLargeAdvice });
   }
   async read() {
     // All attempts share one deadline, including large-file fallback and backoff.
@@ -250,9 +250,13 @@ export class GitHubQueueStore {
         content: serializedState(state), message: 'process-next: queue state' });
       return { blobSha: result.content.sha, headSha: result.commit.sha };
     } catch (error) {
-      if (error.tooLarge) throw Object.assign(Error(`GitHub refused to store ${this.path}: the data is too large for one write `
-        + `(state ${megabytes(serializedState(state))} MB). This is not a version conflict and a retry cannot help; `
-        + 'move finished releases out with "release archive"', { cause: error }), { code: 'STATE_TOO_LARGE' });
+      if (error.tooLarge) {
+        const { path, text } = error.refused ?? { path: this.path, text: serializedState(state) };
+        // Moving releases out helps only the ordinary write of the release state itself.
+        const advice = this.tooLargeAdvice && !Object.keys(files).length ? `; ${this.tooLargeAdvice}` : '';
+        throw Object.assign(Error(`GitHub refused to store ${path}: ${megabytes(text)} MB is too large for one write. `
+          + `This is not a version conflict and a retry cannot help${advice}`, { cause: error }), { code: 'STATE_TOO_LARGE' });
+      }
       if ([409, 422].includes(error.status)) throw new StateConflict(error.detail ? `GitHub ${error.status}: ${error.detail}` : undefined);
       throw error;
     }
@@ -261,7 +265,9 @@ export class GitHubQueueStore {
   async commitFiles({ headSha }, files) {
     const { client } = this, parent = await client.request('GET', `${client.root}/git/commits/${headSha}`), tree = [];
     for (const [path, value] of Object.entries(files)) {
-      const blob = await client.request('POST', `${client.root}/git/blobs`, { content: serializedState(value), encoding: 'utf-8' });
+      const text = serializedState(value);
+      const blob = await client.request('POST', `${client.root}/git/blobs`, { content: text, encoding: 'utf-8' })
+        .catch(error => { throw Object.assign(error, { refused: { path, text } }); });
       tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
     }
     const next = await client.request('POST', `${client.root}/git/trees`, { base_tree: parent.tree.sha, tree });
