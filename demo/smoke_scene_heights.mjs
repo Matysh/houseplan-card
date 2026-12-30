@@ -324,14 +324,15 @@ try {
     await desktop.click();
   };
   const placeDesktop = async (x, y) => {
+    const existing = new Set((await refreshWrites()).map(item => item.id));
     await pickDesktop();
     const target = await point(x, y);
     await page.keyboard.down('Shift');
     await page.mouse.click(target.x, target.y);
     await page.keyboard.up('Shift');
     const all = await refreshWrites();
-    const placed = all.filter(item => item.symbol === 'computer_desktop').at(-1);
-    assert.ok(placed, 'desktop placement created an object');
+    const placed = all.find(item => item.symbol === 'computer_desktop' && !existing.has(item.id));
+    assert.ok(placed, 'desktop placement persisted a new object');
     return placed;
   };
   await page.setViewportSize({ width: 2000, height: 960 });
@@ -359,6 +360,9 @@ try {
   await furnitureElevation.fill('92');
   await save(furniture, s => s.decor.find(item => item.id === onDesk.id).elevation_cm === 92,
     'Manual height should still work after an automatic placement');
+  // Returning from 3D leaves the camera chosen there. Restore a visible
+  // floor target before checking another actual placement in the editor.
+  await page.evaluate(() => { window.__card._fitAll(); return window.__hpTest.settled(); });
   const onFloor = await placeDesktop(1.3, 2.85);
   assert.equal(onFloor.elevation_cm, undefined);
   const hit = await page.locator(`path.dfurniturehit[data-id="${onFloor.id}"]:not(.dfurniturefill)`).first().evaluate(path => {
