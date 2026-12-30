@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.3.0-beta.5 — 2026-12-30
+
 - Keep 3D room names, icons and readings sharp in close-ups. [#2119](https://github.com/Matysh/houseplan-card/issues/2119)
 - Refresh the six reviewed screenshots of the furniture library and placement flow. [#2118](https://github.com/Matysh/houseplan-card/issues/2118)
 - Find furniture in one library by room, category, name or synonym, with typo and keyboard-layout fallback. [#2117](https://github.com/Matysh/houseplan-card/issues/2117)
