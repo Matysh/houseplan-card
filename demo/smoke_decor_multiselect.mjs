@@ -147,6 +147,8 @@ try{
     const armed=await state();check(`group.idle.${tool}.${key}.armed`,armed.tool,tool);
     await shortcut(key);const selected=await state();
     check(`group.idle.${tool}.${key}.select_tool`,selected.tool,'select');
+    if(tool==='furniture')check(`group.idle.${tool}.${key}.selection_retires_placement`,
+      await card.evaluate(c=>!c._furnPalette && !c._furnCategory),true);
     check(`group.idle.${tool}.${key}.exact_ids`,selected.ids,key==='a'?records().map(x=>x.id):['furniture']);
     check(`group.idle.${tool}.${key}.no_object`,selected.decor,armed.decor);
     check(`group.idle.${tool}.${key}.no_write`,selected.writes,armed.writes);

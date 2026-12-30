@@ -4446,7 +4446,12 @@ public _selectDecorShortcut(furniture: boolean): void {
     if (!this.properties.beforeIntent(() => this._selectDecorShortcut(furniture), false, true)) return;
     const ids = allDecorSelectionIds(host._decorList, furniture);
     if (!ids) return;
-    this._clearFurniturePreview(); this._furnShiftDetach(); host._decorTool = 'select';
+    this._clearFurniturePreview();
+    this._furnShiftDetach();
+    // Ctrl+A/M leaves the current placement just like the Select tool does.
+    host._furnPalette = null;
+    host._furnCategory = null;
+    host._decorTool = 'select';
     this.properties.selectDecorIds(ids); host.requestUpdate();
   }
 
