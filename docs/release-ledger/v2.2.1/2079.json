@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2079,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "Paint is new in 2.3.0 and is not in v2.2.1. Opening it from another editor changed the scale of the plan."
+}

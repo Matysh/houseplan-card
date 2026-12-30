@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2082,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "In v2.2.1 a plan that was whole on the screen stays cut off when the window changes its size while an editor opens."
+}

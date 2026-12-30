@@ -9,7 +9,9 @@ function setup({ dirty = false } = {}) {
   const card = {
     isConnected: true, clientWidth: 1280, planHost: { authorityKey: 'home' },
     _canEdit: true, _kiosk: false, _loadOk: true, _space: 'f1', _cfgRev: 4, _mode: 'view',
-    _renderProjection: 'flat', _spatial: { failure: undefined }, _view: { x: 1, y: 2, w: 3, h: 4 }, _zoom: 2,
+    _isoEnabled: false, _spatial: { failure: undefined }, _sessionReturn: null,
+    _bookmarkCamera() { return { space: this._space, whole: false, viewport: { centerX: 1, centerY: 2, pixelsPerUnit: 3 } }; },
+    _modeCarriesProjection() { calls.push('carry'); },
     _isoProjectionSnapshot: {}, _modeSceneRevision: 0,
     _ensureEditorRuntime: async () => true, _ensureIsoSceneRuntime: async () => true,
     _setMode(mode) { calls.push('mode:' + mode); this._mode = mode; },
@@ -43,11 +45,49 @@ test('#2049 one registry entry is offered after the built-in editors and opens a
   assert.deepEqual(calls, ['opened']);
   assert.equal(controls().current('f1'), true);
   assert.equal(controls().current('other'), false);
-  card._view = { x: 9, y: 9, w: 9, h: 9 }; card._zoom = 7;
+  const before = card._bookmarkCamera();
+  card._bookmarkCamera = () => assert.fail('the camera moved in the editor is not remembered');
   await sessions.toggle(probe);
   assert.equal(sessions.session, undefined);
   assert.equal(controls().current(), false);
-  assert.deepEqual([card._view, card._zoom], [{ x: 1, y: 2, w: 3, h: 4 }, 2], 'leaving returns to the flat view it opened from');
+  assert.deepEqual(card._sessionReturn, before, 'leaving returns to the 2D camera it opened from');
+});
+
+test('#2078 the 2D camera is returned only to the floor it was taken on, and 3D keeps its own', async () => {
+  const other = setup();
+  await other.sessions.toggle(other.probe);
+  other.card._space = 'f2';
+  other.sessions.exit();
+  assert.equal(other.card._sessionReturn, null, 'another floor');
+  const iso = setup();
+  iso.card._isoEnabled = true;
+  await iso.sessions.toggle(iso.probe);
+  iso.sessions.exit();
+  assert.equal(iso.card._sessionReturn, null, 'opened over 3D');
+  const turned = setup();
+  await turned.sessions.toggle(turned.probe);
+  turned.card._isoEnabled = true;
+  turned.sessions.exit();
+  assert.equal(turned.card._sessionReturn, null, '3D was turned on while the editor was open');
+});
+
+test('#2079 an editor with a mode hands its camera over in one change of mode, both ways', async () => {
+  const { card, calls, sessions, probe } = setup();
+  card._mode = 'plan';
+  const setMode = card._setMode;
+  card._setMode = function (mode) { calls.push(`opening:${sessions.opening}`); setMode.call(this, mode); };
+  await sessions.toggle(probe);
+  assert.deepEqual(calls, ['opening:true', 'mode:view', 'carry', 'opened'], '3D is chosen before the change of mode');
+  assert.equal(sessions.opening, false);
+  calls.length = 0;
+  assert.equal(sessions.deferMode(() => {
+    assert.ok(sessions.session, 'the mode changes from the scene on the screen');
+    assert.ok(card._sessionReturn);
+    assert.equal(sessions.deferMode(() => assert.fail('asked twice')), false);
+    card._mode = 'decor';
+  }), true);
+  assert.equal(sessions.session, undefined);
+  assert.deepEqual(calls, ['dispose', 'carry']);
 });
 
 test('#2049 an editor with a mode keeps the ordinary mode transition', async () => {

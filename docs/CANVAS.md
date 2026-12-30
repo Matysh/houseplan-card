@@ -201,7 +201,8 @@ Projection changes fade out, commit one projection, then fade in on the same
 Each projection has its own fit. A plan that was whole on the screen is fitted
 again in the destination and stays at 100%; a plan the user moved or scaled
 keeps its physical scale and centre (#1956).
-Editors are flat, so this also applies between 3D View and any editor (#2008):
+The Plan, Devices and Background editors are flat, so this also applies
+between 3D View and any of them (#2008):
 a plan that was whole in 3D opens whole in the editor, and one nobody moved
 there is whole in 3D again. The fit is taken for the editor's own stage, with
 its toolbar and Properties. A camera changed in the editor is carried back as
@@ -212,7 +213,19 @@ the 3D pose is there again on return. With motion the fit is taken in the
 transparent middle of the fade, without it together with the mode. A change
 interrupted before that still owes the fit to the next frame.
 
-Editor gestures do not update saved View intent while the editor is open.
+Paint is the exception: it opens over View in 3D (#1779, #2088). A plan that was
+whole opens whole in Paint. A plan the user moved or scaled, in View or in a flat
+editor, keeps its physical scale and centre, and a free 3D camera keeps its pose.
+When Paint was opened over 2D, moving the camera in it is not a View change:
+leaving Paint returns that 2D view, and going to a flat editor opens that editor
+with the same returned view. Opened over 3D, Paint is the same 3D view, and
+leaving it keeps the camera where it is. If the stage changed its size meanwhile, a plan that was whole
+is fitted to the new stage. The view is restored for the stage the destination
+has, not for the one narrowed by the Paint panel. Another floor, including one
+created from Paint, opens with its own view, and Paint and a flat editor are
+never open together.
+
+In the flat editors, gestures do not update saved View intent while the editor is open.
 Exiting saves the CURRENT floor's working zoom as its new View preference;
 there is no restoration of the camera from editor entry (#1207 supersedes
 HP-1543). Changing floors keeps the existing per-floor restore policy. The next

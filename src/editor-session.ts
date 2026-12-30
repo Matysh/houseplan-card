@@ -92,6 +92,19 @@ export interface OverlayEditorEntry extends EditorEntryBase {
 
 export type EditorEntry = ModeEditorEntry | OverlayEditorEntry;
 
+/** A camera on the plan itself, independent of the projection and the size of the stage. */
+export interface PlanCameraBookmark {
+  readonly space: string;
+  /** The whole plan was on the screen, and nobody had moved it. */
+  readonly whole: boolean;
+  readonly viewport: { centerX: number; centerY: number; pixelsPerUnit: number };
+}
+
+/** The same place at the same scale, to one pixel. */
+export const samePlanCamera = (a: PlanCameraBookmark['viewport'], b: PlanCameraBookmark['viewport']): boolean =>
+  Math.abs(a.pixelsPerUnit / b.pixelsPerUnit - 1) < 0.001
+  && (['centerX', 'centerY'] as const).every(key => Math.abs(a[key] - b[key]) * a.pixelsPerUnit <= 1);
+
 export interface EditorSessionsHost {
   readonly isConnected: boolean;
   readonly clientWidth: number;
@@ -102,10 +115,13 @@ export interface EditorSessionsHost {
   readonly _space: string;
   readonly _cfgRev: number;
   readonly _mode: string;
-  readonly _renderProjection: 'flat' | 'iso';
+  readonly _isoEnabled: boolean;
   readonly _spatial: { failure: { key: string; space: string } | null | undefined };
-  _view: { x: number; y: number; w: number; h: number } | null;
-  _zoom: number;
+  /** The camera 2D had before the session, for the change of projection that ends it. */
+  _sessionReturn: PlanCameraBookmark | null;
+  _bookmarkCamera(): PlanCameraBookmark | null;
+  /** The mode change under way also carries the camera between 2D and 3D. */
+  _modeCarriesProjection(): void;
   _isoProjectionSnapshot: unknown;
   _modeSceneRevision: number;
   _ensureEditorRuntime(): Promise<boolean>;
@@ -132,7 +148,11 @@ export class EditorSessions {
   private active?: { id: string; session: EditorSession };
   private request = 0;
   private ready = false;
-  private viewBefore?: { floor: string; view: EditorSessionsHost['_view']; zoom: number; was3d: boolean };
+  /** Set only when the session was opened over 2D. */
+  private viewBefore: PlanCameraBookmark | null = null;
+  /** An overlay editor needs 3D before its session exists. */
+  opening = false;
+  private leaving = false;
   private touch?: EditorSessionTouch;
   /** Part of the scene key: a draft change redraws the retained layers. */
   version = 0;
@@ -173,16 +193,18 @@ export class EditorSessions {
     const [module, runtimeReady] = await Promise.all([entry.load(), h._ensureEditorRuntime()]);
     if (request !== this.request || !h.isConnected || h._space !== floor || h._mode !== mode
         || h.planHost.authorityKey !== authority || !h._canEdit || h._kiosk) return;
+    if (!runtimeReady) return;
+    const before = h._isoEnabled ? null : h._bookmarkCamera();
     if (h._mode !== 'view') {
-      h._setMode('view', false);
+      // One ordinary change of mode takes the camera from the editor to 3D.
+      this.opening = true;
+      try { h._setMode('view'); } finally { this.opening = false; }
       if ((h._mode as string) !== 'view') return;
     }
-    if (!runtimeReady) return;
     h._clearTransientHover(true);
     h._clearRoomFocus(true);
     h._resetDeviceHitState();
-    this.viewBefore = { floor, view: h._view ? { ...h._view } : null, zoom: h._zoom,
-      was3d: h._renderProjection === 'iso' };
+    this.viewBefore = before;
     this.ready = false;
     const session: EditorSession = module.create(h as never, {
       close: () => this.exit(),
@@ -190,6 +212,7 @@ export class EditorSessions {
       current: scope => this.active?.session === session && (scope === undefined || h._space === scope),
     });
     this.active = { id: entry.id, session };
+    if (mode !== 'view') h._modeCarriesProjection();
     this.redrawScene();
     const available = await h._ensureIsoSceneRuntime();
     if (this.active?.session === session) {
@@ -204,13 +227,15 @@ export class EditorSessions {
     this.active?.session.dispose?.();
     this.active = undefined;
     this.touch = undefined;
-    const previous = this.viewBefore;
-    this.viewBefore = undefined;
-    if (previous?.floor === this.host._space && !previous.was3d) {
-      this.host._view = previous.view;
-      this.host._zoom = previous.zoom;
-    }
+    // 3D may have been turned on elsewhere meanwhile: then no change to 2D would take it.
+    if (this.host._mode === 'view') { if (!this.host._isoEnabled) this.offerReturn(); }
+    else this.host._modeCarriesProjection();
+    this.viewBefore = null;
     this.redrawScene();
+  }
+
+  private offerReturn(): void {
+    if (this.viewBefore?.space === this.host._space) this.host._sessionReturn = this.viewBefore;
   }
 
   /** A newer navigation makes an entry still being loaded obsolete. */
@@ -224,8 +249,15 @@ export class EditorSessions {
 
   /** Holds a mode change until the open session agrees to close. */
   deferMode(next: () => void): boolean {
+    if (this.leaving) return false;
     if (!this.active) { this.cancelEntry(); return false; }
-    this.active.session.beforeLeave(() => { this.exit(); next(); });
+    this.active.session.beforeLeave(() => {
+      // The next mode starts from the 3D scene on the screen, like any change from View.
+      this.leaving = true;
+      this.offerReturn();
+      try { next(); } finally { this.leaving = false; }
+      this.exit();
+    });
     return true;
   }
 

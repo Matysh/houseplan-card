@@ -712,6 +712,7 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   readonly _desiredProjection: 'flat' | 'iso';
   _instantProjectionFit: { projection: 'flat' | 'iso' } | null;
   _modeFit: object | null;
+  readonly _sessionReturn: object | null;
   readonly _usesScreenCamera: boolean;
   _screenReferencePending: boolean;
   _modeCameraFitted: (visual: ModeVisualState) => boolean;
@@ -1391,7 +1392,10 @@ public _setMode(mode: 'view' | 'plan' | 'devices' | 'decor', animate = true): vo
     const capturedVisual = this.host._currentModeVisual(previousMode);
     // A change interrupted in its middle has drawn the projection, not its fit.
     const fitOwed = this.host._modeProjectionFitted;
-    const fitted = !!capturedVisual && this.host._modeCameraFitted(capturedVisual);
+    // A floor just opened has no camera of its own yet: nobody has moved it either.
+    const unseen = !this.host._view && Math.abs(this.host._zoom - 1) < .001;
+    const back = this.host._sessionReturn;
+    const fitted = !!capturedVisual && (!!back || unseen || this.host._modeCameraFitted(capturedVisual));
     // The target toolbar replaces the old editor markup during the hidden
     // measurement frame. Give that incoming content its own coordinate on the
     // shared controller so editor-to-editor switches do not pop abruptly.
@@ -1432,11 +1436,16 @@ public _setMode(mode: 'view' | 'plan' | 'devices' | 'decor', animate = true): vo
     const targetProjection = mode === 'view' && this.host._isoEnabled ? 'iso' : 'flat';
     this.host._modeProjectionCrossing = !!fromVisual && animate && !this.host._reducedMotion && previousProjection !== targetProjection;
     this.host._modeProjectionSource = this.host._modeProjectionCrossing ? previousProjection : null;
+    const wholeAgain = mode === 'view' && !this.host._usesScreenCamera;
     if (previousMode === 'view') this.host._modeFit = null;
+    // Between two flat modes the camera itself is carried. It still shows a whole plan.
+    if (fitted && !wholeAgain && !fitOwed && previousProjection === this.host._desiredProjection && capturedVisual)
+      this.host._modeFit = { space: this.host._space, projection: previousProjection, viewport: capturedVisual.viewport };
     // Each projection has its own fit: a whole 3D plan is a whole flat plan in
     // the editor, and back. A camera the user chose is carried over (#2008).
     // An editor opened without motion is converted by the next render.
-    if (fitOwed || previousProjection !== this.host._desiredProjection) {
+    const otherProjection = previousProjection !== this.host._desiredProjection;
+    if (fitOwed || otherProjection || wholeAgain && fitted) {
       if (fitted && (animate || mode === 'view')) {
         this.host._instantProjectionFit = null;
         this.host._modeProjectionFitted = true;
@@ -9331,7 +9340,7 @@ public async _saveSpaceDialog(): Promise<void> {
         // guide the user onward: straight into room markup mode
         this.host._importTotal = 0;
         openArrivedSpace(this.host, this.host._serverCfg!.spaces[0]?.id || this.host._space);
-        this._setMode('plan');
+        this.host._setMode('plan');
         this.host._tool = 'draw';
         this.host._path = [];
         this.host._cursorPt = null;
@@ -9343,7 +9352,8 @@ public async _saveSpaceDialog(): Promise<void> {
         // the plan editor (draw tool) so the user can mark rooms immediately,
         // same as the first-space onboard path above.
         if (d.mode === 'create') {
-          if (this.host._mode !== 'plan') this._setMode('plan');
+          // Through the card: an editor open over 3D closes first.
+          if (this.host._mode !== 'plan') this.host._setMode('plan');
           else {
             this.host._tool = 'draw';
             this.host._path = [];

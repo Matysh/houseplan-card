@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2081,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "In v2.2.1 a new floor created from the 3D view opens moved away from its frame."
+}

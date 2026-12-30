@@ -1,6 +1,6 @@
 import { capturePointer } from './capture-pointer';
 import { stairFinishes, type Stair } from './stairs';
-import { EditorSessions, type EditorSessionsHost } from './editor-session';
+import { EditorSessions, samePlanCamera, type EditorSessionsHost, type PlanCameraBookmark } from './editor-session';
 import { EDITORS, modeEditorOwnsMarkers } from './editor-registry';
 import type { ModeEditor } from './editors/mode/mode-editor';
 import { bindEditorState } from './editors/state/bind';
@@ -1916,12 +1916,14 @@ export class HouseplanCard extends LitElement {
         if (!card._modeProjectionCrossing && card._desiredProjection === 'iso'
           && (card._effectiveProjection() !== 'iso' || !card._renderIsoScene)) return null;
         card._modeProjectionFitted = false;
+        const chosen = card._takeSessionReturn();
+        if (chosen) { card._modeFit = null; return chosen; }
         const viewport = card._fittedViewport(width, height);
         card._modeFit = viewport && { space: card._space, projection: card._effectiveProjection(), viewport };
         return viewport;
       },
       interruptProjectionFit: () => card._interruptProjectionFit(),
-      wholePlanViewport: (width, height) => (card._mode === 'view' || card._modeFit) && card._cameraFitted() ? card._fittedViewport(width, height) : null,
+      wholePlanViewport: (width, height) => card._wholePlanViewport(width, height),
       get rotation() { return card._rotation; },
       get spaceSelectLoad() { return card._spaceSelectLoad; },
       get modeSceneRevision() { return card._modeSceneRevision; },
@@ -1931,6 +1933,7 @@ export class HouseplanCard extends LitElement {
       baseVb: () => card._baseVb(),
       cameraView: (base) => card._cameraView(base),
       physicalCamera: (camera, width, height) => card._physicalCamera(camera, width, height),
+      frameCamera: () => card._frameCamera(),
       projectionViewFrame: () => card._projectionViewFrame(),
       spaceModel: () => card._spaceModel(),
       spaceDisplayForRender: () => card._spaceDisplayForRender(),
@@ -1977,11 +1980,44 @@ export class HouseplanCard extends LitElement {
    * change the fit, but not the camera an earlier change has fitted (#2008). */
   private _modeCameraFitted(visual: ModeVisualState): boolean {
     if (this._modeProjectionFitted || this._cameraFitted()) return true;
-    const fit = this._modeFit, now = visual.viewport;
-    return !!fit && fit.space === this._space && fit.projection === this._effectiveProjection()
-      && Math.abs(now.pixelsPerUnit / fit.viewport.pixelsPerUnit - 1) < 0.001
-      && (['centerX', 'centerY'] as const).every(key =>
-        Math.abs(now[key] - fit.viewport[key]) * now.pixelsPerUnit <= 1);
+    return this._onModeFit(visual.viewport);
+  }
+  private _onModeFit(now: PlanCameraBookmark['viewport'] | null, projection = this._effectiveProjection()): boolean {
+    const fit = this._modeFit;
+    return !!fit && !!now && fit.space === this._space && fit.projection === projection
+      && samePlanCamera(now, fit.viewport);
+  }
+
+  /** The fit for a new size of the stage, if the plan was whole on the old one. */
+  private _wholePlanViewport(width: number, height: number): ModeVisualState['viewport'] | null {
+    const whole = this._mode === 'view' ? this._cameraFitted()
+      : !!this._modeFit && (this._cameraFitted() || this._onModeFit(this._physicalViewport()));
+    const viewport = whole ? this._fittedViewport(width, height) : null;
+    if (viewport && this._modeFit) this._modeFit = { ...this._modeFit, viewport };
+    return viewport;
+  }
+
+  private _physicalViewport(): PlanCameraBookmark['viewport'] | null {
+    const size = this._lastValidStageSize;
+    return this._view && size ? physicalViewCamera(this._view, this._zoom,
+      { ...(this._viewFrame ?? this._projectionViewFrame(this._viewPlane)), size }) : null;
+  }
+
+  private _heldCamera: PlanCameraBookmark['viewport'] | null = null;
+  public _sessionReturn: PlanCameraBookmark | null = null;
+  public _bookmarkCamera(): PlanCameraBookmark | null {
+    // A session opened again before its return was drawn started from the same camera.
+    if (this._sessionReturn?.space === this._space) return this._sessionReturn;
+    const visual = this._currentModeVisual(this._mode);
+    return visual && { space: this._space, whole: this._modeCameraFitted(visual), viewport: visual.viewport };
+  }
+
+  /** The chosen camera a session gives back to 2D. A whole plan takes the fit instead. */
+  private _takeSessionReturn(): ModeVisualState['viewport'] | null {
+    const back = this._sessionReturn;
+    this._sessionReturn = null;
+    return back && !back.whole && back.space === this._space
+      ? { ...back.viewport, viewBox: this._cameraView(this._baseVb()) } : null;
   }
 
   /** The fit of the projection drawn now, as a physical camera (#1956). */
@@ -2254,6 +2290,7 @@ export class HouseplanCard extends LitElement {
       const camera = this._physicalCamera(from.viewport, targetStageWidth, targetStageHeight);
       this._view = camera.viewBox; this._zoom = camera.zoom;
       this._lastValidStageSize = [targetStageWidth, targetStageHeight];
+      this._frameCamera();
     } else {
       this._view = null;
     }
@@ -2315,6 +2352,7 @@ export class HouseplanCard extends LitElement {
       this._retireStartupFloor();
       this._cardViewportCarouselSpace = undefined;
       this._floorPendingMode = null;
+      this._sessionReturn = null;
       this._floorRestoreZoom = null;
       ++this._zoomRestoreSequence;
       if (!authority) { this._warmViewportPending = null; this._warmCameraAdopted = false; this._warmVp = null; }
@@ -4261,7 +4299,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private get _isoEnabled(): boolean {
-    if (this._editorSessions.session) return true;
+    if (this._editorSessions.session || this._editorSessions.opening) return true;
     const view = this._viewOverride;
     return view === undefined ? volumetricViewOf(this._settings) : view === 'iso';
   }
@@ -4350,6 +4388,19 @@ export class HouseplanCard extends LitElement {
     return {x: camera.centerX, y: camera.centerY};
   }
 
+  /** The camera was just encoded for this stage. The next change of plane must
+   * decode it with the same size, not with the one painted before. */
+  private _frameCamera(): void {
+    // The first 3D frame holds the painted layout: the stage takes its size only after it.
+    this._heldCamera = this._mode === 'view'
+      && this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime) ? this._physicalViewport() : null;
+    const frame = this._lastValidStageSize
+      && acceptedViewFrame(this._view, this._projectionViewFrame(), this._lastValidStageSize);
+    if (!frame) return;
+    this._viewFrame = frame; this._viewFrameSpace = this._space;
+    this._viewPlane = frame.plane; this._viewPlaneKnown = true;
+  }
+
   private _adoptViewPlane(plane: ViewPlane): void {
     const pixels = this._modeSceneSize ?? this._lastValidStageSize
       ?? (this._viewPlaneKnown ? this._viewFrame?.size : null);
@@ -4403,9 +4454,18 @@ export class HouseplanCard extends LitElement {
       this.requestUpdate();
       return;
     }
-    const fitted = from !== to && this._projectionShown === from && this._cameraFitted();
+    const fitted = from !== to && this._projectionShown === from && (!!this._sessionReturn || this._cameraFitted());
     this._adoptViewPlane(this._presentedViewPlane(to));
-    if (from === to) return;
+    if (from === to) {
+      // The session had no 3D to show, so there is no change of projection to take its return.
+      // A change still under way takes it in its own middle.
+      if (this._sessionReturn && this._lastValidStageSize && !this._modeProjectionFitted) {
+        const back = this._takeSessionReturn() ?? this._fittedViewport(...this._lastValidStageSize);
+        const camera = back && this._physicalCamera(back, ...this._lastValidStageSize);
+        if (camera) { this._view = camera.viewBox; this._zoom = camera.zoom; }
+      }
+      return;
+    }
     // Intake can discover the requested projection after a warm camera has
     // already been restored in that destination. It is not a second cold fit.
     if (this._warmCameraAdopted && this._view && this._projectionShown === to) return;
@@ -4417,7 +4477,8 @@ export class HouseplanCard extends LitElement {
     const pending = fitted && (!this._ensureFloorPreparation() || (to === 'iso' && !this._renderIsoScene));
     if (pending) this._requestProjectionFit(to);
     // Only a camera that was on screen is kept; a cold 2.5D start opens home.
-    const fit = fitted && !pending && this._lastValidStageSize ? this._fittedViewport(...this._lastValidStageSize) : null;
+    const fit = fitted && !pending && this._lastValidStageSize
+      ? this._takeSessionReturn() ?? this._fittedViewport(...this._lastValidStageSize) : null;
     if (fit) {
       const camera = this._physicalCamera(fit, ...this._lastValidStageSize!);
       this._view = camera.viewBox; this._zoom = camera.zoom;
@@ -4436,8 +4497,10 @@ export class HouseplanCard extends LitElement {
     this.requestUpdate();
   }
 
+  public _modeCarriesProjection(): void { this._syncVolumetricSetting(true); }
+
   /** #649: saving General settings (or a server push) flips the whole View without a reload. */
-  private _syncVolumetricSetting(): void {
+  private _syncVolumetricSetting(carried = false): void {
     const enabled = this._isoEnabled;
     if (enabled === this._isoEnabledSeen) return;
     this._isoEnabledSeen = enabled;
@@ -4451,25 +4514,35 @@ export class HouseplanCard extends LitElement {
       this._isoFallback.delete(`${this._space}|no-borders`); this._clearIsoInvalidFallback();
     }
     this._isoProjectionSnapshot = null;
+    if (carried) return;
     // The setting can change from either the header or General settings. Keep
     // the last complete scene while fading out, then let the shared handoff
     // wait for the destination's first paint before fading back in.
+    // An overlay editor also changes the size of the stage. The mode presenter
+    // measures the new one, with or without motion.
+    const session = !!this._sessionReturn || !!this._editorSessions.session;
     if (this._mode === 'view' && from !== this._desiredProjection
       && this._projectionShown === from && this._modeProjectionScene
-      && !this._reducedMotion && !document.hidden && !this._booting && this._loadOk
-      && !this._modeTransitionBusy && !this._floorSwitch && !this._floorPassive
+      && (!this._reducedMotion || session) && !document.hidden && !this._booting && this._loadOk
+      && (!this._modeTransitionBusy || session) && !this._floorSwitch && !this._floorPassive
       && !this._floorPreparation?.pending && !this._spatial.recovering) {
+      // An overlay editor opened or closed in the second half of the change it
+      // interrupts: that change has drawn its projection, and a new one starts.
+      const carried = this._modeTransitionBusy ? this._currentModeVisual('view') : null;
+      const whole = !!carried && this._onModeFit(carried.viewport, from);
+      if (carried) this._cancelModeTransition(false);
       this._cancelCameraTransition(false);
       // The source is declared first: whatever reads the projection from here
       // on, the fit included, must see the one still on the screen.
       this._modeProjectionSource = from;
-      this._modeProjectionFitted = this._cameraFitted();
-      const visual = this._currentModeVisual('view');
+      this._modeProjectionFitted = !!this._sessionReturn || whole || this._cameraFitted();
+      const visual = carried ?? this._currentModeVisual('view');
       if (visual) {
         this._clearRoomFocus(true);
         this._clearTransientHover(true);
         this._cancelDevicePressFeedback();
-        this._modeProjectionCrossing = true;
+        this._modeProjectionCrossing = !this._reducedMotion;
+        if (this._reducedMotion) { this._modeProjectionSource = null; this._isoProjectionSnapshot = null; }
         this._modeTransitionPreparing = true;
         this._modeTransitionVisual = visual;
         this._modeTransitionTargetZoom = this._zoom;
@@ -9653,6 +9726,9 @@ export class HouseplanCard extends LitElement {
       }
       const old = this._lastValidStageSize;
       if (old && Math.abs(old[0] - target[0]) <= 0.5 && Math.abs(old[1] - target[1]) <= 0.5) return;
+      const before = this._physicalViewport(), held = this._heldCamera;
+      const wholeBefore = this._mode !== 'view' && this._onModeFit(before);
+      this._heldCamera = null;
       this._lastValidStageSize = target;
       const cur = this._view;
       if (invalidFor >= CONTINUITY_LONG_HIDDEN_MS) {
@@ -9662,6 +9738,20 @@ export class HouseplanCard extends LitElement {
       }
       if (this._roomFocus?.spaceId === this._space) {
         this._fitRoom(this._roomFocus.roomId, false);
+        return;
+      }
+      const whole = this._mode === 'view' ? null : wholeBefore && this._fittedViewport(...target);
+      if (whole) {
+        const camera = this._physicalCamera(whole, ...target);
+        this._view = camera.viewBox; this._zoom = camera.zoom;
+        this._modeFit = { ...this._modeFit!, viewport: whole };
+        this.requestUpdate();
+        return;
+      }
+      if (held && before && samePlanCamera(held, before) && !this._cameraFitted()) {
+        const camera = this._physicalCamera({ ...held, viewBox: this._cameraView(this._baseVb()) }, ...target);
+        this._view = camera.viewBox; this._zoom = camera.zoom;
+        this.requestUpdate();
         return;
       }
       this._applyView(
@@ -13117,8 +13207,10 @@ export class HouseplanCard extends LitElement {
     return this._onboardingRuntime;
   }
 
-  private _openSpaceDialog(mode: 'edit' | 'create', spaceId?: string): void {
+  private _openSpaceDialog(mode: 'edit' | 'create', spaceId?: string, sessionAsked = false): void {
     if (this._kiosk || mode === 'create' && this._model.length === 0 && (this._backupImportIntent.loading || this._backupImportDialog)) return;
+    // A new floor closes the open editor: its unsaved changes are settled first.
+    if (mode === 'create' && !sessionAsked && this._editorSessions.deferSpace(() => this._openSpaceDialog(mode, spaceId, true))) return;
     if (this._spaceDialogUsesOnboardingRuntime(mode)) {
       if (this._onboardingRuntime) {
         this._onboardingRuntime._openSpaceDialog(mode, spaceId);
@@ -14683,7 +14775,7 @@ export class HouseplanCard extends LitElement {
         this._instantProjectionFit = null;
       } else if (pendingFit.projection === projection && stageSize && (!iso || isoScene)) {
         this._instantProjectionFit = null;
-        const fit = this._fittedViewport(...stageSize);
+        const fit = this._takeSessionReturn() ?? this._fittedViewport(...stageSize);
         if (fit) {
           const camera = this._physicalCamera(fit, ...stageSize);
           this._view = camera.viewBox; this._zoom = camera.zoom;

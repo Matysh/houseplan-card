@@ -51,6 +51,8 @@ interface ModeTransitionPresentationHost {
   readonly reducedMotion: boolean;
   readonly renderProjection: PlanProjection;
   projectionPaintReady(): boolean;
+  /** The view and the zoom were encoded for the accepted stage size. */
+  frameCamera(): void;
   projectionFitViewport(width: number, height: number): ModeVisualState['viewport'] | null;
   /** A fit nobody could take yet goes to the first frame of the destination. */
   interruptProjectionFit(): void;
@@ -455,6 +457,7 @@ export class ModeTransitionPresentation {
     this.host.modeTransitionVisual = null;
     this.host.modeTransitionPreparing = false;
     this.host.lastValidStageSize = [state.to.stageWidth, state.to.stageHeight];
+    this.host.frameCamera();
     if (this.host.mode === 'view') {
       this.host.saveZoom();
     }
@@ -474,6 +477,7 @@ export class ModeTransitionPresentation {
         const camera = this.host.physicalCamera(viewport, stage.clientWidth, stage.clientHeight);
         this.host.lastValidStageSize = [stage.clientWidth, stage.clientHeight];
         this.host.view = camera.viewBox; this.host.zoom = camera.zoom;
+        this.host.frameCamera();
         this.host.saveZoom();
         this.host.requestUpdate();
       }
