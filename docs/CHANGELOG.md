@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep the chosen plan view when closing the editor while updated floor geometry is still loading. [#2116](https://github.com/Matysh/houseplan-card/issues/2116)
 - Centre the native node-move smoke on the moved wall node before each new drag. [#2112](https://github.com/Matysh/houseplan-card/issues/2112)
 - Use native resize on each viewport and verify the numbered dimensions list in a crowded phone layout. [#2114](https://github.com/Matysh/houseplan-card/issues/2114)
 - Use neutral ambient light for WebGL lintel and LED falloff pixel measurements. [#2115](https://github.com/Matysh/houseplan-card/issues/2115)

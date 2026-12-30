@@ -148,6 +148,30 @@ for (const motion of motions.filter(value => !args.some(arg => motions.includes(
           host.style.width = '100%'; await settled();
         }
       },
+      async pendingView() {
+        await flat(true); await open(); await tab('plan');
+        const before = camera(), ensure = c._ensureFloorPreparation;
+        let deferred = 0;
+        // An edit can invalidate geometry before View measures its toolbar.
+        // During that gap there is no cached fit for the edited revision.
+        c._ensureFloorPreparation = function () {
+          if (this._mode === 'view') { deferred++; return false; }
+          return ensure.call(this);
+        };
+        try {
+          c._setMode('view');
+          // Wait for the handoff, not for input in the intentionally inert floor.
+          await wait(() => c._mode === 'view' && c._renderProjection === 'flat' && !c._modeTransitionBusy, 'held View handoff');
+          const held = camera();
+          const ratio = held.pixels / before.pixels;
+          row('#2116: no fit to the temporary square', deferred > 0 && ratio > .9 && ratio < 1.1,
+            { before, held, ratio });
+        } finally {
+          c._ensureFloorPreparation = ensure;
+          c.requestUpdate(); await settled();
+        }
+        whole('#2116: fitted after readiness');
+      },
       async window() {
         // The stage changes its size at some moment of the way into an editor.
         const box = () => { const g = c._frameOf(); const v = c._viewOr(c._baseVb()); return { v, base: c._baseVb(), g }; };

@@ -1915,11 +1915,19 @@ export class HouseplanCard extends LitElement {
         // owed to the first frame that has one.
         if (!card._modeProjectionCrossing && card._desiredProjection === 'iso'
           && (card._effectiveProjection() !== 'iso' || !card._renderIsoScene)) return null;
-        card._modeProjectionFitted = false;
         const chosen = card._takeSessionReturn();
-        if (chosen) { card._modeFit = null; return chosen; }
+        if (chosen) {
+          card._modeProjectionFitted = false;
+          card._modeFit = null;
+          return chosen;
+        }
         const viewport = card._fittedViewport(width, height);
-        card._modeFit = viewport && { space: card._space, projection: card._effectiveProjection(), viewport };
+        // An edit may have retired the previous floor before the worker has
+        // prepared its replacement. Animate from the painted camera and
+        // leave this fit owed to the first complete frame, not the shell.
+        if (!viewport) return null;
+        card._modeProjectionFitted = false;
+        card._modeFit = { space: card._space, projection: card._effectiveProjection(), viewport };
         return viewport;
       },
       interruptProjectionFit: () => card._interruptProjectionFit(),
@@ -2022,7 +2030,7 @@ export class HouseplanCard extends LitElement {
 
   /** The fit of the projection drawn now, as a physical camera (#1956). */
   private _fittedViewport(width: number, height: number): ModeVisualState['viewport'] | null {
-    if (!(width > 0) || !(height > 0)) return null;
+    if (!(width > 0) || !(height > 0) || !this._ensureFloorPreparation()) return null;
     const vb = this._baseVb(), size: [number, number] = [width, height];
     const camera = this._usesScreenCamera
       ? screenCameraTarget(vb, this._displayBase(vb), this._sceneRotation, size, screenFreeArea(...size,
@@ -14777,9 +14785,9 @@ export class HouseplanCard extends LitElement {
             && !this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime)) {
         this._instantProjectionFit = null;
       } else if (pendingFit.projection === projection && stageSize && (!iso || isoScene)) {
-        this._instantProjectionFit = null;
         const fit = this._takeSessionReturn() ?? this._fittedViewport(...stageSize);
         if (fit) {
+          this._instantProjectionFit = null;
           const camera = this._physicalCamera(fit, ...stageSize);
           this._view = camera.viewBox; this._zoom = camera.zoom;
         }
