@@ -197,7 +197,7 @@ test('#2073: a device moved off Home Assistant is not doubled by the retry eithe
   assert.equal(order.filter((type) => type === 'houseplan/layout/delete').length, 1, 'the old position is dropped once');
 });
 
-test('#2073: a new device stored without an answer is not added again', async (t) => {
+test('#2086: a new device stored without an answer is not added again', async (t) => {
   const { h, updates, allow } = refusedPosition(t, {});
   allow();
   let now = 1e12;
@@ -211,6 +211,34 @@ test('#2073: a new device stored without an answer is not added again', async (t
   await h.runtime._saveMarker();
   assert.equal(h.server.config.markers.filter((item) => item.name === 'New icon').length, 1);
   assert.equal(updates.length, 1);
+});
+
+test('#2086: a lost answer, a conflict and a third Save still leave one device with one id', async (t) => {
+  const { h, updates, allow } = refusedPosition(t, {});
+  allow();
+  let now = 1e12;
+  t.mock.method(Date, 'now', () => (now += 1000));
+  const send = h.host._sendConfigCandidate;
+  const outcomes = ['lost', 'conflict'], sent = [];
+  h.host._sendConfigCandidate = async (candidate) => {
+    sent.push(candidate.markers?.find((item) => item.name === 'New icon')?.id);
+    const outcome = outcomes.shift();
+    if (outcome === 'conflict') throw Object.assign(new Error('changed'), { code: 'conflict' });
+    const answer = await send(candidate);
+    if (outcome === 'lost') throw new Error('connection lost');
+    return answer;
+  };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await h.runtime._saveMarker();
+    t.mock.timers.tick(5000);
+    await settle();
+  }
+  assert.deepEqual(outcomes, [], 'both failures happened');
+  const saved = h.server.config.markers.filter((item) => item.name === 'New icon');
+  assert.equal(saved.length, 1);
+  assert.deepEqual([...new Set(sent.filter(Boolean))], [saved[0].id], 'every attempt carries the same id');
+  assert.equal(updates.length, 1);
+  assert.equal(h.host._markerDialog, null, 'the third Save closes the dialog');
 });
 
 test('#2073: the position never goes to a host that replaced the one that accepted the plan', async (t) => {
