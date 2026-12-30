@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -44,5 +44,29 @@ test('#1280 material identity handles a binary addition above the Git output buf
     assert.notEqual(second.patchId,first.patchId,'same-length binary changes invalidate the reviewed material');
     assert.equal(second.patchId,await binaryPatchId(cwd,base,changed));
     await assert.rejects(inspectTaskMaterial(adapter,changed,base),'non-ancestor input remains refused');
+  }finally{await rm(cwd,{recursive:true,force:true});}
+});
+
+test('a deletion of text above the Git output buffer keeps the identity it had',async()=>{
+  const cwd=await mkdtemp(join(tmpdir(),'hp-material-'));
+  const git=async args=>(await runGit(args,{cwd})).stdout.trim();
+  try{
+    await git(['init','--quiet']);await git(['config','user.name','Fixture']);await git(['config','user.email','fixture@example.test']);
+    await git(['config','core.autocrlf','false']);
+    await writeFile(join(cwd,'large.txt'),'An old line of a finished report\n'.repeat(600_000));
+    await writeFile(join(cwd,'small.txt'),'Before\n');await git(['add','.']);await git(['commit','--quiet','-m','Base']);
+    const base=await git(['rev-parse','HEAD']),adapter=new GitAdapter({cwd});
+    await writeFile(join(cwd,'small.txt'),'After\n');await git(['commit','--quiet','-am','Small']);
+    const small=await git(['rev-parse','HEAD']),patch=await git(['diff','--full-index',base,small]);
+    const buffered=(await runGit(['patch-id','--stable'],{cwd,input:patch+'\n'})).stdout.split(/\s/)[0];
+    assert.equal((await inspectTaskMaterial(adapter,base,small)).patchId,buffered,'tasks already in the queue keep their identity');
+    await git(['rm','--quiet','large.txt']);await git(['commit','--quiet','-m','Remove']);
+    const head=await git(['rev-parse','HEAD']);
+    await assert.rejects(runGit(['diff','--full-index',base,head],{cwd}),error=>error.code==='ERR_CHILD_PROCESS_STDIO_MAXBUFFER');
+    const material=await inspectTaskMaterial(adapter,base,head);
+    assert.equal(material.patchId,await binaryPatchId(cwd,base,head));
+    assert.deepEqual(material.changedFiles,['large.txt','small.txt']);
+    assert.equal((await inspectTaskMaterial(adapter,head,head)).patchId,createHash('sha256').update('"empty-patch"').digest('hex'));
+    await assert.rejects(adapter.patchId(base,'0'.repeat(40)),/Git diff failed/);
   }finally{await rm(cwd,{recursive:true,force:true});}
 });

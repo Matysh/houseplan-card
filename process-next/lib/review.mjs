@@ -235,7 +235,7 @@ export const REVIEW_TOOLS = [
   tool('read_file', 'Read numbered lines of a regular tracked file at head/base/full commit SHA. Follow repository links with another call; never follows filesystem symlinks.', { path: str, ref: str, start: { type: 'integer' }, count: { type: 'integer' } }, ['path']),
   tool('list_files', 'List tracked files, optionally below a literal directory. Offset paginates the result.', { prefix: str, offset: { type: 'integer' } }),
   tool('search', 'Literal text search in the head snapshot. Use this for definitions and callers. No command or regular expression execution.', { text: str, path: str }, ['text']),
-  tool('git_diff', 'Read the review diff, optionally for one file. In a ship batch this returns only pending tasks\' exact parent-to-commit diffs, not the whole release diff.', { path: str }),
+  tool('git_diff', 'Read the review diff, optionally for one file. In a ship batch this returns only pending tasks\' exact parent-to-commit diffs, not the whole release diff. The text of the deletions named or counted in excludedDeletedGeneratedFiles is left out: their names are in changedFiles, and a deleted live document must be read by its path.', { path: str }),
   tool('git_show', 'Read a historical regular file by full commit SHA.', { commit: str, path: str }, ['commit', 'path']),
   tool('git_log', 'Read up to 20 commits from head, optionally for one path.', { path: str }),
   tool('git_blame', 'Read authorship/history of up to 200 lines at head.', { path: str, start: { type: 'integer' }, count: { type: 'integer' } }, ['path']),

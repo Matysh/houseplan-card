@@ -1,6 +1,7 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { pipeline } from 'node:stream/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -307,12 +308,33 @@ export async function runGit(args, { cwd, env = {}, input } = {}) {
   return exec('git', args, { cwd, env: { ...process.env, ...env }, windowsHide: true, maxBuffer: 16 * 1024 * 1024 }).catch(error => { throw failure(error); });
 }
 
+/** Stable identity of a diff; empty for no changes. The patch goes straight into
+ * patch-id, so its size is not limited by the output buffer of runGit. */
+export async function gitPatchId(base, head, { cwd } = {}) {
+  const start = (args, stdin) => {
+    const child = spawn('git', args, { cwd, windowsHide: true, stdio: [stdin, 'pipe', 'ignore'] });
+    const done = new Promise((resolve, reject) => {
+      child.once('error', () => reject(Error(`Git ${args[0]} failed (exit launch)`)));
+      child.once('close', code => code === 0 ? resolve() : reject(Error(`Git ${args[0]} failed (exit ${code})`)));
+    });
+    return { child, done };
+  };
+  // Full blob IDs give patch-id the same binary identity without the encoded
+  // payload of every image.
+  const diff = start(['diff', '--full-index', base, head], 'ignore'), reader = start(['patch-id', '--stable'], 'pipe');
+  let output = '';
+  reader.child.stdout.setEncoding('utf8').on('data', text => { output += text; });
+  await Promise.all([diff.done, reader.done, pipeline(diff.child.stdout, reader.child.stdin)]);
+  return output.trim().split(/\s/)[0];
+}
+
 export class GitAdapter {
   constructor({ cwd, remote = 'origin', dev = 'dev', activated = false, run = runGit, clock = Date.now } = {}) {
     if (typeof remote !== 'string' || !/^[\w.-]+$/.test(remote)) throw Error('Use a configured Git remote name');
     Object.assign(this, { cwd, remote, dev: checkedRef(dev), activated, run, clock });
   }
   async git(args, options = {}) { return (await this.run(args, { cwd: this.cwd, ...options })).stdout.trim(); }
+  async patchId(base, head) { return gitPatchId(base, head, { cwd: this.cwd }); }
   async remoteHead(branch) {
     const output = await this.git(['ls-remote', '--refs', this.remote, `refs/heads/${checkedRef(branch)}`]);
     return output ? output.split(/\s+/)[0] : null;
