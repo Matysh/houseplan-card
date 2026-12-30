@@ -2398,7 +2398,9 @@ one-deep Undo are unchanged; no automatic Optimize or migration runs on read.
 ### Per-space presentation, v3 (#1165, #1516)
 
 The current bounded namespace is `{version:3,next_id,screens}`. Profile globals
-are `id`, `space`, `cycle`, `idle`. `default_view` supplies the complete view for
+are `id`, `space`, `cycle`, `idle` and the optional boolean `lock_camera`
+(#2123, absent means off). An older frontend or backend keeps `lock_camera` as
+unknown data and ignores it, so the version stays 3. `default_view` supplies the complete view for
 spaces without an explicit `space_views[stableSpaceId]` record. Version 3 keeps
 v2's zoom, summary, centering and scales, with optional `view: flat|iso`. On v2.0.0 and later `iso` selects WebGL 3D.
 Rotation is an integer number of degrees, 0–315 in steps of 45, or null
@@ -2421,6 +2423,10 @@ inherit the installation view. The v3 rotation field is required and accepts
 null when the local angle should apply. The authoring capability is `external_screens_api:3`.
 Event capability and patch envelope remain version 1. The support projection
 includes typed v3 views and applies existing space pseudonyms.
+
+Full Lovelace cards may name a profile with `screen_profile: N`; it is part of
+the card's YAML, takes effect only with `kiosk: true`, and an unknown number
+means a kiosk without a profile.
 
 Full Lovelace cards have separate optional `view` and `plan_rotation`.
 The former inherits the installation preference, the latter inherits the

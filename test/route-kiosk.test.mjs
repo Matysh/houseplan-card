@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  NO_ROUTE_KIOSK, normalizeRouteKiosk, sameRouteKiosk,
+  NO_ROUTE_KIOSK, cardScreenRoute, normalizeRouteKiosk, sameRouteKiosk,
   resolveRouteFloor, resolvePresentationFloor, presentationRouteOwner,
 } from '../test-build/route-kiosk.js';
 import { parseRouteKiosk } from '../test-build/panel-route-kiosk.js';
@@ -87,4 +87,12 @@ test('#1103 panel internal paths retain read authority; other panels/users/conne
     assert.notDeepEqual(configReloadContext({ panelHost: true, hass: { connection, user: { id: 'b' }, callWS } }), before);
     assert.notEqual(configReloadContext({ panelHost: true, hass: { connection: {}, user: { id: 'a' }, callWS } }).connection, before.connection);
   } finally { globalThis.location = previous; }
+});
+
+test('#2123 only a kiosk card with a usable number follows a screen profile', () => {
+  assert.deepEqual(cardScreenRoute({ kiosk: true, screen_profile: 2 }), { enabled: true, position: null, profile: 2 });
+  for (const config of [undefined, null, {}, { kiosk: true }, { screen_profile: 2 }, { kiosk: false, screen_profile: 2 },
+    { kiosk: true, screen_profile: '2' }, { kiosk: true, screen_profile: 0 }, { kiosk: true, screen_profile: 1.5 }]) {
+    assert.equal(cardScreenRoute(config), null, JSON.stringify(config));
+  }
 });

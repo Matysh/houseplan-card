@@ -21,6 +21,14 @@ export function normalizeRouteKiosk(value?: RouteKiosk | null): RouteKiosk {
     ...(value.overrides ? { overrides: { ...value.overrides } } : {}) };
 }
 
+/** A Lovelace card names its profile itself (#2123). Its own explicit options
+ * stay ahead of the profile, so nothing is passed on as a URL-like override. */
+export function cardScreenRoute(config?: { kiosk?: unknown; screen_profile?: unknown } | null): RouteKiosk | null {
+  if (!config?.kiosk) return null;
+  const route = normalizeRouteKiosk({ enabled: true, position: null, profile: config.screen_profile as number });
+  return route.profile === undefined ? null : route;
+}
+
 export function sameRouteKiosk(a: RouteKiosk, b: RouteKiosk): boolean {
   return a.enabled === b.enabled && a.position === b.position && a.profile === b.profile
     && JSON.stringify(a.overrides ?? {}) === JSON.stringify(b.overrides ?? {});

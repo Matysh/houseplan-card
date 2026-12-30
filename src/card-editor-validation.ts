@@ -26,6 +26,10 @@ export function fullCardPresentationConfig(
 ): Record<string, unknown> {
   const config = { ...previous, ...value };
   if (config.view === '') delete config.view;
+  if (config.screen_profile === '') delete config.screen_profile;
+  else if (typeof config.screen_profile === 'string' && /^\d+$/.test(config.screen_profile)) {
+    config.screen_profile = Number(config.screen_profile);
+  }
   if (config.plan_rotation === '') delete config.plan_rotation;
   else if (typeof config.plan_rotation === 'string' && /^\d+$/.test(config.plan_rotation)) {
     const angle = Number(config.plan_rotation);

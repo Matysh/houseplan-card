@@ -6,6 +6,7 @@ import { SETTINGS_LANGUAGE_RUNTIME as CARD_EDITOR_LANGUAGE_RUNTIME, settingsT } 
 import { languageLoadingTemplate, languageRenderGate } from './i18n/language-runtime';
 import { invalidDefaultFloor, invalidCardRotation, fullCardPresentationConfig, invalidFullCardPresentation } from './card-editor-validation';
 import { validPlanRotation } from './view-frame';
+import { externalScreensForEdit } from './external-screens';
 
 class HouseplanCardEditor extends LitElement {
   public hass?: any;
@@ -14,6 +15,8 @@ class HouseplanCardEditor extends LitElement {
   private _spacesLoading = false;
   private _spacesAuthoritative = false;
   private _inheritedIso = false;
+  /** Profile number → its space name; null until the integration has answered. */
+  private _screens: { id: number; space: string | null }[] | null = null;
 
   static properties = {
     hass: { attribute: false },
@@ -36,6 +39,8 @@ class HouseplanCardEditor extends LitElement {
         label: s.title || s.id,
       }));
       this._spacesAuthoritative = true;
+      this._screens = (externalScreensForEdit(resp?.config?.settings?.external_screens)?.screens ?? [])
+        .map(({ id, space }) => ({ id, space }));
       this._inheritedIso = resp?.config?.settings?.volumetric_view === true;
     } catch {
       this._spaces = [];
@@ -56,6 +61,7 @@ class HouseplanCardEditor extends LitElement {
 
   private get _formData(): any {
     const data = { ...this._config, view: this._config?.view ?? '',
+      screen_profile: this._config?.screen_profile === undefined ? '' : String(this._config.screen_profile),
       plan_rotation: this._config?.plan_rotation === undefined ? '' : String(this._config.plan_rotation) };
     const token = this._floorToken;
     if (token) data.floor = token;
@@ -97,6 +103,17 @@ class HouseplanCardEditor extends LitElement {
     if (validPlanRotation(authoredAngle) && !rotationOptions.some(option => option.value === String(authoredAngle))) {
       rotationOptions.push({ value: String(authoredAngle), label: `${authoredAngle}°` });
     }
+    const screenOptions = [
+      { value: '', label: settingsT(L, 'editor.screen_profile_none') },
+      ...(this._screens ?? []).map(({ id, space }) => ({ value: String(id),
+        label: `${settingsT(L, 'screens.screen', { n: id })} · ${space === null ? settingsT(L, 'screens.all')
+          : spaces.find((item) => item.value === space)?.label ?? settingsT(L, 'screens.missing')}` })),
+    ];
+    const currentScreen = this._config?.screen_profile;
+    if (currentScreen !== undefined && !screenOptions.some((option) => option.value === String(currentScreen))) {
+      screenOptions.push({ value: String(currentScreen), label: settingsT(L, 'screens.screen', { n: String(currentScreen) }) });
+    }
+    const kiosk = !!this._config?.kiosk;
     const viewOptions = [
       { value: '', label: settingsT(L, 'screens.view_inherit') },
       { value: 'flat', label: settingsT(L, 'screens.view_flat') },
@@ -131,6 +148,8 @@ class HouseplanCardEditor extends LitElement {
       { name: 'show_temperature', selector: { boolean: {} } },
       { name: 'live_states', selector: { boolean: {} } },
       { name: 'kiosk', selector: { boolean: {} } },
+      { name: 'screen_profile', disabled: !kiosk, selector: { select: { mode: 'dropdown', options: screenOptions } },
+        description: settingsT(L, kiosk ? 'editor.screen_profile_hint' : 'editor.screen_profile_kiosk') },
       { name: 'cycle', selector: { number: { min: 0, max: 3600, step: 5, mode: 'box' } } },
     ];
   }
@@ -155,12 +174,15 @@ class HouseplanCardEditor extends LitElement {
       show_temperature: settingsT(L, 'editor.show_temperature'),
       live_states: settingsT(L, 'editor.live_states'),
       kiosk: settingsT(L, 'editor.kiosk'),
+      screen_profile: settingsT(L, 'editor.screen_profile'),
       cycle: settingsT(L, 'editor.cycle'),
     };
     const schema = this._schema;
     const missingDefault = invalidDefaultFloor(
       this._config, this._spaces, this._spacesAuthoritative,
     );
+    const profile = this._config.screen_profile;
+    const missingScreen = this._screens && profile !== undefined && !this._screens.some(({ id }) => id === profile);
     const form = (part: any[]) => html`<ha-form
         .hass=${this.hass}
         .data=${this._formData}
@@ -176,6 +198,8 @@ class HouseplanCardEditor extends LitElement {
         ${settingsT(L, 'editor.default_floor_missing', { id: missingDefault })}
       </div>` : nothing}
       ${form(schema.slice(3))}
+      ${missingScreen ? html`<div class="card-config-error screen-profile-error" role="alert"
+        style="color:var(--error-color,#db4437);overflow-wrap:anywhere">${settingsT(L, 'editor.screen_profile_missing', { n: String(profile) })}</div>` : nothing}
       ${invalidFullCardPresentation(this._config) ? html`<div class="card-config-error" role="alert"
         style="color:var(--error-color,#db4437)">${settingsT(L, 'editor.presentation_invalid')}</div>` : nothing}
       ${this._config.plan_rotation === undefined && invalidCardRotation(this._config) ? html`<div class="card-config-error" role="alert"

@@ -1753,7 +1753,7 @@ Boiler: {climate.boiler:hvac_action}
 | Need | Use |
 |---|---|
 | Full shared plan and editors | Main **House Plan** sidebar page. |
-| A television/tablet with repeatable camera and sizing | **General settings → External screens** profile URL; it enters [kiosk](#kiosk). |
+| A television/tablet with repeatable camera and sizing | **General settings → External screens** profile: open its URL, which enters [kiosk](#kiosk), or choose it in a kiosk card. |
 | An interactive plan inside a dashboard | The full **custom:houseplan-card**; its YAML display options are not new global settings. |
 | A compact diagram linking to the full plan | **custom:houseplan-space-card**; its sole link is interactive, its devices are not. |
 
@@ -1769,6 +1769,8 @@ In the full dashboard card editor, set **Plan view** and **Plan rotation** indep
 
 &emsp;&emsp;Manual camera changes are temporary; idle return and floor arrival restore its saved view. Kiosks always hide the control buttons over the plan; the summary itself remains available. **OK** changes the outer draft; **Save** applies it and closes with the shared animation. A save failure leaves the form open. Click **Screen N** to edit; deletion never reuses its number.
 
+&emsp;&emsp;**Lock zoom and pan** keeps the profile's view on a wall display. Pinch, drag, wheel, double tap, tapping a room and 3D rotation no longer move the plan, and an earlier manual zoom is undone. Tapping devices, the space switcher, the edge swipe, auto-advance and the three-second hold still work.
+
 &emsp;&emsp;Up to 20 profiles are allowed. Copy produces your installation's complete URL.
 
 &emsp;&emsp;Open `/houseplan?hpprofile=1` on the screen: it enters kiosk and receives later profile edits without reloading. Unknown/deleted numbers mean kiosk without a profile. A deleted referenced space means all spaces and warns in settings.
@@ -1777,7 +1779,7 @@ In the full dashboard card editor, set **Plan view** and **Plan rotation** indep
 
 &emsp;&emsp;Hidden devices follow the ordinary House Plan local preference; retired hphidden/hpcontrols and their profile fields are inert.
 
-&emsp;&emsp;Priority is URL → profile → local choice → defaults. As on the main plan keeps local choice. Explicit profile/link values never overwrite browser preferences; removing the profile restores them. Main-panel route aliases share summary/hidden/scales preferences. Lovelace cards and YAML options retain their own identities.
+&emsp;&emsp;Priority is URL → profile → local choice → defaults. As on the main plan keeps local choice. Explicit profile/link values never overwrite browser preferences; removing the profile restores them. In a card, its own `floor`, `cycle`, `view` and `plan_rotation` come before the profile. Main-panel route aliases share summary/hidden/scales preferences. Lovelace cards and YAML options retain their own identities.
 
 ### Adding a card
 
@@ -1787,7 +1789,7 @@ In the full dashboard card editor, set **Plan view** and **Plan rotation** indep
 
 &emsp;&emsp;Existing Sections cards that did not have an explicit row count adopt the new 10-row default once after this update.
 
-&emsp;&emsp;The full card remembers zoom and position for its dashboard placement and floor. Reloading the page, closing the browser or restarting a tablet restores the view as long as the same browser profile keeps the site's data. **Fit all** sets a new view; gestures still work. This does not sync to another browser or change an external-screen profile.
+&emsp;&emsp;The full card remembers zoom and position for its dashboard placement and floor. Reloading the page, closing the browser or restarting a tablet restores the view as long as the same browser profile keeps the site's data. **Fit all** sets a new view; gestures still work. This does not sync to another browser or change an external-screen profile. A card that follows a profile opens in the profile's view instead and does not save its own.
 
 &emsp;&emsp;Minimal configuration:
 
@@ -1809,6 +1811,7 @@ title: House plan
 | `live_states` | `true` | Work/open/unavailable presentation and activity; alarms remain visible |
 | `show_signal` | inherit | Only exact `false` hides system LQI for this card; explicit space On wins |
 | `kiosk` | `false` | Full plan without editors or header |
+| `screen_profile` | none | Number of the [screen profile](#screen-profiles) this card follows. Works only with `kiosk: true` |
 | `cycle` | `0` | Kiosk auto-cycle interval in seconds; `0` disables it |
 
 &emsp;&emsp;The legacy card-level `tap_action` is ignored. Each marker owns its action.
@@ -1927,13 +1930,15 @@ kiosk: true
 cycle: 30
 ```
 
+&emsp;&emsp;To give a card a fixed zoom for each floor, return after inactivity or locked gestures, choose a [screen profile](#screen-profiles) in its settings or add `screen_profile: 1`. Profile edits reach the open card without reloading.
+
 | Capability | Behaviour |
 |---|---|
 | Card header | Hidden |
 | Editors | Unavailable |
 | Height | `100dvh` |
 | Swipe | At 1:1, switches to an existing neighbour from the inner 48 px edge |
-| Pinch/pan | Zooms and moves the plan |
+| Pinch/pan | Zooms and moves the plan, unless the screen profile locks it |
 | Double-tap background or room | Fits all content without an intermediate room jump |
 | Hold empty space for 3 seconds | Opens per-display icon/text sizing |
 | `cycle` | Automatically advances; any interaction pauses it for 60 seconds |

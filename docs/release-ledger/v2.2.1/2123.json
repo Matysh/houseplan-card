@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2123,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Adds external screen profiles to kiosk dashboard cards and a profile option that locks zoom and pan.",
+  "summary": {
+    "ru": "План на настенном экране больше не сдвинется от случайного касания: запретите масштаб и сдвиг в профиле экрана. Профиль теперь можно выбрать и в карточке на дашборде.",
+    "en": "An accidental touch no longer moves the plan on a wall display: lock zoom and pan in the screen profile. You can now choose a profile in a dashboard card too."
+  }
+}

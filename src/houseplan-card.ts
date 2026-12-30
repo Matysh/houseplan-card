@@ -160,7 +160,7 @@ import {
 } from './initial-load';
 import { TouchGestureClickGuard } from './touch-gesture-click-guard';
 import { KioskHoldGesture } from './kiosk-hold';
-import {
+import { cardScreenRoute,
   NO_ROUTE_KIOSK, normalizeRouteKiosk, sameRouteKiosk, resolvePresentationFloor,
   presentationRouteOwner, type RouteKiosk,
 } from './route-kiosk';
@@ -1275,7 +1275,14 @@ export class HouseplanCard extends LitElement {
 
   private readonly _externalScreenResolver = new ExternalScreenResolver();
   private get _externalScreen(): ResolvedScreen {
-    return this._externalScreenResolver.read(this._settings.external_screens, this.panelHost ? this._routeKiosk : null, this._space);
+    return this._externalScreenResolver.read(this._settings.external_screens, this._screenRoute, this._space);
+  }
+  private _cardScreen: RouteKiosk | null = null;
+  /** The panel takes its profile from the URL, a card from its own configuration. */
+  private get _screenRoute(): RouteKiosk | null { return this.panelHost ? this._routeKiosk : this._cardScreen; }
+  /** The profile keeps its view: input still reaches devices and floors, never the camera. */
+  private get _cameraLocked(): boolean {
+    return this._mode === 'view' && this._hasScreenProfile && this._externalScreen.lock_camera === true;
   }
   private get _effectiveKioskScale() {
     const screen = this._externalScreen;
@@ -1734,7 +1741,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private get _doubleFitEnabled(): boolean {
-    if (this._vacFit || this._modeTransitionBusy || this._touchSequenceMultitouch
+    if (this._vacFit || this._modeTransitionBusy || this._touchSequenceMultitouch || this._cameraLocked
         || this._continuity.state !== 'steady' || this._continuity.overlayBlocksInteraction) return false;
     if (this._mode === 'view') return true;
     if (this._editorSecondaryDialogBlocked) return false;
@@ -2335,14 +2342,15 @@ export class HouseplanCard extends LitElement {
    * positional index until the integration has answered authoritatively.
    */
   private _fixedFloorState(models = this._model, authoritative = this._loadOk): FixedFloorState {
-    if (this.panelHost && this._routeKiosk.enabled && this._routeKiosk.position === null) {
+    const route = this._screenRoute, ownFloor = !!this._config && Object.prototype.hasOwnProperty.call(this._config, 'floor');
+    if (route?.enabled && route.position === null && (this.panelHost || !ownFloor)) {
       const screen = this._externalScreen;
-      if (this._routeKiosk.profile && !authoritative) return { kind: 'pending', value: this._routeKiosk.profile };
+      if (route.profile && !authoritative) return { kind: 'pending', value: route.profile };
       if (screen.space && models.some(model => model.id === screen.space)) return { kind: 'valid', id: screen.space, source: 'id' };
     }
     return resolvePresentationFloor(this.panelHost ? this._routeKiosk : null,
       models.map((space) => space.id), authoritative,
-      !!this._config && Object.prototype.hasOwnProperty.call(this._config, 'floor'), this._config?.floor);
+      ownFloor, this._config?.floor);
   }
 
   /** One boundary for every mutation of the active space. */
@@ -3969,7 +3977,12 @@ export class HouseplanCard extends LitElement {
   }
   private get _effectiveCycle(): number {
     return this._kiosk && !this._hasFixedFloor && this._model.length > 1
-      ? Math.max(0, this._externalScreen.cycle ?? (Number(this._config?.cycle) || 0)) : 0;
+      ? Math.max(0, this._kioskCycle) : 0;
+  }
+  /** A URL profile leads the panel; in a card its own explicit option leads the profile. */
+  private get _kioskCycle(): number {
+    const own = this._config?.cycle, screen = this._externalScreen.cycle;
+    return Number(this.panelHost ? screen ?? own : own ?? screen) || 0;
   }
 
   /** One reference owner. State values never enter the geometry key. */
@@ -3994,6 +4007,12 @@ export class HouseplanCard extends LitElement {
     const vb = this._baseVb(), display = this._displayBase(vb), screen = this._externalScreen;
     const key = JSON.stringify([screen, this._centerSummary, this._space, this._rotation, vb, display, size, geometry.key]);
     if (!explicit && !this._screenReferencePending && key === this._screenReferenceKey) return;
+    const locked = this._cameraLocked;
+    // The lock can arrive while someone is looking elsewhere: go back first.
+    if (locked) {
+      this._clearRoomFocus(true);
+      if (this._plan3dHost?.freeCamera) this._plan3dHost.resetFree();
+    }
     const previous = this._screenReference, current = this._cameraState();
     if (!previous && !this._view && !this._hasScreenProfile && this._screenRestoreZoom === null) {
       // Cached geometry may paint before config/get returns. Preserve HP-1551's
@@ -4010,7 +4029,7 @@ export class HouseplanCard extends LitElement {
     const animateSummary = !!previous && this._centerSummary
       && this._screenSummaryVisible !== !!geometry.panel && !this._screenReferencePending
       && this._screenRestoreZoom === null;
-    const follow = !this._screenRecoveredCamera && (followingSummary || this._screenReferencePending
+    const follow = locked || !this._screenRecoveredCamera && (followingSummary || this._screenReferencePending
       || (!previous && (this._hasScreenProfile || !this._view || !!fullReference && onScreenReference(current, fullReference)))
       || !!previous && onScreenReference(current, previous,
       this._cameraTransition.active || this._pointers.size > 0));
@@ -4302,7 +4321,8 @@ export class HouseplanCard extends LitElement {
   /** The positional-`floor` warning is worth saying once, not on every drop. */
   private _tabOrderWarned = false;
   private get _viewOverride(): 'flat' | 'iso' | undefined {
-    const view = this.panelHost ? this._externalScreen.view : this._config?.view;
+    const own = this.panelHost ? undefined : this._config?.view;
+    const view = validPlanView(own) ? own : this._externalScreen.view;
     return validPlanView(view) ? view : undefined;
   }
 
@@ -5137,9 +5157,12 @@ export class HouseplanCard extends LitElement {
     const previousFixed = !!previousConfig
       && Object.prototype.hasOwnProperty.call(previousConfig, 'floor');
     this._config = { icon_size: 2.5, show_temperature: true, live_states: true, show_signal: true, ...config };
+    const previousScreen = this._cardScreen;
+    this._cardScreen = this.panelHost ? null : cardScreenRoute(this._config);
+    const screenChanged = previousScreen?.profile !== this._cardScreen?.profile;
     this._configureCardRotation();
     const fixedChanged = previousFixed !== this._hasFixedFloor
-      || previousConfig?.floor !== this._config.floor;
+      || previousConfig?.floor !== this._config.floor || screenChanged;
     if (fixedChanged) {
       this._hashApplied = false;
       this._navApplied = false;
@@ -5169,6 +5192,11 @@ export class HouseplanCard extends LitElement {
     // already at the user's zoom.
     if (this._mode === 'view' && !this._view)
       this._zoom = this._savedCardViewport()?.zoom ?? (this._zoomBySpace[this._space] || 1);
+    // The dashboard editor changes the profile of a card that is already painted.
+    else if (screenChanged && this._loadOk && this._mode === 'view') {
+      this._navigation3d?.resetFree();
+      this._restoreZoom();
+    }
     // AUD-159B1-01: the memo is claimed by DOM slot, and Lovelace calls
     // setConfig BEFORE it inserts the element — so the claim waits for
     // connectedCallback (still before the first render, so nothing flashes).
@@ -5810,7 +5838,7 @@ export class HouseplanCard extends LitElement {
     if (fixed.kind !== 'absent') return { id: null, source: 'none' };
     const recoverySpace = this._recoveryViewport?.space;
     const restoreRecovery = this._kiosk && this._recoveryViewport?.key === this._kioskRecoveryKey()
-      && nonCarouselKiosk(this._externalScreen.cycle ?? this._config?.cycle, false, models.length)
+      && nonCarouselKiosk(this._kioskCycle, false, models.length)
       && !!recoverySpace && models.some((space) => space.id === recoverySpace);
     return resolveInitialSpace({
       spaceIds: models.map((space) => space.id),
@@ -6000,8 +6028,8 @@ export class HouseplanCard extends LitElement {
   private _restoreKioskViewport(): boolean {
     const memo = this._recoveryViewport;
     if (!memo || memo.key !== this._kioskRecoveryKey() || !this._kiosk || this._mode !== 'view' || memo.space !== this._space
-        || !this._model.some((space) => space.id === memo.space)
-        || !nonCarouselKiosk(this._externalScreen.cycle ?? this._config?.cycle, this._hasFixedFloor, this._model.length)) {
+        || this._cameraLocked || !this._model.some((space) => space.id === memo.space)
+        || !nonCarouselKiosk(this._kioskCycle, this._hasFixedFloor, this._model.length)) {
       this._recoveryViewport = null;
       return false;
     }
@@ -6024,7 +6052,7 @@ export class HouseplanCard extends LitElement {
   /** One patchable seam shared by trusted manual and guarded automatic reload. */
   private _reloadDocument(automatic = false): void {
     if (this._kiosk && this._mode === 'view' && this._view
-        && nonCarouselKiosk(this._externalScreen.cycle ?? this._config?.cycle, this._hasFixedFloor, this._model.length)) {
+        && nonCarouselKiosk(this._kioskCycle, this._hasFixedFloor, this._model.length)) {
       let saved = false;
       try { saved = saveKioskViewport(this.ownerDocument.defaultView?.sessionStorage ?? null,
         this._kioskRecoveryKey(), { space: this._space, zoom: this._zoom, view: this._view }); } catch { /* storage unavailable */ }
@@ -6352,7 +6380,7 @@ export class HouseplanCard extends LitElement {
       if (!preserveGeometry) this._cfgEpoch++;
       this._renderLife.invalidate();
     }
-    if (this.panelHost && this._routeKiosk.enabled) this._adoptInitialSpace(this._model, this._loadOk);
+    if (this._screenRoute?.enabled) this._adoptInitialSpace(this._model, this._loadOk);
     this._consumePlanEnvironment();
     this._syncEmptySpaceState();
     // #417: losing the only renderable space while a decision is pending must
@@ -9149,7 +9177,7 @@ export class HouseplanCard extends LitElement {
 
   /** Apply or retarget one room command without introducing a second RAF owner. */
   private _fitRoom(roomId: string, animate = true): boolean {
-    if (this._mode !== 'view') return false;
+    if (this._mode !== 'view' || this._cameraLocked) return false;
     this._clearRoomFocus();
     const space = this._spaceModel();
     const room = space?.rooms.find((item) => item.id === roomId);
@@ -9259,6 +9287,7 @@ export class HouseplanCard extends LitElement {
    *  that way" arrow share it. It fits whatever the frame currently means:
    *  the main mass, or everything once the far-objects hint has been used. */
   private _fitAll(reason: 'fit' | 'home' | 'double-tap' = 'fit'): void {
+    if (this._cameraLocked) return;
     this._clearRoomFocus();
     this._showFar = true;
     this._frame = null;
@@ -9279,6 +9308,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _renderHomeArrow(base = this._baseVb()): TemplateResult | typeof nothing {
+    if (this._cameraLocked) return nothing;
     const frame = this._frameOf();
     return renderHomeArrow(base, this._booting ? null : this._view, this._sceneRotation,
       this._t('canvas.home_tip'), () => this._fitAll('home'),
@@ -9335,6 +9365,10 @@ export class HouseplanCard extends LitElement {
     const legacyAngle = this._config?.rotation;
     if (this.panelHost) return this._externalScreen.rotation ?? devicePlanRotation.get(this._space, legacyAngle);
     const authored = this._config?.plan_rotation;
+    if (this._hasScreenProfile) {
+      const rotation = validPlanRotation(authored) ? authored : this._externalScreen.rotation;
+      if (rotation !== undefined) return rotation;
+    }
     return this._cardRotation.get(this._space)
       ?? (validPlanRotation(authored) ? authored : devicePlanRotation.get(this._space, legacyAngle, this._kiosk));
   }
@@ -9809,6 +9843,11 @@ export class HouseplanCard extends LitElement {
 
   private _onWheel(ev: WheelEvent): void {
     if (!sceneGestureFromPath(ev.composedPath())) return;
+    if (this._cameraLocked) {
+      // A trackpad pinch must not zoom the browser page instead; a wheel may scroll the dashboard.
+      if (ev.ctrlKey) ev.preventDefault();
+      return;
+    }
     const host = this._navigation3d;
     if (host) {
       ev.preventDefault();this._clearRoomFocus();this._clearPointerHover();this._cancelCameraTransition(false);
@@ -10195,6 +10234,7 @@ export class HouseplanCard extends LitElement {
     // the tool preview (snap dot, measure label) keeps following the finger
     if (this._pointers.size === 1 && this._drawingPanPointer !== ev.pointerId) this._modeEditor?.hover(ev);
     if (this._pinchStart && this._pointers.size >= 2) {
+      if (this._cameraLocked) { this._suppressClick = true; return; }
       this._activateSafeDayCycleOutline(); this._clearRoomFocus(true);
       this._modeEditor?.cameraTook();
       const pts = [...this._pointers.values()];
@@ -10244,7 +10284,7 @@ export class HouseplanCard extends LitElement {
           if (this._mode === 'view') this._clearPointerHover();
         }
       }
-      const stage = this._panLock === 'pan' ? this._measureGestureStage() : null;
+      const stage = this._panLock === 'pan' && !this._cameraLocked ? this._measureGestureStage() : null;
       if (stage) {
         this._deferCameraHover(ev);
         const host = this._navigation3d;
@@ -10683,7 +10723,7 @@ export class HouseplanCard extends LitElement {
           && [...this._touchContacts.values()].every((item) => item.inStage)) {
         this._activateSafeDayCycleOutline(); this._pointers.set(pointer.pointerId, { x: pointer.clientX, y: pointer.clientY });
         const contacts = [...this._touchContacts.values()];
-        const rect = contacts.length >= 2 ? this._measureGestureStage()?.rect : null;
+        const rect = contacts.length >= 2 && !this._cameraLocked ? this._measureGestureStage()?.rect : null;
         if (rect) {
           const [a, b] = contacts;
           const dist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -15024,6 +15064,7 @@ export class HouseplanCard extends LitElement {
             if (this._space === space.id && this.planHost.authorityKey === authority) this._writeCardViewport('iso', pose);
           },
         } : undefined);
+      if (this._cameraLocked) delete navigation.pose;
       this._spatial.presentation = {
         navigation,
         preset: isoCameraFor(this._rotationForProjection('iso')),

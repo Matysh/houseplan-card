@@ -36,7 +36,7 @@ const styleBodiesFor = (...selectorParts) => [...styles.matchAll(/([^{}]+)\{([^{
 
 test('#649/#1516 the full plan surfaces share the saved 3D preference and static space cards stay flat', () => {
   const preference = section(card, 'private get _viewOverride()', 'private readonly _furnitureVolumeObserver');
-  assert.match(preference, /this\.panelHost \? this\._externalScreen\.view : this\._config\?\.view/);
+  assert.match(preference, /const own = this\.panelHost \? undefined : this\._config\?\.view;\s*const view = validPlanView\(own\) \? own : this\._externalScreen\.view;/);
   assert.match(preference, /return validPlanView\(view\) \? view : undefined;/);
   assert.match(preference, /return view === undefined \? volumetricViewOf\(this\._settings\) : view === 'iso';/);
   assert.match(card, /return this\._mode === 'view' && this\._isoEnabled && this\._spaceDisplayForRender\(\)\.showBorders \? 'iso' : 'flat';/);

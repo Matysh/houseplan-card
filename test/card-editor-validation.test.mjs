@@ -38,3 +38,10 @@ test('#1516 explicit zero, inherited removal and clockwise wrap preserve legacy 
   assert.equal(invalidFullCardPresentation({view:'flat',plan_rotation:45}),true);
   assert.equal(invalidFullCardPresentation({plan_rotation:45}),false);
 });
+
+test('#2123 the card editor stores a profile number and removes a cleared one', () => {
+  const previous = { type: 'custom:houseplan-card', kiosk: true, screen_profile: 7 };
+  assert.equal(fullCardPresentationConfig(previous, { screen_profile: '12' }).screen_profile, 12);
+  assert.ok(!('screen_profile' in fullCardPresentationConfig(previous, { screen_profile: '' })));
+  assert.equal(fullCardPresentationConfig(previous, { title: 'Hall' }).screen_profile, 7);
+});

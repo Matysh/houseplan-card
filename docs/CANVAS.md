@@ -10,6 +10,12 @@ use the existing canonical/projected frames. Fit/Home/double-tap request 100%;
 idle return and floor arrival restore the stored profile scale. Manual camera
 changes remain temporary and never write the ordinary View zoom preference.
 
+A Lovelace card with `kiosk: true` and `screen_profile: N` uses this same
+reference and saves no viewport of its own (#2123). A profile with
+`lock_camera` keeps the camera on the reference: no input starts a manual
+camera change, and every new reference epoch, including the one that turns the
+lock on, is followed even after a manual move or a restored document viewport.
+
 Summary show/hide (#1254) animates an already centred reference through the
 shared camera controller, using the UI Kit appear/leave durations. Rapid
 reversals retarget from the presented camera; manual gestures interrupt this

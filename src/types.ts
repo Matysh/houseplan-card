@@ -523,6 +523,8 @@ export interface CardConfig {
   tap_action?: string;
   /** Wall-device (kiosk) mode: no header, no editors, swipe between spaces. */
   kiosk?: boolean;
+  /** Number of the external-screen profile a kiosk card follows (#2123). */
+  screen_profile?: number;
   /** Kiosk auto-carousel: seconds between space switches, 0/undefined = off. */
   cycle?: number;
 }

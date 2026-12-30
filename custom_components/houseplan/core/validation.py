@@ -2942,7 +2942,7 @@ _EXTERNAL_SCREEN_VIEW_V3 = vol.All(vol.Schema({
 }, extra=vol.ALLOW_EXTRA), _screen_view_rotation_consistent)
 
 
-def _external_screen_profile_schema(view_schema):
+def _external_screen_profile_schema(view_schema, fields: dict | None = None):
     return vol.Schema({
         vol.Required("id"): _screen_int,
         vol.Required("space"): vol.Any(None, _NONEMPTY_TEXT),
@@ -2950,6 +2950,7 @@ def _external_screen_profile_schema(view_schema):
         vol.Required("idle"): _screen_seconds,
         vol.Required("default_view"): view_schema,
         vol.Required("space_views"): {_NONEMPTY_TEXT: view_schema},
+        **(fields or {}),
     }, extra=vol.ALLOW_EXTRA)
 
 
@@ -2962,7 +2963,8 @@ def _external_screen_namespace_schema(version: int, row_schema: vol.Schema):
 
 
 _EXTERNAL_SCREEN_V2_SCHEMA = _external_screen_profile_schema(_EXTERNAL_SCREEN_VIEW_SCHEMA)
-_EXTERNAL_SCREEN_V3_SCHEMA = _external_screen_profile_schema(_EXTERNAL_SCREEN_VIEW_V3)
+_EXTERNAL_SCREEN_V3_SCHEMA = _external_screen_profile_schema(
+    _EXTERNAL_SCREEN_VIEW_V3, {vol.Optional("lock_camera"): bool})
 EXTERNAL_SCREENS_V2_SCHEMA = _external_screen_namespace_schema(2, _EXTERNAL_SCREEN_V2_SCHEMA)
 EXTERNAL_SCREENS_V3_SCHEMA = _external_screen_namespace_schema(3, _EXTERNAL_SCREEN_V3_SCHEMA)
 # Keep the named known-schema entry point for import/support consumers.

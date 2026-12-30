@@ -69,3 +69,15 @@ test('#1516 profile view is per space, URL rotation overrides it and row data is
  assert.equal(resolver.read(raw,{enabled:true,profile:1},'a').rotation,undefined);
  assert.deepEqual(raw,before);
 });
+
+test('#2123 the camera lock is one optional v3 profile field and reaches the resolved screen only when on',()=>{
+ const raw={version:3,next_id:2,screens:[defaultExternalScreen(1)]},r=new ExternalScreenResolver(),route={enabled:true,profile:1};
+ assert.ok(!('lock_camera' in r.read(raw,route,'a')));
+ for(const lock_camera of [true,false]){
+  const next=structuredClone(raw);next.screens[0].lock_camera=lock_camera;assert.equal(externalScreensOf(next),next);
+  assert.equal(r.read(next,route,'a').lock_camera,lock_camera||undefined);
+ }
+ for(const lock_camera of [1,'true',null]){
+  const bad=structuredClone(raw);bad.screens[0].lock_camera=lock_camera;assert.equal(externalScreensOf(bad),null);
+ }
+});

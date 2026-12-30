@@ -68,6 +68,7 @@ const DECLARED_SOURCE_SCOPES = new Map([
   ['demo/smoke_iso_raster_parity.mjs', ['src/iso-projection.ts', 'src/iso-scene-geometry.ts', 'src/projection-view-camera.ts']],
   ['tests_backend/test_plan_graph_support.py', ['custom_components/houseplan/support_wire_schema.py', 'scripts/support-relay/hp_relay/support_wire_schema.py']],
   ['demo/smoke_native_card_presentation.mjs', ['src/houseplan-card.ts', 'src/card-rotation-preference.ts', 'src/external-screens.ts', 'src/panel-route-kiosk.ts']],
+  ['demo/smoke_card_screen_profile.mjs', ['src/external-screens.ts', 'src/editors/external-screens.ts', 'src/route-kiosk.ts', 'src/screen-camera.ts', 'src/editor.ts', 'src/card-editor-validation.ts']],
   ['demo/smoke_device_save_placement.mjs', ['src/marker-placement.ts', 'src/coordinate-canonicalization.ts', 'src/houseplan-editor-runtime.ts', 'src/editors/marker-dialog.ts', 'src/editors/marker-form-state.ts', 'src/marker-height.ts']],
   // #1423: this HA comparison imports the synthetic dispatcher as a Python
   // namespace outside custom_components; its transitive core is still real.
