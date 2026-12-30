@@ -10270,6 +10270,9 @@ export class HouseplanCard extends LitElement {
   }
 
   private _stagePointerLeave(ev: PointerEvent): void {
+    // Outside the stage its release would be lost and the plan would go on
+    // following the cursor (#2083).
+    if (ev.isTrusted && ev.buttons && this._pointers.has(ev.pointerId)) this._stageEl?.setPointerCapture(ev.pointerId);
     this._leaveRibbon();
     this._roofWindows.leave();
     this._gestureHover = null;
