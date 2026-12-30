@@ -257,6 +257,9 @@ export class HpDialog extends LitElement {
     :host([settings-layout]) ha-dialog { --ha-dialog-min-height:min(var(--hp-dialog-settings-height,756px), calc(100dvh - 48px)); --ha-dialog-max-height:min(var(--hp-dialog-settings-height,756px), calc(100dvh - 48px)); --ha-dialog-border-radius:13px; }
     :host([settings-layout]) .surface { height:min(var(--hp-dialog-settings-height,756px), calc(100dvh - 48px)); max-height:min(var(--hp-dialog-settings-height,756px), calc(100dvh - 48px)); border-color:var(--divider-color,#dce2e6); border-radius:13px; }
     :host([settings-layout]) .header { min-height:78px; }
+    /* In the native flex shell a long title sets the header height; only the
+       scrollable body should yield space to it. HA owns its own slot layout. */
+    :host([settings-layout]) .surface > .header { flex-shrink:0; }
     :host([settings-layout]) .footer { padding:0; }
     :host([settings-layout]) .header .close { order:-1; }
     :host([settings-layout]) .title-text { font-size:18px; }

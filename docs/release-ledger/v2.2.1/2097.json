@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2097,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "A multiline settings title keeps its intrinsic height in the native dialog on a narrow screen. Repairs clipping found in the 2.3.0 beta audit."
+}

@@ -243,6 +243,51 @@ for (const width of [320, 390, 480, 560, 768, 1280, 1920]) {
   bands[`w${width}_sourcesFit`] = m.sourcesFit;
 }
 
+await page.emulateMedia({ reducedMotion: 'reduce' });
+for (const width of [320, 390]) {
+  await page.setViewportSize({ width, height: 820 });
+  const result = await page.evaluate(async () => {
+    const card = window.__card;
+    card._openRoomEdit(card._curSpaceCfg.rooms[0]);
+    card._roomFill = 'temp';
+    card.requestUpdate();
+    await card.updateComplete;
+    const dialog = card.renderRoot.querySelector('hp-dialog[data-kind="room"]');
+    const name = dialog.querySelector('#room-name');
+    name.value = 'Living room lighting and reading area on the ground floor';
+    name.dispatchEvent(new Event('input', { bubbles: true }));
+    await card.updateComplete;
+    await dialog.updateComplete;
+    const header = dialog.shadowRoot.querySelector('.surface > .header');
+    const content = dialog.shadowRoot.querySelector('.content');
+    const footer = dialog.querySelector('.dialog-action-footer');
+    const title = header.querySelector('.title-text');
+    const text = [...title.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const headingFits = () => {
+      const area = header.getBoundingClientRect();
+      const lines = [...range.getClientRects()];
+      return lines.length > 1 && lines.every((line) => line.top >= Math.max(0, area.top) - 1
+        && line.bottom <= Math.min(innerHeight, area.bottom) + 1);
+    };
+    const titleInViewport = headingFits();
+    const bodyAndFooterUsable = content.clientHeight > 0 && content.scrollHeight > content.clientHeight
+      && footer.getBoundingClientRect().bottom <= innerHeight + 1;
+    dialog.dispatchEvent(new CustomEvent('hp-close', { bubbles: true, composed: true }));
+    await card.updateComplete;
+    const confirmation = card.renderRoot.querySelector('hp-confirm hp-dialog');
+    const back = confirmation?.querySelector('.danger-confirm-footer button');
+    const titleBehindConfirmation = !!back && headingFits();
+    back?.click();
+    await card.updateComplete;
+    card._roomDialogCancel();
+    await card.updateComplete;
+    return { titleInViewport, bodyAndFooterUsable, titleBehindConfirmation };
+  });
+  for (const [key, value] of Object.entries(result)) bands[`w${width}_${key}`] = value;
+}
+
 checkAll(out);
 checkAll(bands);
 await finish(browser, { ...out, ...bands });
