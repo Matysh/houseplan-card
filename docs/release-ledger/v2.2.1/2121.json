@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2121,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "Uses the shared stable search fold for typeahead in furniture filters introduced in this release."
+}

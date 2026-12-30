@@ -15,6 +15,7 @@ const items = {
   armchair: item('Armchair', 'Кресло мягкое', 'armchair'),
   yard_hanging: item('Hanging chair', 'Подвесное кресло', 'yard_furniture'),
   washer: item('Washing machine', 'Стиральная машина', 'washer', 'appliance'),
+  ice_chest: item('Ice chest', 'Ice chest', 'ice_chest', 'appliance'),
   ...Object.fromEntries(Array.from({ length: 205 }, (_, i) =>
     ['sample_cabinet_' + i, item('Kitchen cabinet ' + (i + 1), 'Кухонный шкаф ' + (i + 1), 'kitchen_cabinet')])),
 };
@@ -44,7 +45,7 @@ const fitCanvasPoint = card => card.evaluate(c => {
 
 for (const mobile of [false, true]) {
   const viewport = mobile ? { width:390, height:844 } : { width:1440, height:960 };
-  const opts = { reducedMotion:'reduce', ...(mobile ? { hasTouch:true } : {}) };
+  const opts = { reducedMotion:'reduce', ...(mobile ? { hasTouch:true } : { locale:'tr-TR' }) };
   const { page, browser } = await launch(viewport, 1, [], opts);
   try {
     await page.locator('#host').evaluate(host => { host.style.cssText = 'width:calc(100vw - 16px);padding:0;margin:0'; });
@@ -97,6 +98,12 @@ for (const mobile of [false, true]) {
       // and then verify the dependent category list and result count.
       await search.press('Escape');
       await expect(search).toHaveValue('');
+      const categoryTrigger = action(card, 'furniture-category-filter');
+      await categoryTrigger.press('ArrowDown');
+      await expect(categoryTrigger).toHaveAttribute('aria-expanded', 'true');
+      await page.keyboard.press('i');
+      await expect(card.locator('[data-hp="furniture-category"][data-id="ice_chest"]')).toBeFocused();
+      await page.keyboard.press('Escape');
       const rooms = action(card, 'furniture-room-filter');
       await rooms.press('ArrowDown');
       await expect(rooms).toHaveAttribute('aria-expanded', 'true');
