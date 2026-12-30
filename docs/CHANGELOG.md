@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Capture the selected wall in Properties and locate the wall hatch color picker by its field in visual tests. [#2098](https://github.com/Matysh/houseplan-card/issues/2098)
 - Keep long settings titles fully visible on narrow screens in the native dialog. [#2097](https://github.com/Matysh/houseplan-card/issues/2097)
 - Wait for the line tool hint to finish fading out in the browser test. [#2096](https://github.com/Matysh/houseplan-card/issues/2096)
 

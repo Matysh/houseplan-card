@@ -2176,7 +2176,9 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
     if (scenario.editorTray) {
       let expectedKind = '';
       if (scenario.editorTray === 'plan-selection') {
-        card._physicalSel = { kind: 'partition', id: 'geo-partition-h' };
+        if (!card._editorRuntime.properties.select('partition', 'geo-partition-h')) {
+          throw new Error('golden partition could not be selected');
+        }
         expectedKind = 'selection';
       } else if (scenario.editorTray === 'plan-tool') {
         card._physicalSel = null;
@@ -2223,7 +2225,13 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       const tray = card.renderRoot.querySelector(
         `.editor-secondary-host.open .editor-secondary.kind-${expectedKind}`,
       );
-      if (!tray) throw new Error(`golden editor tray did not open: ${scenario.editorTray}`);
+      if (scenario.editorTray === 'plan-selection') {
+        const properties = card.renderRoot.querySelector('[data-hp="properties-panel"]:not([data-compact])');
+        const thickness = properties?.querySelector('[data-property="cm"] input');
+        if (tray || !thickness || thickness.getBoundingClientRect().width <= 0) {
+          throw new Error('golden wide partition must have visible thickness in Properties, without a duplicate tray');
+        }
+      } else if (!tray) throw new Error(`golden editor tray did not open: ${scenario.editorTray}`);
     }
     if (scenario.furniturePalette) {
       if (scenario.editorTray !== 'furniture-palette') {
@@ -2901,8 +2909,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       if (!appearance) throw new Error('golden space appearance navigation missing');
       appearance.click();
       await card.updateComplete;
-      const picker = [...(dialog?.querySelectorAll('hp-color-opacity') || [])]
-        .find((item) => item.label === card._t('space.room_color'));
+      const picker = dialog.querySelector('hp-color-opacity[data-field="space-border-color"]');
       await picker?.updateComplete;
       const trigger = picker?.renderRoot?.querySelector('.trigger');
       if (!trigger) throw new Error('golden space room-color trigger missing');
@@ -2910,6 +2917,9 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       await frame();
       trigger.click();
       await picker.updateComplete;
+      if (trigger.getAttribute('aria-expanded') !== 'true' || !picker.renderRoot.querySelector('.picker[role="dialog"]')) {
+        throw new Error('golden wall-hatch color picker did not open');
+      }
     }
     if (scenario.cardEditorInvalidDefaultFloor) {
       if (!customElements.get('ha-form')) {
