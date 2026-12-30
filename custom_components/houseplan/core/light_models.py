@@ -59,7 +59,12 @@ LINK_SCHEMA = vol.Schema({vol.Required("marker"): _marker, vol.Required("active"
 
 
 def validate_light_model_shape(item: dict) -> dict:
-    if item["kind"] != "furniture" and (LINK in item or AUTO in item):
+    """Only furniture is a lamp in this version.
+
+    A later version links uploaded models too (#2091). Their link is stored as it
+    came and read by nobody, so a plan stays writable after a rollback.
+    """
+    if item["kind"] != "furniture" and (AUTO in item or LINK in item and item["kind"] != "model3d"):
         raise vol.Invalid("Only furniture can represent a light")
     return item
 

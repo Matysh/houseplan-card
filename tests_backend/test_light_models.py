@@ -84,6 +84,20 @@ def test_only_furniture_represents_a_light(extra) -> None:
         _check(_plan({"id": "r", "kind": "rect", "x": 0, "y": 0, "w": .1, "h": .1, **extra}))
 
 
+@pytest.mark.parametrize("light", [{"marker": "lamp", "active": True}, {"marker": "missing", "active": False, "later": 1}])
+def test_a_link_of_an_uploaded_model_from_a_later_version_is_kept_and_ignored(light) -> None:
+    model = {"id": "m", "kind": "model3d", "asset_id": "a" * 64, "name": "Chandelier", "x": .1, "y": .1, "w": .1, "h": .1,
+             "height_cm": 40, "elevation_cm": 200, "light": light}
+    stored = _check(_plan(model, _lamp()))
+    assert _links(stored) == {"m": light, "lamp-1": {"marker": "lamp", "active": True}}
+    assert [item["id"] for _space, item in lm.iter_light_models(stored)] == ["lamp-1"]
+    changed = copy.deepcopy(stored)
+    changed["spaces"][0]["decor"][0]["x"] = .3
+    assert _write(changed, stored)["spaces"][0]["decor"][0] == {**stored["spaces"][0]["decor"][0], "x": .3}
+    with pytest.raises(vol.Invalid):
+        _check(_plan({**model, "elevation_auto": True}))
+
+
 def test_a_plan_without_models_is_unchanged() -> None:
     plan = _check(_plan(_lamp(marker=None)))
     assert _check(plan) == plan
