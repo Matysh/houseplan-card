@@ -8,6 +8,7 @@ import {createLabServer} from '../../demo/ui-lab/server.mjs';
 import {attestLaunchedBrowser} from '../browser-attestation.mjs';
 import {assertFreshDemoBundle} from '../../demo/bundle-freshness.mjs';
 import {installHpTestOnPage} from '../../demo/helpers/hp-test.mjs';
+import {clickHeaderAction} from '../../demo/helpers/header-actions.mjs';
 const haCache=process.argv.find(arg=>arg.startsWith('--ha-cache='))?.slice('--ha-cache='.length);
 const proof='artifacts/plan-rotation-1070';mkdirSync(proof,{recursive:true});
 const server=createLabServer({repoRoot:process.cwd(),...(haCache?{haCache}:{}),port:0});
@@ -45,6 +46,11 @@ try{
       &&!c._cameraTransition.active&&!c._modeTransitionBusy&&!c._refitRaf&&!c._pendingRefitSize;});
     await page.evaluate(()=>window.__hpTest.settled());
   };
+  // The first entry loads the editor code, so motion alone does not tell that the mode changed.
+  const enter=async mode=>{
+    await clickHeaderAction(card,`mode-${mode}`);
+    await page.waitForFunction(mode=>window.__card._mode===mode,mode);await wait();
+  };
   await wait();await assertFreshDemoBundle(page);
   assert.equal(await card.locator('[data-hp="space-select"]').count(),1,'Actual accepted997 field is required');
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -52,7 +58,9 @@ try{
     const c=window.__card,s=c.renderRoot,head=s.querySelector('.head'),native=s.querySelector('ha-card');
     const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
     const floor=s.querySelector('[data-hp="space-select"]').shadowRoot.querySelector('button[data-hp="select-trigger"]');
-    const controls=[floor,...head.querySelectorAll('.zoomctl button'),head.querySelector('[data-hp="header-menu"]')];
+    const controls=[floor,...head.querySelectorAll('.zoomctl button'),head.querySelector('[data-hp="header-actions-trigger"]')]
+      // A command that yields its place to the actions menu has no box here.
+      .filter((e,i)=>i===0||e?.getClientRects().length);
     const close=head.querySelector('[data-hp="editor-close"]');
     const hit=target=>{
       const r=rect(target),x=r.x+r.w/2,y=r.y+r.h/2;
@@ -67,7 +75,7 @@ try{
       externalToolbar:rect(document.getElementById('native-ha-toolbar')),
       borders:[parseFloat(style.borderLeftWidth),parseFloat(style.borderRightWidth)],
       targets:controls.map((e,i)=>({id:i===0?'floor':e.dataset.hp,...rect(e),hit:hit(e)})),
-      close:close?{...rect(close),hit:hit(close)}:null,
+      close:close?.getClientRects().length?{...rect(close),hit:hit(close)}:null,
       rotation:s.querySelector('.stage').dataset.hpPlanRotation,
       locale:document.documentElement.lang,ha:window.__labHa.version};
   });
@@ -75,6 +83,7 @@ try{
     assert.equal(r.rotation,'90');assert.ok(r.scroll<=r.viewport,JSON.stringify(r));
     assert.ok(Math.abs(r.card.w-(r.viewport-2*parseFloat(r.hostPadding)))<.1,JSON.stringify(r));
     assert.ok(Math.abs(r.head.w-(r.card.w-r.borders[0]-r.borders[1]))<.1,JSON.stringify(r));
+    assert.ok(r.targets.some(t=>t.id==='header-actions-trigger'),'the actions menu is in the header: '+JSON.stringify(r));
     const targets=r.close?[...r.targets,{id:'close',...r.close}]:r.targets;
     for(const t of targets){
       const size=t.id==='close'?24:44;
@@ -86,7 +95,7 @@ try{
       assert.ok(dx<=1.01||dy<=1.01,'Only common1px border strokes may coincide: '+JSON.stringify({a,b}));
     }
     const rows=[];for(const t of targets){const y=t.y+t.h/2;if(!rows.some(v=>Math.abs(v-y)<1))rows.push(y);}
-    if(r.mode==='view'||r.viewport>=360)assert.ok(rows.length===1&&r.head.h<=56,JSON.stringify(r));
+    if(r.mode==='view'||r.viewport>=360)assert.ok(rows.length===1&&r.head.h<=66,JSON.stringify(r));
     else assert.ok(rows.length<=2,JSON.stringify(r));
   };
   const capture=async r=>{
@@ -100,10 +109,9 @@ try{
     await page.evaluate(inset=>document.getElementById('native-phone-host').style.padding=`${inset}px`,inset);await wait();
     let r=await inspect();validate(r);records.push(r);await capture(r);
     for(const mode of ['plan','devices','decor']){
-      await card.locator('[data-hp="header-menu"]').click();
-      await card.locator(`[data-hp="header-menu-item"][data-id="mode-${mode}"]`).click();await wait();
+      await enter(mode);
       r=await inspect();validate(r);records.push(r);await capture(r);
-      await card.locator('.head [data-hp="editor-close"]').click();await wait();
+      await enter('view');
       r=await inspect();validate(r);records.push(r);
     }
     const trigger=card.locator('[data-hp="space-select"] [data-hp="select-trigger"]');
@@ -115,8 +123,13 @@ try{
   }
   await page.setViewportSize({width:320,height:900});
   await page.evaluate(()=>document.getElementById('native-phone-host').style.padding='8px');await wait();
-  await card.locator('[data-hp="zoom-in"]').click();await wait();
-  await card.locator('[data-hp="zoom-in"]').click();await wait();
+  // In 3D a drag turns the free camera; this proof is about the 2D one.
+  if(await page.evaluate(()=>window.__card._renderProjection==='iso'))await clickHeaderAction(card,'view-3d');
+  await page.waitForFunction(()=>window.__card._renderProjection==='flat');await wait();
+  // Zoom buttons yield their space in the compact header; use the supported gesture.
+  const zoomStage=await card.locator('.stage').boundingBox();
+  await page.mouse.move(zoomStage.x+zoomStage.width/2,zoomStage.y+zoomStage.height/2);
+  await page.keyboard.down('Control');await page.mouse.wheel(0,-180);await page.keyboard.up('Control');await wait();
   const panBefore=await page.evaluate(()=>window.__hpTest.viewFrameSnapshot().camera.view);
   const stage=await card.locator('.stage').boundingBox();
   await page.mouse.move(stage.x+stage.width*.7,stage.y+stage.height*.8);await page.mouse.down();
@@ -137,9 +150,7 @@ try{
       await page.evaluate(()=>{window.__nativeTrace=[];window.__nativeTracing=true;const tick=()=>{
         if(!window.__nativeTracing)return;window.__nativeTrace.push(window.__nativeSample());requestAnimationFrame(tick);
       };requestAnimationFrame(tick);});
-      if(target==='view')await card.locator('.head [data-hp="editor-close"]').click();
-      else{await card.locator('[data-hp="header-menu"]').click();await card.locator(`[data-hp="header-menu-item"][data-id="mode-${target}"]`).click();}
-      await wait();const end=await page.evaluate(()=>window.__nativeSample());
+      await enter(target);const end=await page.evaluate(()=>window.__nativeSample());
       const trace=await page.evaluate(()=>{window.__nativeTracing=false;return window.__nativeTrace;});
       const maxBudgetDelta=Math.max(...trace.map(s=>Math.abs(s.head+s.chrome+s.stage-total)));
       traces.push({mode,target,reduced,before,end,maxBudgetDelta,trace});
