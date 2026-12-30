@@ -11,6 +11,7 @@
 - Check disk and in-memory floor camera restoration independently in the browser test. [#2102](https://github.com/Matysh/houseplan-card/issues/2102)
 - Fit the test plan before checking actual clicks on legacy furniture. [#2101](https://github.com/Matysh/houseplan-card/issues/2101)
 - Record 16 reviewed stable-audit visual references for navigation, settings and light models. [#2106](https://github.com/Matysh/houseplan-card/issues/2106)
+- Record 32 reviewed stable-audit visual references for device groups, settings and editor panels. [#2111](https://github.com/Matysh/houseplan-card/issues/2111)
 - Fix the decor browser checks for viewport setup and hidden decor content. [#2099](https://github.com/Matysh/houseplan-card/issues/2099)
 - Capture the selected wall in Properties and locate the wall hatch color picker by its field in visual tests. [#2098](https://github.com/Matysh/houseplan-card/issues/2098)
 - Keep long settings titles fully visible on narrow screens in the native dialog. [#2097](https://github.com/Matysh/houseplan-card/issues/2097)
