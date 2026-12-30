@@ -81,9 +81,11 @@ async function solarFrame(enabled) {
   const scene = await startIsoPaintScene({
     width: 1000, height: 760,
     configureFixture({ config, states }) {
-      Object.assign(config.settings, { sun_rays: enabled, north_deg: 0, bg_mode: 'solid', bg_color: '#17242e' });
       const floor = config.spaces[0];
-      Object.assign(floor.settings, { fill_mode: 'custom', custom_fill: { c: '#263e52', a: 1 }, show_names: false });
+      Object.assign(floor.settings, { plan_lighting_version: 1, sun_rays: enabled, north_deg: 0,
+        // Keep ambient light identical to isolate window illumination and shading.
+        time_lighting_3d: false, bg_mode: 'static', bg_color: '#17242e',
+        fill_mode: 'custom', custom_fill: { c: '#263e52', a: 1 }, show_names: false });
       floor.decor = [];
       config.markers = [];
       for (const id of Object.keys(states)) if (id.startsWith('light.')) states[id].state = 'off';
@@ -100,7 +102,7 @@ async function solarFrame(enabled) {
       }
       states[shadeId] = { entity_id: shadeId, state: 'open', attributes: { current_position: 100 } };
       states['sun.sun'] = { entity_id: 'sun.sun', state: 'above_horizon',
-        attributes: { azimuth: 0, elevation: 28 } };
+        attributes: { azimuth: 0, elevation: 28, rising: true } };
     },
   });
   try {

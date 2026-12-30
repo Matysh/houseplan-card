@@ -4,6 +4,7 @@
 
 - Verify that onboarding in a writable empty panel starts only after the user chooses an action. [#2103](https://github.com/Matysh/houseplan-card/issues/2103)
 - Use visible canvas positions for real wall drawing in the node history browser test. [#2104](https://github.com/Matysh/houseplan-card/issues/2104)
+- Use per-floor lighting settings and complete Home Assistant sun attributes in the WebGL solar smoke. [#2105](https://github.com/Matysh/houseplan-card/issues/2105)
 - Check disk and in-memory floor camera restoration independently in the browser test. [#2102](https://github.com/Matysh/houseplan-card/issues/2102)
 - Fit the test plan before checking actual clicks on legacy furniture. [#2101](https://github.com/Matysh/houseplan-card/issues/2101)
 - Fix the decor browser checks for viewport setup and hidden decor content. [#2099](https://github.com/Matysh/houseplan-card/issues/2099)
