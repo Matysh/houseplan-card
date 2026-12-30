@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 2094,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "rationale": "Keep settings snapshots and the visible room temperature range aligned with the released settings layout."
+}
