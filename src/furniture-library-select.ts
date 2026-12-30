@@ -1,4 +1,5 @@
 import { html, nothing, type TemplateResult } from 'lit';
+import { foldSearch } from './logic';
 
 interface LibraryOption<T> {
   value: T | null;
@@ -48,7 +49,8 @@ export function librarySelect<T extends string>(
     else if (key === 'ArrowUp') next = (current + rows.length - 1) % rows.length;
     else if (key.length === 1 && key !== ' ' && !event.ctrlKey && !event.metaKey) {
       const after = options.slice(current + 1).concat(options.slice(0, current + 1));
-      const match = after.find(o => o.label.toLocaleLowerCase().startsWith(key.toLocaleLowerCase()));
+      const prefix = foldSearch(key);
+      const match = after.find(o => foldSearch(o.label).startsWith(prefix));
       if (!match) return;
       next = options.indexOf(match);
     } else return;

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2120,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "Adds the two finite MDI paths used by the furniture library introduced in this release."
+}
