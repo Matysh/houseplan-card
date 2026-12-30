@@ -14,7 +14,7 @@
 - Show a light as a 3D model from the furniture catalog: a pendant, a sconce, a floor lamp, a desk lamp or a track. The model stands on the plan instead of the icon, takes its height and shines from its own shade. Choosing a model needs a furniture catalog that describes lamps. [#1778](https://github.com/Matysh/houseplan-card/issues/1778)
 - Release records older than the two last stables move to an archive by version, and a write refused for its size is reported as such. [#2050](https://github.com/Matysh/houseplan-card/issues/2050)
 - A write refused for its size now names the file that GitHub refused. [#2087](https://github.com/Matysh/houseplan-card/issues/2087)
-- The server accepts and keeps a light link on an uploaded 3D model, which a later version writes, so a plan stays editable after a rollback to 2.3.0 (#2092).
+- The server accepts and keeps a light link on an uploaded 3D model, which a later version writes, so a plan stays editable after a rollback to 2.3.0. [#2092](https://github.com/Matysh/houseplan-card/issues/2092)
 
 ## v2.3.0-beta.3 — 2026-12-29
 
