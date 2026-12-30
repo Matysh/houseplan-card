@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2108,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Expands the furniture catalog with 96 designer models and their picker icons, and redraws two holiday firs under their published IDs. Saved objects, sizes and finishes are preserved.",
+  "summary": {
+    "ru": "В каталог мебели добавлены 96 моделей для дома и участка с линейными иконками, обновлены две праздничные ели.",
+    "en": "The furniture catalog gains 96 home and garden models with line icons, and two holiday firs are redrawn."
+  }
+}

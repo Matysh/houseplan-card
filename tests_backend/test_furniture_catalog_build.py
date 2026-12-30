@@ -152,8 +152,11 @@ def test_wall_track_lights_follow_the_swivelled_heads(symbol):
 def test_metadata_covers_every_lamp_and_seat():
     metadata = json.loads((TOOLS / "item-metadata.json").read_bytes())
     lamps = {symbol for symbol, row in metadata.items() if "light" in row}
-    assert len(lamps) == 16 and {symbol for symbol in lamps if metadata[symbol]["light"]["mount"] == "wall"} == {
-        "light_wall", "light_wall_spot", "light_track_wall", "light_track_wall_vertical"}
+    # 16 lamps of #1778, then 22 lamps and the string lights of two firs (#2108).
+    assert len(lamps) == 40 and {symbol for symbol in lamps if metadata[symbol]["light"]["mount"] == "wall"} == {
+        "light_wall", "light_wall_spot", "light_track_wall", "light_track_wall_vertical",
+        "light_flood", "light_gallery", "light_porch", "light_sconce_linen", "light_up_down"}
+    assert {symbol for symbol in lamps if symbol.startswith("holiday_")} == {"holiday_festive_fir", "holiday_white_fir"}
     items = {"chair": {"category": "chair"}, "unknown": {"category": "sofa"}}
     add_item_metadata(items)
     check_item_metadata("chair", items["chair"], b"")

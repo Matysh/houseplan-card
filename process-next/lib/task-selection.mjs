@@ -103,6 +103,9 @@ const ADDRESS = [
         ['tests_backend/test_furniture_catalog.py', 'test/furniture-catalog.test.mjs'],
         ['demo/smoke_furniture_catalog.mjs']],
     [/^tools\/furniture-catalog\//, ['tests_backend/test_furniture_catalog_build.py']],
+    // #2108: the picker icons, sections and selection contours of catalog models.
+    [/^(?:src\/furniture-(?:catalog-(?:outlines|footprints)|palette-art)\.ts|tools\/furniture-catalog\/item-metadata\.json)$/,
+        ['test/furniture-catalog-menu-art.test.mjs'], ['demo/smoke_furniture_catalog.mjs']],
     [/^(?:src\/furniture-catalog(?:-about)?\.ts|custom_components\/houseplan\/furniture_catalog(?:\.py|_recommendation\.json))$/,
         ['demo/smoke_about_furniture_catalog.mjs'], ['demo/smoke_support_feedback.mjs']],
     [/^(?:src\/(?:furniture-catalog|stock-model-shadow|stair-rail|model-finishes|furniture-patterns)\.ts|tools\/furniture-catalog\/)/,

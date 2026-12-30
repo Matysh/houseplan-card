@@ -2160,7 +2160,7 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 
 ### Lamp models (#1778)
 
-&emsp;&emsp;A light can stand on the plan as a lamp from the furniture catalog instead of its icon. The device, its light settings and its actions stay the same. The model needs the official furniture catalog with lamp data; until it is installed, **3D model** explains what to update.
+&emsp;&emsp;A light can stand on the plan as a lamp from the furniture catalog instead of its icon. The device, its light settings and its actions stay the same. The model needs the official furniture catalog with lamp data; until it is installed, **3D model** explains what to update. The holiday firs count as lamps too: the device controls their string lights.
 
 | Action | Result |
 |---|---|
