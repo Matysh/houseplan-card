@@ -34,8 +34,6 @@ const out = await page.evaluate(async () => {
   await window.__hpTest.setMode('decor');
   await window.__hpTest.setTool('furniture');
   const pal = () => sr().querySelector('.furnpalette');
-  pal()?.querySelector('.furnitem[data-category="sofa"]')?.click();
-  await c.updateComplete;
   pal()?.querySelector('.furnitem[data-symbol="sofa"]')?.click();
   await c.updateComplete;
   out.symbolArmed = !!c._furnPalette;
@@ -112,8 +110,6 @@ const out = await page.evaluate(async () => {
   // Use the same tool transition as the toolbar: it also retires the placed
   // singleton's Properties selection before arming a new placement session.
   await window.__hpTest.setTool('furniture');
-  pal()?.querySelector('.furnitem[data-category="sofa"]')?.click();
-  await c.updateComplete;
   pal()?.querySelector('.furnitem[data-symbol="sofa"]')?.click();
   await c.updateComplete;
   const addsBeforeEscape = shiftAdds;

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2117,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Replaces the two-level furniture picker with a searchable library and room/category filters, preserving model ids, saved geometry and the placement path.",
+  "summary": {
+    "ru": "Мебель теперь проще найти: ищите по названию, синониму или даже с опечаткой, фильтруйте по комнатам и возвращайтесь туда же после выбора.",
+    "en": "Find furniture by room, name or synonym even with a typo, then return to the same results after choosing an item."
+  }
+}

@@ -185,7 +185,8 @@ try {
     await select(.73, .78, 'under-sofa');
     await select(.22, .78, 'module');
     await toolbar.locator('[data-tool="furniture"]').click();
-    const vacuums = page.locator('button[data-category="vacuums"]');
+    await page.locator('[data-action="furniture-category-filter"]').click();
+    const vacuums = page.locator('[data-hp="furniture-category"][data-id="vacuums"]');
     await expect(vacuums.locator('svg path[stroke="currentColor"]')).toHaveCount(1);
     await vacuums.click();
     const dock = page.locator('[data-hp="furniture-item"][data-id="dock_wash"]');

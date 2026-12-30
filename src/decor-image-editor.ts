@@ -1,6 +1,7 @@
 import { captureToast } from './toast-presentation';
 import { captureWriteAuthority } from './config-write-context';
 import { html, nothing, svg, type TemplateResult } from 'lit';
+import { guard } from 'lit/directives/guard.js';
 
 import { classifyPlanFile } from './backdrop-pick';
 import {
@@ -13,6 +14,8 @@ import {
 import { GENERATED_FURNITURE_MENU } from './furniture-menu-art.generated';
 import { CATALOG_FURNITURE_MENU } from './furniture-catalog-menu';
 import { furniturePaletteGraphic } from './furniture-palette-art';
+import { createFurnitureLibrary, furnitureRoom, libraryText, type LibraryRoom, type LibraryItem } from './furniture-library';
+import { librarySelect } from './furniture-library-select';
 import { catalogSections } from './furniture-catalog-outlines';
 import { canonicalFurnitureId } from './furniture-id';
 import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
@@ -416,83 +419,204 @@ export class DecorImageEditor<Snapshot> {
       </hp-settings-select>`;
   }
 
+  private furnitureQuery = '';
+  private furnitureScroll: readonly [number, number] = [0, 0];
+  private roomFilter: LibraryRoom | null = null;
+  private furnitureIndex?: { key: string; data: ReturnType<DecorImageEditor<Snapshot>['buildLibrary']> };
+
+  public resetFurnitureSearch(): void {
+    this.furnitureQuery = '';
+    this.roomFilter = null;
+    this.furnitureScroll = [0, 0];
+  }
+
+  private roomName(room: LibraryRoom): string {
+    return this._tool(room === 'other' ? 'furn.group_other' : `furn.room_${room}`);
+  }
+
+  private buildLibrary(language: string) {
+    const symbols = this.furnitureSymbols();
+    const categories = new Map(this.furnitureCategories(symbols).map(c => [c.id, {
+      name: this.categoryName(c), lang: this.categoryLang(c), group: this._tool(`furn.group_${c.id.startsWith('yard_') ? 'garden' : c.group}`),
+    }]));
+    const imperial = this.host._imperial;
+    const format = new Intl.NumberFormat(language, { maximumFractionDigits: imperial ? 2 : 1 });
+    const unit = this.host._t(imperial ? 'gs.unit_ft' : 'wallthick.unit_cm');
+    const library = createFurnitureLibrary(symbols.map(({ id, category, w, h }) => {
+      const item = this.host._furnitureCatalog?.item(id);
+      const section = categories.get(category)!;
+      const room = furnitureRoom(id, category);
+      const dims = item ? [item.width, item.depth, item.height] : [w, h];
+      return {
+        id, category, room, name: this.furnitureName(id), categoryName: section.name,
+        otherNames: [section.group, this.roomName(room), ...(item ? [item.name.en, item.name.ru] : [])],
+        size: dims.map(cm => format.format(imperial ? cm / 30.48 : cm)).join(' × ') + ' ' + unit,
+      };
+    }), language);
+    return { ...library, categoryMeta: categories };
+  }
+
+  private libraryArt(id: string, category: string, mini = false): TemplateResult {
+    const art = furniturePaletteGraphic(id, category);
+    const pad = art.padding ?? 0;
+    const box = [-art.viewW*pad, -art.viewH*pad, art.viewW*(1+2*pad), art.viewH*(1+2*pad)];
+    return svg`<svg class="furnprev" viewBox=${box.join(' ')} aria-hidden="true">
+      <path d=${art.d} fill="none" stroke="currentColor" stroke-width=${mini ? 1.22 : 1.7}
+        vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>` as unknown as TemplateResult;
+  }
+
+  private libraryContents(data: ReturnType<DecorImageEditor<Snapshot>['buildLibrary']>, room: LibraryRoom | null, category: string | null) {
+    const current = data.filter(this.furnitureQuery.trim(), room, category);
+    const navigate = (event: Event, text: string, nextRoom: LibraryRoom | null, nextCategory: string | null) => {
+      const root = (event.currentTarget as HTMLElement).closest('.furnlibrary')!;
+      root.querySelector('.furnbody')!.scrollTop = 0;
+      root.querySelector('.furnbrowse')!.scrollTop = 0;
+      this.furnitureScroll = [0, 0];
+      this.hooks.clearFurniturePreview();
+      this.host._furnPalette = null;
+      this.hooks.furnShiftDetach();
+      this.host._furnCategory = nextCategory;
+      this.furnitureQuery = text;
+      this.roomFilter = nextRoom;
+      this.host.requestUpdate();
+    };
+    const clear = (event: Event) => {
+      const root = (event.currentTarget as HTMLElement).closest('.furnlibrary')!;
+      navigate(event, '', room, category);
+      root.querySelector<HTMLInputElement>('.furnsearch input')?.focus();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing) { event.stopPropagation(); return; }
+      if (event.key === 'Escape' && this.furnitureQuery) {
+        event.preventDefault();
+        event.stopPropagation();
+        clear(event);
+      } else if ((event.target as HTMLElement).matches('.furnsearch input') && event.key !== 'Escape') {
+        event.stopPropagation();
+        if (event.key === 'Enter' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          const first = (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('.furnitem');
+          if (event.key === 'ArrowDown') first?.focus();
+          else if (this.furnitureQuery.trim()) first?.click();
+        }
+      }
+    };
+    const variant = (item: LibraryItem) => html`<button type="button" class="furnitem"
+      data-hp="furniture-item" data-id=${item.id} data-symbol=${item.id}
+      title=${item.name + ' · ' + item.size}
+      @click=${(e: Event) => {
+        const root = (e.currentTarget as HTMLElement).closest('.furnlibrary')!;
+        this.furnitureScroll = [root.querySelector('.furnbody')!.scrollTop, root.querySelector('.furnbrowse')!.scrollTop];
+        this.hooks.furnPick(item.id);
+        void this.host.updateComplete.then(() =>
+          root.querySelector<HTMLButtonElement>('.furnresume')?.focus({preventScroll: true}));
+      }}>
+      ${this.libraryArt(item.id, item.category)}
+      <span>${libraryText(item.name)}</span><small>${libraryText(item.size)}</small>
+    </button>`;
+    const covers = new Map<string, LibraryItem>();
+    for (const item of data.symbols.values()) {
+      if ((!room || room === item.room) && !covers.has(item.category)) covers.set(item.category, item);
+    }
+    return html`<div class="furnbrowse" @keydown=${onKey}>
+      <div class="furnfilters" role="group" aria-label=${this._tool('furn.sections')}>
+        ${librarySelect<LibraryRoom>('room', [
+          { value: null, label: this._tool('furn.all_rooms'), count: current.all },
+          ...data.rooms.map(value => ({
+            value, label: libraryText(this.roomName(value)), count: current.roomCounts.get(value) ?? 0,
+          })),
+        ], room, (e, value) => navigate(e, this.furnitureQuery, value, null), current.total)}
+        ${librarySelect<string>('category', [
+          { value: null, label: this._tool('furn.back_to_categories'), count: current.roomTotal },
+          ...current.categories.map(([value, label]) => ({
+            value, label: libraryText(label), count: current.categoryCounts.get(value) ?? 0,
+            icon: this.libraryArt(covers.get(value)!.id, value, true), lang: data.categoryMeta.get(value)?.lang,
+          })),
+        ], category, (e, value) => navigate(e, this.furnitureQuery, room, value))}
+        <div class="furnsearch">
+          <ha-icon icon="mdi:magnify" aria-hidden="true"></ha-icon>
+          <input type="search" data-hp="field" data-field="furniture-search" autocomplete="off"
+            spellcheck="false" maxlength="96" enterkeyhint="search"
+            aria-label=${this._tool('furn.search')} placeholder=${this._tool('furn.search')}
+            .value=${this.furnitureQuery}
+            @input=${(e: Event) => navigate(e, (e.target as HTMLInputElement).value, room, category)} />
+          ${this.furnitureQuery ? html`<button type="button" data-hp="action" data-action="furniture-search-clear"
+            title=${this._tool('furn.clear')} aria-label=${this._tool('furn.clear')} @click=${clear}>
+            <ha-icon icon="mdi:close-circle"></ha-icon>
+          </button>` : nothing}
+        </div>
+      </div>
+      <div class="furnbody" tabindex="0">
+        ${current.total ? html`
+          <div role="status" class=${current.approximate ? 'furnsimilar' : 'furnstatus'}>
+            ${this._tool(current.approximate ? 'furn.similar' : 'furn.results', {n: current.total})}
+          </div>
+          ${current.sections.map(({ id, items, byType }) => html`<section>
+            <div class="furngroup" data-group=${id} lang=${byType ? data.categoryMeta.get(id)?.lang : nothing}>
+              <span>${libraryText(byType ? items[0].categoryName : this.roomName(items[0].room))}</span>
+              <span>${items.length}</span>
+            </div>
+            <div class="furnrow furnvariants">${items.map(variant)}</div>
+          </section>`)}
+        ` : html`<div class="furnempty" role="status">
+          <strong>${libraryText(this._tool('furn.empty'))}</strong>
+          ${current.all ? html`<button data-hp="action" data-action="furniture-search-all" class="btn ghost"
+            @click=${(e: Event) => navigate(e, this.furnitureQuery, null, null)}>
+            ${libraryText(this._tool('furn.show_all', {n: current.all}))}
+          </button>` : html`<span>${libraryText(this._tool('furn.retry'))}</span>
+            <button type="button" data-hp="action" data-action="furniture-search-clear" class="btn ghost" @click=${clear}>${this._tool('furn.clear')}</button>`}
+        </div>`}
+      </div>
+    </div>`;
+  }
+
   public renderFurniturePalette(): TemplateResult {
     const pal = this.host._furnPalette;
-    const categoryId = this.host._furnCategory;
-    const allSymbols = this.furnitureSymbols();
-    const categories = this.furnitureCategories(allSymbols);
-    const category = categories.find((item) => item.id === categoryId) || null;
-    const variants = category
-      ? allSymbols.filter((symbol) => symbol.category === category.id)
-      : [];
+    const language = langOf(this.host._presentation, this.host._config?.language);
+    const key = [language, this._tool('furn.library'), this.host._furnitureCatalog?.revision, this.host._imperial].join(':');
+    if (this.furnitureIndex?.key !== key) this.furnitureIndex = { key, data: this.buildLibrary(language) };
+    const data = this.furnitureIndex.data;
+    const room = this.roomFilter && data.rooms.includes(this.roomFilter) ? this.roomFilter : null;
+    const category = this.host._furnCategory && data.categoryMeta.has(this.host._furnCategory) ? this.host._furnCategory : null;
     const unit = this.host._t(this.host._imperial ? 'gs.unit_ft' : 'gs.unit_m');
-    const preview = (id: string): TemplateResult => {
-      const art = furniturePaletteGraphic(id, allSymbols.find(symbol => symbol.id === id)?.category);
-      const pad = art.padding ?? 0;
-      return svg`<svg class="furnprev hpf-tile-art hpf-tile-art-large" viewBox=${`${-art.viewW*pad} ${-art.viewH*pad} ${art.viewW*(1+2*pad)} ${art.viewH*(1+2*pad)}`}
-        preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path
-        d=${art.d} fill="none" stroke="currentColor" stroke-width="1.5"
-        vector-effect="non-scaling-stroke" stroke-linecap="round"
-        stroke-linejoin="round"></path></svg>` as unknown as TemplateResult;
+    const disarm = () => {
+      this.hooks.clearFurniturePreview();
+      this.host._furnPalette = null;
+      this.hooks.furnShiftDetach();
     };
-    const categoryPreview = (item: typeof categories[number]): TemplateResult =>
-      !item.art ? preview(item.cover) : svg`<svg class="furnprev furncatprev hpf-tile-art hpf-tile-art-large" viewBox=${`0 0 ${item.art.viewW} ${item.art.viewH}`}
-        preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path
-        d=${item.art.d} fill="none" stroke="currentColor" stroke-width="1.5"
-        vector-effect="non-scaling-stroke" stroke-linecap="round"
-        stroke-linejoin="round"></path></svg>` as unknown as TemplateResult;
-    return html`<div class="furnpalette" @pointerdown=${(event: Event) => event.stopPropagation()}>
+    const resume = (e: Event) => {
+      const root = (e.currentTarget as HTMLElement).closest('.furnlibrary')!;
+      disarm();
+      this.host.requestUpdate();
+      void this.host.updateComplete.then(() => {
+        if (!root.isConnected) return;
+        root.querySelector('.furnbody')!.scrollTop = this.furnitureScroll[0];
+        root.querySelector('.furnbrowse')!.scrollTop = this.furnitureScroll[1];
+        const button = [...root.querySelectorAll<HTMLButtonElement>('.furnitem')].find(t => t.dataset.symbol === pal?.symbol);
+        button?.focus({preventScroll: true});
+      });
+    };
+    return html`<div class="furnpalette furnlibrary ${pal ? 'placing' : ''}" role="dialog"
+      aria-label=${this._tool('furn.title')} @pointerdown=${(event: Event) => event.stopPropagation()}>
       <div class="furnhd">
-        <ha-icon icon="mdi:sofa-outline"></ha-icon>${this._tool('furn.title')}
-        <span class="spacer"></span>
-        <button data-hp="action" data-action="furniture-palette-close" class="btn furnclose" title=${this.host._t('btn.close')}
+        ${pal ? html`<button type="button" data-hp="action" data-action="furniture-palette-back" class="furnresume"
+          title=${this._tool('furn.library')} aria-label=${this._tool('furn.library')} @click=${resume}>
+          <ha-icon icon="mdi:arrow-left"></ha-icon>${libraryText(this.furnitureName(pal.symbol))}
+        </button>` : html`<span class="furntitle">
+          <ha-icon icon="mdi:sofa-outline" aria-hidden="true"></ha-icon>${this._tool('furn.library')}
+        </span>`}
+        <button type="button" data-hp="action" data-action="furniture-palette-close" class="furnclose"
+          title=${this.host._t('btn.close')} aria-label=${this.host._t('btn.close')}
           @click=${() => {
-            this.hooks.clearFurniturePreview();
-            this.host._furnPalette = null;
-            this.hooks.furnShiftDetach();
+            disarm();
             this.host._furnCategory = null;
             this.host._decorTool = 'select';
           }}>
           <ha-icon icon="mdi:close"></ha-icon>
         </button>
       </div>
-      <div class="furnbody">
-        ${category ? html`
-          <button data-hp="action" data-action="furniture-palette-back" class="btn ghost furnback" @click=${() => {
-            this.hooks.clearFurniturePreview();
-            this.host._furnPalette = null;
-            this.hooks.furnShiftDetach();
-            this.host._furnCategory = null;
-          }}>
-            <ha-icon icon="mdi:arrow-left"></ha-icon>${this._tool('furn.back_to_categories')}
-          </button>
-          <div class="furngroup" data-category=${category.id} lang=${this.categoryLang(category)}>
-            ${this.categoryName(category)}
-          </div>
-          <div class="furnrow furnvariants">
-            ${variants.map((symbol) => html`<button
-              data-hp="furniture-item" data-id=${symbol.id} class="furnitem ${pal?.symbol === symbol.id ? 'on' : ''}" data-symbol=${symbol.id}
-              title=${this.furnitureName(symbol.id)}
-              @click=${() => this.hooks.furnPick(symbol.id)}>
-              ${preview(symbol.id)}<span>${this.furnitureName(symbol.id)}</span>
-            </button>`)}
-          </div>
-        ` : FURNITURE_GROUPS.map((group) => html`
-          <div class="furngroup" data-group=${group}>${this._tool(`furn.group_${group}` as ToolsI18nKey)}</div>
-          <div class="furnrow furncategories">
-            ${categories.filter((item) => item.group === group).map((item) => html`<button
-              data-hp="furniture-category" data-id=${item.id} class="furnitem furncategory" data-category=${item.id}
-              title=${this.categoryName(item)}
-              @click=${() => {
-                this.hooks.clearFurniturePreview();
-                this.host._furnPalette = null;
-                this.hooks.furnShiftDetach();
-                this.host._furnCategory = item.id;
-              }}>
-              ${categoryPreview(item)}<span>${this.categoryName(item)}</span>
-            </button>`)}
-          </div>`)}
-      </div>
+      ${guard([data, this.furnitureQuery, room, category], () => this.libraryContents(data, room, category))}
       ${pal ? html`<div class="furnsize">
         <label>${this._tool('furn.width')}<span class="furnunit">${unit}</span></label>
         <input data-hp="field" data-field="furniture-width" class="namein furnw" type="number" min="0.01" step="0.05"
@@ -516,8 +640,8 @@ export class DecorImageEditor<Snapshot> {
             onChange: flip_h => { this.host._furnPalette = { ...pal, flip_h }; },
           })}
         ` : nothing}
-        <span class="furnhint">${this._tool('furn.place_hint')}</span>
-      </div>` : html`<div class="furnsize"><span class="furnhint">${this._tool('furn.pick_hint')}</span></div>`}
+        <span class="furnhint">${libraryText(this._tool('furn.place_hint'))}</span>
+      </div>` : nothing}
     </div>`;
   }
 

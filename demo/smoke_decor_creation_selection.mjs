@@ -126,7 +126,7 @@ try {
     await assertSelected(`creation.text.${i}`);
     check(`creation.text.${i}.value`,(await state()).decor.at(-1).text,`Label ${i}`);
     await dialog.waitFor({state:'hidden'});
-    await tool('furniture');await card.locator('[data-hp="furniture-category"]').first().click();
+    await tool('furniture');
     await card.locator('[data-hp="furniture-item"]').first().click();await settle();
     const f=await uncoveredPoint();
     await page.mouse.click(f.x,f.y);await settle();

@@ -225,7 +225,6 @@ try {
   for(const tool of ['furniture','image']) {
     await card.locator(`[data-tool="${tool}"]`).click();
     if(tool==='furniture') {
-      await card.locator('.furnpalette .furnitem[data-category="sofa"]').click();
       await card.locator('.furnpalette .furnitem[data-symbol="sofa"]').click();
     } else await card.locator('.imagepalette .imageasset .furnitem').click();
     await open('blue',.8,.8);

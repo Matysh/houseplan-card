@@ -229,6 +229,25 @@ const editorSecondaryBase = css`
     border: 0;
     background: transparent;
   }
+  .editor-secondary.kind-palette:has(.furnlibrary) :is(.editor-secondary-content,.editor-secondary-body),
+  .editor-secondary.kind-palette .furnlibrary {
+    align-self: stretch;
+    min-height: 0;
+  }
+  .editor-secondary.kind-palette:has(.furnlibrary) {
+    border-radius: 14px;
+  }
+  .editor-secondary.kind-palette .furnlibrary {
+    height: min(590px, calc(100dvh - 116px));
+    max-height: 100%;
+  }
+  .editor-secondary.kind-palette .furnlibrary.placing {
+    height: auto;
+    max-height: min(100%, 50dvh);
+  }
+  @media (max-height: 540px) {
+    .editor-secondary.kind-palette .furnlibrary { height: calc(100dvh - 84px); }
+  }
 
   .editor-secondary .dfill { display:inline-flex; align-items:center; gap:var(--sp-2); }
   .editor-secondary .editor-quick.wall-drawing {

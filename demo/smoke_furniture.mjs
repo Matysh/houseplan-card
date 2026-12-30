@@ -135,11 +135,16 @@ const res = await page.evaluate(async walls => {
   out.paletteOpens = !!pal();
   const groups = [...(pal()?.querySelectorAll('.furngroup') || [])]
     .map((g) => g.getAttribute('data-group'));
-  out.groupsArePresent = ['furniture', 'appliance', 'sanitary'].every((g) => groups.includes(g));
+  out.groupsArePresent = ['living', 'kitchen', 'bath'].every((g) => groups.includes(g));
   out.everyGroupHasSymbols = groups.length > 0 && [...pal().querySelectorAll('.furnrow')]
     .every((r) => r.querySelectorAll('.furnitem').length > 0);
-  const category = (id) => pal()?.querySelector(`.furnitem[data-category="${id}"]`);
-  out.firstLevelHasNoPlanVariants = !pal()?.querySelector('.furnitem[data-symbol]');
+  const category = id => pal()?.querySelector('[data-hp="furniture-category"][data-id="' + id + '"]');
+  const filterCategory = async id => {
+    const trigger = pal()?.querySelector('[data-action="furniture-category-filter"]');
+    if (trigger?.getAttribute('aria-expanded') === 'false') trigger.click();
+    category(id)?.click(); await c.updateComplete;
+  };
+  out.firstLevelShowsPlanVariants = !!pal()?.querySelector('.furnitem[data-symbol]');
   out.requiredCategoriesArePresent = ['sofa', 'toilet', 'washer']
     .every((id) => !!category(id));
   // #606: the former cactus drawing is an exercise machine, so this category
@@ -147,21 +152,21 @@ const res = await page.evaluate(async walls => {
   out.exerciseCategoryIsVisible = !!category('exercise');
   out.newCategoriesAreVisible = ['computer', 'hood', 'oven', 'exercise'].every((id) => !!category(id));
   out.paletteShowsThirtyThreeCategories = pal()
-    ? pal().querySelectorAll('.furnitem[data-category]').length === 33 : false;
-  category('exercise')?.click(); await c.updateComplete;
+    ? pal().querySelectorAll('[data-hp="furniture-category"]:not([data-id="all"])').length === 33 : false;
+  await filterCategory('exercise');
   out.exerciseCategoryHasOneVariant = pal()?.querySelectorAll('.furnitem[data-symbol]').length === 1
     && !!pal()?.querySelector('.furnitem[data-symbol="exercise"]')
     && !pal()?.querySelector('.furnitem[data-symbol="cactus"]');
-  pal()?.querySelector('.furnback')?.click(); await c.updateComplete;
-  category('plant')?.click(); await c.updateComplete;
+  await filterCategory('all');
+  await filterCategory('plant');
   out.plantCategoryHasOnlyPlant = pal()?.querySelectorAll('.furnitem[data-symbol]').length === 1
     && !!pal()?.querySelector('.furnitem[data-symbol="plant"]');
-  pal()?.querySelector('.furnback')?.click(); await c.updateComplete;
-  const categoryD = category('sofa')?.querySelector('svg.furncatprev path')?.getAttribute('d') || '';
-  out.categoryUsesFrontArtwork = categoryD.length > 10;
-  category('sofa')?.click(); await c.updateComplete;
-  out.categoryDrillsToVariants = c._furnCategory === 'sofa'
-    && !!pal()?.querySelector('.furnback');
+  await filterCategory('all');
+  const categoryD = category('sofa')?.querySelector('svg.furnprev path')?.getAttribute('d') || '';
+  out.categoryHasVectorArtwork = categoryD.length > 10;
+  await filterCategory('sofa');
+  out.categoryFiltersToVariants = c._furnCategory === 'sofa'
+    && !!pal()?.querySelector('.furngroup[data-group="sofa"]');
   const item = (sym) => pal()?.querySelector(`.furnitem[data-symbol="${sym}"]`);
   const pick = (sym) => { const b = item(sym); if (b) b.click(); };
   out.sofaIsInThePalette = !!item('sofa');
@@ -172,11 +177,11 @@ const res = await page.evaluate(async walls => {
   const previewEl = item('sofa')?.querySelector('svg.furnprev');
   const previewRect = previewEl?.getBoundingClientRect();
   const itemRect = item('sofa')?.getBoundingClientRect();
-  // #1769: the catalog uses the large 48 px UI Kit artwork on both palette levels.
+  // The new responsive card reserves a bounded row for its outline.
   out.previewStaysInsideItsButton = !!previewRect && !!itemRect
     && getComputedStyle(previewEl).position !== 'absolute'
     && previewRect.width > 0 && previewRect.height > 0
-    && previewRect.width <= 48 && previewRect.height <= 48
+    && previewRect.width <= itemRect.width && previewRect.height <= itemRect.height
     && previewRect.left >= itemRect.left - 1 && previewRect.right <= itemRect.right + 1
     && previewRect.top >= itemRect.top - 1 && previewRect.bottom <= itemRect.bottom + 1
     || JSON.stringify({ previewRect, itemRect });
@@ -203,7 +208,7 @@ const res = await page.evaluate(async walls => {
     .find((b) => /мебел|furnitur/i.test(b.textContent || ''))?.click();
   await c.updateComplete;
   out.paletteReopensAfterDismiss = c._decorTool === 'furniture' && !!pal();
-  category('sofa')?.click(); await c.updateComplete;
+  await filterCategory('sofa');
 
   // ================= 2. размер по умолчанию и поля =========================
   pick('sofa'); await c.updateComplete;
@@ -213,7 +218,8 @@ const res = await page.evaluate(async walls => {
   const hIn = () => pal()?.querySelector('input.furnh');
   out.sizeFieldsAppear = !!wIn() && !!hIn();
   out.fieldsShowMetres = +(wIn()?.value ?? NaN) === 1.8 && +(hIn()?.value ?? NaN) === 0.9;
-  out.selectedItemIsMarked = !!item('sofa')?.classList.contains('on');
+  out.placementHeaderIdentifiesSelectedItem = !!item('sofa')
+    && !!pal()?.querySelector('.furnresume')?.textContent.includes(item('sofa').querySelector('span').textContent);
 
   // ================= 3. точное превью без мутации ==========================
   const ghost = () => sr().querySelector('[data-hp-live-editor] .furniture-placement-preview')
@@ -313,7 +319,7 @@ const res = await page.evaluate(async walls => {
 
   // ================= 5. свой размер до размещения ==========================
   await openFurniture();
-  category('toilet')?.click(); await c.updateComplete;
+  await filterCategory('toilet');
   pick('toilet'); await c.updateComplete;
   if (wIn()) {
     wIn().value = '0.5';
@@ -340,7 +346,7 @@ const res = await page.evaluate(async walls => {
     && firstSurfaceSnapshot === c._editorRuntime?._furnWalls;
 
   await openFurniture();
-  category('bed')?.click(); await c.updateComplete;
+  await filterCategory('bed');
   pick('bed_double'); await c.updateComplete;
   ev('pointermove', stageEl(), 300, 140 + wallHalf, { pointerType: 'mouse' });
   await settleLive();
@@ -397,7 +403,7 @@ const res = await page.evaluate(async walls => {
   // The regular decor snap resolves this pointer to the shared wall axis.
   // Surface-side selection must still use the raw point on the r2 side.
   await openFurniture();
-  category('chair')?.click(); await c.updateComplete;
+  await filterCategory('chair');
   pick('chair'); await c.updateComplete;
   const sharedIntentX = 550 + wallHalf / 2;
   ev('pointermove', stageEl(), sharedIntentX, 300, { pointerType: 'mouse' });
@@ -426,7 +432,7 @@ const res = await page.evaluate(async walls => {
 
   // Shift обходит магнит, но оставляет обычную привязку декора к сетке.
   await openFurniture();
-  category('bed')?.click(); await c.updateComplete;
+  await filterCategory('bed');
   pick('bed_single'); await c.updateComplete;
   ev('pointerdown', stageEl(), 301.7, 151.3, { shiftKey: true });
   ev('pointerup', stageEl(), 301.7, 151.3, { shiftKey: true });
@@ -441,7 +447,7 @@ const res = await page.evaluate(async walls => {
   // click checks because these synthetic pointer streams deliberately have no
   // browser-generated compatibility click tail.
   await openFurniture();
-  category('chair')?.click(); await c.updateComplete;
+  await filterCategory('chair');
   pick('chair'); await c.updateComplete;
   const beforeTouch = c._decorList.length;
   ev('pointerdown', stageEl(), 330, 330, { pointerType: 'touch', pointerId: 21 });

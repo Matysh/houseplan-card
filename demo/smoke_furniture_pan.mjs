@@ -10,7 +10,6 @@ const state = () => page.evaluate(() => ({ count: window.__card._decorList.lengt
   tool: window.__card._decorTool, armed: !!window.__card._furnPalette, cursor: getComputedStyle(window.__card.renderRoot.querySelector('.stage')).cursor }));
 const arm = async () => {
   await page.evaluate(async () => { await window.__hpTest.setTool('furniture'); });
-  await card.locator('.furnitem[data-category="sofa"]').click();
   await card.locator('.furnitem[data-symbol="sofa"]').click();
   await page.waitForFunction(() => !!window.__card._furnPalette && !window.__card._suppressClick);
 };

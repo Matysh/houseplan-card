@@ -527,7 +527,8 @@ gates or saved data. Their complete elements/enums/identity metadata live in
 | `vacuum-history-shown`, `vacuum-history-reason`, `vacuum-history-banner` | Actual shown cleanup, explanatory status and stage reminder. |
 | `vacuum-calibration`, `vacuum-calibration-action[data-action]`, `vacuum-calibration-step[data-step]` | Existing manual fit bar, rotate/mirror/save/cancel and existing manual overlay. No wizard steps are invented. |
 | `backdrop`, `decor[data-kind][data-id]` | Existing backdrop image and every rendered decor branch, including passive image/furniture paths and erase hit shapes. Several SVG elements may identify one object. |
-| `furniture-category[data-id]`, `furniture-item[data-id]` | Existing canonical category and symbol buttons. |
+| `furniture-item[data-id]`, `furniture-category[data-id]`, `furniture-room[data-id]` | Canonical symbol button and library filter options. From 2.3.0 click `action[data-action="furniture-category-filter"]` or `furniture-room-filter` to open its listbox before choosing an option. |
+| `field[data-field="furniture-search"]`, `action[data-action="furniture-palette-back"]` | Library query and return from placement to the previous results. |
 | `image-upload[data-kind]` | Existing backdrop/decor file input; attachment PDFs are not image uploads. |
 | `glow-layer`, `glow-pool[data-entity]` | Existing glow layer and source entity. A pool can remain through its existing fade-out; wait for settle before asserting absence. This is DOM presence, not pixel quality. |
 | `summary-panel`, `summary-settings`, `summary-toggle`, `summary-metric[data-id]` | Existing summary panel, direct non-kiosk controls and configured value id; the same hooks apply at narrow widths. |

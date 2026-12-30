@@ -2249,18 +2249,16 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       await frame();
       const palette = card.renderRoot.querySelector('.furnpalette');
       if (!palette) throw new Error(`golden furniture palette did not open: ${scenario.id}`);
-      const selector = scenario.furniturePalette === 'variants'
-        ? '.furnitem[data-symbol]'
-        : '.furnitem[data-category]';
-      if (!palette.querySelector(selector))
+      if (!palette.querySelector('.furnitem[data-symbol]'))
         throw new Error(`golden furniture palette level is empty: ${scenario.id}`);
       if (scenario.furnitureCategoryArt) {
         const category = String(scenario.furnitureCategoryArt);
         if (!/^[a-z][a-z0-9_]*$/.test(category))
           throw new Error(`invalid golden furniture category: ${category}`);
-        const tile = palette.querySelector(`.furnitem[data-category="${category}"]`);
+        palette.querySelector('[data-action="furniture-category-filter"]').click();
+        const tile = palette.querySelector(`[data-hp="furniture-category"][data-id="${category}"]`);
         const path = tile?.querySelector('svg path');
-        const body = palette.querySelector('.furnbody');
+        const body = tile?.closest('[role="listbox"]');
         if (!path?.getAttribute('d') || !tile || !body)
           throw new Error(`golden furniture category has no outline or palette body: ${category}`);
         const visible = () => {

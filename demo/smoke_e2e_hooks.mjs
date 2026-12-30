@@ -296,7 +296,8 @@ try {
       return pools.length > 0 && pools.every(pool => !!c.hass.states[pool.dataset.entity]);
     });
     await hp.setMode('decor'); await hp.setTool('furniture');
-    const category = q('[data-hp="furniture-category"][data-id]');
+    q('[data-action="furniture-category-filter"]').click();
+    const category = q('[data-hp="furniture-category"][data-id]:not([data-id="all"])');
     category.click(); await hp.settled();
     const item = q('[data-hp="furniture-item"][data-id]');
     o.furnitureIdentity = !!item && item.dataset.id.length > 0;

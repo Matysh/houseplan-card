@@ -38,8 +38,6 @@ const armFurniture = async () => {
   if (await page.evaluate(() => window.__card._decorTool !== 'furniture'))
     await card.locator('[data-editor-palette="furniture"]').click();
   await page.waitForFunction(() => window.__card._decorTool === 'furniture');
-  if (!await card.locator('.furnitem[data-symbol="sofa"]').count())
-    await card.locator('.furnitem[data-category="sofa"]').click();
   await card.locator('.furnitem[data-symbol="sofa"]').click();
   await page.evaluate(() => window.__card.updateComplete);
 };
@@ -168,6 +166,7 @@ try {
     await page.keyboard.press('Escape'); await page.mouse.up();
   }
   await armFurniture(); await pointer('pointermove', 250, 950); await fullRender();
+  await page.locator('houseplan-card').locator('[data-action="furniture-palette-back"]').click();
   await page.locator('houseplan-card').locator('.furnitem[data-symbol="sofa_three_seat"]').click();
   await page.evaluate(() => window.__card.updateComplete);
   check('preview.changed-symbol.no-old-art', await page.evaluate(() => [...window.__card.renderRoot.querySelectorAll('.furniture-placement-preview')]

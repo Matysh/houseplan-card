@@ -103,6 +103,10 @@ const ADDRESS = [
         ['tests_backend/test_furniture_catalog.py', 'test/furniture-catalog.test.mjs'],
         ['demo/smoke_furniture_catalog.mjs']],
     [/^tools\/furniture-catalog\//, ['tests_backend/test_furniture_catalog_build.py']],
+    // #2117: local search and native library interact with the existing placement path.
+    [/^src\/(?:furniture-(?:library(?:-select)?|search)|decor-image-editor)\.ts$|^src\/styles\/editor-dialogs\.styles\.ts$/,
+        ['test/furniture-library.test.mjs', 'test/furniture-search.test.mjs', 'demo/smoke_furniture_library.mjs'],
+        ['demo/smoke_decor_creation_selection.mjs']],
     // #2108: the picker icons, sections and selection contours of catalog models.
     [/^(?:src\/furniture-(?:catalog-(?:outlines|footprints)|palette-art)\.ts|tools\/furniture-catalog\/item-metadata\.json)$/,
         ['test/furniture-catalog-menu-art.test.mjs'], ['demo/smoke_furniture_catalog.mjs']],

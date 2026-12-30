@@ -66,7 +66,6 @@ try {
     // This header width omits the zoom buttons.
     await page.evaluate(() => window.__card._fitAll());
     await card.locator('[data-hp="tool"][data-tool="furniture"]').click();
-    await card.locator('[data-hp="furniture-category"]').first().click();
     await card.locator('[data-hp="furniture-item"]').first().click();
     const point = await card.evaluate((c, scale) => {
       const matrix = c.renderRoot.querySelector('.decorlayer').getScreenCTM();

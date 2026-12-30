@@ -5663,6 +5663,7 @@ public _activateDecorTool(t: DecorTool, multiple = false): void {
               return;
             }
             if (t === 'furniture' || t === 'image') this.host._editorSecondary.openPalette();
+            if (t === 'furniture') this._decorImages.resetFurnitureSearch();
             if (t === 'image') void this._decorImageCatalogLoad();
             this.host._decorTool = t as typeof this.host._decorTool;
             this.properties.toolChanged(t);

@@ -1603,7 +1603,7 @@ If you remove a marker and the target has no remaining placement, its signal is 
 | Rectangle | Drag diagonal; Shift makes a square | Stroke plus independent fill, size and angle |
 | Oval | Drag bounds; Shift makes a circle | Stroke plus independent fill, radii and angle |
 | Text | Click to open dialog | Multiline text, HA tokens, colour, physical size and angle |
-| Furniture | Pick a front-view category, pick a top-view variant, then click | Symbol, smooth size, horizontal/vertical mirror, colour, outline and wall magnet |
+| Furniture | Find an item in the library, adjust its size and click the plan | Symbol, smooth size, horizontal/vertical mirror, colour, outline and wall magnet |
 | Image | Upload PNG/JPEG/WebP/SVG or choose a previous upload, then click | Smooth size, horizontal/vertical mirror, opacity, angle and file replacement; no wall magnet |
 | Delete | Click an item | Confirmed deletion, undoable |
 
@@ -1670,13 +1670,9 @@ Boiler: {climate.boiler:hvac_action}
 
 ### Furniture
 
-&emsp;&emsp;The Furniture palette always uses two levels: categories first, then the available plan variants. **All categories** returns to the first level and disarms the current symbol. Existing placed furniture keeps its saved size and position when the built-in artwork is updated. The library has 60 top-view symbols in 33 populated categories. **Other → Exercise equipment** now contains the exercise machine previously mislabeled as Cactus; Plant contains only the plant.
+&emsp;&emsp;Open **Furniture** to browse the library by room and category, or search for a name, part of a word or a synonym. Search can recover from a mistyped word or the wrong keyboard layout. Choosing another room clears the category but keeps your query. Select a card to set its size. The back arrow returns to the same results and scroll position; the close button dismisses the library.
 
-&emsp;&emsp;Bookcase and floor shelving show their corrected drawings. A Cactus item on an older saved plan still appears as exercise equipment without changing its saved position, size or styling.
-
-![Choose a category and item in the library, then place it on the plan.](images/guide-v2.0.0/en/furniture.png)
-
-*Choose a category and item in the library, then place it on the plan.*
+&emsp;&emsp;Changes to the catalog do not move or resize items already on the plan. A Cactus item on an older saved plan still appears as exercise equipment without changing its saved position, size or styling.
 
 &emsp;&emsp;After choosing a symbol, mouse hover shows the exact future position, size and rotation; editing width/depth updates that preview and a click places it there. Leaving the plan, `Esc`, changing tool/space/editor cancels it. On touch there is no hover preview: a clean tap places, while movement, pointer cancellation or a second finger cancels. Near a wall, furniture aligns to the nearest physical face and rotates parallel. `Shift` bypasses only wall magnetism while decor/room/grid snapping still applies.
 

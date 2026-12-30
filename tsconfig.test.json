@@ -47,7 +47,7 @@
     "src/align-grid.ts",
     "src/plan-optimizer.ts", "src/plan-optimize-write.ts", "src/plan-optimize-undo.ts", "src/vacuum-trail-refresh.ts", "src/optimize-plans-dialog.ts", "src/space-reference-repair.ts", "src/space-deletion.ts", "src/space-copy.ts", "src/space-copy-runtime.ts",
     "src/plan-geometry-preflight.ts", "src/draft-live-preflight.ts", "src/draft-live-commit.ts",
-    "src/furniture.ts", "src/furniture-plan-art.generated.ts", "src/decor-assets.ts",
+    "src/furniture.ts", "src/furniture-search.ts", "src/furniture-library.ts", "src/furniture-plan-art.generated.ts", "src/decor-assets.ts",
     "src/floating-surface.ts", "src/floating-surface-controller.ts", "src/help-behavior.ts", "src/support-feedback.ts",
     "src/hp-help.ts", "src/hp-dialog.ts", "src/hp-color-opacity.ts", "src/danger-confirm.ts",
     "src/warm-marker-restore.ts", "src/kiosk-viewport-recovery.ts",

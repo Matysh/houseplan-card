@@ -578,8 +578,12 @@
           "device-discovery-exclusions-reset",
           "device-discovery-save",
           "device-discovery-settings",
+          "furniture-category-filter",
           "furniture-palette-back",
           "furniture-palette-close",
+          "furniture-room-filter",
+          "furniture-search-all",
+          "furniture-search-clear",
           "geometry-redo",
           "geometry-undo",
           "gs-install-catalog",
@@ -708,6 +712,14 @@
           "values": ["all", "day", "dusk", "night", "dawn"],
           "meaning": "Slot on a space-background file input. Picking changes only the draft; Save initiates the upload."
         }
+      }
+    },
+    "furniture-room": {
+      "elements": ["button"],
+      "since": "2.3.0",
+      "audience": ["test"],
+      "attributeMetadata": {
+        "data-id": { "since": "2.3.0", "value": "string", "meaning": "library room id or all", "audience": ["test"] }
       }
     },
     "furniture-item": {

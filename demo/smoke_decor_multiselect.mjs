@@ -138,8 +138,6 @@ try{
   for(const tool of ['rect','ellipse','furniture'])for(const key of ['a','m']){
     await page.evaluate(tool=>window.__hpTest.setTool(tool),tool);
     if(tool==='furniture'){
-      const category=card.locator('[data-hp="furniture-category"][data-id="sofa"]');
-      if(await category.count())await category.click();
       await card.locator('[data-hp="furniture-item"][data-id="sofa"]').click();
       await empty(true);
       check(`group.idle.${tool}.${key}.real_hover`,await card.locator('.furniture-placement-preview').count()>0);
@@ -382,8 +380,6 @@ try{
   });
   const armFurniture=async()=>{
     await page.evaluate(()=>window.__hpTest.setTool('furniture'));
-    const category=card.locator('[data-hp="furniture-category"][data-id="sofa"]');
-    if(await category.count())await category.click();
     await card.locator('[data-hp="furniture-item"][data-id="sofa"]').click();await settle();
   };
   try{

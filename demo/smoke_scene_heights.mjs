@@ -313,13 +313,14 @@ try {
   };
   const pickDesktop = async () => {
     await page.locator('[data-kind="decor"] [data-tool="furniture"]').click();
+    await page.locator('[data-action="furniture-category-filter"]').click();
     const category = page.locator('[data-hp="furniture-category"][data-id="computer"]');
     assert.ok(await category.locator('svg path').count(), 'category uses theme-aware vector art');
     if (evidence) await category.locator('..').screenshot({ path: join(evidence, 'categories.png') });
     await category.click();
     const desktop = page.locator('[data-hp="furniture-item"][data-id="computer_desktop"]');
     assert.ok(await desktop.locator('svg path').count(), 'item uses theme-aware vector art');
-    assert.equal(await desktop.evaluate(el => Math.round(el.getBoundingClientRect().width)), 128);
+    assert.ok(await desktop.isVisible(), 'responsive library shows the computer option');
     if (evidence) await desktop.locator('..').screenshot({ path: join(evidence, 'computers.png') });
     await desktop.click();
   };

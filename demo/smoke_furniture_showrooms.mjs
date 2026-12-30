@@ -108,8 +108,9 @@ try {
     const before = await stairs.getAttribute('href');
     await select('decor', 'furniture', stairId);
     await page.evaluate(() => window.__card._editorRuntime._activateDecorTool('furniture'));
+    await page.locator('[data-action="furniture-category-filter"]').click();
     const holiday = page.locator('[data-hp="furniture-category"][data-id="holiday"]');
-    assert.equal(await holiday.getAttribute('title'), 'Holiday decor');
+    assert.match(await holiday.innerText(), /Holiday decor/i);
     await holiday.click();
     assert.equal(await page.locator('[data-hp="furniture-item"]').count(),
       Object.values(manifest.items).filter(item => item.category === 'holiday' && !item.hidden).length);
