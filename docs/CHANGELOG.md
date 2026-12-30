@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Check disk and in-memory floor camera restoration independently in the browser test. [#2102](https://github.com/Matysh/houseplan-card/issues/2102)
 - Fit the test plan before checking actual clicks on legacy furniture. [#2101](https://github.com/Matysh/houseplan-card/issues/2101)
 - Fix the decor browser checks for viewport setup and hidden decor content. [#2099](https://github.com/Matysh/houseplan-card/issues/2099)
 - Capture the selected wall in Properties and locate the wall hatch color picker by its field in visual tests. [#2098](https://github.com/Matysh/houseplan-card/issues/2098)
