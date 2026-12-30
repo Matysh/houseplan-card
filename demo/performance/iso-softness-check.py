@@ -8,7 +8,7 @@ from PIL import Image, ImageChops, ImageFilter, ImageStat
 
 
 # Device-pixel sigma and maximum mean RGB error on the accepted 2786×1758
-# fixture. See docs/evidence/1485-camera-performance.md for calibration.
+# fixture. See archive:docs/evidence/1485-camera-performance.md for calibration.
 CASES = (
     (1.5, False, 0.5, 1.10),
     (2.0, False, 1.0, 1.42),

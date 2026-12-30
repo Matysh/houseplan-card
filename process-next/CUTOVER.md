@@ -42,11 +42,11 @@ release-ветку служебный коммит подключения из `
 
 Старые workflow-семейства Process/Validate/release/nightly, их hooks,
 генераторы доказательств и собственные устаревшие тесты переносятся в
-`legacy/process-v1/` с сохранением относительных путей. GitHub не исполняет
+`archive:legacy/process-v1/` с сохранением относительных путей. GitHub не исполняет
 workflow из этого каталога; npm не устанавливает старые hooks.
 Архив нужен для истории и адресного восстановления, а не для запуска рядом
 с новым процессом. Исходный план сохранён в
-[архиве CUTOVER](../legacy/process-v1/process-next/CUTOVER.md).
+[архиве CUTOVER](https://github.com/Matysh/houseplan-card/blob/archive/materials/legacy/process-v1/process-next/CUTOVER.md).
 Миграционная инвентаризация — [catalog/cutover.json](catalog/cutover.json)
 и [catalog/inventory.json](catalog/inventory.json); это не дополнительные гейты.
 

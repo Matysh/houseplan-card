@@ -50,7 +50,7 @@ CI flake evidence (#1133): preserve the first FAIL and its immutable artifact.
 `ci-flake-evidence.mjs` reports bounded differences but never replaces the strict
 Cancel oracle. The vacuum/radar polish smoke collects client/persisted deltas
 only after failure; Golden grid-pan telemetry is collected after its judged PNG.
-See [the investigation](analysis/1133-ci-flake-evidence.md). Run
+See [the investigation](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1133-ci-flake-evidence.md). Run
 `node --test test/ci-flake-evidence.test.mjs test/golden-scene-repaint.test.mjs`
 and `node demo/smoke_settings_polish_radar_vacuum_955.mjs`. Historical101ms stays
 FAIL under100ms; #1145's separate owner decision is not retrospective evidence.
@@ -156,7 +156,7 @@ code lazy; Lovelace and the 1024 px Properties boundary remain separate.
 Synthetic DOM/event evidence does not prove the native HA drawer. Companion
 E2E is required on the exact published task SHA before S7; task visual intent
 does not accept global baselines. The immutable accepted r6 materials live in
-docs/design/1120-panel-header-overflow/2026-10-29.
+archive:docs/design/1120-panel-header-overflow/2026-10-29.
 
 Approved UI (#1119): compile the test build and run `plan-rotation-motion`, `device-contact-screen`, `device-presentation`, `live-hover-status`, contact and form-kit units. The active tooltip consumes the current resolved frame on ordinary HA ticks, without requiring pointer movement; preserve the captured pre-fix stale Off witness. `demo/smoke_approved_ui.mjs` observes cold information without the full editor chunk, native summary exit frames, real on-source light layers in four modes, actual-container Properties routing, owned paint and contact badge hits through four rotations. Keep `smoke_device_offline` LED, foreign-quality, static/live, diagnostics and no-write oracles; UI-007 explicitly supersedes ordinary content-only #1026 paint. Pair the seven remaining accepted UI prototypes with the candidate using the same synthetic fixture, HA runtime, theme, language, scale and settled dialog readiness; dynamic rotation/close needs intermediate frames. UI-008/009 and header fixture adaptations are excluded in favour of #1120 r6. Mutation checks are declaration/static readiness only; no development mutant execution.
 The Summary composition is explicit in its lazy leaf: 20px body padding,
@@ -180,7 +180,7 @@ has no violations. Decreased graphs are not tightened in the task; LED graphs
 No functional, geometry, timing or image threshold changes. Original REDs and
 prior-source render proofs remain separate from fresh accepted-base evidence.
 
-Opening drag (#1097): compile the test build, then run `node --test test/opening-drag.test.mjs test/live-editor.test.mjs test/opening-placement.test.mjs test/floor-geometry-key.test.mjs`, `node demo/smoke_opening_drag.mjs` and `node demo/smoke_partition_openings_preview.mjs`. The native smoke checks every cut and shoulder, original coordinate/final-array readback, unchanged held config/epoch/pools, neighbour reuse, cancellation and refusal. `node demo/benchmark_opening_drag.mjs` uses a canonical large-house fixture, seven series at DPR1/2 and native pointermove-to-settled wall-clock latency including IPC; counters are acceptance and milliseconds are descriptive. Preserve the earlier legacy-fixture diagnostic separately: its first release also migrated all floors, so its neighbour misses do not isolate preview eviction. See [the measurement audit](analysis/1097-opening-drag-2026-10-28.md).
+Opening drag (#1097): compile the test build, then run `node --test test/opening-drag.test.mjs test/live-editor.test.mjs test/opening-placement.test.mjs test/floor-geometry-key.test.mjs`, `node demo/smoke_opening_drag.mjs` and `node demo/smoke_partition_openings_preview.mjs`. The native smoke checks every cut and shoulder, original coordinate/final-array readback, unchanged held config/epoch/pools, neighbour reuse, cancellation and refusal. `node demo/benchmark_opening_drag.mjs` uses a canonical large-house fixture, seven series at DPR1/2 and native pointermove-to-settled wall-clock latency including IPC; counters are acceptance and milliseconds are descriptive. Preserve the earlier legacy-fixture diagnostic separately: its first release also migrated all floors, so its neighbour misses do not isolate preview eviction. See [the measurement audit](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1097-opening-drag-2026-10-28.md).
 
 The owner permitted measured resource-limit growth for #1097. On the final
 accepted #1098 parent `4bb5eb42`, frozen donor `44d20c6f` has an identical
@@ -218,7 +218,7 @@ gap and 2000 B band. The generated JS resource baseline moves from 3574169 to
 
 ## Selective invalidation verification (#1093)
 
-Use the shared `node demo/benchmark_selective_invalidation.mjs --profile=full --output=artifacts/performance-smoke/selective-invalidation.json` before S7 and beta. It asserts native Save/Copy/history timings, coherent readback, real physical counters, cold saves and DPR siblings on nonempty synthetic small/large scenes. Only the declared 0/320 ms fixture delay is subtracted. Keep raw baseline RED and final source-matched GREEN separately; `--iterations=1` is an explicitly marked correctness probe, never timing acceptance. The four bounded core wrappers are mandatory selected-browser inputs for frontend/build and gate/fixture changes. Do not interpret ignored JSON existence, a historical bundle or a missing core job as PASS. [Audit and current evidence](analysis/1093-selective-invalidation-2026-10-28.md).
+Use the shared `node demo/benchmark_selective_invalidation.mjs --profile=full --output=artifacts/performance-smoke/selective-invalidation.json` before S7 and beta. It asserts native Save/Copy/history timings, coherent readback, real physical counters, cold saves and DPR siblings on nonempty synthetic small/large scenes. Only the declared 0/320 ms fixture delay is subtracted. Keep raw baseline RED and final source-matched GREEN separately; `--iterations=1` is an explicitly marked correctness probe, never timing acceptance. The four bounded core wrappers are mandatory selected-browser inputs for frontend/build and gate/fixture changes. Do not interpret ignored JSON existence, a historical bundle or a missing core job as PASS. [Audit and current evidence](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1093-selective-invalidation-2026-10-28.md).
 
 For stable Full Performance comparisons, the off-floor zero-render oracle applies
 to the current candidate and comparison trees that contain snapshot-consumer
@@ -248,7 +248,7 @@ disable keeps its radio reload fake but exercises HA's entry/device authority.
 The fixed 200-radio workload records full passes, loop lag and synthetic HTTP
 timing; the deterministic gate is operation counts and correct snapshots, not
 machine-dependent milliseconds. Setup-time bulk registry creation is excluded.
-See [dated evidence](analysis/1090-lqi-event-loop-2026-10-27.md).
+See [dated evidence](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1090-lqi-event-loop-2026-10-27.md).
 
 Nightly guard maintenance (#1088) follows the accepted furniture release event,
 compact space navigation and catalog labels. Settled picker raster checks await
@@ -257,7 +257,7 @@ View recovery fixture finishes the independent header-selector import while
 keeping both measured View imports physically held. The information-module
 guard exercises real 404/Retry without write transport, and the vacuum watermark
 unit includes a future revisit as well as a distinct future endpoint. Exact
-incident and ordinary evidence: [2026-10-27 report](analysis/1088-nightly-guard-repair-2026-10-27.md).
+incident and ordinary evidence: [2026-10-27 report](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1088-nightly-guard-repair-2026-10-27.md).
 These are unchanged-product checks; mutation execution remains nightly-only.
 
 HA more-info target (#1087): never reuse measurement primary as a functional dialog target. The synthetic thermostat witness retains its old temperature primary while Auto opens climate. More-info selection does not authorize actuation, sibling targets for entity bindings or unreadable/disabled entities. Native coverage: demo/smoke_device_more_info.mjs; pure coverage: test/device-more-info.test.mjs. Optional support wire fields require redeploying the accepted relay schema before the first beta ships them; keep the mirror byte-identical and do not deploy an unreviewed task branch.
@@ -287,7 +287,7 @@ connection or product CSS adapter is involved.
 
 Named `plan-rotation-*-1070` scenes supply task visual intent; global
 baseline acceptance remains a release-candidate action. Author evidence and
-limitations live in `docs/analysis/1070-plan-quarter-rotation.md`.
+limitations live in `archive:docs/analysis/1070-plan-quarter-rotation.md`.
 
 Threshold alarms (#1000) are checked by marker-alert* Node suites, tests_backend/test_marker_alerts.py and test_ha_marker_alerts.py plus the JSON/ZIP contract cases. Run node demo/smoke_marker_alerts.mjs for actual nested controls and node demo/smoke_marker_alert_view.mjs for cold requests, rights and lifecycle. New device-alert-* scenes are task visual intents; source work does not accept global Golden baselines. The monotonic clock is controlled only in unit tests; browser scenes wait for real confirmed production frames.
 
@@ -384,7 +384,7 @@ count names the floors). Any writer that stores a configuration outside
 elsewhere. Run `python -m pytest tests_backend/test_ha_config_set_scoped.py
 tests_backend/test_validation.py -q` in the pinned HA venv; the budget case
 (`-k budget -s`) prints the measured phases on the browser large-house
-fixture — the [phase report](analysis/1096-config-set-scoped.md) holds the
+fixture — the [phase report](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1096-config-set-scoped.md) holds the
 accepted numbers. The large-house fixture is a legacy (pre-v8) document, so a
 floor edit there also pays its wall-model migration in the junction step.
 
@@ -420,7 +420,7 @@ normal fresh demo bundle first. Python:
 The separate authenticated diagnostic `test_ha_editor_command_latency.py -q -s`
 records one cold and five warm apply/inverse samples, delegating every observed
 validator, lock, executor and Store unchanged. See the
-[phase report](analysis/1075-editor-command-latency.md) for boundaries and
+[phase report](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1075-editor-command-latency.md) for boundaries and
 before/after results. No private HA plan or production deployment is needed.
 After rebasing onto accepted `dev` on 2026-10-26, the identical node source
 produces a 21,462 B gzip lazy graph. The owner's standing small-byte permission
@@ -1645,13 +1645,13 @@ retain that evidence, the #931 control contract and immutable reference manifest
 Current same-input parent/candidate geometry is measured separately, without
 rewriting old reference images. Reproduce with demo/ui-lab/editor-kit-audit.mjs;
 fixture API selection prepares frames and is not a native interaction claim.
-Full-series counters and explicit retained cells: docs/design/ui-kit-audit-1150.json.
+Full-series counters and explicit retained cells: archive:docs/design/ui-kit-audit-1150.json.
 No measurement/cap change or CSS minification is used to meet the forecast.
 
 Settings content (#1149) shares field/action/toggle/popover painters and native
 44px targets. The unchanged #1146 v1 census decreases CSS from6871 to6655 lines;
 other counters stay in their bands. Registry settings M=0/L=10, with each retained
-boundary documented in docs/design/ui-kit-audit-1149.json. Reproduce the synthetic
+boundary documented in archive:docs/design/ui-kit-audit-1149.json. Reproduce the synthetic
 pinned HA matrix with node demo/ui-lab/settings-content-audit.mjs; it does not
 claim live HA or GPU acceptance. Compact editor migration is documented under #1150.
 
@@ -1974,7 +1974,7 @@ and narrow headers. The device-toolbar hint matrix hovers both descriptive
 actions in all four locales, checks the visible shared bubble and its real
 ARIA owner, and preserves server config/layout. `smoke_ui_polish_963_reference.mjs` reconstructs the exact
 approved prototype from immutable generic sources and the original public Git
-bundle (see `docs/design/963-ui-polish/README.md`). Both sides use synthetic
+bundle (see `archive:docs/design/963-ui-polish/README.md`). Both sides use synthetic
 fixtures, identical camera/font/DPR and official HA Frontend20260930.4. This
 task-only pin does not replace the ordinary HA harness pin. Use
 `HP_UI_963_HA_WHEEL` for an existing verified wheel; otherwise it downloads the
@@ -2925,7 +2925,7 @@ height animation state, positive live/accepted size, fonts and pending Lit/refit
 not the expected zoom. Its 5s bounded failure prints the actual setup state.
 `test/kiosk-viewport-ready.test.mjs` covers running/paused animation with equal
 boxes and queued refit; the original 60s/90s/300ms assertions remain unchanged.
-Evidence and retained red outcomes: [kiosk clock diagnosis](analysis/949-kiosk-clock-evidence-2026-10-17.md).
+Evidence and retained red outcomes: [kiosk clock diagnosis](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/949-kiosk-clock-evidence-2026-10-17.md).
 
 ## Synthetic QA boundary (#896)
 
@@ -4608,7 +4608,7 @@ linked from TESTING, without expanding its fixed 880-line budget.
   не объявлять полным raw. Секреты и приватные полные transcripts не публиковать.
 - Исторические поправки — датированная additive errata с первичными ссылками;
   original verdict, машинные anchors и raw не переписывать. Пример:
-  [ограниченная errata](analysis/910-evidence-errata-2026-10-15.md).
+  [ограниченная errata](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/910-evidence-errata-2026-10-15.md).
 
 `test/process-digests.test.mjs` защищает только явный текстовый контракт и
 локальные ссылки этого раздела, не семантическую истинность отчётов. Только
@@ -4616,7 +4616,7 @@ linked from TESTING, without expanding its fixed 880-line budget.
 
 ### Later review clarifications (#927)
 
-[Four dated clarifications](analysis/927-evidence-errata-2026-10-17.md) separate
+[Four dated clarifications](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/927-evidence-errata-2026-10-17.md) separate
 literal counts, module loading from validation, native cohorts from unit/CI
 execution, and profile selection. They supplement #910 without editing the
 four original reports, verdicts, machine anchors or raw, and without historical
@@ -4648,7 +4648,7 @@ and start a new request; editing the variable alone does not change its snapshot
 The actual Review prompt embeds the server-side prepare snapshot; the JSON
 file is a checkable copy, refreshed after setup. A mismatch stops the reviewer
 without issue creation; the mutable file cannot choose another route.
-File mode publishes `docs/reviews/findings/<issue>-<stage>-r<round>.md` with the
+File mode publishes `archive:docs/reviews/findings/<issue>-<stage>-r<round>.md` with the
 review; the regular archive link repair keeps its link reachable later. These
 companions remain under reviews, not implementation/release membership.
 Publication normalizes line endings and records an exact Git blob binding
@@ -5518,7 +5518,7 @@ empty, archive the line's review documents (`PROCESS.md` §2.10):
 `node scripts/reviews-archive.mjs --through=vX.Y.Z` prints the plan,
 `--apply` moves the files into `legacy/reviews/vX.Y.Z/` with `git mv`, rewrites
 the relative Markdown links in and to the moved documents and rebuilds
-`docs/reviews/INDEX.md` (`--check-links` lists what is still broken); commit the result as one class C commit
+`archive:docs/reviews/INDEX.md` (`--check-links` lists what is still broken); commit the result as one class C commit
 whose `Issue:` trailer names the issue doing the move or the repository-hygiene
 umbrella (`PROCESS.md` §11.3).
 
@@ -6518,7 +6518,7 @@ product change, guard change or separate extra build is introduced.
 
 ## Review execution boundary (#1065)
 
-Native Grep gap (#1134): see [the isolated provider-free reproduction](analysis/1134-native-grep-journal.md).
+Native Grep gap (#1134): see [the isolated provider-free reproduction](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1134-native-grep-journal.md).
 The manual `review-inert-grep-probe.mjs --cli=/absolute/pinned/claude` requires a
 Linux network namespace with only loopback and a synthetic HOME/Git/API fixture.
 It asserts the unchanged real hook's rows, not a model verdict. Failure metadata
@@ -6942,14 +6942,14 @@ source builds3652678 B/6571: own+1587 B/+16refs. Rolling bases carry that actual
 cost to3652678/6548, retaining the inherited23-reference gap and2000-B/25-ref
 bands. The earlier0543 own cost+1602B differs by15B after shared minification;
 no byte optimization was attempted. Full evidence and measured windows:
-[1098 editor gestures](analysis/1098-editor-gestures.md).
+[1098 editor gestures](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1098-editor-gestures.md).
 Final resource carry rationale: https://github.com/Matysh/houseplan-card/issues/1098#issuecomment-6468411738.
 
 On accepted1099 dev31b17bec the verified donor dfc2e3b7 has dist3652946 B and
 hostRefs6557. Rebased1098 source1c1c8193 retains its exact own A patch; fresh build
 is3654523 B/6573, own+1577B/+16. Carry accepted bases3651515/6532 to3653092/6548,
 preserving inherited1431B/25refs and bands2000B/25refs. Timings are unchanged;
-[the integration addendum](analysis/1098-editor-gestures.md#integration-after-accepted-1099)
+[the integration addendum](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1098-editor-gestures.md#integration-after-accepted-1099)
 keeps prior timing/capture materials separate from fresh correctness evidence.
 
 ### Optional historical Dreame slot (#1117)
@@ -7069,7 +7069,7 @@ golf, timing relaxation, semantic oracle weakening or new guard exception.
 
 ## Approved beta4 UI implementation (#1132)
 
-The immutable reference is docs/design/1132-beta4-ui/2026-10-30. Comparison evidence
+The immutable reference is archive:docs/design/1132-beta4-ui/2026-10-30. Comparison evidence
 uses its public fixture, pinned Chromium151/HA20260930.4 and settled shadow-root
 animations, with no product stylesheet override. The sole HA-shell scrim token
 is LAB-001 on both sides. Shared device styles retire bevel/Off-only dimming;

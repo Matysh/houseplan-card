@@ -1,7 +1,7 @@
 # Обзорное ревью процесса Houseplan — #1105
 
 Первоначальный хендоф пяти обзорных раундов сохранён
-[в архиве](../legacy/process-v1/process-next/REVIEW-HANDOFF.md).
+[в архиве](https://github.com/Matysh/houseplan-card/blob/archive/materials/legacy/process-v1/process-next/REVIEW-HANDOFF.md).
 Он относится к подготовке до подключения и не является текущим запретом
 на работу процесса. История исправлений — [REVIEW-RESOLUTION.md](REVIEW-RESOLUTION.md).
 

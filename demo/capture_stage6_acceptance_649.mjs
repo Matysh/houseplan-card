@@ -1,4 +1,4 @@
-// #649 AC12: product frames for docs/design/649-25d-stage6/ACCEPTANCE.md.
+// #649 AC12: product frames for archive:docs/design/649-25d-stage6/ACCEPTANCE.md.
 // These scenarios are canonical golden entries (#673). This focused command
 // remains a diagnostic helper for rebuilding the side-by-side design document;
 // baseline capture and acceptance still use the complete golden matrix (#455).

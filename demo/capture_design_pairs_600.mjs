@@ -1,5 +1,5 @@
 // #600 AC1: парные кадры продукта для сравнения с референсом
-// docs/design/600-settings-dialogs/ (ACCEPTANCE.md). Диагностическая съёмка, не
+// archive:docs/design/600-settings-dialogs/ (ACCEPTANCE.md). Диагностическая съёмка, не
 // golden: кадры не принимаются golden:accept и не участвуют в golden:verify.
 // Кадры — артефакт проверки, в репозиторий не коммитятся (#681).
 //

@@ -310,7 +310,7 @@ selects only current consumers; navigation can reuse that floor's own unchanged
 faces. Reset or an unfinished capture retires all slots, while aggregate work
 counters retain completed work even after eviction.
 
-Physical keys project known paint/text fields out while retaining unknown and structural semantics; wire/history fingerprints stay complete. DemandSpaceModels keeps at most eight physical floor models per card, lending cheap metadata until a real consumer asks for geometry. DeviceRosterStateKey observes registry/config and state metadata dependencies; value ticks refresh the affected immutable presentation rows. Room/decor projection follows effective visible/preview/tooltip demand and retains hidden sources of active aggregates. Hidden document/route intake still adopts authority and data, but defers visual producers/chunks/imports. Per-device confirmed alert issues invalidate only their dependent faces; hidden confirmation observations retain continuous history without visual deadlines. Successful same-owner Save ACK retires its dialog paint; refusals and replacement owners retain existing protocols. DOM replacement retires both header/viewport resize observer leases. See [the source and measurement audit](analysis/1093-selective-invalidation-2026-10-28.md).
+Physical keys project known paint/text fields out while retaining unknown and structural semantics; wire/history fingerprints stay complete. DemandSpaceModels keeps at most eight physical floor models per card, lending cheap metadata until a real consumer asks for geometry. DeviceRosterStateKey observes registry/config and state metadata dependencies; value ticks refresh the affected immutable presentation rows. Room/decor projection follows effective visible/preview/tooltip demand and retains hidden sources of active aggregates. Hidden document/route intake still adopts authority and data, but defers visual producers/chunks/imports. Per-device confirmed alert issues invalidate only their dependent faces; hidden confirmation observations retain continuous history without visual deadlines. Successful same-owner Save ACK retires its dialog paint; refusals and replacement owners retain existing protocols. DOM replacement retires both header/viewport resize observer leases. See [the source and measurement audit](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1093-selective-invalidation-2026-10-28.md).
 
 Panel kiosk routing (#1103) stays in the thin host: path/query adapters set the runtime routeKiosk intent. The card resolves one-based positions against its own authoritative ordered model, with pending before authority and absent for an invalid URL position. Existing Lovelace floor remains strict. Internal panel paths share one read owner; mode/space transitions still retire presentation context and dirty drafts use the existing decision boundary. The stable panel entry retains its side-effect-only card import; its URL parser has no runtime imports from the card graph.
 
@@ -1617,7 +1617,7 @@ code lazy; Lovelace and the 1024 px Properties boundary remain separate.
 Synthetic DOM/event evidence does not prove the native HA drawer; that boundary
 needs a real HA scenario. Task captures do not accept global baselines. The
 accepted r6 design materials live in
-`docs/design/1120-panel-header-overflow/2026-10-29`.
+`archive:docs/design/1120-panel-header-overflow/2026-10-29`.
 
 `.head` is `position: sticky; top: var(--header-height, 56px)`, so ordinary
 dashboard cards keep `ha-card { overflow: visible }` (hidden overflow breaks
@@ -2805,7 +2805,7 @@ reconnect and the first consumer after hidden/departed intake. The state filter 
 shared with activeRegistryHass; Ecovacs overlays are applied after the raw cached
 projection. Ripple light acquisition follows visible current-space demand and
 retains the existing light resolver cache and activity retirement. See
-[measurements and scope](analysis/1111-hass-intake-2026-10-28.md).
+[measurements and scope](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/analysis/1111-hass-intake-2026-10-28.md).
 
 External-screen config delivery r2 (#1113): main-panel clients select the own
 `external_screens_events_api:1` subscribeMessage transport under the existing

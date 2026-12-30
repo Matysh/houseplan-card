@@ -11,7 +11,7 @@ The source plan is independently authored in
 
 ## CODE r1 M1 correction
 
-[CODE r1](../reviews/CODE-REVIEW-1171-r1.md) returned one Medium: existence of
+[CODE r1](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/reviews/CODE-REVIEW-1171-r1.md) returned one Medium: existence of
 a space-level gate index must not select the indexed face for every ordinary
 opening in a line plan. The correction applies the full renderer's policy per
 opening. `staticOpeningFace` is a pure boundary used by both Static paint and

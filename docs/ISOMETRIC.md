@@ -38,7 +38,7 @@ share the remaining opaque PBR draws as complete, consistently ordered sets
 Instancing uses world matrices under the identity catalog parent. Each camera
 pass compacts the visible placements per part. Picking still sees the original
 meshes and the light atlas still culls separate shadow casters. See the
-[paired measurements](design/1788/README.md).
+[paired measurements](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/design/1788/README.md).
 
 User-model
 previews reuse one independent WebGL context per document, release their own
@@ -205,7 +205,7 @@ A lamp activated before the links finish may still wait for the GPU. After
 the first physical emitter, the world keeps using its depth-capable shader
 even at zero emitters. Turning off the last one clears the caster scene,
 atlas, metadata and ready flag. An LED-only scene still skips shadow work.
-See [lamp transition measurements](design/1789/README.md).
+See [lamp transition measurements](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/design/1789/README.md).
 Lamp and solar depth maps use a shared bilinear 32-tap disk filter with physical
 softness and a receiver-pixel footprint. Camera motion reuses the masks.
 The wall mask samples inside the lit face while physical shadow and lintel

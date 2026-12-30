@@ -76,7 +76,7 @@ stay unchanged. A differing selected image cannot be accepted without a
 decision merely because an entire report exists.
 
 This is the only acceptance route. Older capture/accept scripts are archived
-under `legacy/process-v1/`; they are not an additional approval or validation
+under `archive:legacy/process-v1/`; they are not an additional approval or validation
 stage. Consolidation to one runner is recorded in
 [CUTOVER.md](../../process-next/CUTOVER.md).
 

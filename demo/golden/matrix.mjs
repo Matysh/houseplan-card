@@ -238,7 +238,7 @@ const stairLayerFixture = [
 
 /**
  * #649/#673 Stage 6 acceptance scenes
- * (docs/design/649-25d-stage6/ACCEPTANCE.md): tiles, floor shadows, soft sun
+ * (archive:docs/design/649-25d-stage6/ACCEPTANCE.md): tiles, floor shadows, soft sun
  * wash and theme-free walls in the four theme × floor combinations of the
  * approved sketch 07 (attachments 09, 10, 12, 13) plus the lifted hover frame
  * (attachment 11); sun as the lab default 10:00. These exact objects are part

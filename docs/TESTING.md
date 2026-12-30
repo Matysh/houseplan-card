@@ -237,7 +237,7 @@ light меняет свет посреди колеса и проверяет в
 аппаратном профиле запустите `python demo/performance/iso-softness-check.py <каталог галереи>`
 с Pillow. Он проверит среднюю ошибку RGB относительно точного кадра с
 фиксированным гауссовым размытием. Параметры и исходные замеры описаны в
-[отчёте #1485](evidence/1485-camera-performance.md).
+[отчёте #1485](https://github.com/Matysh/houseplan-card/blob/archive/materials/docs/evidence/1485-camera-performance.md).
 
 <a id="длинный-зум-25d-у-края-1478"></a>
 
