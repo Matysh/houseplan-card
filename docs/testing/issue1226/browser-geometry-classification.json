@@ -1,0 +1,925 @@
+[
+  {
+    "id": "smoke:smoke_geometry_history_refusal",
+    "file": "demo/smoke_geometry_history_refusal.mjs",
+    "name": "smoke_geometry_history_refusal",
+    "category": "fixture-api",
+    "status": "passed",
+    "reason": "Current graph wire capability restored; native draws and full refused history sequence pass.",
+    "evidence": "output/issue1226/geometry/history-current.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_geometry_history_refusal.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_geometry_history_refusal.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_near_axis_optimize",
+    "file": "demo/smoke_near_axis_optimize.mjs",
+    "name": "smoke_near_axis_optimize",
+    "category": "product-fix-and-fixture-revisions",
+    "status": "passed",
+    "reason": "Truthful monotonically increasing fake server revisions; original exact shared-axis/key/Undo oracle passes after product #1224.",
+    "evidence": "output/issue1226/geometry/near-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_near_axis_optimize.log",
+    "relatedIssue": 1224,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_near_axis_optimize.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_optimize_cleanup",
+    "file": "demo/smoke_optimize_cleanup.mjs",
+    "name": "smoke_optimize_cleanup",
+    "category": "product-report",
+    "status": "passed",
+    "reason": "Exact no-op/report preservation oracle passes after upstream report fix.",
+    "evidence": "output/issue1226/geometry/smoke_optimize_cleanup-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_optimize_cleanup.log",
+    "relatedIssue": 1229,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_optimize_cleanup",
+        "file": "demo/smoke_optimize_cleanup.mjs",
+        "name": "smoke_optimize_cleanup",
+        "category": "upstream-product-fix",
+        "status": "passed",
+        "reason": "Exact no-op/report preservation oracle passes after upstream report fix.",
+        "evidence": "output/issue1226/geometry-latest/smoke_optimize_cleanup.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_optimize_cleanup.log",
+        "relatedIssue": 1229,
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 5310,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_optimize_cleanup.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_optimize_context",
+    "file": "demo/smoke_optimize_context.mjs",
+    "name": "smoke_optimize_context",
+    "category": "product-report",
+    "status": "passed",
+    "reason": "Original context, Cancel, report and reload controls all pass on current product.",
+    "evidence": "output/issue1226/geometry/smoke_optimize_context-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_optimize_context.log",
+    "relatedIssue": 1229,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_optimize_context",
+        "file": "demo/smoke_optimize_context.mjs",
+        "name": "smoke_optimize_context",
+        "category": "upstream-product-fix",
+        "status": "passed",
+        "reason": "Original context, Cancel, report and reload controls all pass on current product.",
+        "evidence": "output/issue1226/geometry-latest/smoke_optimize_context.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_optimize_context.log",
+        "relatedIssue": 1229,
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 25036,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_optimize_context.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_optimize_coordinate_canonicalization",
+    "file": "demo/smoke_optimize_coordinate_canonicalization.mjs",
+    "name": "smoke_optimize_coordinate_canonicalization",
+    "category": "graph-migration-bookkeeping",
+    "status": "passed",
+    "reason": "Concrete migrated room-1.poly[1].y=1.4831460674157304e-17 canonicalizes to0; exact coordsCanonicalized=1, all target/reload/Undo oracles pass.",
+    "evidence": "output/issue1226/geometry/coordinate-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_optimize_coordinate_canonicalization.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_optimize_coordinate_canonicalization.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_optimize_micro_interval",
+    "file": "demo/smoke_optimize_micro_interval.mjs",
+    "name": "smoke_optimize_micro_interval",
+    "category": "product-geometry",
+    "status": "failed",
+    "reason": "Role-aware preview/apply/reload remain false; x .845833333 is not exact203/240. Old exact geometry oracle is retained.",
+    "evidence": "output/issue1226/geometry/smoke_optimize_micro_interval-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_optimize_micro_interval.log",
+    "relatedIssue": null,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_optimize_micro_interval",
+        "file": "demo/smoke_optimize_micro_interval.mjs",
+        "name": "smoke_optimize_micro_interval",
+        "category": "retained-exact-role-boundary",
+        "status": "failed",
+        "reason": "Role-aware preview/apply/reload remain false; x .845833333 is not exact203/240. Old exact geometry oracle is retained.",
+        "evidence": "output/issue1226/geometry-latest/smoke_optimize_micro_interval.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_optimize_micro_interval.log",
+        "relatedIssue": null,
+        "exitCode": 1,
+        "signal": null,
+        "durationMs": 1606,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "failed",
+      "exitCode": 1,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_optimize_micro_interval.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_optimize_unverified",
+    "file": "demo/smoke_optimize_unverified.mjs",
+    "name": "smoke_optimize_unverified",
+    "category": "product-report",
+    "status": "passed",
+    "reason": "Original unverified ownership/report controls all pass on current product.",
+    "evidence": "output/issue1226/geometry/smoke_optimize_unverified-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_optimize_unverified.log",
+    "relatedIssue": 1229,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_optimize_unverified",
+        "file": "demo/smoke_optimize_unverified.mjs",
+        "name": "smoke_optimize_unverified",
+        "category": "upstream-product-fix",
+        "status": "passed",
+        "reason": "Original unverified ownership/report controls all pass on current product.",
+        "evidence": "output/issue1226/geometry-latest/smoke_optimize_unverified.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_optimize_unverified.log",
+        "relatedIssue": 1229,
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 8314,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_optimize_unverified.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_partition_openings",
+    "file": "demo/smoke_partition_openings.mjs",
+    "name": "smoke_partition_openings",
+    "category": "needs-fixture-port",
+    "status": "passed",
+    "reason": "Author current setup with explicit openings/partitions intents and exact tq, reread adopted space after delete/save, treat canonical empty arrays as empty; degraded host and old room-wall witness explicitly start as legacy10/7. All original 17 behavioral controls pass.",
+    "evidence": "output/issue1226/geometry/smoke_partition_openings-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_partition_openings.log",
+    "relatedIssue": null,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_partition_openings",
+        "file": "demo/smoke_partition_openings.mjs",
+        "name": "smoke_partition_openings",
+        "category": "fixture-current-writer-and-legacy-context",
+        "status": "passed",
+        "reason": "Author current setup with explicit openings/partitions intents and exact tq, reread adopted space after delete/save, treat canonical empty arrays as empty; degraded host and old room-wall witness explicitly start as legacy10/7. All original 17 behavioral controls pass.",
+        "evidence": "output/issue1226/geometry-latest/partition-openings-port.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_partition_openings.log",
+        "relatedIssue": null,
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 2308,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_partition_openings.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_physical_body_characterization",
+    "file": "demo/smoke_physical_body_characterization.mjs",
+    "name": "smoke_physical_body_characterization",
+    "category": "fixture-identity",
+    "status": "passed",
+    "reason": "Two intended coincident objects now carry distinct opaque metadata, so legacy canonical deduplication cannot collapse them into one; full native cycle/gesture proof passes.",
+    "evidence": "output/issue1226/geometry/physical-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_physical_body_characterization.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_physical_body_characterization.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_plan_snap_overlay",
+    "file": "demo/smoke_plan_snap_overlay.mjs",
+    "name": "smoke_plan_snap_overlay",
+    "category": "needs-diagnosis",
+    "status": "failed",
+    "reason": "8 original controls fail: endpoint hover, exact wall-bound commit, original segment identity and chain completion; observed13.3-degree refusal. Not accepted as mere report/order drift.",
+    "evidence": "output/issue1226/geometry/smoke_plan_snap_overlay-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_plan_snap_overlay.log",
+    "relatedIssue": null,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_plan_snap_overlay",
+        "file": "demo/smoke_plan_snap_overlay.mjs",
+        "name": "smoke_plan_snap_overlay",
+        "category": "retained-snap-draw-failure",
+        "status": "failed",
+        "reason": "8 original controls fail: endpoint hover, exact wall-bound commit, original segment identity and chain completion; observed13.3-degree refusal. Not accepted as mere report/order drift.",
+        "evidence": "output/issue1226/geometry-latest/smoke_plan_snap_overlay.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_plan_snap_overlay.log",
+        "relatedIssue": null,
+        "exitCode": 1,
+        "signal": null,
+        "durationMs": 4709,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "failed",
+      "exitCode": 1,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_plan_snap_overlay.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_resize_labels",
+    "file": "demo/smoke_resize_labels.mjs",
+    "name": "smoke_resize_labels",
+    "category": "fixture-camera-and-authority",
+    "status": "passed",
+    "reason": "Second raw scenario retires first graph/catalogue; animated camera settles; real SVG transform used; all labels/gear/cancel assertions pass.",
+    "evidence": "output/issue1226/geometry/labels-current.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_resize_labels.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_resize_labels.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_room_contact_grid",
+    "file": "demo/smoke_room_contact_grid.mjs",
+    "name": "smoke_room_contact_grid",
+    "category": "fixture-ui-contract",
+    "status": "passed",
+    "reason": "Existing free face creation moved to Select per#1176; current capability retained after authoritative reads; eight scenarios retain exact inherited coordinates, ACK/history/foreign floors/reload.",
+    "evidence": "output/issue1226/geometry/contact-current.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_room_contact_grid.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_room_contact_grid.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_room_face_select",
+    "file": "demo/smoke_room_face_select.mjs",
+    "name": "smoke_room_face_select",
+    "category": "fixture-identity-and-input",
+    "status": "passed",
+    "reason": "Normalized current start avoids comparing Undo11 with raw10; choose actual visible node and convert normalized wall midpoint into plan units; full hover/paint/cache/Undo suite passes.",
+    "evidence": "output/issue1226/geometry/face-select-current.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_room_face_select.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_room_face_select.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_room_resize",
+    "file": "demo/smoke_room_resize.mjs",
+    "name": "smoke_room_resize",
+    "category": "fixture-authority",
+    "status": "passed",
+    "reason": "Explicit model8 setup now removes prior plan_graph values; every original resize/clamp/refusal/preview/history oracle remains.",
+    "evidence": "output/issue1226/geometry/resize-current.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_room_resize.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_room_resize.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_unified_wall_tool",
+    "file": "demo/smoke_unified_wall_tool.mjs",
+    "name": "smoke_unified_wall_tool",
+    "category": "current-proof-seam-ported-foreign-overlap-unresolved",
+    "status": "failed",
+    "reason": "Both original atomic rollback controls pass at the actual physical-candidate boundary, with original checker proving otherwise-valid candidates before injected failure. Full deep strict equality preserves all fields, numbers, metadata and array order while ignoring object insertion order; history/session controls remain. Only original acceptSplitsOnlyCoincidentForeignInterval stays RED and is not waived.",
+    "evidence": "output/issue1226/ac1-two-ports/unified-wall-final.log; output/issue1226/ac1-two-ports/rollback-details.json",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_unified_wall_tool.log",
+    "relatedIssue": null,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_unified_wall_tool",
+        "file": "demo/smoke_unified_wall_tool.mjs",
+        "name": "smoke_unified_wall_tool",
+        "category": "mixed-stale-injection-and-retained-failure",
+        "status": "failed",
+        "reason": "2 null-model rollback fault injections target obsolete _spaceModel seam and require a truthful new producer seam; foreign interval split also fails. No fault/ownership oracle removed.",
+        "evidence": "output/issue1226/geometry-latest/smoke_unified_wall_tool.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_unified_wall_tool.log",
+        "relatedIssue": null,
+        "exitCode": 1,
+        "signal": null,
+        "durationMs": 1907,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      },
+      {
+        "id": "smoke:smoke_unified_wall_tool",
+        "file": "demo/smoke_unified_wall_tool.mjs",
+        "name": "smoke_unified_wall_tool",
+        "category": "current-proof-seam-ported-foreign-overlap-unresolved",
+        "status": "failed",
+        "reason": "Both original atomic rollback controls pass at the actual physical-candidate boundary, with original checker proving otherwise-valid candidates before injected failure. Full deep strict equality preserves all fields, numbers, metadata and array order while ignoring object insertion order; history/session controls remain. Only original acceptSplitsOnlyCoincidentForeignInterval stays RED and is not waived.",
+        "evidence": "output/issue1226/ac1-two-ports/unified-wall-final.log; output/issue1226/ac1-two-ports/rollback-details.json",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_unified_wall_tool.log",
+        "relatedIssue": null,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66",
+        "priorStatus": "failed",
+        "priorReason": "2 null-model rollback fault injections target obsolete _spaceModel seam and require a truthful new producer seam; foreign interval split also fails. No fault/ownership oracle removed.",
+        "priorEvidence": "output/issue1226/geometry/smoke_unified_wall_tool-current-dev.log"
+      }
+    ],
+    "base": "0bda944e3244a142449c30c5f802c14833af8c66",
+    "latestAc1": "author-leftovers-20261103-094790881",
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "failed",
+      "exitCode": 1,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_unified_wall_tool.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_adoption_alias",
+    "file": "demo/smoke_wall_adoption_alias.mjs",
+    "name": "smoke_wall_adoption_alias",
+    "category": "needs-diagnosis",
+    "status": "failed",
+    "reason": "First repeated Resize refuses invalid-room-contour; 7 save/other-floor/history/second-handle controls fail. No expected result replacement.",
+    "evidence": "output/issue1226/geometry/smoke_wall_adoption_alias-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_adoption_alias.log",
+    "relatedIssue": null,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_wall_adoption_alias",
+        "file": "demo/smoke_wall_adoption_alias.mjs",
+        "name": "smoke_wall_adoption_alias",
+        "category": "retained-resize-adoption",
+        "status": "failed",
+        "reason": "First repeated Resize refuses invalid-room-contour; 7 save/other-floor/history/second-handle controls fail. No expected result replacement.",
+        "evidence": "output/issue1226/geometry-latest/smoke_wall_adoption_alias.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_adoption_alias.log",
+        "relatedIssue": null,
+        "exitCode": 1,
+        "signal": null,
+        "durationMs": 5511,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "failed",
+      "exitCode": 1,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_adoption_alias.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_chain_merge",
+    "file": "demo/smoke_wall_chain_merge.mjs",
+    "name": "smoke_wall_chain_merge",
+    "category": "fixture-graph-contacts",
+    "status": "passed",
+    "reason": "Accepted chain seeded through explicit GraphEditResult and shared endpoint identities; independent envelope removes unintended crossing demo wallx.55; canonical-first survivor ID and exact range remain asserted.",
+    "evidence": "output/issue1226/geometry/chain-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_chain_merge.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_chain_merge.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_end_align",
+    "file": "demo/smoke_wall_end_align.mjs",
+    "name": "smoke_wall_end_align",
+    "category": "needs-diagnosis",
+    "status": "failed",
+    "reason": "One-visible-line oracle sees extra zero-bbox settled axis at600,450→600,450.00000000000006 plus correct live line; .active-axis uses round stroke caps. Preserve strict oracle pending painted-visibility contract, do not silently filter by length.",
+    "evidence": "output/issue1226/geometry/smoke_wall_end_align-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_end_align.log",
+    "relatedIssue": null,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_wall_end_align",
+        "file": "demo/smoke_wall_end_align.mjs",
+        "name": "smoke_wall_end_align",
+        "category": "retained-duplicate-gesture-node",
+        "status": "failed",
+        "reason": "One-visible-line oracle sees extra zero-bbox settled axis at600,450→600,450.00000000000006 plus correct live line; .active-axis uses round stroke caps. Preserve strict oracle pending painted-visibility contract, do not silently filter by length.",
+        "evidence": "output/issue1226/geometry-latest/smoke_wall_end_align.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_end_align.log",
+        "relatedIssue": null,
+        "exitCode": 1,
+        "signal": null,
+        "durationMs": 4009,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "failed",
+      "exitCode": 1,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_end_align.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_face_lineage",
+    "file": "demo/smoke_wall_face_lineage.mjs",
+    "name": "smoke_wall_face_lineage",
+    "category": "needs-diagnosis",
+    "status": "failed",
+    "reason": "9 batch decision, duplicate rollback, absorbed-opening host and accepted history controls fail unchanged.",
+    "evidence": "output/issue1226/geometry/smoke_wall_face_lineage-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_face_lineage.log",
+    "relatedIssue": null,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_wall_face_lineage",
+        "file": "demo/smoke_wall_face_lineage.mjs",
+        "name": "smoke_wall_face_lineage",
+        "category": "retained-face-lineage",
+        "status": "failed",
+        "reason": "9 batch decision, duplicate rollback, absorbed-opening host and accepted history controls fail unchanged.",
+        "evidence": "output/issue1226/geometry-latest/smoke_wall_face_lineage.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_face_lineage.log",
+        "relatedIssue": null,
+        "exitCode": 1,
+        "signal": null,
+        "durationMs": 54673,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "failed",
+      "exitCode": 1,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_face_lineage.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_face_overlap",
+    "file": "demo/smoke_wall_face_overlap.mjs",
+    "name": "smoke_wall_face_overlap",
+    "category": "needs-diagnosis",
+    "status": "failed",
+    "reason": "Partial overlap decomposition, union area, and pre-decision room preservation fail; duplicate/nesting and overlap rejection controls still pass.",
+    "evidence": "output/issue1226/geometry/smoke_wall_face_overlap-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_face_overlap.log",
+    "relatedIssue": null,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_wall_face_overlap",
+        "file": "demo/smoke_wall_face_overlap.mjs",
+        "name": "smoke_wall_face_overlap",
+        "category": "retained-partial-overlap",
+        "status": "failed",
+        "reason": "Partial overlap decomposition, union area, and pre-decision room preservation fail; duplicate/nesting and overlap rejection controls still pass.",
+        "evidence": "output/issue1226/geometry-latest/smoke_wall_face_overlap.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_face_overlap.log",
+        "relatedIssue": null,
+        "exitCode": 1,
+        "signal": null,
+        "durationMs": 1806,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "failed",
+      "exitCode": 1,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_face_overlap.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_face_room_split",
+    "file": "demo/smoke_wall_face_room_split.mjs",
+    "name": "smoke_wall_face_room_split",
+    "category": "needs-diagnosis",
+    "status": "failed",
+    "reason": "14 native split/UndoRedo, legacy carrier/composite thickness, asynchronous refusal/retry and residual opening controls fail. #1231 fixed a distinct named-room harness input, not these original witnesses.",
+    "evidence": "output/issue1226/geometry/smoke_wall_face_room_split-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_face_room_split.log",
+    "relatedIssue": 1231,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_wall_face_room_split",
+        "file": "demo/smoke_wall_face_room_split.mjs",
+        "name": "smoke_wall_face_room_split",
+        "category": "retained-native-face-split",
+        "status": "failed",
+        "reason": "14 native split/UndoRedo, legacy carrier/composite thickness, asynchronous refusal/retry and residual opening controls fail. #1231 fixed a distinct named-room harness input, not these original witnesses.",
+        "evidence": "output/issue1226/geometry-latest/smoke_wall_face_room_split.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_face_room_split.log",
+        "relatedIssue": null,
+        "exitCode": 1,
+        "signal": null,
+        "durationMs": 69292,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "failed",
+      "exitCode": 1,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_face_room_split.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_guide_ownership",
+    "file": "demo/smoke_wall_guide_ownership.mjs",
+    "name": "smoke_wall_guide_ownership",
+    "category": "fixture-camera",
+    "status": "passed",
+    "reason": "Native pinch setup now derives ratio from actual starting zoom; only float-quantized setup scale permits1e-5 with loggeddelta; exact guide/ownership/world/saved endpoint checks remain.",
+    "evidence": "output/issue1226/geometry/guide-current.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_guide_ownership.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_guide_ownership.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_node_connected",
+    "file": "demo/smoke_wall_node_connected.mjs",
+    "name": "smoke_wall_node_connected",
+    "category": "ci-performance-or-measurement-observation-unresolved",
+    "status": "failed",
+    "reason": "Latest coherent CI fails the existing #834 native connected-floor performance-budget assertion. Earlier local full-script PASS does not certify this CI timing result; functional/geometry checks are not automatically relabelled product failures, and thresholds are unchanged.",
+    "evidence": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_node_connected.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_node_connected.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "failed",
+      "exitCode": 1,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_node_connected.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    },
+    "revalidations": [
+      {
+        "kind": "latest-coherent-ci-performance-observation",
+        "priorStatus": "passed",
+        "priorReason": "Missing graph capability restored; original native proof/work/p95/long-task/Undo validation passes with4 acknowledged writes.",
+        "priorEvidence": "output/issue1226/geometry/node-connected-current.log",
+        "run": 41679296259
+      }
+    ]
+  },
+  {
+    "id": "smoke:smoke_wall_node_delete",
+    "file": "demo/smoke_wall_node_delete.mjs",
+    "name": "smoke_wall_node_delete",
+    "category": "fixture-authority-and-oracle",
+    "status": "passed",
+    "reason": "Real intent-authored current fixtures; independent expected graph retains A/C identity and exact opening position; native narrow camera readiness; full ACL/lifecycle/Undo/Redo/wire suite passes.",
+    "evidence": "output/issue1226/geometry/node-delete-current.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_node_delete.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_node_delete.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_node_reliability",
+    "file": "demo/smoke_wall_node_reliability.mjs",
+    "name": "smoke_wall_node_reliability",
+    "category": "fixture-authority",
+    "status": "passed",
+    "reason": "Shared-corner thickness authored through real GraphEditResult; eight raster modes and exact cancel/no-write checks pass.",
+    "evidence": "docs/testing/issue1226/browser-geometry-progress.md",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_node_reliability.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_node_reliability.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_node_topology",
+    "file": "demo/smoke_wall_node_topology.mjs",
+    "name": "smoke_wall_node_topology",
+    "category": "product-camera",
+    "status": "passed",
+    "reason": "Shared/T/X/zero preview, Cancel, Undo/Redo, reload, Plan/View/static/ISO, 100 cycles and 112 writes pass unchanged.",
+    "evidence": "docs/testing/issue1226/repros/warm-camera.mjs",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_node_topology.log",
+    "relatedIssue": 1234,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_wall_node_topology",
+        "file": "demo/smoke_wall_node_topology.mjs",
+        "name": "smoke_wall_node_topology",
+        "category": "upstream-product-fix",
+        "status": "passed",
+        "reason": "Shared/T/X/zero preview, Cancel, Undo/Redo, reload, Plan/View/static/ISO, 100 cycles and 112 writes pass unchanged.",
+        "evidence": "output/issue1226/geometry-latest/smoke_wall_node_topology.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_node_topology.log",
+        "relatedIssue": 1234,
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 35447,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_node_topology.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_thickness",
+    "file": "demo/smoke_wall_thickness.mjs",
+    "name": "smoke_wall_thickness",
+    "category": "explicit-current-intents-and-isolated-legacy-preparation",
+    "status": "passed",
+    "reason": "All36 controls pass. Every post-graph opening/partition/thickness fixture change uses the real explicit current geometry writer; opaque space/partition/opening fields are preserved. The old key degradation is tested on a separate authored literal7 fixture through real legacy preparation. Static thick phase awaits actual accepted revision/graph, rather than repainting an old saved snapshot.",
+    "evidence": "output/issue1226/ac1-two-ports/wall-thickness-r2.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_thickness.log",
+    "relatedIssue": null,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_wall_thickness",
+        "file": "demo/smoke_wall_thickness.mjs",
+        "name": "smoke_wall_thickness",
+        "category": "stale-raw-authority-fixture-unported",
+        "status": "failed",
+        "reason": "4 controls require source ports: gate partition added only to numeric projections after graph migration; legacy-key cleanup tested against current graph; thin full/static setup changes only walls.cm while graph stays thick. All original oracles retained, not counted fixed.",
+        "evidence": "output/issue1226/geometry-latest/smoke_wall_thickness.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_thickness.log",
+        "relatedIssue": null,
+        "exitCode": 1,
+        "signal": null,
+        "durationMs": 2006,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      },
+      {
+        "id": "smoke:smoke_wall_thickness",
+        "file": "demo/smoke_wall_thickness.mjs",
+        "name": "smoke_wall_thickness",
+        "category": "explicit-current-intents-and-isolated-legacy-preparation",
+        "status": "passed",
+        "reason": "All36 controls pass. Every post-graph opening/partition/thickness fixture change uses the real explicit current geometry writer; opaque space/partition/opening fields are preserved. The old key degradation is tested on a separate authored literal7 fixture through real legacy preparation. Static thick phase awaits actual accepted revision/graph, rather than repainting an old saved snapshot.",
+        "evidence": "output/issue1226/ac1-two-ports/wall-thickness-r2.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_thickness.log",
+        "relatedIssue": null,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66",
+        "priorStatus": "failed",
+        "priorReason": "4 controls require source ports: gate partition added only to numeric projections after graph migration; legacy-key cleanup tested against current graph; thin full/static setup changes only walls.cm while graph stays thick. All original oracles retained, not counted fixed.",
+        "priorEvidence": "output/issue1226/geometry/smoke_wall_thickness-current-dev.log"
+      }
+    ],
+    "base": "0bda944e3244a142449c30c5f802c14833af8c66",
+    "latestAc1": "author-leftovers-20261103-094790881",
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "failed",
+      "exitCode": 1,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_thickness.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_thickness_transition",
+    "file": "demo/smoke_wall_thickness_transition.mjs",
+    "name": "smoke_wall_thickness_transition",
+    "category": "needs-diagnosis",
+    "status": "failed",
+    "reason": "Only savedIntervals fails. Exact storage dump finds coincident shared split edges ge-34a37c10cdaae937 cm10 and ge-43cd679d62b7efcb cm0 on [.5,.1]–[.5,.9]. Visual parity passing does not prove shared stored thickness.",
+    "evidence": "output/issue1226/geometry/smoke_wall_thickness_transition-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_thickness_transition.log",
+    "relatedIssue": null,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_wall_thickness_transition",
+        "file": "demo/smoke_wall_thickness_transition.mjs",
+        "name": "smoke_wall_thickness_transition",
+        "category": "retained-split-storage-conflict",
+        "status": "failed",
+        "reason": "Only savedIntervals fails. Exact storage dump finds coincident shared split edges ge-34a37c10cdaae937 cm10 and ge-43cd679d62b7efcb cm0 on [.5,.1]–[.5,.9]. Visual parity passing does not prove shared stored thickness.",
+        "evidence": "output/issue1226/geometry-latest/smoke_wall_thickness_transition.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_thickness_transition.log",
+        "relatedIssue": null,
+        "exitCode": 1,
+        "signal": null,
+        "durationMs": 2307,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "failed",
+      "exitCode": 1,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_thickness_transition.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wall_union_isolation",
+    "file": "demo/smoke_wall_union_isolation.mjs",
+    "name": "smoke_wall_union_isolation",
+    "category": "product-geometry",
+    "status": "passed",
+    "reason": "Keep exact rollback/no-write/history, all room render isolation and strict proof controls; current nonfinite carrier is rejected earlier with exact localized migration-blocked invalid-room guidance. All 12 controls pass.",
+    "evidence": "output/issue1226/geometry/smoke_wall_union_isolation-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_union_isolation.log",
+    "relatedIssue": 1232,
+    "revalidations": [
+      {
+        "id": "smoke:smoke_wall_union_isolation",
+        "file": "demo/smoke_wall_union_isolation.mjs",
+        "name": "smoke_wall_union_isolation",
+        "category": "localized-refusal-phase",
+        "status": "passed",
+        "reason": "Keep exact rollback/no-write/history, all room render isolation and strict proof controls; current nonfinite carrier is rejected earlier with exact localized migration-blocked invalid-room guidance. All 12 controls pass.",
+        "evidence": "output/issue1226/geometry-latest/union-localized-port.log",
+        "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wall_union_isolation.log",
+        "relatedIssue": 1232,
+        "exitCode": 0,
+        "signal": null,
+        "durationMs": 2407,
+        "base": "0bda944e3244a142449c30c5f802c14833af8c66"
+      }
+    ],
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wall_union_isolation.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_wallthick_standalone",
+    "file": "demo/smoke_wallthick_standalone.mjs",
+    "name": "smoke_wallthick_standalone",
+    "category": "fixture-ui-and-authority",
+    "status": "passed",
+    "reason": "Native wide Fit then restore actual narrow viewport and wait cameraReady; overlap seeded by explicit partitions intent; all selected-band/pan/zoom/static thickness checks pass.",
+    "evidence": "output/issue1226/geometry/wallthick-current.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_wallthick_standalone.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_wallthick_standalone.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_zero_divider_taper",
+    "file": "demo/smoke_zero_divider_taper.mjs",
+    "name": "smoke_zero_divider_taper",
+    "category": "fixture-independent-clearance",
+    "status": "passed",
+    "reason": "The old one-step slant legitimately has perpendicular clearance4.99951781667279cm below5cm. Two-step slant preserves exact endpoints, zero depth and all renderer parity/no-taper oracles; manual one-step refusal control retained.",
+    "evidence": "output/issue1226/geometry/zero-divider-two-grid.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_zero_divider_taper.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_zero_divider_taper.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  },
+  {
+    "id": "smoke:smoke_zero_wall_migration_unblocked",
+    "file": "demo/smoke_zero_wall_migration_unblocked.mjs",
+    "name": "smoke_zero_wall_migration_unblocked",
+    "category": "fixture-intent-api",
+    "status": "passed",
+    "reason": "Old card proxy silently discarded intent args; call same runtime boundary as UI with explicit partitions intent, preserving foreign-floor legacy zero/door repair and source partition.",
+    "evidence": "output/issue1226/geometry/zero-migration-current-dev.log",
+    "originalEvidence": "artifacts/process-next/.state/runs/20261103T075210949-1e77d135/smoke_smoke_zero_wall_migration_unblocked.log",
+    "relatedIssue": null,
+    "latestCommonAudit": {
+      "run": 41679296259,
+      "material": "1f3a0f343f881ef59446c664baace3df8e72a635",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "/home/runner/work/houseplan-card/houseplan-card/process-next/.state/runs/20261103T165919933-41abeafd/smoke_smoke_zero_wall_migration_unblocked.log",
+      "scope": "Immutable1f3 profile; later addressed fixture ports are explicitly separate"
+    }
+  }
+]

@@ -1,0 +1,670 @@
+{
+  "gpu-hp": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "first": 4078.5,
+    "firstCounts": {
+      "calls": 1758,
+      "tris": 820162,
+      "programs": 13,
+      "geometries": 78,
+      "textures": 66,
+      "atlas": "6:256"
+    },
+    "warm": {
+      "calls": 340,
+      "tris": 306344,
+      "programs": 13,
+      "geometries": 78,
+      "textures": 66,
+      "atlas": "6:256"
+    },
+    "matrixBytes": 0,
+    "orbit": {
+      "cpu": 2.3,
+      "gpu": 1.384,
+      "sync": 5.7,
+      "tris": 306344,
+      "calls": 340,
+      "after": {
+        "calls": 279,
+        "tris": 251534,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    },
+    "brightness": {
+      "cpu": 2.8,
+      "gpu": 0.276,
+      "sync": 4.1,
+      "tris": 306344,
+      "calls": 340,
+      "after": {
+        "calls": 340,
+        "tris": 306344,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    },
+    "reentry": {
+      "cpu": 295.9,
+      "gpu": 115.824,
+      "sync": 298.3,
+      "tris": 820162,
+      "calls": 1758,
+      "after": {
+        "calls": 1758,
+        "tris": 820162,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    }
+  },
+  "gpu-new": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "first": 5623.9,
+    "firstCounts": {
+      "calls": 1732,
+      "tris": 820162,
+      "programs": 14,
+      "geometries": 78,
+      "textures": 66,
+      "atlas": "6:256"
+    },
+    "warm": {
+      "calls": 314,
+      "tris": 306344,
+      "programs": 14,
+      "geometries": 78,
+      "textures": 66,
+      "atlas": "6:256"
+    },
+    "matrixBytes": 2304,
+    "orbit": {
+      "cpu": 2.5,
+      "gpu": 2.947,
+      "sync": 8.1,
+      "tris": 306344,
+      "calls": 314,
+      "after": {
+        "calls": 261,
+        "tris": 251534,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    },
+    "brightness": {
+      "cpu": 2.5,
+      "gpu": 0.831,
+      "sync": 4.8,
+      "tris": 306344,
+      "calls": 314,
+      "after": {
+        "calls": 314,
+        "tris": 306344,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    },
+    "reentry": {
+      "cpu": 201,
+      "gpu": 120.772,
+      "sync": 207,
+      "tris": 820162,
+      "calls": 1732,
+      "after": {
+        "calls": 1732,
+        "tris": 820162,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    }
+  },
+  "paired": [
+    {
+      "variant": "new",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": 4378.5,
+      "firstCounts": {
+        "calls": 1732,
+        "tris": 820162,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "warm": {
+        "calls": 314,
+        "tris": 306344,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "matrixBytes": 2304,
+      "orbit": {
+        "cpu": 1.8,
+        "gpu": 2.719,
+        "sync": 6.6,
+        "tris": 306344,
+        "calls": 314,
+        "after": {
+          "calls": 261,
+          "tris": 249716,
+          "programs": 14,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "brightness": {
+        "cpu": 2.1,
+        "gpu": 1.921,
+        "sync": 5.6,
+        "tris": 306344,
+        "calls": 314,
+        "after": {
+          "calls": 314,
+          "tris": 306344,
+          "programs": 14,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "reentry": {
+        "cpu": 142.8,
+        "gpu": 108.861,
+        "sync": 172.3,
+        "tris": 820162,
+        "calls": 1732,
+        "after": {
+          "calls": 1732,
+          "tris": 820162,
+          "programs": 14,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      }
+    },
+    {
+      "variant": "hp",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": 4348.4,
+      "firstCounts": {
+        "calls": 1758,
+        "tris": 820162,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "warm": {
+        "calls": 340,
+        "tris": 306344,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "matrixBytes": 0,
+      "orbit": {
+        "cpu": 2,
+        "gpu": 3.425,
+        "sync": 7.6,
+        "tris": 306344,
+        "calls": 340,
+        "after": {
+          "calls": 279,
+          "tris": 249716,
+          "programs": 13,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "brightness": {
+        "cpu": 2.1,
+        "gpu": 2.364,
+        "sync": 6.4,
+        "tris": 306344,
+        "calls": 340,
+        "after": {
+          "calls": 340,
+          "tris": 306344,
+          "programs": 13,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "reentry": {
+        "cpu": 124.5,
+        "gpu": 88.702,
+        "sync": 143.7,
+        "tris": 820162,
+        "calls": 1758,
+        "after": {
+          "calls": 1758,
+          "tris": 820162,
+          "programs": 13,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      }
+    },
+    {
+      "variant": "hp",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": 297.9,
+      "firstCounts": {
+        "calls": 1758,
+        "tris": 820162,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "warm": {
+        "calls": 340,
+        "tris": 306344,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "matrixBytes": 0,
+      "orbit": {
+        "cpu": 2.1,
+        "gpu": 1.25,
+        "sync": 5.4,
+        "tris": 306344,
+        "calls": 340,
+        "after": {
+          "calls": 279,
+          "tris": 249716,
+          "programs": 13,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "brightness": {
+        "cpu": 1.8,
+        "gpu": 0.957,
+        "sync": 4.6,
+        "tris": 306344,
+        "calls": 340,
+        "after": {
+          "calls": 340,
+          "tris": 306344,
+          "programs": 13,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "reentry": {
+        "cpu": 118.8,
+        "gpu": 82.262,
+        "sync": 124.3,
+        "tris": 820162,
+        "calls": 1758,
+        "after": {
+          "calls": 1758,
+          "tris": 820162,
+          "programs": 13,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      }
+    },
+    {
+      "variant": "new",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": 217.1,
+      "firstCounts": {
+        "calls": 1732,
+        "tris": 820162,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "warm": {
+        "calls": 314,
+        "tris": 306344,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "matrixBytes": 2304,
+      "orbit": {
+        "cpu": 1.4,
+        "gpu": 2.495,
+        "sync": 5.8,
+        "tris": 306344,
+        "calls": 314,
+        "after": {
+          "calls": 261,
+          "tris": 249716,
+          "programs": 14,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "brightness": {
+        "cpu": 1.6,
+        "gpu": 0.983,
+        "sync": 4.1,
+        "tris": 306344,
+        "calls": 314,
+        "after": {
+          "calls": 314,
+          "tris": 306344,
+          "programs": 14,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "reentry": {
+        "cpu": 121.6,
+        "gpu": 83.839,
+        "sync": 129.9,
+        "tris": 820162,
+        "calls": 1732,
+        "after": {
+          "calls": 1732,
+          "tris": 820162,
+          "programs": 14,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      }
+    },
+    {
+      "variant": "new",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": 163.6,
+      "firstCounts": {
+        "calls": 1732,
+        "tris": 820162,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "warm": {
+        "calls": 314,
+        "tris": 306344,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "matrixBytes": 2304,
+      "orbit": {
+        "cpu": 1.3,
+        "gpu": 1.724,
+        "sync": 4.5,
+        "tris": 306344,
+        "calls": 314,
+        "after": {
+          "calls": 261,
+          "tris": 249716,
+          "programs": 14,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "brightness": {
+        "cpu": 1.5,
+        "gpu": 1.332,
+        "sync": 4.5,
+        "tris": 306344,
+        "calls": 314,
+        "after": {
+          "calls": 314,
+          "tris": 306344,
+          "programs": 14,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "reentry": {
+        "cpu": 123.9,
+        "gpu": 86.825,
+        "sync": 137.4,
+        "tris": 820162,
+        "calls": 1732,
+        "after": {
+          "calls": 1732,
+          "tris": 820162,
+          "programs": 14,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      }
+    },
+    {
+      "variant": "hp",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": 178.5,
+      "firstCounts": {
+        "calls": 1758,
+        "tris": 820162,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "warm": {
+        "calls": 340,
+        "tris": 306344,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      },
+      "matrixBytes": 0,
+      "orbit": {
+        "cpu": 1.6,
+        "gpu": 1.983,
+        "sync": 5.3,
+        "tris": 306344,
+        "calls": 340,
+        "after": {
+          "calls": 279,
+          "tris": 249716,
+          "programs": 13,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "brightness": {
+        "cpu": 1.8,
+        "gpu": 1.995,
+        "sync": 5.7,
+        "tris": 306344,
+        "calls": 340,
+        "after": {
+          "calls": 340,
+          "tris": 306344,
+          "programs": 13,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      },
+      "reentry": {
+        "cpu": 107.6,
+        "gpu": 70.061,
+        "sync": 116.4,
+        "tris": 820162,
+        "calls": 1758,
+        "after": {
+          "calls": 1758,
+          "tris": 820162,
+          "programs": 13,
+          "geometries": 78,
+          "textures": 66,
+          "atlas": "6:256"
+        }
+      }
+    }
+  ],
+  "software-hp": {
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "first": 2530.1,
+    "firstCounts": {
+      "calls": 1758,
+      "tris": 820162,
+      "programs": 13,
+      "geometries": 78,
+      "textures": 66,
+      "atlas": "6:256"
+    },
+    "warm": {
+      "calls": 340,
+      "tris": 306344,
+      "programs": 13,
+      "geometries": 78,
+      "textures": 66,
+      "atlas": "6:256"
+    },
+    "matrixBytes": 0,
+    "orbit": {
+      "cpu": 2.3,
+      "gpu": 815.598,
+      "sync": 820.3,
+      "tris": 306344,
+      "calls": 340,
+      "after": {
+        "calls": 276,
+        "tris": 251026,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    },
+    "brightness": {
+      "cpu": 2.3,
+      "gpu": 813.881,
+      "sync": 817.8,
+      "tris": 306344,
+      "calls": 340,
+      "after": {
+        "calls": 340,
+        "tris": 306344,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    },
+    "reentry": {
+      "cpu": 257,
+      "gpu": 1185.881,
+      "sync": 1484.7,
+      "tris": 820162,
+      "calls": 1758,
+      "after": {
+        "calls": 1758,
+        "tris": 820162,
+        "programs": 13,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    }
+  },
+  "software-new": {
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "first": 2195,
+    "firstCounts": {
+      "calls": 1732,
+      "tris": 820162,
+      "programs": 14,
+      "geometries": 78,
+      "textures": 66,
+      "atlas": "6:256"
+    },
+    "warm": {
+      "calls": 314,
+      "tris": 306344,
+      "programs": 14,
+      "geometries": 78,
+      "textures": 66,
+      "atlas": "6:256"
+    },
+    "matrixBytes": 2304,
+    "orbit": {
+      "cpu": 1.9,
+      "gpu": 730.607,
+      "sync": 734.2,
+      "tris": 306344,
+      "calls": 314,
+      "after": {
+        "calls": 259,
+        "tris": 251026,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    },
+    "brightness": {
+      "cpu": 2.2,
+      "gpu": 857.458,
+      "sync": 862,
+      "tris": 306344,
+      "calls": 314,
+      "after": {
+        "calls": 314,
+        "tris": 306344,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    },
+    "reentry": {
+      "cpu": 334.1,
+      "gpu": 1667.085,
+      "sync": 2007.4,
+      "tris": 820162,
+      "calls": 1732,
+      "after": {
+        "calls": 1732,
+        "tris": 820162,
+        "programs": 14,
+        "geometries": 78,
+        "textures": 66,
+        "atlas": "6:256"
+      }
+    }
+  }
+}

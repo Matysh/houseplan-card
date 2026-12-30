@@ -1,0 +1,4962 @@
+{
+  "schema": 1,
+  "issue": 1216,
+  "complete": true,
+  "runnerSHA256": "0dcd714d030d86a6378c07f7cf682f28ecfa2d72d194bf46a9621677e2e4ac61",
+  "rootFingerprint": "844d4ecb4c6af8a5c81c234203ebab642705fc87ee165df8fc34775e0a4121b9",
+  "node": "v22.23.2",
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "browser": "151.0.7922.34",
+  "viewport": [
+    1440,
+    1000
+  ],
+  "series": 3,
+  "warmups": 5,
+  "samples": 20,
+  "fixture": "makeSelectiveInvalidationFixture(true) -> model11",
+  "fixtureSHA256": "c1df380106a03e7b435479b7f15429de58197545c023844f6e8ef5aa104de5cf",
+  "transport": "deterministic synthetic authority using production exact node reducer; no HA/network latency claim",
+  "coldReadiness": "static warm-boot placement cache reset; load/data complete, actual masonry, boot/fade/settle/soft ended, continuity steady and interactive",
+  "heapSampling": "maximum usedJSHeapSize sampled on every animation frame from cold card creation through accepted node frame; retained heap after CDP forced GC once per series; allocations born and collected within one synchronous task are not observable",
+  "rows": [
+    {
+      "series": 0,
+      "sample": 0,
+      "name": "optimize",
+      "ms": 95.39132699999982
+    },
+    {
+      "series": 0,
+      "sample": 0,
+      "name": "optimize-noop",
+      "ms": 89.71851500000002
+    },
+    {
+      "series": 0,
+      "sample": 0,
+      "name": "whole-physical-preflight",
+      "ms": 7.488718000000063
+    },
+    {
+      "series": 0,
+      "sample": 0,
+      "name": "cold-core",
+      "ms": 30.01655599999981
+    },
+    {
+      "series": 0,
+      "sample": 1,
+      "name": "optimize",
+      "ms": 118.25083600000016
+    },
+    {
+      "series": 0,
+      "sample": 1,
+      "name": "optimize-noop",
+      "ms": 84.39653499999986
+    },
+    {
+      "series": 0,
+      "sample": 1,
+      "name": "whole-physical-preflight",
+      "ms": 6.8707140000001345
+    },
+    {
+      "series": 0,
+      "sample": 1,
+      "name": "cold-core",
+      "ms": 30.315361999999823
+    },
+    {
+      "series": 0,
+      "sample": 2,
+      "name": "optimize",
+      "ms": 94.55083599999989
+    },
+    {
+      "series": 0,
+      "sample": 2,
+      "name": "optimize-noop",
+      "ms": 85.41967899999963
+    },
+    {
+      "series": 0,
+      "sample": 2,
+      "name": "whole-physical-preflight",
+      "ms": 7.392412000000149
+    },
+    {
+      "series": 0,
+      "sample": 2,
+      "name": "cold-core",
+      "ms": 27.710563999999977
+    },
+    {
+      "series": 0,
+      "sample": 3,
+      "name": "optimize",
+      "ms": 91.858475
+    },
+    {
+      "series": 0,
+      "sample": 3,
+      "name": "optimize-noop",
+      "ms": 80.76407399999971
+    },
+    {
+      "series": 0,
+      "sample": 3,
+      "name": "whole-physical-preflight",
+      "ms": 7.307902000000013
+    },
+    {
+      "series": 0,
+      "sample": 3,
+      "name": "cold-core",
+      "ms": 28.498993000000155
+    },
+    {
+      "series": 0,
+      "sample": 4,
+      "name": "optimize",
+      "ms": 91.12843000000021
+    },
+    {
+      "series": 0,
+      "sample": 4,
+      "name": "optimize-noop",
+      "ms": 79.31694799999968
+    },
+    {
+      "series": 0,
+      "sample": 4,
+      "name": "whole-physical-preflight",
+      "ms": 6.221497999999883
+    },
+    {
+      "series": 0,
+      "sample": 4,
+      "name": "cold-core",
+      "ms": 26.60900400000037
+    },
+    {
+      "series": 0,
+      "sample": 5,
+      "name": "optimize",
+      "ms": 87.78241200000002
+    },
+    {
+      "series": 0,
+      "sample": 5,
+      "name": "optimize-noop",
+      "ms": 80.1386150000003
+    },
+    {
+      "series": 0,
+      "sample": 5,
+      "name": "whole-physical-preflight",
+      "ms": 8.40342499999997
+    },
+    {
+      "series": 0,
+      "sample": 5,
+      "name": "cold-core",
+      "ms": 29.55868700000019
+    },
+    {
+      "series": 0,
+      "sample": 6,
+      "name": "optimize",
+      "ms": 93.55394500000011
+    },
+    {
+      "series": 0,
+      "sample": 6,
+      "name": "optimize-noop",
+      "ms": 85.48601700000017
+    },
+    {
+      "series": 0,
+      "sample": 6,
+      "name": "whole-physical-preflight",
+      "ms": 5.016228999999839
+    },
+    {
+      "series": 0,
+      "sample": 6,
+      "name": "cold-core",
+      "ms": 25.72429800000009
+    },
+    {
+      "series": 0,
+      "sample": 7,
+      "name": "optimize",
+      "ms": 91.0356740000002
+    },
+    {
+      "series": 0,
+      "sample": 7,
+      "name": "optimize-noop",
+      "ms": 78.6275270000001
+    },
+    {
+      "series": 0,
+      "sample": 7,
+      "name": "whole-physical-preflight",
+      "ms": 4.8166620000001785
+    },
+    {
+      "series": 0,
+      "sample": 7,
+      "name": "cold-core",
+      "ms": 26.071289999999863
+    },
+    {
+      "series": 0,
+      "sample": 8,
+      "name": "optimize",
+      "ms": 86.93611099999998
+    },
+    {
+      "series": 0,
+      "sample": 8,
+      "name": "optimize-noop",
+      "ms": 78.2298880000003
+    },
+    {
+      "series": 0,
+      "sample": 8,
+      "name": "whole-physical-preflight",
+      "ms": 5.178640000000087
+    },
+    {
+      "series": 0,
+      "sample": 8,
+      "name": "cold-core",
+      "ms": 30.854821999999785
+    },
+    {
+      "series": 0,
+      "sample": 9,
+      "name": "optimize",
+      "ms": 88.89579000000003
+    },
+    {
+      "series": 0,
+      "sample": 9,
+      "name": "optimize-noop",
+      "ms": 103.79043299999967
+    },
+    {
+      "series": 0,
+      "sample": 9,
+      "name": "whole-physical-preflight",
+      "ms": 7.110572000000047
+    },
+    {
+      "series": 0,
+      "sample": 9,
+      "name": "cold-core",
+      "ms": 31.82349000000022
+    },
+    {
+      "series": 0,
+      "sample": 10,
+      "name": "optimize",
+      "ms": 96.66374200000018
+    },
+    {
+      "series": 0,
+      "sample": 10,
+      "name": "optimize-noop",
+      "ms": 85.22379300000011
+    },
+    {
+      "series": 0,
+      "sample": 10,
+      "name": "whole-physical-preflight",
+      "ms": 6.287981999999829
+    },
+    {
+      "series": 0,
+      "sample": 10,
+      "name": "cold-core",
+      "ms": 29.186435999999958
+    },
+    {
+      "series": 0,
+      "sample": 11,
+      "name": "optimize",
+      "ms": 86.69960499999979
+    },
+    {
+      "series": 0,
+      "sample": 11,
+      "name": "optimize-noop",
+      "ms": 76.00854199999958
+    },
+    {
+      "series": 0,
+      "sample": 11,
+      "name": "whole-physical-preflight",
+      "ms": 6.680521999999655
+    },
+    {
+      "series": 0,
+      "sample": 11,
+      "name": "cold-core",
+      "ms": 27.310953000000154
+    },
+    {
+      "series": 0,
+      "sample": 12,
+      "name": "optimize",
+      "ms": 89.4846749999997
+    },
+    {
+      "series": 0,
+      "sample": 12,
+      "name": "optimize-noop",
+      "ms": 75.96835899999951
+    },
+    {
+      "series": 0,
+      "sample": 12,
+      "name": "whole-physical-preflight",
+      "ms": 5.038905000000341
+    },
+    {
+      "series": 0,
+      "sample": 12,
+      "name": "cold-core",
+      "ms": 27.046073000000433
+    },
+    {
+      "series": 0,
+      "sample": 13,
+      "name": "optimize",
+      "ms": 86.11111600000004
+    },
+    {
+      "series": 0,
+      "sample": 13,
+      "name": "optimize-noop",
+      "ms": 77.63250400000015
+    },
+    {
+      "series": 0,
+      "sample": 13,
+      "name": "whole-physical-preflight",
+      "ms": 5.3642119999994975
+    },
+    {
+      "series": 0,
+      "sample": 13,
+      "name": "cold-core",
+      "ms": 26.422598999999536
+    },
+    {
+      "series": 0,
+      "sample": 14,
+      "name": "optimize",
+      "ms": 84.87124999999924
+    },
+    {
+      "series": 0,
+      "sample": 14,
+      "name": "optimize-noop",
+      "ms": 77.8240850000002
+    },
+    {
+      "series": 0,
+      "sample": 14,
+      "name": "whole-physical-preflight",
+      "ms": 4.843482000000222
+    },
+    {
+      "series": 0,
+      "sample": 14,
+      "name": "cold-core",
+      "ms": 25.773509999999987
+    },
+    {
+      "series": 0,
+      "sample": 15,
+      "name": "optimize",
+      "ms": 85.34907800000019
+    },
+    {
+      "series": 0,
+      "sample": 15,
+      "name": "optimize-noop",
+      "ms": 77.4434510000001
+    },
+    {
+      "series": 0,
+      "sample": 15,
+      "name": "whole-physical-preflight",
+      "ms": 5.560058000000026
+    },
+    {
+      "series": 0,
+      "sample": 15,
+      "name": "cold-core",
+      "ms": 25.577392999999574
+    },
+    {
+      "series": 0,
+      "sample": 16,
+      "name": "optimize",
+      "ms": 85.85988699999962
+    },
+    {
+      "series": 0,
+      "sample": 16,
+      "name": "optimize-noop",
+      "ms": 76.17392300000029
+    },
+    {
+      "series": 0,
+      "sample": 16,
+      "name": "whole-physical-preflight",
+      "ms": 5.505912999999964
+    },
+    {
+      "series": 0,
+      "sample": 16,
+      "name": "cold-core",
+      "ms": 24.988016000000243
+    },
+    {
+      "series": 0,
+      "sample": 17,
+      "name": "optimize",
+      "ms": 84.41363499999989
+    },
+    {
+      "series": 0,
+      "sample": 17,
+      "name": "optimize-noop",
+      "ms": 80.4672270000001
+    },
+    {
+      "series": 0,
+      "sample": 17,
+      "name": "whole-physical-preflight",
+      "ms": 5.521045999999842
+    },
+    {
+      "series": 0,
+      "sample": 17,
+      "name": "cold-core",
+      "ms": 27.085839000000306
+    },
+    {
+      "series": 0,
+      "sample": 18,
+      "name": "optimize",
+      "ms": 86.59733999999935
+    },
+    {
+      "series": 0,
+      "sample": 18,
+      "name": "optimize-noop",
+      "ms": 82.87840099999994
+    },
+    {
+      "series": 0,
+      "sample": 18,
+      "name": "whole-physical-preflight",
+      "ms": 5.161401000000296
+    },
+    {
+      "series": 0,
+      "sample": 18,
+      "name": "cold-core",
+      "ms": 25.25380099999984
+    },
+    {
+      "series": 0,
+      "sample": 19,
+      "name": "optimize",
+      "ms": 88.69036400000005
+    },
+    {
+      "series": 0,
+      "sample": 19,
+      "name": "optimize-noop",
+      "ms": 78.48248499999954
+    },
+    {
+      "series": 0,
+      "sample": 19,
+      "name": "whole-physical-preflight",
+      "ms": 4.778696000000309
+    },
+    {
+      "series": 0,
+      "sample": 19,
+      "name": "cold-core",
+      "ms": 26.501971000000594
+    },
+    {
+      "series": 1,
+      "sample": 0,
+      "name": "optimize",
+      "ms": 94.86129600000004
+    },
+    {
+      "series": 1,
+      "sample": 0,
+      "name": "optimize-noop",
+      "ms": 80.25869000000057
+    },
+    {
+      "series": 1,
+      "sample": 0,
+      "name": "whole-physical-preflight",
+      "ms": 4.985500000000684
+    },
+    {
+      "series": 1,
+      "sample": 0,
+      "name": "cold-core",
+      "ms": 26.346709999999803
+    },
+    {
+      "series": 1,
+      "sample": 1,
+      "name": "optimize",
+      "ms": 90.25194499999998
+    },
+    {
+      "series": 1,
+      "sample": 1,
+      "name": "optimize-noop",
+      "ms": 79.42609699999957
+    },
+    {
+      "series": 1,
+      "sample": 1,
+      "name": "whole-physical-preflight",
+      "ms": 6.453222000000096
+    },
+    {
+      "series": 1,
+      "sample": 1,
+      "name": "cold-core",
+      "ms": 25.234236999999666
+    },
+    {
+      "series": 1,
+      "sample": 2,
+      "name": "optimize",
+      "ms": 89.17888700000003
+    },
+    {
+      "series": 1,
+      "sample": 2,
+      "name": "optimize-noop",
+      "ms": 108.07324900000003
+    },
+    {
+      "series": 1,
+      "sample": 2,
+      "name": "whole-physical-preflight",
+      "ms": 9.427654000000075
+    },
+    {
+      "series": 1,
+      "sample": 2,
+      "name": "cold-core",
+      "ms": 33.7620850000003
+    },
+    {
+      "series": 1,
+      "sample": 3,
+      "name": "optimize",
+      "ms": 115.80559499999981
+    },
+    {
+      "series": 1,
+      "sample": 3,
+      "name": "optimize-noop",
+      "ms": 144.32203899999968
+    },
+    {
+      "series": 1,
+      "sample": 3,
+      "name": "whole-physical-preflight",
+      "ms": 8.367231000000174
+    },
+    {
+      "series": 1,
+      "sample": 3,
+      "name": "cold-core",
+      "ms": 35.55382399999962
+    },
+    {
+      "series": 1,
+      "sample": 4,
+      "name": "optimize",
+      "ms": 98.2568339999998
+    },
+    {
+      "series": 1,
+      "sample": 4,
+      "name": "optimize-noop",
+      "ms": 82.95897299999979
+    },
+    {
+      "series": 1,
+      "sample": 4,
+      "name": "whole-physical-preflight",
+      "ms": 4.708352999999988
+    },
+    {
+      "series": 1,
+      "sample": 4,
+      "name": "cold-core",
+      "ms": 27.11528400000043
+    },
+    {
+      "series": 1,
+      "sample": 5,
+      "name": "optimize",
+      "ms": 94.27504399999998
+    },
+    {
+      "series": 1,
+      "sample": 5,
+      "name": "optimize-noop",
+      "ms": 91.30940299999929
+    },
+    {
+      "series": 1,
+      "sample": 5,
+      "name": "whole-physical-preflight",
+      "ms": 6.6491990000013175
+    },
+    {
+      "series": 1,
+      "sample": 5,
+      "name": "cold-core",
+      "ms": 27.858022000000346
+    },
+    {
+      "series": 1,
+      "sample": 6,
+      "name": "optimize",
+      "ms": 94.45480600000155
+    },
+    {
+      "series": 1,
+      "sample": 6,
+      "name": "optimize-noop",
+      "ms": 80.11392100000012
+    },
+    {
+      "series": 1,
+      "sample": 6,
+      "name": "whole-physical-preflight",
+      "ms": 6.1270820000008825
+    },
+    {
+      "series": 1,
+      "sample": 6,
+      "name": "cold-core",
+      "ms": 26.480257999999594
+    },
+    {
+      "series": 1,
+      "sample": 7,
+      "name": "optimize",
+      "ms": 89.66852599999947
+    },
+    {
+      "series": 1,
+      "sample": 7,
+      "name": "optimize-noop",
+      "ms": 78.93057699999918
+    },
+    {
+      "series": 1,
+      "sample": 7,
+      "name": "whole-physical-preflight",
+      "ms": 6.216719000000012
+    },
+    {
+      "series": 1,
+      "sample": 7,
+      "name": "cold-core",
+      "ms": 26.523968000001332
+    },
+    {
+      "series": 1,
+      "sample": 8,
+      "name": "optimize",
+      "ms": 89.47466200000054
+    },
+    {
+      "series": 1,
+      "sample": 8,
+      "name": "optimize-noop",
+      "ms": 86.18897800000013
+    },
+    {
+      "series": 1,
+      "sample": 8,
+      "name": "whole-physical-preflight",
+      "ms": 7.084171999998944
+    },
+    {
+      "series": 1,
+      "sample": 8,
+      "name": "cold-core",
+      "ms": 29.01571100000001
+    },
+    {
+      "series": 1,
+      "sample": 9,
+      "name": "optimize",
+      "ms": 110.50191099999938
+    },
+    {
+      "series": 1,
+      "sample": 9,
+      "name": "optimize-noop",
+      "ms": 82.16797999999835
+    },
+    {
+      "series": 1,
+      "sample": 9,
+      "name": "whole-physical-preflight",
+      "ms": 6.6555869999992865
+    },
+    {
+      "series": 1,
+      "sample": 9,
+      "name": "cold-core",
+      "ms": 27.556915000001027
+    },
+    {
+      "series": 1,
+      "sample": 10,
+      "name": "optimize",
+      "ms": 89.23253699999987
+    },
+    {
+      "series": 1,
+      "sample": 10,
+      "name": "optimize-noop",
+      "ms": 79.07038400000056
+    },
+    {
+      "series": 1,
+      "sample": 10,
+      "name": "whole-physical-preflight",
+      "ms": 5.536340000000564
+    },
+    {
+      "series": 1,
+      "sample": 10,
+      "name": "cold-core",
+      "ms": 26.15346099999988
+    },
+    {
+      "series": 1,
+      "sample": 11,
+      "name": "optimize",
+      "ms": 91.39417800000047
+    },
+    {
+      "series": 1,
+      "sample": 11,
+      "name": "optimize-noop",
+      "ms": 80.54144599999927
+    },
+    {
+      "series": 1,
+      "sample": 11,
+      "name": "whole-physical-preflight",
+      "ms": 6.102705999999671
+    },
+    {
+      "series": 1,
+      "sample": 11,
+      "name": "cold-core",
+      "ms": 24.708647999999812
+    },
+    {
+      "series": 1,
+      "sample": 12,
+      "name": "optimize",
+      "ms": 93.661924
+    },
+    {
+      "series": 1,
+      "sample": 12,
+      "name": "optimize-noop",
+      "ms": 79.54535300000134
+    },
+    {
+      "series": 1,
+      "sample": 12,
+      "name": "whole-physical-preflight",
+      "ms": 5.8897649999998976
+    },
+    {
+      "series": 1,
+      "sample": 12,
+      "name": "cold-core",
+      "ms": 24.53105400000095
+    },
+    {
+      "series": 1,
+      "sample": 13,
+      "name": "optimize",
+      "ms": 89.7118389999996
+    },
+    {
+      "series": 1,
+      "sample": 13,
+      "name": "optimize-noop",
+      "ms": 82.8857339999995
+    },
+    {
+      "series": 1,
+      "sample": 13,
+      "name": "whole-physical-preflight",
+      "ms": 6.4354999999995925
+    },
+    {
+      "series": 1,
+      "sample": 13,
+      "name": "cold-core",
+      "ms": 26.113910000000033
+    },
+    {
+      "series": 1,
+      "sample": 14,
+      "name": "optimize",
+      "ms": 89.71031699999912
+    },
+    {
+      "series": 1,
+      "sample": 14,
+      "name": "optimize-noop",
+      "ms": 78.38126300000113
+    },
+    {
+      "series": 1,
+      "sample": 14,
+      "name": "whole-physical-preflight",
+      "ms": 5.95034300000043
+    },
+    {
+      "series": 1,
+      "sample": 14,
+      "name": "cold-core",
+      "ms": 25.925132000000303
+    },
+    {
+      "series": 1,
+      "sample": 15,
+      "name": "optimize",
+      "ms": 87.54346900000019
+    },
+    {
+      "series": 1,
+      "sample": 15,
+      "name": "optimize-noop",
+      "ms": 75.85545699999966
+    },
+    {
+      "series": 1,
+      "sample": 15,
+      "name": "whole-physical-preflight",
+      "ms": 4.959810000000289
+    },
+    {
+      "series": 1,
+      "sample": 15,
+      "name": "cold-core",
+      "ms": 26.50599300000067
+    },
+    {
+      "series": 1,
+      "sample": 16,
+      "name": "optimize",
+      "ms": 88.75580199999968
+    },
+    {
+      "series": 1,
+      "sample": 16,
+      "name": "optimize-noop",
+      "ms": 79.27938600000016
+    },
+    {
+      "series": 1,
+      "sample": 16,
+      "name": "whole-physical-preflight",
+      "ms": 5.944555000000037
+    },
+    {
+      "series": 1,
+      "sample": 16,
+      "name": "cold-core",
+      "ms": 25.379166999999143
+    },
+    {
+      "series": 1,
+      "sample": 17,
+      "name": "optimize",
+      "ms": 87.92734199999904
+    },
+    {
+      "series": 1,
+      "sample": 17,
+      "name": "optimize-noop",
+      "ms": 79.29454400000031
+    },
+    {
+      "series": 1,
+      "sample": 17,
+      "name": "whole-physical-preflight",
+      "ms": 6.048747000000731
+    },
+    {
+      "series": 1,
+      "sample": 17,
+      "name": "cold-core",
+      "ms": 25.59506500000134
+    },
+    {
+      "series": 1,
+      "sample": 18,
+      "name": "optimize",
+      "ms": 87.61816199999885
+    },
+    {
+      "series": 1,
+      "sample": 18,
+      "name": "optimize-noop",
+      "ms": 79.24283300000025
+    },
+    {
+      "series": 1,
+      "sample": 18,
+      "name": "whole-physical-preflight",
+      "ms": 6.034527999998318
+    },
+    {
+      "series": 1,
+      "sample": 18,
+      "name": "cold-core",
+      "ms": 26.159931999998662
+    },
+    {
+      "series": 1,
+      "sample": 19,
+      "name": "optimize",
+      "ms": 85.30538100000012
+    },
+    {
+      "series": 1,
+      "sample": 19,
+      "name": "optimize-noop",
+      "ms": 83.84413300000051
+    },
+    {
+      "series": 1,
+      "sample": 19,
+      "name": "whole-physical-preflight",
+      "ms": 6.240105000000767
+    },
+    {
+      "series": 1,
+      "sample": 19,
+      "name": "cold-core",
+      "ms": 25.052182000001267
+    },
+    {
+      "series": 2,
+      "sample": 0,
+      "name": "optimize",
+      "ms": 86.7852039999998
+    },
+    {
+      "series": 2,
+      "sample": 0,
+      "name": "optimize-noop",
+      "ms": 79.64702099999886
+    },
+    {
+      "series": 2,
+      "sample": 0,
+      "name": "whole-physical-preflight",
+      "ms": 5.343613000000914
+    },
+    {
+      "series": 2,
+      "sample": 0,
+      "name": "cold-core",
+      "ms": 27.02027999999882
+    },
+    {
+      "series": 2,
+      "sample": 1,
+      "name": "optimize",
+      "ms": 94.5033710000007
+    },
+    {
+      "series": 2,
+      "sample": 1,
+      "name": "optimize-noop",
+      "ms": 81.89799700000003
+    },
+    {
+      "series": 2,
+      "sample": 1,
+      "name": "whole-physical-preflight",
+      "ms": 7.72342000000026
+    },
+    {
+      "series": 2,
+      "sample": 1,
+      "name": "cold-core",
+      "ms": 26.174634999999398
+    },
+    {
+      "series": 2,
+      "sample": 2,
+      "name": "optimize",
+      "ms": 92.93564999999944
+    },
+    {
+      "series": 2,
+      "sample": 2,
+      "name": "optimize-noop",
+      "ms": 81.45874399999957
+    },
+    {
+      "series": 2,
+      "sample": 2,
+      "name": "whole-physical-preflight",
+      "ms": 7.357433999999557
+    },
+    {
+      "series": 2,
+      "sample": 2,
+      "name": "cold-core",
+      "ms": 26.832721000000674
+    },
+    {
+      "series": 2,
+      "sample": 3,
+      "name": "optimize",
+      "ms": 90.74805299999935
+    },
+    {
+      "series": 2,
+      "sample": 3,
+      "name": "optimize-noop",
+      "ms": 78.87613299999975
+    },
+    {
+      "series": 2,
+      "sample": 3,
+      "name": "whole-physical-preflight",
+      "ms": 6.187241999999969
+    },
+    {
+      "series": 2,
+      "sample": 3,
+      "name": "cold-core",
+      "ms": 27.48264999999992
+    },
+    {
+      "series": 2,
+      "sample": 4,
+      "name": "optimize",
+      "ms": 88.48191399999996
+    },
+    {
+      "series": 2,
+      "sample": 4,
+      "name": "optimize-noop",
+      "ms": 81.14042100000006
+    },
+    {
+      "series": 2,
+      "sample": 4,
+      "name": "whole-physical-preflight",
+      "ms": 5.064958000000843
+    },
+    {
+      "series": 2,
+      "sample": 4,
+      "name": "cold-core",
+      "ms": 27.961923000000752
+    },
+    {
+      "series": 2,
+      "sample": 5,
+      "name": "optimize",
+      "ms": 88.48588199999904
+    },
+    {
+      "series": 2,
+      "sample": 5,
+      "name": "optimize-noop",
+      "ms": 78.86033599999973
+    },
+    {
+      "series": 2,
+      "sample": 5,
+      "name": "whole-physical-preflight",
+      "ms": 4.74933400000009
+    },
+    {
+      "series": 2,
+      "sample": 5,
+      "name": "cold-core",
+      "ms": 26.424189000001206
+    },
+    {
+      "series": 2,
+      "sample": 6,
+      "name": "optimize",
+      "ms": 90.96029799999997
+    },
+    {
+      "series": 2,
+      "sample": 6,
+      "name": "optimize-noop",
+      "ms": 90.25904699999955
+    },
+    {
+      "series": 2,
+      "sample": 6,
+      "name": "whole-physical-preflight",
+      "ms": 6.471624000001611
+    },
+    {
+      "series": 2,
+      "sample": 6,
+      "name": "cold-core",
+      "ms": 27.23671699999977
+    },
+    {
+      "series": 2,
+      "sample": 7,
+      "name": "optimize",
+      "ms": 104.11974200000077
+    },
+    {
+      "series": 2,
+      "sample": 7,
+      "name": "optimize-noop",
+      "ms": 96.32299400000011
+    },
+    {
+      "series": 2,
+      "sample": 7,
+      "name": "whole-physical-preflight",
+      "ms": 8.037263000000166
+    },
+    {
+      "series": 2,
+      "sample": 7,
+      "name": "cold-core",
+      "ms": 27.935707000000548
+    },
+    {
+      "series": 2,
+      "sample": 8,
+      "name": "optimize",
+      "ms": 90.91740100000061
+    },
+    {
+      "series": 2,
+      "sample": 8,
+      "name": "optimize-noop",
+      "ms": 79.94309499999872
+    },
+    {
+      "series": 2,
+      "sample": 8,
+      "name": "whole-physical-preflight",
+      "ms": 4.987945999999283
+    },
+    {
+      "series": 2,
+      "sample": 8,
+      "name": "cold-core",
+      "ms": 26.783886999999595
+    },
+    {
+      "series": 2,
+      "sample": 9,
+      "name": "optimize",
+      "ms": 87.33901500000138
+    },
+    {
+      "series": 2,
+      "sample": 9,
+      "name": "optimize-noop",
+      "ms": 78.60007500000029
+    },
+    {
+      "series": 2,
+      "sample": 9,
+      "name": "whole-physical-preflight",
+      "ms": 5.967814999999973
+    },
+    {
+      "series": 2,
+      "sample": 9,
+      "name": "cold-core",
+      "ms": 28.077407000000676
+    },
+    {
+      "series": 2,
+      "sample": 10,
+      "name": "optimize",
+      "ms": 95.96082300000126
+    },
+    {
+      "series": 2,
+      "sample": 10,
+      "name": "optimize-noop",
+      "ms": 85.10089100000005
+    },
+    {
+      "series": 2,
+      "sample": 10,
+      "name": "whole-physical-preflight",
+      "ms": 6.4779859999998735
+    },
+    {
+      "series": 2,
+      "sample": 10,
+      "name": "cold-core",
+      "ms": 27.913361999999324
+    },
+    {
+      "series": 2,
+      "sample": 11,
+      "name": "optimize",
+      "ms": 90.36465199999839
+    },
+    {
+      "series": 2,
+      "sample": 11,
+      "name": "optimize-noop",
+      "ms": 78.884231
+    },
+    {
+      "series": 2,
+      "sample": 11,
+      "name": "whole-physical-preflight",
+      "ms": 6.231984999998531
+    },
+    {
+      "series": 2,
+      "sample": 11,
+      "name": "cold-core",
+      "ms": 27.17674799999986
+    },
+    {
+      "series": 2,
+      "sample": 12,
+      "name": "optimize",
+      "ms": 90.40134600000056
+    },
+    {
+      "series": 2,
+      "sample": 12,
+      "name": "optimize-noop",
+      "ms": 81.04378100000031
+    },
+    {
+      "series": 2,
+      "sample": 12,
+      "name": "whole-physical-preflight",
+      "ms": 5.089459000000716
+    },
+    {
+      "series": 2,
+      "sample": 12,
+      "name": "cold-core",
+      "ms": 27.75077500000043
+    },
+    {
+      "series": 2,
+      "sample": 13,
+      "name": "optimize",
+      "ms": 89.13981999999851
+    },
+    {
+      "series": 2,
+      "sample": 13,
+      "name": "optimize-noop",
+      "ms": 81.34874300000047
+    },
+    {
+      "series": 2,
+      "sample": 13,
+      "name": "whole-physical-preflight",
+      "ms": 4.998249999998734
+    },
+    {
+      "series": 2,
+      "sample": 13,
+      "name": "cold-core",
+      "ms": 28.7123389999997
+    },
+    {
+      "series": 2,
+      "sample": 14,
+      "name": "optimize",
+      "ms": 89.22397999999885
+    },
+    {
+      "series": 2,
+      "sample": 14,
+      "name": "optimize-noop",
+      "ms": 81.898142
+    },
+    {
+      "series": 2,
+      "sample": 14,
+      "name": "whole-physical-preflight",
+      "ms": 6.034783000000971
+    },
+    {
+      "series": 2,
+      "sample": 14,
+      "name": "cold-core",
+      "ms": 29.577877000001536
+    },
+    {
+      "series": 2,
+      "sample": 15,
+      "name": "optimize",
+      "ms": 93.95806999999877
+    },
+    {
+      "series": 2,
+      "sample": 15,
+      "name": "optimize-noop",
+      "ms": 82.95562500000051
+    },
+    {
+      "series": 2,
+      "sample": 15,
+      "name": "whole-physical-preflight",
+      "ms": 6.52346899999975
+    },
+    {
+      "series": 2,
+      "sample": 15,
+      "name": "cold-core",
+      "ms": 29.6574870000004
+    },
+    {
+      "series": 2,
+      "sample": 16,
+      "name": "optimize",
+      "ms": 89.72130000000107
+    },
+    {
+      "series": 2,
+      "sample": 16,
+      "name": "optimize-noop",
+      "ms": 78.8472499999989
+    },
+    {
+      "series": 2,
+      "sample": 16,
+      "name": "whole-physical-preflight",
+      "ms": 6.258391999999731
+    },
+    {
+      "series": 2,
+      "sample": 16,
+      "name": "cold-core",
+      "ms": 29.037811000000147
+    },
+    {
+      "series": 2,
+      "sample": 17,
+      "name": "optimize",
+      "ms": 91.06656300000031
+    },
+    {
+      "series": 2,
+      "sample": 17,
+      "name": "optimize-noop",
+      "ms": 80.26347200000055
+    },
+    {
+      "series": 2,
+      "sample": 17,
+      "name": "whole-physical-preflight",
+      "ms": 5.6554009999999835
+    },
+    {
+      "series": 2,
+      "sample": 17,
+      "name": "cold-core",
+      "ms": 24.909809999999197
+    },
+    {
+      "series": 2,
+      "sample": 18,
+      "name": "optimize",
+      "ms": 85.33253200000036
+    },
+    {
+      "series": 2,
+      "sample": 18,
+      "name": "optimize-noop",
+      "ms": 78.94736899999953
+    },
+    {
+      "series": 2,
+      "sample": 18,
+      "name": "whole-physical-preflight",
+      "ms": 4.766562000000704
+    },
+    {
+      "series": 2,
+      "sample": 18,
+      "name": "cold-core",
+      "ms": 26.82761400000163
+    },
+    {
+      "series": 2,
+      "sample": 19,
+      "name": "optimize",
+      "ms": 87.0497720000003
+    },
+    {
+      "series": 2,
+      "sample": 19,
+      "name": "optimize-noop",
+      "ms": 77.55134799999905
+    },
+    {
+      "series": 2,
+      "sample": 19,
+      "name": "whole-physical-preflight",
+      "ms": 5.682044999999562
+    },
+    {
+      "series": 2,
+      "sample": 19,
+      "name": "cold-core",
+      "ms": 25.98676400000113
+    },
+    {
+      "series": 0,
+      "sample": 0,
+      "name": "cold-open",
+      "ms": 2357.5
+    },
+    {
+      "series": 0,
+      "sample": 0,
+      "name": "cold-floor-switch",
+      "ms": 233.30000000004657
+    },
+    {
+      "series": 0,
+      "sample": 0,
+      "name": "warm-floor-switch",
+      "ms": 183.4000000001397
+    },
+    {
+      "series": 0,
+      "sample": 0,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 584.5999999998603
+    },
+    {
+      "series": 0,
+      "sample": 0,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 1,
+      "name": "cold-open",
+      "ms": 2345.899999999907
+    },
+    {
+      "series": 0,
+      "sample": 1,
+      "name": "cold-floor-switch",
+      "ms": 233.5
+    },
+    {
+      "series": 0,
+      "sample": 1,
+      "name": "warm-floor-switch",
+      "ms": 183.5999999998603
+    },
+    {
+      "series": 0,
+      "sample": 1,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 578.6999999999534
+    },
+    {
+      "series": 0,
+      "sample": 1,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 2,
+      "name": "cold-open",
+      "ms": 2346.0999999998603
+    },
+    {
+      "series": 0,
+      "sample": 2,
+      "name": "cold-floor-switch",
+      "ms": 233.30000000004657
+    },
+    {
+      "series": 0,
+      "sample": 2,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 0,
+      "sample": 2,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 551.6999999999534
+    },
+    {
+      "series": 0,
+      "sample": 2,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 3,
+      "name": "cold-open",
+      "ms": 2329.5999999998603
+    },
+    {
+      "series": 0,
+      "sample": 3,
+      "name": "cold-floor-switch",
+      "ms": 233.4000000001397
+    },
+    {
+      "series": 0,
+      "sample": 3,
+      "name": "warm-floor-switch",
+      "ms": 183.4000000001397
+    },
+    {
+      "series": 0,
+      "sample": 3,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 589.2999999998137
+    },
+    {
+      "series": 0,
+      "sample": 3,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 4,
+      "name": "cold-open",
+      "ms": 2329.5
+    },
+    {
+      "series": 0,
+      "sample": 4,
+      "name": "cold-floor-switch",
+      "ms": 233.30000000004657
+    },
+    {
+      "series": 0,
+      "sample": 4,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 0,
+      "sample": 4,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 526.5
+    },
+    {
+      "series": 0,
+      "sample": 4,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 5,
+      "name": "cold-open",
+      "ms": 2329.0999999998603
+    },
+    {
+      "series": 0,
+      "sample": 5,
+      "name": "cold-floor-switch",
+      "ms": 233.5
+    },
+    {
+      "series": 0,
+      "sample": 5,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 0,
+      "sample": 5,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 521.5
+    },
+    {
+      "series": 0,
+      "sample": 5,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 6,
+      "name": "cold-open",
+      "ms": 2346
+    },
+    {
+      "series": 0,
+      "sample": 6,
+      "name": "cold-floor-switch",
+      "ms": 233.30000000004657
+    },
+    {
+      "series": 0,
+      "sample": 6,
+      "name": "warm-floor-switch",
+      "ms": 183.19999999995343
+    },
+    {
+      "series": 0,
+      "sample": 6,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 558.2000000001863
+    },
+    {
+      "series": 0,
+      "sample": 6,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 7,
+      "name": "cold-open",
+      "ms": 2346
+    },
+    {
+      "series": 0,
+      "sample": 7,
+      "name": "cold-floor-switch",
+      "ms": 233.69999999995343
+    },
+    {
+      "series": 0,
+      "sample": 7,
+      "name": "warm-floor-switch",
+      "ms": 183.20000000018626
+    },
+    {
+      "series": 0,
+      "sample": 7,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 549.1000000000931
+    },
+    {
+      "series": 0,
+      "sample": 7,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 8,
+      "name": "cold-open",
+      "ms": 2362.399999999907
+    },
+    {
+      "series": 0,
+      "sample": 8,
+      "name": "cold-floor-switch",
+      "ms": 233.4000000001397
+    },
+    {
+      "series": 0,
+      "sample": 8,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 0,
+      "sample": 8,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 583.9000000001397
+    },
+    {
+      "series": 0,
+      "sample": 8,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 9,
+      "name": "cold-open",
+      "ms": 2351
+    },
+    {
+      "series": 0,
+      "sample": 9,
+      "name": "cold-floor-switch",
+      "ms": 228.30000000004657
+    },
+    {
+      "series": 0,
+      "sample": 9,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 0,
+      "sample": 9,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 548.3999999999069
+    },
+    {
+      "series": 0,
+      "sample": 9,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 10,
+      "name": "cold-open",
+      "ms": 2345.9000000001397
+    },
+    {
+      "series": 0,
+      "sample": 10,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 0,
+      "sample": 10,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 0,
+      "sample": 10,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 541.3999999999069
+    },
+    {
+      "series": 0,
+      "sample": 10,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 11,
+      "name": "cold-open",
+      "ms": 2329.5
+    },
+    {
+      "series": 0,
+      "sample": 11,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 0,
+      "sample": 11,
+      "name": "warm-floor-switch",
+      "ms": 183.19999999995343
+    },
+    {
+      "series": 0,
+      "sample": 11,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 556.2000000001863
+    },
+    {
+      "series": 0,
+      "sample": 11,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 12,
+      "name": "cold-open",
+      "ms": 2363
+    },
+    {
+      "series": 0,
+      "sample": 12,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 0,
+      "sample": 12,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 0,
+      "sample": 12,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 547.6999999999534
+    },
+    {
+      "series": 0,
+      "sample": 12,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 13,
+      "name": "cold-open",
+      "ms": 2346.3000000000466
+    },
+    {
+      "series": 0,
+      "sample": 13,
+      "name": "cold-floor-switch",
+      "ms": 233.29999999981374
+    },
+    {
+      "series": 0,
+      "sample": 13,
+      "name": "warm-floor-switch",
+      "ms": 183.60000000009313
+    },
+    {
+      "series": 0,
+      "sample": 13,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 522.3000000000466
+    },
+    {
+      "series": 0,
+      "sample": 13,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 14,
+      "name": "cold-open",
+      "ms": 2345.899999999907
+    },
+    {
+      "series": 0,
+      "sample": 14,
+      "name": "cold-floor-switch",
+      "ms": 233.5
+    },
+    {
+      "series": 0,
+      "sample": 14,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 0,
+      "sample": 14,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 529.4000000001397
+    },
+    {
+      "series": 0,
+      "sample": 14,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 15,
+      "name": "cold-open",
+      "ms": 2346.2999999998137
+    },
+    {
+      "series": 0,
+      "sample": 15,
+      "name": "cold-floor-switch",
+      "ms": 233.5
+    },
+    {
+      "series": 0,
+      "sample": 15,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 0,
+      "sample": 15,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 537.5
+    },
+    {
+      "series": 0,
+      "sample": 15,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 16,
+      "name": "cold-open",
+      "ms": 2329.399999999907
+    },
+    {
+      "series": 0,
+      "sample": 16,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 0,
+      "sample": 16,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 0,
+      "sample": 16,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 548.6000000000931
+    },
+    {
+      "series": 0,
+      "sample": 16,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 17,
+      "name": "cold-open",
+      "ms": 2362.899999999907
+    },
+    {
+      "series": 0,
+      "sample": 17,
+      "name": "cold-floor-switch",
+      "ms": 233.5
+    },
+    {
+      "series": 0,
+      "sample": 17,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 0,
+      "sample": 17,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 550.5
+    },
+    {
+      "series": 0,
+      "sample": 17,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 18,
+      "name": "cold-open",
+      "ms": 2329.4000000001397
+    },
+    {
+      "series": 0,
+      "sample": 18,
+      "name": "cold-floor-switch",
+      "ms": 233.5999999998603
+    },
+    {
+      "series": 0,
+      "sample": 18,
+      "name": "warm-floor-switch",
+      "ms": 183.19999999995343
+    },
+    {
+      "series": 0,
+      "sample": 18,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 578.7999999998137
+    },
+    {
+      "series": 0,
+      "sample": 18,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 19,
+      "name": "cold-open",
+      "ms": 2346.399999999907
+    },
+    {
+      "series": 0,
+      "sample": 19,
+      "name": "cold-floor-switch",
+      "ms": 233.4000000001397
+    },
+    {
+      "series": 0,
+      "sample": 19,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 0,
+      "sample": 19,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 538
+    },
+    {
+      "series": 0,
+      "sample": 19,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 0,
+      "sample": 19,
+      "name": "retained-heap",
+      "bytes": 97022056
+    },
+    {
+      "series": 1,
+      "sample": 0,
+      "name": "cold-open",
+      "ms": 2362.6999999999534
+    },
+    {
+      "series": 1,
+      "sample": 0,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 1,
+      "sample": 0,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 1,
+      "sample": 0,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 541.3000000000466
+    },
+    {
+      "series": 1,
+      "sample": 0,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 1,
+      "name": "cold-open",
+      "ms": 2346.3000000000466
+    },
+    {
+      "series": 1,
+      "sample": 1,
+      "name": "cold-floor-switch",
+      "ms": 233.30000000004657
+    },
+    {
+      "series": 1,
+      "sample": 1,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 1,
+      "sample": 1,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 547.6000000000931
+    },
+    {
+      "series": 1,
+      "sample": 1,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 2,
+      "name": "cold-open",
+      "ms": 2362.6999999999534
+    },
+    {
+      "series": 1,
+      "sample": 2,
+      "name": "cold-floor-switch",
+      "ms": 233
+    },
+    {
+      "series": 1,
+      "sample": 2,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 1,
+      "sample": 2,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 592.0999999998603
+    },
+    {
+      "series": 1,
+      "sample": 2,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 3,
+      "name": "cold-open",
+      "ms": 2379.899999999907
+    },
+    {
+      "series": 1,
+      "sample": 3,
+      "name": "cold-floor-switch",
+      "ms": 233.30000000004657
+    },
+    {
+      "series": 1,
+      "sample": 3,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 1,
+      "sample": 3,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 545.9000000001397
+    },
+    {
+      "series": 1,
+      "sample": 3,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 4,
+      "name": "cold-open",
+      "ms": 2329.3000000000466
+    },
+    {
+      "series": 1,
+      "sample": 4,
+      "name": "cold-floor-switch",
+      "ms": 233.5
+    },
+    {
+      "series": 1,
+      "sample": 4,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 1,
+      "sample": 4,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 535.8000000000466
+    },
+    {
+      "series": 1,
+      "sample": 4,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 5,
+      "name": "cold-open",
+      "ms": 2346
+    },
+    {
+      "series": 1,
+      "sample": 5,
+      "name": "cold-floor-switch",
+      "ms": 233.5
+    },
+    {
+      "series": 1,
+      "sample": 5,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 1,
+      "sample": 5,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 578.7999999998137
+    },
+    {
+      "series": 1,
+      "sample": 5,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 6,
+      "name": "cold-open",
+      "ms": 2346.1999999999534
+    },
+    {
+      "series": 1,
+      "sample": 6,
+      "name": "cold-floor-switch",
+      "ms": 233.4000000001397
+    },
+    {
+      "series": 1,
+      "sample": 6,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 1,
+      "sample": 6,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 540.0999999998603
+    },
+    {
+      "series": 1,
+      "sample": 6,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 7,
+      "name": "cold-open",
+      "ms": 2329.3000000000466
+    },
+    {
+      "series": 1,
+      "sample": 7,
+      "name": "cold-floor-switch",
+      "ms": 233.4000000001397
+    },
+    {
+      "series": 1,
+      "sample": 7,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 1,
+      "sample": 7,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 546
+    },
+    {
+      "series": 1,
+      "sample": 7,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 8,
+      "name": "cold-open",
+      "ms": 2346.5
+    },
+    {
+      "series": 1,
+      "sample": 8,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 1,
+      "sample": 8,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 1,
+      "sample": 8,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 563.5999999998603
+    },
+    {
+      "series": 1,
+      "sample": 8,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 9,
+      "name": "cold-open",
+      "ms": 2329.5
+    },
+    {
+      "series": 1,
+      "sample": 9,
+      "name": "cold-floor-switch",
+      "ms": 233.19999999995343
+    },
+    {
+      "series": 1,
+      "sample": 9,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 1,
+      "sample": 9,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 525.1999999999534
+    },
+    {
+      "series": 1,
+      "sample": 9,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 10,
+      "name": "cold-open",
+      "ms": 2346.3000000000466
+    },
+    {
+      "series": 1,
+      "sample": 10,
+      "name": "cold-floor-switch",
+      "ms": 233.5
+    },
+    {
+      "series": 1,
+      "sample": 10,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 1,
+      "sample": 10,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 533.8999999999069
+    },
+    {
+      "series": 1,
+      "sample": 10,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 11,
+      "name": "cold-open",
+      "ms": 2346.899999999907
+    },
+    {
+      "series": 1,
+      "sample": 11,
+      "name": "cold-floor-switch",
+      "ms": 233
+    },
+    {
+      "series": 1,
+      "sample": 11,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 1,
+      "sample": 11,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 590.6000000000931
+    },
+    {
+      "series": 1,
+      "sample": 11,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 12,
+      "name": "cold-open",
+      "ms": 2346.5
+    },
+    {
+      "series": 1,
+      "sample": 12,
+      "name": "cold-floor-switch",
+      "ms": 233.10000000009313
+    },
+    {
+      "series": 1,
+      "sample": 12,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 1,
+      "sample": 12,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 539.4000000001397
+    },
+    {
+      "series": 1,
+      "sample": 12,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 13,
+      "name": "cold-open",
+      "ms": 2345.3000000000466
+    },
+    {
+      "series": 1,
+      "sample": 13,
+      "name": "cold-floor-switch",
+      "ms": 233.5
+    },
+    {
+      "series": 1,
+      "sample": 13,
+      "name": "warm-floor-switch",
+      "ms": 183.0999999998603
+    },
+    {
+      "series": 1,
+      "sample": 13,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 560.8000000000466
+    },
+    {
+      "series": 1,
+      "sample": 13,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 14,
+      "name": "cold-open",
+      "ms": 2363.0999999998603
+    },
+    {
+      "series": 1,
+      "sample": 14,
+      "name": "cold-floor-switch",
+      "ms": 233.4000000001397
+    },
+    {
+      "series": 1,
+      "sample": 14,
+      "name": "warm-floor-switch",
+      "ms": 183.29999999981374
+    },
+    {
+      "series": 1,
+      "sample": 14,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 538.6999999999534
+    },
+    {
+      "series": 1,
+      "sample": 14,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 15,
+      "name": "cold-open",
+      "ms": 2362.6999999999534
+    },
+    {
+      "series": 1,
+      "sample": 15,
+      "name": "cold-floor-switch",
+      "ms": 233.4000000001397
+    },
+    {
+      "series": 1,
+      "sample": 15,
+      "name": "warm-floor-switch",
+      "ms": 183.60000000009313
+    },
+    {
+      "series": 1,
+      "sample": 15,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 539.5
+    },
+    {
+      "series": 1,
+      "sample": 15,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 16,
+      "name": "cold-open",
+      "ms": 2329.3000000000466
+    },
+    {
+      "series": 1,
+      "sample": 16,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 1,
+      "sample": 16,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 1,
+      "sample": 16,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 560.8999999999069
+    },
+    {
+      "series": 1,
+      "sample": 16,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 17,
+      "name": "cold-open",
+      "ms": 2329.5
+    },
+    {
+      "series": 1,
+      "sample": 17,
+      "name": "cold-floor-switch",
+      "ms": 233.30000000004657
+    },
+    {
+      "series": 1,
+      "sample": 17,
+      "name": "warm-floor-switch",
+      "ms": 183.69999999995343
+    },
+    {
+      "series": 1,
+      "sample": 17,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 540.4000000001397
+    },
+    {
+      "series": 1,
+      "sample": 17,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 18,
+      "name": "cold-open",
+      "ms": 2329.6999999999534
+    },
+    {
+      "series": 1,
+      "sample": 18,
+      "name": "cold-floor-switch",
+      "ms": 233.19999999995343
+    },
+    {
+      "series": 1,
+      "sample": 18,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 1,
+      "sample": 18,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 532.8999999999069
+    },
+    {
+      "series": 1,
+      "sample": 18,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 19,
+      "name": "cold-open",
+      "ms": 2329.399999999907
+    },
+    {
+      "series": 1,
+      "sample": 19,
+      "name": "cold-floor-switch",
+      "ms": 233.5
+    },
+    {
+      "series": 1,
+      "sample": 19,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 1,
+      "sample": 19,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 550.0999999998603
+    },
+    {
+      "series": 1,
+      "sample": 19,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 1,
+      "sample": 19,
+      "name": "retained-heap",
+      "bytes": 175702504
+    },
+    {
+      "series": 2,
+      "sample": 0,
+      "name": "cold-open",
+      "ms": 2362.600000000093
+    },
+    {
+      "series": 2,
+      "sample": 0,
+      "name": "cold-floor-switch",
+      "ms": 233.19999999995343
+    },
+    {
+      "series": 2,
+      "sample": 0,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 2,
+      "sample": 0,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 525.8000000000466
+    },
+    {
+      "series": 2,
+      "sample": 0,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 1,
+      "name": "cold-open",
+      "ms": 2346.3000000000466
+    },
+    {
+      "series": 2,
+      "sample": 1,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 2,
+      "sample": 1,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 2,
+      "sample": 1,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 628.3000000000466
+    },
+    {
+      "series": 2,
+      "sample": 1,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 2,
+      "name": "cold-open",
+      "ms": 2346.6999999999534
+    },
+    {
+      "series": 2,
+      "sample": 2,
+      "name": "cold-floor-switch",
+      "ms": 233.30000000004657
+    },
+    {
+      "series": 2,
+      "sample": 2,
+      "name": "warm-floor-switch",
+      "ms": 183.29999999981374
+    },
+    {
+      "series": 2,
+      "sample": 2,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 534.8999999999069
+    },
+    {
+      "series": 2,
+      "sample": 2,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 3,
+      "name": "cold-open",
+      "ms": 2346.100000000093
+    },
+    {
+      "series": 2,
+      "sample": 3,
+      "name": "cold-floor-switch",
+      "ms": 233.19999999995343
+    },
+    {
+      "series": 2,
+      "sample": 3,
+      "name": "warm-floor-switch",
+      "ms": 183.69999999995343
+    },
+    {
+      "series": 2,
+      "sample": 3,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 548.6999999999534
+    },
+    {
+      "series": 2,
+      "sample": 3,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 4,
+      "name": "cold-open",
+      "ms": 2346.3000000000466
+    },
+    {
+      "series": 2,
+      "sample": 4,
+      "name": "cold-floor-switch",
+      "ms": 233.30000000004657
+    },
+    {
+      "series": 2,
+      "sample": 4,
+      "name": "warm-floor-switch",
+      "ms": 183.29999999981374
+    },
+    {
+      "series": 2,
+      "sample": 4,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 542.5
+    },
+    {
+      "series": 2,
+      "sample": 4,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 5,
+      "name": "cold-open",
+      "ms": 2362.8000000000466
+    },
+    {
+      "series": 2,
+      "sample": 5,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 2,
+      "sample": 5,
+      "name": "warm-floor-switch",
+      "ms": 183.39999999990687
+    },
+    {
+      "series": 2,
+      "sample": 5,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 547.8000000000466
+    },
+    {
+      "series": 2,
+      "sample": 5,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 6,
+      "name": "cold-open",
+      "ms": 2362.8000000000466
+    },
+    {
+      "series": 2,
+      "sample": 6,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 2,
+      "sample": 6,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 2,
+      "sample": 6,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 541.8000000000466
+    },
+    {
+      "series": 2,
+      "sample": 6,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 7,
+      "name": "cold-open",
+      "ms": 2362.899999999907
+    },
+    {
+      "series": 2,
+      "sample": 7,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 2,
+      "sample": 7,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 2,
+      "sample": 7,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 542.5
+    },
+    {
+      "series": 2,
+      "sample": 7,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 8,
+      "name": "cold-open",
+      "ms": 2346.1999999999534
+    },
+    {
+      "series": 2,
+      "sample": 8,
+      "name": "cold-floor-switch",
+      "ms": 233.19999999995343
+    },
+    {
+      "series": 2,
+      "sample": 8,
+      "name": "warm-floor-switch",
+      "ms": 183.4000000001397
+    },
+    {
+      "series": 2,
+      "sample": 8,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 560.3000000000466
+    },
+    {
+      "series": 2,
+      "sample": 8,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 9,
+      "name": "cold-open",
+      "ms": 2362.6999999999534
+    },
+    {
+      "series": 2,
+      "sample": 9,
+      "name": "cold-floor-switch",
+      "ms": 233.60000000009313
+    },
+    {
+      "series": 2,
+      "sample": 9,
+      "name": "warm-floor-switch",
+      "ms": 183.4000000001397
+    },
+    {
+      "series": 2,
+      "sample": 9,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 628.8999999999069
+    },
+    {
+      "series": 2,
+      "sample": 9,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 10,
+      "name": "cold-open",
+      "ms": 2346.1999999999534
+    },
+    {
+      "series": 2,
+      "sample": 10,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 2,
+      "sample": 10,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 2,
+      "sample": 10,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 560.6000000000931
+    },
+    {
+      "series": 2,
+      "sample": 10,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 11,
+      "name": "cold-open",
+      "ms": 2362.5
+    },
+    {
+      "series": 2,
+      "sample": 11,
+      "name": "cold-floor-switch",
+      "ms": 233.69999999995343
+    },
+    {
+      "series": 2,
+      "sample": 11,
+      "name": "warm-floor-switch",
+      "ms": 183.60000000009313
+    },
+    {
+      "series": 2,
+      "sample": 11,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 533
+    },
+    {
+      "series": 2,
+      "sample": 11,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 12,
+      "name": "cold-open",
+      "ms": 2362.600000000093
+    },
+    {
+      "series": 2,
+      "sample": 12,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 2,
+      "sample": 12,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 2,
+      "sample": 12,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 548.6999999999534
+    },
+    {
+      "series": 2,
+      "sample": 12,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 13,
+      "name": "cold-open",
+      "ms": 2362.6999999999534
+    },
+    {
+      "series": 2,
+      "sample": 13,
+      "name": "cold-floor-switch",
+      "ms": 233.39999999990687
+    },
+    {
+      "series": 2,
+      "sample": 13,
+      "name": "warm-floor-switch",
+      "ms": 183.19999999995343
+    },
+    {
+      "series": 2,
+      "sample": 13,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 543.6000000000931
+    },
+    {
+      "series": 2,
+      "sample": 13,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 14,
+      "name": "cold-open",
+      "ms": 2346.2999999998137
+    },
+    {
+      "series": 2,
+      "sample": 14,
+      "name": "cold-floor-switch",
+      "ms": 233.20000000018626
+    },
+    {
+      "series": 2,
+      "sample": 14,
+      "name": "warm-floor-switch",
+      "ms": 183.5
+    },
+    {
+      "series": 2,
+      "sample": 14,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 536.8000000000466
+    },
+    {
+      "series": 2,
+      "sample": 14,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 15,
+      "name": "cold-open",
+      "ms": 2362.9000000001397
+    },
+    {
+      "series": 2,
+      "sample": 15,
+      "name": "cold-floor-switch",
+      "ms": 233.5
+    },
+    {
+      "series": 2,
+      "sample": 15,
+      "name": "warm-floor-switch",
+      "ms": 183.30000000004657
+    },
+    {
+      "series": 2,
+      "sample": 15,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 577.5
+    },
+    {
+      "series": 2,
+      "sample": 15,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 16,
+      "name": "cold-open",
+      "ms": 2362.2999999998137
+    },
+    {
+      "series": 2,
+      "sample": 16,
+      "name": "cold-floor-switch",
+      "ms": 233.30000000004657
+    },
+    {
+      "series": 2,
+      "sample": 16,
+      "name": "warm-floor-switch",
+      "ms": 183.4000000001397
+    },
+    {
+      "series": 2,
+      "sample": 16,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 551.7999999998137
+    },
+    {
+      "series": 2,
+      "sample": 16,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 17,
+      "name": "cold-open",
+      "ms": 2346
+    },
+    {
+      "series": 2,
+      "sample": 17,
+      "name": "cold-floor-switch",
+      "ms": 233.19999999995343
+    },
+    {
+      "series": 2,
+      "sample": 17,
+      "name": "warm-floor-switch",
+      "ms": 183.4000000001397
+    },
+    {
+      "series": 2,
+      "sample": 17,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 560.1000000000931
+    },
+    {
+      "series": 2,
+      "sample": 17,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 18,
+      "name": "cold-open",
+      "ms": 2346.3000000000466
+    },
+    {
+      "series": 2,
+      "sample": 18,
+      "name": "cold-floor-switch",
+      "ms": 233.30000000004657
+    },
+    {
+      "series": 2,
+      "sample": 18,
+      "name": "warm-floor-switch",
+      "ms": 200
+    },
+    {
+      "series": 2,
+      "sample": 18,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 542.1999999999534
+    },
+    {
+      "series": 2,
+      "sample": 18,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 19,
+      "name": "cold-open",
+      "ms": 2345.899999999907
+    },
+    {
+      "series": 2,
+      "sample": 19,
+      "name": "cold-floor-switch",
+      "ms": 233.4000000001397
+    },
+    {
+      "series": 2,
+      "sample": 19,
+      "name": "warm-floor-switch",
+      "ms": 183.5999999998603
+    },
+    {
+      "series": 2,
+      "sample": 19,
+      "name": "node-gesture-to-accepted-frame",
+      "ms": 557.1999999999534
+    },
+    {
+      "series": 2,
+      "sample": 19,
+      "name": "heap",
+      "bytes": 15200000,
+      "work": {
+        "before": {
+          "wallUnion": 1,
+          "innerContour": 20,
+          "cleanFloor": 20,
+          "openingWallIndex": 1,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 1,
+          "openingTunnel": 1,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        },
+        "after": {
+          "wallUnion": 2,
+          "innerContour": 40,
+          "cleanFloor": 40,
+          "openingWallIndex": 2,
+          "lightBarrier": 0,
+          "glowClip": 0,
+          "physicalBodies": 2,
+          "openingTunnel": 2,
+          "lightPhysicalBodies": 0,
+          "sunRays": 0,
+          "isoSun": 0
+        }
+      }
+    },
+    {
+      "series": 2,
+      "sample": 19,
+      "name": "retained-heap",
+      "bytes": 254505276
+    }
+  ]
+}
