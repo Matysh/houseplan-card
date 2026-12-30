@@ -1,0 +1,11 @@
+House Plan Catalog garden, lighting and appliance collection (#2108)
+====================================================================
+
+96 new models, their line icons and previews, and redrawn versions of
+holiday_festive_fir and holiday_white_fir, supplied by the project's designer
+for the House Plan catalog:
+https://github.com/Matysh/houseplan-card/issues/2108
+
+The designer's handoff states that the geometry, icons and foliage textures
+were made for this catalog. This notice does not change the license or
+attribution of any other entry in the package.
