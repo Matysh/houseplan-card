@@ -1,3 +1,5 @@
+import { foldSearch } from './logic';
+
 /** Editor-only search. Index visible palette entries, never the manifest's
  * hidden variants. Aliases describe a whole category only when they apply
  * to every item in it (a TV category can also contain a projector). */
@@ -72,7 +74,7 @@ export interface FurnitureSearchEntry {
 }
 
 function tokens(text: string): string[] {
-  return text.toLowerCase().normalize('NFC').replace(/ё/g, 'е')
+  return foldSearch(text).normalize('NFC').replace(/ё/g, 'е')
     .replace(/wi[\s-]+fi/g, 'wifi').replace(/вай[\s-]+фай/g, 'вайфай')
     .replace(/3\s*[дd]/g, '3d').match(/[\p{L}\p{N}]+/gu) ?? [];
 }

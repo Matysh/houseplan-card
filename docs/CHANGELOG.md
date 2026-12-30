@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Find Turkish furniture names and categories using any dotted or dotless form of I. [#2122](https://github.com/Matysh/houseplan-card/issues/2122)
+
 ## v2.3.0-beta.5 — 2026-12-30
 
 - Show the search and clear icons in the standalone furniture library. [#2120](https://github.com/Matysh/houseplan-card/issues/2120)

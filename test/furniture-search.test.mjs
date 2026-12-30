@@ -75,3 +75,17 @@ test('common short prefixes avoid unrelated household and garden objects', () =>
   assert.deepEqual(catalog('авто').ids,['drive_car']);
   assert.deepEqual(catalog('стол').ids,['desk']);
 });
+
+test('Turkish I variants match furniture names and categories without a typo fallback', () => {
+  const catalog = createFurnitureSearch([
+    {id: 'oven', name: 'Fırın', category: 'oven', categoryName: 'Ankastre fırınlar'},
+    {id: 'cooktop', name: 'İki gözlü ocak', category: 'cooktop', categoryName: 'Ocaklar'},
+  ]);
+
+  for (const query of ['FIRIN', 'FİRİN', 'firin', 'fırın', 'FIRINLAR']) {
+    assert.deepEqual(catalog(query), {ids: ['oven'], approximate: false}, query);
+  }
+  for (const query of ['iki', 'İKİ', 'IKI', 'ıkı', 'I\u0307ki gözlü']) {
+    assert.deepEqual(catalog(query), {ids: ['cooktop'], approximate: false}, query);
+  }
+});
