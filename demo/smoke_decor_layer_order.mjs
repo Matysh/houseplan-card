@@ -251,10 +251,12 @@ const parity = await page.evaluate(async (stored) => {
     renderDoesNotRewriteDecor: JSON.stringify(sp.decor) === stored,
   };
 
-  sp.settings.hide_decor = true;
-  c._setMode('view'); await update();
-  out.hideDecorStillHidesView = !root.querySelector('.decorlayer');
-  c._setMode('decor'); await update();
+  await window.__hpTest.setServerConfig(cfg => ({ ...cfg, spaces: cfg.spaces.map(space =>
+    space.id === sp.id ? { ...space, settings: { ...space.settings, hide_decor: true } } : space) }));
+  await window.__hpTest.setMode('view');
+  // The container may stay for device lamps; this fixture's decor must not.
+  out.hideDecorStillHidesView = root.querySelectorAll('.decorlayer [data-hp="decor"]').length === 0;
+  await window.__hpTest.setMode('decor');
   out.ownEditorOverridesHide = !!root.querySelector('.decorlayer')
     && root.querySelectorAll('.decorlayer [data-hp="decor"]').length >= 6;
   return out;
