@@ -25,7 +25,7 @@ function setup({ decor = [], strips = [], markers = [], devices = [device('d')],
   const deferred = Object.assign(() => {}, { pending: () => false, cancel: () => {} });
   const model = { id: 's', vb: [0, 0, 1000, 1000], rooms: [], partitions: [], wall_columns: [], wall_segments: [], stairs: [] };
   const host = {
-    isConnected: true, renderRoot: {}, hass: { states: { 'light.d': {}, 'light.e': {} }, language: 'en' }, _config: { language: 'en' }, _imperial: false,
+    isConnected: true, _canEdit: true, renderRoot: {}, hass: { states: { 'light.d': {}, 'light.e': {} }, language: 'en' }, _config: { language: 'en' }, _imperial: false,
     _serverCfg: { spaces: [{ id: 's', decor, led_strips: strips, settings: { wall_section_height_cm: 270 } }, { id: 'other', decor: [], led_strips: [] }], markers, settings: {} },
     _space: 's', _mode: 'devices', _selId: null, _devices: devices, _renderDevices: devices, _layout: layout, _suppressClick: false, _showAll: false,
     _renderProjection: 'flat', _decorH: 1000, _lampUnit: 1, _markerDialog: null, _zoom: 1, _cfgEpoch: 0, _regSignature: 'x', _haLightModelsApi: api,
@@ -75,9 +75,16 @@ test('AC1 #1778 the six transitions of the dialog are one step each', async () =
 });
 
 test('#1778 a missing form opens its own way in without a write', async () => {
-  const { lights, saves, opened } = setup();
+  const { lights, host, saves, opened } = setup();
   await lights.show('d', 'strip'); assert.deepEqual(opened, [['strip', 'd']]);
-  await lights.show('d', 'model'); assert.deepEqual(lights.picker, { device: 'd' }); assert.equal(saves.length, 0);
+  await lights.show('d', 'model');
+  assert.equal(lights.picker?.device, 'd');
+  assert.equal(lights.picker?.current(), true);
+  assert.equal(saves.length, 0);
+  host._canEdit = false;
+  await lights.choose('catalog:pendant');
+  assert.equal(lights.picker, null);
+  assert.equal(saves.length, 0);
 });
 
 test('AC3 #1778 a refused write and a height conflict keep the form and tell why', async () => {
