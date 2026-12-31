@@ -208,13 +208,13 @@ try {
   });
   await ready();
   const beside = await camera();
-  await page.evaluate(() => window.__setProfile({ row: {}, view: { summary: 'hide' } }));
   // Count the check only when the press really lands inside the short motion.
   await page.evaluate(() => {
     const c = window.__c, down = c._stagePointerDown; window.__pressedInMotion = null;
     c._stagePointerDown = function (event) { window.__pressedInMotion ??= c._cameraTransition.active; return down.call(this, event); };
     c.requestUpdate();
   });
+  await page.evaluate(() => window.__setProfile({ row: {}, view: { summary: 'hide' } }));
   await page.waitForFunction(() => window.__c._cameraTransition.active, null, { polling: 'raf' });
   await tap([400, 350]);
   await page.waitForFunction(() => !window.__c._cameraTransition.active); await settle();
