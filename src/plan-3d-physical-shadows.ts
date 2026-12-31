@@ -47,11 +47,12 @@ export function stripShadowOrigins(source: Plan3dLight, budget: number): number[
 
 export const LED_SHADOW_MAX_PROBES = 32;
 export const LED_SHADOW_MAX_PROBES_PER_STRIP = 8;
+export const LED_SHADOW_REDUCED_PROBES_PER_STRIP = 4;
 export const LED_SHADOW_FACES_PER_FRAME = 16;
 
 /** Give each active strip one probe before increasing density. Stable plan
  * data, not the camera or list order, decides who receives extra probes. */
-export function ledShadowBudget(sources: readonly Plan3dLight[]): Map<number, number> {
+export function ledShadowBudget(sources: readonly Plan3dLight[], maxPerStrip = LED_SHADOW_MAX_PROBES_PER_STRIP): Map<number, number> {
   const strips = sources.flatMap((source,index) => {
     if (!activeCaster(source,true) || source.points.length < 2) return [];
     const length = source.points.reduce((sum,p,i) => {
@@ -62,7 +63,7 @@ export function ledShadowBudget(sources: readonly Plan3dLight[]): Map<number, nu
     },0);
     if (!(length > 1e-8)) return [];
     return [{index,length,id:source.id ?? '',
-      limit:Math.min(LED_SHADOW_MAX_PROBES_PER_STRIP,Math.max(1,Math.ceil(length / renderLengthFromCm(7.5))))}];
+      limit:Math.min(maxPerStrip,Math.max(1,Math.ceil(length / renderLengthFromCm(7.5))))}];
   }).sort((a,b) => Math.round(b.length * 1e6)-Math.round(a.length * 1e6) || a.id.localeCompare(b.id) || a.index-b.index).slice(0, LED_SHADOW_MAX_PROBES);
   const budget = new Map(strips.map(strip => [strip.index,1]));
   for (let remaining = LED_SHADOW_MAX_PROBES - strips.length; remaining > 0; remaining--) {
@@ -151,10 +152,10 @@ export class Plan3dPhysicalShadows {
 
   get active(): boolean { return this.sourceKey !== ''; }
 
-  setSources(sources: readonly Plan3dLight[], pointShadowIds?: readonly string[]): void {
+  setSources(sources: readonly Plan3dLight[], pointShadowIds?: readonly string[], maxStripProbes?: number): void {
     // Metadata is indexed by the light shader's source order. Other emitters
     // reserve a slot, but changes to their optical state don't affect depth.
-    const allocation = this.stripsOnly && (this.active || sources.some(source => source.ribbon && source.intensity > 0)) ? ledShadowBudget(sources) : new Map<number,number>();
+    const allocation = this.stripsOnly && (this.active || sources.some(source => source.ribbon && source.intensity > 0)) ? ledShadowBudget(sources, maxStripProbes) : new Map<number,number>();
     const recipes = sources.map((s,i) => activeCaster(s,this.stripsOnly)
       && (this.stripsOnly ? allocation.has(i) : !pointShadowIds || s.sun || s.id && pointShadowIds.includes(s.id)) ?
       [s.points, s.height, allocation.get(i), s.levels, s.surfaces?.map(part => part.center), s.owner, s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
@@ -684,13 +685,18 @@ export const PHYSICAL_SHADOW_GLSL = `
     return sum/${SHADOW_FILTER_SIZE}.0;
   }
   float hpPointFilter(vec2 atlasOffset, vec2 extent, vec2 uv, vec2 radius, vec2 slope, float depth, float bias) {
-    if (all(greaterThanEqual(extent,vec2(6.0*uHpShadowTexel))) && all(lessThanEqual(radius,vec2(2.0*uHpShadowTexel))))
-      return hpPointWindow(atlasOffset,extent,uv,radius,slope,depth,bias);
+    #ifdef HP_REDUCED_MODEL_POINT_SHADOWS
+      const int samples = 8;
+    #else
+      const int samples = ${SHADOW_FILTER_SIZE};
+      if (all(greaterThanEqual(extent,vec2(6.0*uHpShadowTexel))) && all(lessThanEqual(radius,vec2(2.0*uHpShadowTexel))))
+        return hpPointWindow(atlasOffset,extent,uv,radius,slope,depth,bias);
+    #endif
     float sum=0.0;
-    for (int j=0;j<${SHADOW_FILTER_SIZE};j++) {
+    for (int j=0;j<${SHADOW_FILTER_SIZE};j+=${SHADOW_FILTER_SIZE}/samples) {
       sum+=hpPointTap(atlasOffset,extent,uv,uHpShadowFilter[j]*radius,slope,depth,bias);
     }
-    return sum/${SHADOW_FILTER_SIZE}.0;
+    return sum/float(samples);
   }
   float hpDiskRowCdf(float y) {
     float t=clamp(.5+.5*y,0.0,1.0);

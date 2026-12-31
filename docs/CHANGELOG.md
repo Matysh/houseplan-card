@@ -5,6 +5,7 @@
 - Keep the same foreground walls lowered in 3D while zooming or panning at the chosen camera angle. [#2141](https://github.com/Matysh/houseplan-card/issues/2141)
 - See the approved stable release highlights in What’s new on the Houseplan panel. The release owner can enable a one-time notice for Home Assistant administrators. [#1984](https://github.com/Matysh/houseplan-card/issues/1984)
 - External screen profiles can limit 3D shadows to five regular lamps while keeping every active lamp lit. [#1790](https://github.com/Matysh/houseplan-card/issues/1790)
+- Reduced shadows in external screen profiles limits 3D shadows to five regular lamps, uses fewer shadow probes for LED strips and simplifies shadow filtering on 3D furniture. All active lights still emit light. [#1790](https://github.com/Matysh/houseplan-card/issues/1790) [#2142](https://github.com/Matysh/houseplan-card/issues/2142)
 - Objects placed under hanging furniture or a light fixture stay on the floor or the furniture that supports them. [#2138](https://github.com/Matysh/houseplan-card/issues/2138)
 - Find walls, partitions and openings by their saved IDs, open their properties from a link, and see the object and host IDs in geometry errors when available. [#2139](https://github.com/Matysh/houseplan-card/issues/2139)
 - Ceiling light models with an empty floor height hang from the space’s configured wall height in 3D. [#2134](https://github.com/Matysh/houseplan-card/issues/2134)

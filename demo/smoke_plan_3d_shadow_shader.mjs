@@ -65,7 +65,7 @@ try {
     // Exercise both production paths against 32 independent bilinear taps.
     // Two copies of a noisy tile bordered by different depths expose slot
     // rounding and any crossing into adjacent atlas tiles.
-    function pointFilter() {
+    function pointFilter(reduced = false) {
       const n = 32, width = 3*n;
       const data = new Uint8Array(width*width);
       for (let y=0;y<width;y++) for (let x=0;x<width;x++) {
@@ -83,6 +83,7 @@ try {
       renderer.setSize(size,size,false);
       const gl = renderer.getContext();
       const material = new T.ShaderMaterial({ uniforms,
+        defines: reduced ? { HP_REDUCED_MODEL_POINT_SHADOWS: 1 } : {},
         vertexShader: 'void main() { gl_Position=vec4(position.xy,0.,1.); }',
         fragmentShader: `
           int cachedReads=0;
@@ -102,12 +103,12 @@ try {
             vec2 radius=vec2(r, mod(gl_FragCoord.y-.5,3.)==0. ? 0. : r)*uHpShadowTexel;
             vec2 slope=vec2(.73,-.45);
             float reference=0.;
-            for (int i=0;i<32;i++)
+            for (int i=0;i<32;i+=${reduced ? 4 : 1})
               reference+=hpPointTap(vec2(0.),tile,uv,uHpShadowFilter[i]*radius,slope,.52,.008);
             float a=hpPointFilter(vec2(0.),tile,uv,radius,slope,.52,.008);
-            bool wrongPath=cachedReads!=(r<=2.?36:0) || taps!=32;
+            bool wrongPath=cachedReads!=(${reduced ? '0' : 'r<=2.?36:0'}) || taps!=${reduced ? 8 : 32};
             float b=hpPointFilter(2.*tile,tile,uv,radius,slope,.52,.008);
-            gl_FragColor=vec4(float(abs(a-reference/32.)>1.e-6),float(a!=b),a,float(!wrongPath));
+            gl_FragColor=vec4(float(abs(a-reference/${reduced ? 8 : 32}.)>1.e-6),float(a!=b),a,float(!wrongPath));
           }`,
       });
       const plane = new T.Mesh(new T.PlaneGeometry(2,2),material);
@@ -190,6 +191,7 @@ try {
     }
     const wallSamples = [wallProbe(false),wallProbe(true)];
     const filter = pointFilter();
+    const reducedFilter = pointFilter(true);
     function render(reference, lateUv = false) {
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl2', { antialias: false, alpha: true });
@@ -474,7 +476,7 @@ try {
       if (!floorDisposed) floor.dispose();
       viewportCanvas.remove();
     }
-    return { filter, wallSamples, transition, warmWalls, rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
+    return { filter, reducedFilter, wallSamples, transition, warmWalls, rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
       rewritten: reference.rewritten, referenceConstructors: reference.constructors,
       errors: [...actual.shaderFailures, ...reference.shaderFailures, ...lateUv.shaderFailures],
       different: Object.fromEntries(['dark', 'lamp', 'sun'].map(mode =>
@@ -489,6 +491,10 @@ try {
   assert.equal(evidence.filter.wrongPath, 0, 'use the 36-read path only for narrow filters and all 32 taps on mixed tiles');
   assert.equal(evidence.filter.mismatch, 0, 'all 32 bilinear weights retained including grazing and wide kernels');
   assert.equal(evidence.filter.moved, 0, 'depth must not cross tile edges or change with slot');
+  assert.ok(evidence.reducedFilter.mixed > 20000, JSON.stringify(evidence.reducedFilter));
+  assert.equal(evidence.reducedFilter.wrongPath, 0, 'reduced shadows read eight taps at every radius');
+  assert.equal(evidence.reducedFilter.mismatch, 0, 'reduced taps use every fourth sample of the shared kernel');
+  assert.equal(evidence.reducedFilter.moved, 0, 'reduced shadows stay inside their atlas tile');
   assert.ok(evidence.warmWalls, 'startup covers both flat low-wall caps and plaster sides');
   assert.equal(evidence.rejectedConstructors, 0, 'GLSL sent to WebGL must contain no array constructor');
   assert.deepEqual(evidence.errors, []);

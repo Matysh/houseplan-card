@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2142,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "Refines the manual Reduced shadows profile introduced by #1790 in the same 2.3.0 release cycle."
+}

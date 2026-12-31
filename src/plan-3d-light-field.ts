@@ -5,7 +5,8 @@ import type { PlanPoint } from './iso-projection';
 import { isoOpeningMasonry, type IsoOpeningBasis } from './iso-openings';
 import { packFloorMask } from './plan-3d-floor-mask';
 import { grainShader, grainTexture, type SurfaceGrain } from './plan-3d-surface-grain';
-import { Plan3dPhysicalShadows, PHYSICAL_SHADOW_GLSL, LED_SHADOW_PROBE_TEXELS } from './plan-3d-physical-shadows';
+import { Plan3dPhysicalShadows, PHYSICAL_SHADOW_GLSL, LED_SHADOW_PROBE_TEXELS,
+  LED_SHADOW_REDUCED_PROBES_PER_STRIP } from './plan-3d-physical-shadows';
 import { relativeLightPower, lightMaskTileSize, LIGHT_MASK_PAD, POINT_SHADOW_SOFTNESS_CM } from './plan-3d-light-quality';
 
 export interface PlanLightFieldSource {
@@ -737,6 +738,7 @@ export class Plan3dLightField {
   // A shader can consume depth data even when no atlas is currently bound.
   // Never downgrade an already lit world just because the last lamp faded.
   private depthProgram = false;
+  private reducedShadows = false;
   // Point lights need the same obstacle tests but no segment or panel search.
   // Like depth, enable that search once per world, never per toggle or fade frame.
   private extendedEmitters = false;
@@ -868,15 +870,19 @@ export class Plan3dLightField {
     this.ledReceiverTexture.needsUpdate = true;
   }
 
-  set(sources: readonly Plan3dLight[], openings = this.openings, pointShadowIds?: readonly string[]): void {
+  set(sources: readonly Plan3dLight[], openings = this.openings, reducedPointShadowIds?: readonly string[]): void {
+    // An empty selection still means the manual screen profile is active.
+    const reduced = reducedPointShadowIds !== undefined;
+    const modelFilterChanged = this.reducedShadows !== reduced;
+    this.reducedShadows = reduced;
     const usable = sources.filter(source => source.radius > 0 && (source.surfaces?.length || source.points.length) && (source.sun || source.ribbon || source.visible.length || source.wallVisible?.length));
     // Evaluate the moon after all lamps in the same pass. Keep the shadow,
     // mask and optical indices in sync, independent of HA entity order.
     const moonInScene = usable.some(s => !!s.lunar);
     this.uniforms.uHpMoonInScene.value = moonInScene;
     if (moonInScene) usable.sort((a, b) => Number(!!a.lunar) - Number(!!b.lunar));
-    this.shadows.setSources(usable, pointShadowIds);
-    this.ledShadows.setSources(usable);
+    this.shadows.setSources(usable, reducedPointShadowIds);
+    this.ledShadows.setSources(usable, undefined, reduced ? LED_SHADOW_REDUCED_PROBES_PER_STRIP : undefined);
     this.setLedReceiverPolicy(usable);
     const addDepth = !this.depthProgram && (this.shadows.active || this.ledShadows.active);
     const addExtended = !this.extendedEmitters && usable.some(s =>
@@ -887,6 +893,8 @@ export class Plan3dLightField {
       this.extendedEmitters ||= addExtended;
       this.windowOptics ||= addWindowOptics;
       for (const material of this.materials) material.needsUpdate = true;
+    } else if (modelFilterChanged && this.depthProgram) {
+      for (const model of this.models) model.needsUpdate = true;
     }
     const recipes = usable.map(({ points, surfaces, receivers, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
       JSON.stringify([points, surfaces, receivers, sun && radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
@@ -1126,6 +1134,7 @@ export class Plan3dLightField {
       Object.assign(shader.uniforms, this.uniforms);
       const lighting = (this.extendedEmitters ? '#define HP_EXTENDED_EMITTERS\n' : '')
         + (this.windowOptics ? '#define HP_WINDOW_OPTICS\n' : '')
+        + (physical && this.depthProgram && this.reducedShadows ? '#define HP_REDUCED_MODEL_POINT_SHADOWS\n' : '')
         + (this.depthProgram ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '') + LIGHT_GLSL;
       shader.uniforms.uHpSideShade = { value: shadeSides ? 1 : 0 };
       shader.uniforms.uHpFloorPaint = { value: floorPaint };
@@ -1201,7 +1210,8 @@ export class Plan3dLightField {
           + (grain ? grainShader(grain) : '') + '\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
-      this.depthProgram ? 'depth' : 'direct', this.extendedEmitters ? 'extended' : 'point', this.windowOptics ? 'sky-rays' : '', grain ?? '',
+      this.depthProgram ? 'depth' : 'direct', physical && this.depthProgram && this.reducedShadows ? 'reduced-point' : '',
+      this.extendedEmitters ? 'extended' : 'point', this.windowOptics ? 'sky-rays' : '', grain ?? '',
       material.userData.hpSpiralDepth ? 'spiral' : '', material.userData.hpSpiralStep ? 'steps' : '',
       material.userData.hpSpiralFloor ? 'floor' : ''].join(':');
     this.materials.add(material);

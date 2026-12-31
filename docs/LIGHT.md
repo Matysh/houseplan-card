@@ -81,7 +81,10 @@ For point shadows, the 32 bilinear samples share depth comparisons when
 both radii fit within two texels. The shader compares a tile-local 6 × 6
 patch with the receiver plane and packs the results in two integers. It
 keeps the original disk weights. Larger footprints, tiles smaller than the
-patch and sunlight use the original filters.
+patch and sunlight use the original filters. The manual Reduced shadows
+screen profile uses eight disk taps for ordinary point-light shadows on
+physical GLB materials. Architectural receivers and sunlight use their
+usual filters.
 
 The floor atlas packs coverage and a signed-distance band in RG8.
 The shader reconstructs artificial floor shadows from the distance channel.
@@ -663,8 +666,9 @@ only the geometry differs:
   light share one 3D axis. Offset each original segment on its free side
   and interpolate elevation before joining it. Node elevations are ignored
   by 2D and the SVG projection. The WebGL LED shadow atlas has a separate
-  budget: 32 probes per floor, at most eight per strip and 16 cube faces per
-  frame, independently of lamps and sun. Prefer a probe per active strip
+  budget: 32 probes per floor, at most eight per strip (four with the manual
+  Reduced shadows screen profile) and 16 cube faces per frame, independently
+  of lamps and sun. Prefer a probe per active strip
   and then fill longer sampling gaps; once exhausted use the planar field
   below for sources without a probe. No camera movement repacks the atlas.
   A probe stores its origin and the six face tiles in texel coordinates.

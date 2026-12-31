@@ -6,7 +6,7 @@ import { renderLengthFromCm } from '../test-build/physical-coordinates.js';
 import { Plan3dLightMotion } from '../test-build/plan-3d-light-motion.js';
 import { reducedPointShadowIds, relativeLightPower, lightMaskTileSize, LIGHT_MASK_MAX_EDGE, LIGHT_MASK_PAD } from '../test-build/plan-3d-light-quality.js';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Texture } from 'three';
-import { Plan3dPhysicalShadows } from '../test-build/plan-3d-physical-shadows.js';
+import { LED_SHADOW_REDUCED_PROBES_PER_STRIP, Plan3dPhysicalShadows } from '../test-build/plan-3d-physical-shadows.js';
 
 test('a physically identical room gets the same light detail on centimetre, imperial and coarse grids', () => {
   const tiles = [1, 2.54, 5, 10, 1000].map(cell => {
@@ -387,6 +387,13 @@ test('#1838 an edit exposes completed depth per strip without reading pending ti
   assert.equal(shadows.uniforms.uHpShadowAtlas.value,depth);
   assert.equal(shadows.pending,true);
   assert.deepEqual(counts(),[0,8],'only the edited strip is temporarily on the fallback');
+  while (shadows.pending) shadows.prepare(renderer);
+  assert.deepEqual(counts(),[8,8]);
+  const updated = [{...a,levels:[70,80],intensity:1},b];
+  shadows.setSources(updated, undefined, LED_SHADOW_REDUCED_PROBES_PER_STRIP);
+  while (shadows.pending) shadows.prepare(renderer);
+  assert.deepEqual(counts(),[4,4]);
+  shadows.setSources(updated);
   while (shadows.pending) shadows.prepare(renderer);
   assert.deepEqual(counts(),[8,8]);
   shadows.dispose();
