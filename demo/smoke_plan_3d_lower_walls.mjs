@@ -1,12 +1,9 @@
 /**
- * #1777: lowered foreground walls wait for the released camera.
+ * #1777/#2141: only turning the camera changes foreground walls, after release.
  *
- * A held mouse pan, a held two-finger pan/pinch and a wheel series must not
- * start the wall transition, even after the 160 ms quality timer repaints the
- * held pose. Release (or the wheel rest delay) starts it. The invariant is read
- * from every camera pose, not from wall-clock gaps, so a slow runner cannot
- * turn it into a timing test. Frame costs (off versus on, saturated UI Lab
- * ground floor) are reported for the issue evidence and not asserted.
+ * Real mouse and touch pan, wheel zoom and pinch move the painted camera while
+ * keeping the cut and its meshes intact, even after the quality timer and
+ * gesture release. Optional timing reports frame costs without imposing a limit.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -59,9 +56,6 @@ const rest = page => page.waitForFunction(() => {
   });
   throw new Error('3D view did not come to rest: ' + JSON.stringify(state), { cause: error });
 });
-const signature = async page => (await read(page)).signature;
-const changed = (page, before) => page.waitForFunction(s => window.__isoPaint._plan3dHost.world.cut.signature !== s,
-  before, { timeout: 60000 });
 // The presented camera, independent of the cut.
 const camera = page => page.evaluate(() => window.__isoPaint._plan3dHost.frame?.camera.matrixWorld.elements.join(','));
 const moved = (page, before) => page.waitForFunction(k =>
@@ -82,12 +76,11 @@ async function instrument(page) {
       return navigate(kind, ...args);
     };
     if (cut) {
-      const pose = cut.pose.bind(cut);
-      cut.pose = (...args) => {
-        const before = cut.signature;
-        pose(...args);
-        if (cut.signature !== before) record.poses.push({ holding: record.holding, orbiting: host.orbiting,
+      const select = cut.select.bind(cut);
+      cut.select = direction => {
+        record.poses.push({ holding: record.holding, orbiting: host.orbiting,
           sinceZoom: Math.round(performance.now() - record.lastDolly) });
+        return select(direction);
       };
       const onPose = cut.onPose;
       cut.onPose = done => {
@@ -125,7 +118,7 @@ async function instrument(page) {
       record.paints.push([record.phase, host.viewport.drawMs, !!world.cut?.active]);
       onPaint(frame);
     };
-    return { cut: !!cut, signature: cut?.signature ?? null };
+    return !!cut;
   });
 }
 
@@ -133,17 +126,27 @@ const ZOOM_REST = 380; // src/plan-3d-host.ts ZOOM_REST_MS (400), less timer jit
 const hold = (page, value) => page.evaluate(value => { window.__lowerWalls.holding = value; }, value);
 const read = page => page.evaluate(() => {
   const host = window.__isoPaint._plan3dHost, cut = host.world.cut;
-  return { signature: cut?.signature ?? null, free: host.freeCamera, same: cut === window.__lowerWallsCut,
-    low: cut ? [...cut.walls.values()].filter(wall => wall.low).length : 0 };
+  const record = window.__lowerWalls;
+  return { free: host.freeCamera, same: cut === window.__lowerWallsCut,
+    direction: cut?.selectedDirection.toArray(),
+    heights: cut ? [...cut.walls.values()].map(({ id, low, current }) => [id, low, current]) : [],
+    active: !!cut?.active, selections: record.poses.length, rebuilds: record.rebuilds,
+    transitionFrames: record.paints.filter(([, , active]) => active).length };
 });
+const wallState = ({ direction, heights, active, selections, rebuilds, transitionFrames }) =>
+  ({ direction, heights, active, selections, rebuilds, transitionFrames });
+const sameWalls = async (page, before, message) => assert.deepEqual(wallState(await read(page)), wallState(before), message);
 const phase = (page, name) => page.evaluate(name => { window.__lowerWalls.phase = name; }, name);
 
-async function orbit(page, box, dx) {
+async function orbit(page, box, dx, whileHeld) {
   const x = box.x + box.width * .5, y = box.y + box.height * .55;
   await page.mouse.move(x, y);
   await phase(page, 'rotate');
+  await hold(page, true);
   await page.mouse.down();
   await page.mouse.move(x + dx, y - 20, { steps: 24 });
+  if (whileHeld) await whileHeld();
+  await hold(page, false);
   await page.mouse.up();
   await phase(page, 'after');
   await rest(page);
@@ -177,74 +180,84 @@ try {
   const view = page.locator(canvas);
   await view.waitFor({ timeout: 120000 }); // a cold software-rendered first frame on a shared runner
   await rest(page);
-  const first = await instrument(page);
-  assert.ok(first.cut && first.signature, 'the ground floor has a camera cut with a first pose');
+  assert.ok(await instrument(page), 'the ground floor has a camera cut');
   await page.evaluate(() => { window.__lowerWallsCut = window.__isoPaint._plan3dHost.world.cut; });
+  const first = await read(page);
+  assert.ok(first.heights.some(([, low]) => low), 'the first pose lowers at least one wall');
   const box = await view.boundingBox();
   assert.ok(box);
   const x = box.x + box.width * .5, y = box.y + box.height * .55;
 
-  // Orbit enters the free camera. Release poses the walls.
-  await orbit(page, box, 180);
+  // Orbit enters the free camera. Release is the only gesture that changes the cut.
+  const unturned = await camera(page);
+  await orbit(page, box, 180, async () => {
+    await moved(page, unturned);
+    await sameWalls(page, first, 'a held orbit keeps the existing wall heights');
+  });
   const orbited = await read(page);
-  assert.ok(orbited.free && orbited.signature !== first.signature, 'release after orbit poses the cut');
+  assert.ok(orbited.free, 'orbit enters the free camera');
+  assert.notDeepEqual(orbited.direction, first.direction, 'release commits the new direction');
+  assert.notDeepEqual(orbited.heights, first.heights, 'the changed angle raises or lowers walls');
+  assert.equal(orbited.selections, first.selections + 1);
+  assert.ok(orbited.rebuilds > first.rebuilds, 'a real height change updates the mesh');
 
-  // A right-button pan held past the 160 ms quality timer. Each baseline is
-  // read just before its gesture: a queued settle draw may still pose.
-  let before = await signature(page);
+  // Right-button pan, including a full-quality draw while the mouse is held.
+  const quietBeforePan = await page.evaluate(() => window.__lowerWalls.quietHeld);
+  let previousCamera = await camera(page);
   await page.mouse.move(x, y);
   await hold(page, true);
   await page.mouse.down({ button: 'right' });
   await page.mouse.move(x - 90, y + 40, { steps: 6 });
-  await page.waitForFunction(() => window.__lowerWalls.quietHeld > 0, null, { timeout: 60000 });
-  assert.equal(await signature(page), before, 'a held pan does not pose the cut');
+  await moved(page, previousCamera);
+  await page.waitForFunction(n => window.__lowerWalls.quietHeld > n, quietBeforePan, { timeout: 60000 });
+  await sameWalls(page, orbited, 'held mouse pan keeps the walls and meshes');
   await hold(page, false);
   await page.mouse.up({ button: 'right' });
-  await changed(page, before);
   await rest(page);
+  await sameWalls(page, orbited, 'releasing mouse pan keeps the walls and meshes');
 
-  // A wheel series: no release event, so only the rest delay ends it.
-  before = await signature(page);
+  // The wheel rest delay redraws the scene without changing or restarting the cut.
+  previousCamera = await camera(page);
   await page.mouse.move(x, y);
   for (let i = 0; i < 4; i++) {
     await page.mouse.wheel(0, -120);
     await page.waitForTimeout(90);
   }
-  await changed(page, before);
+  await moved(page, previousCamera);
   await rest(page);
+  await sameWalls(page, orbited, 'wheel zoom keeps the walls and meshes after its rest delay');
 
-  // A two-finger touch pan and pinch, held, then released.
   const cdp = await page.context().newCDPSession(page);
   const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', {
     type, touchPoints: points.map(([px, py], i) => ({ x: px, y: py, id: i + 1 })),
   });
   const quietBeforeTouch = await page.evaluate(() => window.__lowerWalls.quietHeld);
-  before = await signature(page);
-  const still = await camera(page);
+  previousCamera = await camera(page);
   await hold(page, true);
-  // Each contact change gets its own frames: a slow runner must not
-  // coalesce the whole gesture before the card has seen both fingers.
+  // Give each change separate frames to distinguish movement from finger spread.
   await touch('touchStart', [[x - 60, y], [x + 60, y]]);
   await frames(page);
   await touch('touchMove', [[x - 60, y + 30], [x + 60, y + 30]]);
-  await frames(page);
+  await moved(page, previousCamera);
+  await sameWalls(page, orbited, 'touch pan keeps the walls and meshes');
+  previousCamera = await camera(page);
   await touch('touchMove', [[x - 95, y + 30], [x + 95, y + 30]]);
-  await moved(page, still);
+  await moved(page, previousCamera);
   await page.waitForFunction(n => window.__lowerWalls.quietHeld > n, quietBeforeTouch, { timeout: 60000 });
-  assert.equal(await signature(page), before, 'a held touch pan/pinch does not pose the cut');
+  await sameWalls(page, orbited, 'held pinch keeps the walls and meshes');
   await hold(page, false);
   await touch('touchEnd', []);
-  await changed(page, before);
   await rest(page);
+  await sameWalls(page, orbited, 'releasing pinch keeps the walls and meshes');
 
   const { poses, quietHeld, quietZoom } = await page.evaluate(() => window.__lowerWalls);
   const final = await read(page);
   assert.ok(final.same, 'the measured cut was not replaced during the scenario');
   assert.ok(quietHeld > 0, 'the quality timer drew a held gesture');
-  assert.ok(poses.length >= 4, 'each released gesture posed the cut: ' + JSON.stringify(poses));
   assert.deepEqual(poses.filter(p => p.holding || p.orbiting || p.sinceZoom < ZOOM_REST), [],
-    'the cut is never posed while a gesture is held, a zoom series continues or an orbit is active');
-  report.gestures = { poses: poses.length, quietHeld, quietZoom, lowWalls: final.low };
+    'the cut is never recalculated while a gesture is held, a zoom series continues or an orbit is active');
+  report.gestures = { poses: poses.length, quietHeld, quietZoom, lowWalls: final.heights.filter(([, low]) => low).length,
+    rebuildsAfterOrbit: final.rebuilds - orbited.rebuilds };
 } finally {
   await finish(on.browser);
 }
@@ -258,8 +271,7 @@ if (timing) {
       const view = page.locator(canvas);
       await view.waitFor({ timeout: 120000 }); // a cold software-rendered first frame on a shared runner
       await rest(page);
-      const first = await instrument(page);
-      assert.equal(first.cut, !!mode);
+      assert.equal(await instrument(page), !!mode);
       report[name] = await measure(page, await view.boundingBox());
     } finally {
       await finish(env.browser);

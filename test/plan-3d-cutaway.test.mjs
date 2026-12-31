@@ -212,6 +212,26 @@ test('#2141 first paint and subsequent zoom and pan use the same wall heights at
   }
 });
 
+test('#2141 the interior mode keeps a blocking partition at the same height through zoom and pan', () => {
+  const part = { id: 'part', a: [-300, 0], b: [300, 0], half: 7, full: 155 };
+  const scene = { ...source, segments: [...source.segments, part] };
+  const framed = south.clone();
+  framed.zoom = 12;
+  framed.position.x += 1200;
+  framed.updateProjectionMatrix();
+  for (const [mode, expected] of [['facade', ['S']], ['nearest', ['S', 'part']]]) {
+    const cut = new ForegroundCut(scene, [], mode);
+    cut.pose(south, false, false, 0);
+    assert.deepEqual(lows(cut), expected);
+    cut.pose(framed, false, false, 100);
+    assert.deepEqual(lows(cut), expected);
+    assert.equal(cut.active, false);
+    const fresh = new ForegroundCut(scene, [], mode);
+    fresh.pose(framed, false, false, 0);
+    assert.deepEqual(lows(fresh), expected);
+  }
+});
+
 test('#2141 zoom does not interrupt an in-progress wall transition from a turn', () => {
   const cut = new ForegroundCut(source, [], 'nearest');
   cut.pose(south, false, false, 0);
