@@ -38,6 +38,13 @@ export function materialsFor(role: FinishRole): readonly FinishMaterial[] {
 
 export const TILE_SIZES = [[10, 10], [20, 20], [30, 60], [60, 60], [60, 120]] as const;
 
+// Apply on explicit pattern changes. Stored dimensions and bond take precedence on load.
+export function tilePattern(variant: string): Pick<SurfaceFinish, 'cell_cm' | 'layout'> {
+  return variant === 'subway'
+    ? { cell_cm: [20, 10], layout: 'half' }
+    : { cell_cm: [30, 30], layout: 'grid' };
+}
+
 const ACCEPTS_PREVIOUS_COLOR = new Set<FinishMaterial>(['paint', 'plaster', 'wallpaper', 'tile', 'metal', 'carpet']);
 const ALWAYS_MATTE = new Set<FinishMaterial>(['brick', 'concrete', 'carpet']);
 
@@ -53,7 +60,7 @@ export function defaultFinish(material: FinishMaterial, previousColor?: string):
   const base: SurfaceFinish = { material, ...(entry && { variant: entry.variants[0] }),
     color: ACCEPTS_PREVIOUS_COLOR.has(material) && previousColor ? previousColor : entry?.colors[0] ?? '#e8e4de',
     gloss };
-  if (material === 'tile') return { ...base, cell_cm: [30, 30], layout: 'grid', joint: { mm: 2, color: '#d0d0cc' } };
+  if (material === 'tile') return { ...base, ...tilePattern('square'), joint: { mm: 2, color: '#d0d0cc' } };
   if (material === 'brick') return { ...base, cell_cm: [...brickCm], layout: 'half', joint: { mm: 9, color: '#d8cabc' } };
   if (material === 'image') return { ...base, cell_cm: [60, 60], layout: 'grid', joint: { mm: 0 } };
   return base;
@@ -70,6 +77,7 @@ export function resolveFinish(value?: SurfaceFinish): (SurfaceFinish & { materia
     if (value.variant && !variants.includes(value.variant)) return undefined;
   }
   const defaults = defaultFinish(material as FinishMaterial);
+  if (material === 'tile' && value.variant === 'subway') Object.assign(defaults, tilePattern(value.variant));
   return { ...defaults, ...value, ...(material==='brick' ? {cell_cm:brickCm,layout:'half' as const} : {}), material: material as FinishMaterial, color: value.color ?? defaults.color! };
 }
 

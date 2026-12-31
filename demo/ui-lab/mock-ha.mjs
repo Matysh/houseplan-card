@@ -5,7 +5,7 @@ export async function createMockHa(notify) {
   const fixture = await (await fetch('/fixture.json')).json();
   // A separate browser session for comparing textures. Never overwrite the working plan.
   const gallery = new URLSearchParams(location.search).get('materials');
-  const scene = !provenance.privateDataset && ['1','brick','wallpaper'].includes(gallery)
+  const scene = !provenance.privateDataset && ['1','brick','wallpaper','tile'].includes(gallery)
     && fixture.config.spaces.find(space=>space.id==='lab_lamps');
   if (scene) {
     provenance.datasetId += gallery==='1' ? '-materials-v1' : '-materials-'+gallery+'-v1';
@@ -24,7 +24,11 @@ export async function createMockHa(notify) {
       BH:{material:'stone',variant:'rough',color:'#a79d91',gloss:'matte'},
       HD:{material:'plaster',variant:'decorative',color:'#d2c8bc',gloss:'matte'},
     };
-    if(gallery!=='1'){
+    if(gallery==='tile'){
+      const square={...tile,color:'#b6d2d1',joint:{mm:3,color:'#858c8c'}};
+      const subway={...square,variant:'subway',cell_cm:[20,10],layout:'half'};
+      Object.assign(panels,{GA:square,AB:subway,BC:square,BH:subway});
+    }else if(gallery!=='1'){
       for(const room of scene.rooms)delete room.finish;
       const brick=(variant,color,joint)=>({material:'brick',variant,color,gloss:'matte',layout:'half',
         cell_cm:[25,6.5],joint:{mm:9,color:joint}});

@@ -8,7 +8,7 @@ import { selectControl, toggleRow, unitInput } from '../editors/form-kit';
 import { emptySketch } from '../editors/properties/empty-sketch';
 import { jsonValueEqual } from '../json-value-equal';
 import { finishCellDimensions, type OpeningPart, type SurfaceFinish } from '../surface-finish';
-import { canSetGloss, defaultFinish, FINISH_MATERIALS, materialsFor, resolveFinish, TILE_SIZES,
+import { canSetGloss, defaultFinish, FINISH_MATERIALS, materialsFor, resolveFinish, tilePattern, TILE_SIZES,
   type BuiltInMaterial, type FinishMaterial, type FinishRole } from './catalog';
 import { findFinish, SurfaceFinishDraft, type FinishAddress, type FinishChange, type FinishSpace } from './draft';
 import type { SurfaceSelection } from './picking';
@@ -564,6 +564,10 @@ export class PaintEditor {
         ${choices && choices.variants.length > 1 ? this.select('paint-pattern', key==='brick' && this.host.language()==='ru' ? 'Фактура' : text.pattern,
           (finish?.variant as (typeof choices.variants)[number]) ?? choices.variants[0], choices.variants,
           item => variantName(this.host.language(), item), variant => {
+            if (key === 'tile') {
+              if (variant !== finish?.variant) update({variant, ...(variant === 'hexagon' ? {} : tilePattern(variant))});
+              return;
+            }
             const colors:Record<string,string>={standard:'#ad5641',facing:'#be704f',handmade:'#be7953',aged:'#a16c54',smoked:'#564540'};
             const preset=key==='brick' && Object.values(colors).includes(finish?.color??'');
             update(preset ? {variant,color:colors[variant]} : {variant});

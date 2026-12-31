@@ -38,7 +38,8 @@ export function textureDetail(ctx: CanvasRenderingContext2D, f: SurfaceFinish, s
   const [w,h] = finishCellDimensions(f) ?? [30,30];
   const gap = (f.joint?.mm ?? 0) / 20;
   const hex = f.variant === 'hexagon', brick = f.material === 'brick';
-  const bevel = Math.max(.16, w/size*2);
+  const subway = f.material === 'tile' && f.variant === 'subway';
+  const bevel = subway ? Math.min(.65, Math.min(w,h)*.15) : Math.max(.16, w/size*2);
   for (let y=0;y<size;y++) for (let x=0;x<size;x++) {
     const u=(x+.5)/size,v=(y+.5)/size,i=y*size+x,p=4*i;
     const grit=lattice(x,y,813), broad=field(u,v,5), mid=field(u,v,19);
@@ -47,8 +48,9 @@ export function textureDetail(ctx: CanvasRenderingContext2D, f: SurfaceFinish, s
       case 'brick':
       case 'tile': {
         const d=edge(u,v,hex,f.layout==='half',w,h)-gap;
-        const lip=gap>0 ? smooth(unit(d/bevel)) : 1;
-        joint=gap>0 ? 1-smooth(unit(d/bevel+.32)) : 0;
+        const lip=gap>0 || subway ? smooth(unit(d/bevel)) : 1;
+        const groutEdge=subway ? Math.min(.12,bevel) : bevel;
+        joint=gap>0 ? 1-smooth(unit(d/groutEdge+.32)) : 0;
         z=lip*1.35+(brick ? .21*grit+.29*mid+.25*broad : .045*broad+.009*mid+.0008*grit);
         shade=(lip-1)*11+(brick ? grit*9+mid*14+broad*13 : mid*1.5+broad*2);
         rough=.93+.05*mid;

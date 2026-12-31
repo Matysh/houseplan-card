@@ -1,14 +1,14 @@
 diff --git a/demo/ui-lab/mock-ha.mjs b/demo/ui-lab/mock-ha.mjs
-index 72e18f7..a975f93 100644
+index 72e18f7..31e10e8 100644
 --- a/demo/ui-lab/mock-ha.mjs
 +++ b/demo/ui-lab/mock-ha.mjs
-@@ -3,6 +3,47 @@ import { loadBrowserSession, saveBrowserSession, sessionIdentity, sessionKey } f
+@@ -3,6 +3,51 @@ import { loadBrowserSession, saveBrowserSession, sessionIdentity, sessionKey } f
  export async function createMockHa(notify) {
    const provenance = await (await fetch('/provenance.json')).json();
    const fixture = await (await fetch('/fixture.json')).json();
 +  // A separate browser session for comparing textures. Never overwrite the working plan.
 +  const gallery = new URLSearchParams(location.search).get('materials');
-+  const scene = !provenance.privateDataset && ['1','brick','wallpaper'].includes(gallery)
++  const scene = !provenance.privateDataset && ['1','brick','wallpaper','tile'].includes(gallery)
 +    && fixture.config.spaces.find(space=>space.id==='lab_lamps');
 +  if (scene) {
 +    provenance.datasetId += gallery==='1' ? '-materials-v1' : '-materials-'+gallery+'-v1';
@@ -27,7 +27,11 @@ index 72e18f7..a975f93 100644
 +      BH:{material:'stone',variant:'rough',color:'#a79d91',gloss:'matte'},
 +      HD:{material:'plaster',variant:'decorative',color:'#d2c8bc',gloss:'matte'},
 +    };
-+    if(gallery!=='1'){
++    if(gallery==='tile'){
++      const square={...tile,color:'#b6d2d1',joint:{mm:3,color:'#858c8c'}};
++      const subway={...square,variant:'subway',cell_cm:[20,10],layout:'half'};
++      Object.assign(panels,{GA:square,AB:subway,BC:square,BH:subway});
++    }else if(gallery!=='1'){
 +      for(const room of scene.rooms)delete room.finish;
 +      const brick=(variant,color,joint)=>({material:'brick',variant,color,gloss:'matte',layout:'half',
 +        cell_cm:[25,6.5],joint:{mm:9,color:joint}});
@@ -189,7 +193,7 @@ index 0000000..60c0b50
 +  }
 +}
 diff --git a/src/finishes/catalog.ts b/src/finishes/catalog.ts
-index 8a4ee19..10f34b4 100644
+index 8a4ee19..7fd5e3b 100644
 --- a/src/finishes/catalog.ts
 +++ b/src/finishes/catalog.ts
 @@ -1,3 +1,5 @@
@@ -211,20 +215,37 @@ index 8a4ee19..10f34b4 100644
    stone: { variants: ['marble', 'rough'], colors: ['#e8e5df', '#c8bcac', '#989c98', '#424247'] },
    concrete: { variants: ['smooth'], colors: ['#a4a39f', '#dddcd6', '#bebdbc', '#939393', '#69696a'] },
    metal: { variants: ['brushed'], colors: ['#a3adb5', '#c6a05d', '#292b2e'] },
-@@ -52,7 +54,7 @@ export function defaultFinish(material: FinishMaterial, previousColor?: string):
+@@ -36,6 +38,13 @@ export function materialsFor(role: FinishRole): readonly FinishMaterial[] {
+ 
+ export const TILE_SIZES = [[10, 10], [20, 20], [30, 60], [60, 60], [60, 120]] as const;
+ 
++// Apply on explicit pattern changes. Stored dimensions and bond take precedence on load.
++export function tilePattern(variant: string): Pick<SurfaceFinish, 'cell_cm' | 'layout'> {
++  return variant === 'subway'
++    ? { cell_cm: [20, 10], layout: 'half' }
++    : { cell_cm: [30, 30], layout: 'grid' };
++}
++
+ const ACCEPTS_PREVIOUS_COLOR = new Set<FinishMaterial>(['paint', 'plaster', 'wallpaper', 'tile', 'metal', 'carpet']);
+ const ALWAYS_MATTE = new Set<FinishMaterial>(['brick', 'concrete', 'carpet']);
+ 
+@@ -51,8 +60,8 @@ export function defaultFinish(material: FinishMaterial, previousColor?: string):
+   const base: SurfaceFinish = { material, ...(entry && { variant: entry.variants[0] }),
      color: ACCEPTS_PREVIOUS_COLOR.has(material) && previousColor ? previousColor : entry?.colors[0] ?? '#e8e4de',
      gloss };
-   if (material === 'tile') return { ...base, cell_cm: [30, 30], layout: 'grid', joint: { mm: 2, color: '#d0d0cc' } };
+-  if (material === 'tile') return { ...base, cell_cm: [30, 30], layout: 'grid', joint: { mm: 2, color: '#d0d0cc' } };
 -  if (material === 'brick') return { ...base, cell_cm: [25, 6.5], layout: 'half', joint: { mm: 9, color: '#d8cabc' } };
++  if (material === 'tile') return { ...base, ...tilePattern('square'), joint: { mm: 2, color: '#d0d0cc' } };
 +  if (material === 'brick') return { ...base, cell_cm: [...brickCm], layout: 'half', joint: { mm: 9, color: '#d8cabc' } };
    if (material === 'image') return { ...base, cell_cm: [60, 60], layout: 'grid', joint: { mm: 0 } };
    return base;
  }
-@@ -68,11 +70,12 @@ export function resolveFinish(value?: SurfaceFinish): (SurfaceFinish & { materia
+@@ -68,11 +77,13 @@ export function resolveFinish(value?: SurfaceFinish): (SurfaceFinish & { materia
      if (value.variant && !variants.includes(value.variant)) return undefined;
    }
    const defaults = defaultFinish(material as FinishMaterial);
 -  return { ...defaults, ...value, material: material as FinishMaterial, color: value.color ?? defaults.color! };
++  if (material === 'tile' && value.variant === 'subway') Object.assign(defaults, tilePattern(value.variant));
 +  return { ...defaults, ...value, ...(material==='brick' ? {cell_cm:brickCm,layout:'half' as const} : {}), material: material as FinishMaterial, color: value.color ?? defaults.color! };
  }
  
@@ -234,7 +255,7 @@ index 8a4ee19..10f34b4 100644
    const dimensions = finishCellDimensions(finish);
    if (dimensions) {
      const [width, height] = dimensions;
-@@ -80,6 +83,8 @@ export function finishRepeat(finish: SurfaceFinish): readonly [number, number] {
+@@ -80,6 +91,8 @@ export function finishRepeat(finish: SurfaceFinish): readonly [number, number] {
      return [width * 2, height * 2];
    }
    const scale = finish.scale ?? 1;
@@ -244,7 +265,7 @@ index 8a4ee19..10f34b4 100644
      case 'wood': return finish.variant === 'herringbone' ? [100 * scale, 100 * scale] : [180 * scale, 80 * scale];
      case 'wallpaper': return [52 * scale, 52 * scale];
 diff --git a/src/finishes/editor.ts b/src/finishes/editor.ts
-index d16037a..06ab9f7 100644
+index d16037a..eb0f167 100644
 --- a/src/finishes/editor.ts
 +++ b/src/finishes/editor.ts
 @@ -1,3 +1,4 @@
@@ -252,6 +273,15 @@ index d16037a..06ab9f7 100644
  import { html, nothing, type TemplateResult } from 'lit';
  import { styleMap } from 'lit/directives/style-map.js';
  import '../hp-color-opacity';
+@@ -7,7 +8,7 @@ import { selectControl, toggleRow, unitInput } from '../editors/form-kit';
+ import { emptySketch } from '../editors/properties/empty-sketch';
+ import { jsonValueEqual } from '../json-value-equal';
+ import { finishCellDimensions, type OpeningPart, type SurfaceFinish } from '../surface-finish';
+-import { canSetGloss, defaultFinish, FINISH_MATERIALS, materialsFor, resolveFinish, TILE_SIZES,
++import { canSetGloss, defaultFinish, FINISH_MATERIALS, materialsFor, resolveFinish, tilePattern, TILE_SIZES,
+   type BuiltInMaterial, type FinishMaterial, type FinishRole } from './catalog';
+ import { findFinish, SurfaceFinishDraft, type FinishAddress, type FinishChange, type FinishSpace } from './draft';
+ import type { SurfaceSelection } from './picking';
 @@ -407,6 +408,10 @@ export class PaintEditor {
      tile.setAttribute('aria-hidden', 'true');
      this.previews.set(material, tile);
@@ -263,7 +293,7 @@ index d16037a..06ab9f7 100644
      return tile;
    }
  
-@@ -556,9 +561,13 @@ export class PaintEditor {
+@@ -556,9 +561,17 @@ export class PaintEditor {
          </div>` : nothing}
        ${image && !this.host.images().some(item => item.id === image.asset_id) ? html`<p>${text.missing}</p>` : nothing}
        <div class="hp-prop-fields">
@@ -272,6 +302,10 @@ index d16037a..06ab9f7 100644
            (finish?.variant as (typeof choices.variants)[number]) ?? choices.variants[0], choices.variants,
 -          item => variantName(this.host.language(), item), variant => update({ variant })) : nothing}
 +          item => variantName(this.host.language(), item), variant => {
++            if (key === 'tile') {
++              if (variant !== finish?.variant) update({variant, ...(variant === 'hexagon' ? {} : tilePattern(variant))});
++              return;
++            }
 +            const colors:Record<string,string>={standard:'#ad5641',facing:'#be704f',handmade:'#be7953',aged:'#a16c54',smoked:'#564540'};
 +            const preset=key==='brick' && Object.values(colors).includes(finish?.color??'');
 +            update(preset ? {variant,color:colors[variant]} : {variant});
@@ -279,7 +313,7 @@ index d16037a..06ab9f7 100644
          ${finish && canSetGloss(finish) ? this.select('paint-gloss', text.gloss, finish.gloss ?? 'matte', ['matte', 'satin', 'gloss'] as const,
            value => value === 'gloss' ? text.shiny : text[value], gloss => update({ gloss })) : nothing}
          ${image && ['wall', 'floor', 'leaf'].includes(section.role) ? this.select('paint-fit', text.fit, image.fit ?? 'tile',
-@@ -570,7 +579,7 @@ export class PaintEditor {
+@@ -570,7 +583,7 @@ export class PaintEditor {
              -2400 / count.factor, 2400 / count.factor, value => update({ offset_cm: [value * count.factor, shift[1]] }), .1)}
            ${this.number(text.offsetY + ' (' + count.label + ')', shift[1] / count.factor,
              -2400 / count.factor, 2400 / count.factor, value => update({ offset_cm: [shift[0], value * count.factor] }), .1)}
@@ -597,10 +631,10 @@ index 0000000..0fe4c26
 +}
 diff --git a/src/finishes/relief.ts b/src/finishes/relief.ts
 new file mode 100644
-index 0000000..63cfdda
+index 0000000..ca47c69
 --- /dev/null
 +++ b/src/finishes/relief.ts
-@@ -0,0 +1,132 @@
+@@ -0,0 +1,134 @@
 +import type { SurfaceFinish } from '../surface-finish';
 +import { finishCellDimensions } from '../surface-finish';
 +
@@ -641,7 +675,8 @@ index 0000000..63cfdda
 +  const [w,h] = finishCellDimensions(f) ?? [30,30];
 +  const gap = (f.joint?.mm ?? 0) / 20;
 +  const hex = f.variant === 'hexagon', brick = f.material === 'brick';
-+  const bevel = Math.max(.16, w/size*2);
++  const subway = f.material === 'tile' && f.variant === 'subway';
++  const bevel = subway ? Math.min(.65, Math.min(w,h)*.15) : Math.max(.16, w/size*2);
 +  for (let y=0;y<size;y++) for (let x=0;x<size;x++) {
 +    const u=(x+.5)/size,v=(y+.5)/size,i=y*size+x,p=4*i;
 +    const grit=lattice(x,y,813), broad=field(u,v,5), mid=field(u,v,19);
@@ -650,8 +685,9 @@ index 0000000..63cfdda
 +      case 'brick':
 +      case 'tile': {
 +        const d=edge(u,v,hex,f.layout==='half',w,h)-gap;
-+        const lip=gap>0 ? smooth(unit(d/bevel)) : 1;
-+        joint=gap>0 ? 1-smooth(unit(d/bevel+.32)) : 0;
++        const lip=gap>0 || subway ? smooth(unit(d/bevel)) : 1;
++        const groutEdge=subway ? Math.min(.12,bevel) : bevel;
++        joint=gap>0 ? 1-smooth(unit(d/groutEdge+.32)) : 0;
 +        z=lip*1.35+(brick ? .21*grit+.29*mid+.25*broad : .045*broad+.009*mid+.0008*grit);
 +        shade=(lip-1)*11+(brick ? grit*9+mid*14+broad*13 : mid*1.5+broad*2);
 +        rough=.93+.05*mid;
