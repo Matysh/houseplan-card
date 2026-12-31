@@ -4060,6 +4060,9 @@ export class HouseplanCard extends LitElement {
       if (!this._startCameraTransition(this._centerSavedViewport(target.camera, target.fit, center),
         target.fit, explicit ?? 'fit', duration)) {
         this._screenCameraTransition = false; this._screenCameraAutomatic = false;
+        // At 100% the profile view equals the implicit default one. Own it, or
+        // the card never counts as standing at its reference (floor swipe).
+        if (this._hasScreenProfile && !this._view && !this._cameraTransition.active) this._view = { ...target.camera.viewBox };
         if (explicit && this._cardViewport.addressed && !this._cameraTransition.active) this._saveZoom();
       }
     } else if (previous) {
@@ -5859,7 +5862,10 @@ export class HouseplanCard extends LitElement {
     if (!selection.id) return selection;
     this._commitSpace(selection.id, true);
     if (selection.source === 'hash') this._hashApplied = true;
-    if (selection.source === 'saved') this._navApplied = true;
+    // A profile card selects again on every update; once its config is loaded,
+    // another card's saved floor in this browser must not move it.
+    if (selection.source === 'saved' || authoritative && this._screenRoute?.enabled
+      && (selection.source === 'default' || selection.source === 'first')) this._navApplied = true;
     return selection;
   }
 
@@ -10105,8 +10111,9 @@ export class HouseplanCard extends LitElement {
       : null;
     this._planTaps.pointerDown(ev, this._space, !cameraOnly && !nativeVacuum && this._doubleFitEnabled);
     // The gesture that starts here freezes the animated frame and keeps it on
-    // screen — so the shown zoom becomes the saved one (#396 AC1).
-    this._cancelCameraTransition(false, true);
+    // screen — so the shown zoom becomes the saved one (#396 AC1). A locked
+    // camera has no gesture that could leave such a frame: it goes to its target.
+    this._cancelCameraTransition(this._cameraLocked, true);
     if (!this._pointers.size) this._gestureStage = null;
     if (this._vacFit) return; // no pan/swipe while fitting the robot map
     // The shared secondary controller owns palette dismissal in window

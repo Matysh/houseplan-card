@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Switch floors with an edge swipe in a screen profile at 100% zoom, keep a locked plan in place when it is touched while the summary panel appears or hides, and stop one profile card from switching the floor of another. [#2126](https://github.com/Matysh/houseplan-card/issues/2126)
+
 ## v2.3.0-beta.6 — 2026-12-31
 
 - Find Turkish furniture names and categories using any dotted or dotless form of I. [#2122](https://github.com/Matysh/houseplan-card/issues/2122)

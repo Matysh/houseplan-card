@@ -1,4 +1,4 @@
-/** #2123: a kiosk dashboard card follows a screen profile, and the profile can
+/** #2123, #2126: a kiosk dashboard card follows a screen profile, and the profile can
  * lock the camera. Real touch, wheel and mouse input on the actual card. */
 import { launch, checkAll, finish } from './serve.mjs';
 const { page, browser } = await launch({ width: 1000, height: 700 }, 1, [], { hasTouch: true },
@@ -167,6 +167,44 @@ try {
   out.unknownProfileIsAnOrdinaryKiosk = await page.evaluate(() => !window.__c._hasScreenProfile && window.__c._zoom > 1.05);
   await page.evaluate(() => window.__mountCard({ screen_profile: 1, kiosk: false })); await ready();
   out.profileNeedsKiosk = await page.evaluate(() => !window.__c._hasScreenProfile && !window.__c._kiosk);
+
+  // #2126: 100% equals the implicit default view, and the swipe still has to work.
+  const spaces = () => page.evaluate(() => window.__cs.map(card => card._space));
+  await page.evaluate(() => {
+    localStorage.removeItem('houseplan_card_nav_v1');
+    window.__setProfile({ row: { cycle: 0 }, view: { zoom: 1, rotation: 0, summary: 'hide' } });
+    window.__mountCard({ screen_profile: 1 }); window.__cs = [window.__c];
+    const other = document.createElement('houseplan-card'); other.hass = window.__mkHass();
+    other.setConfig({ type: 'custom:houseplan-card', kiosk: true, screen_profile: 1 });
+    window.__c.parentElement.append(other); window.__cs.push(other);
+  });
+  await ready();
+  await page.waitForFunction(() => window.__cs[1]._loadOk && window.__cs[1]._screenAtReference);
+  const opened = await spaces();
+  await drag([980, 350], -250, 4); await ready();
+  const swiped = await spaces();
+  out.swipeWorksAtFullFit = await percent() === 100 && swiped[0] !== opened[0];
+  // The first swipe saved a floor for this browser; the other card stays where it is.
+  await page.evaluate(async () => { window.__cs[1].requestUpdate(); await window.__cs[1].updateComplete; });
+  out.anotherCardKeepsItsFloor = opened[0] === opened[1] && (await spaces())[1] === opened[1];
+
+  // #2126: a touch during the summary panel motion must not strand a locked plan.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => {
+    window.__profileConfig.settings.summary_panel = { version: 1, title: 'Summary', show_on_mobile: true, blocks: [{
+      id: 'b', title: 'State', visible: true, scope: { type: 'all' }, values: [{ id: 'v', label: 'Value', source: { type: 'entity', entity_id: 'sensor.none' } }] }] };
+    window.__setProfile({ row: { lock_camera: true }, view: { summary: 'show', center_summary: true } });
+    window.__mountCard({ screen_profile: 1 });
+  });
+  await ready();
+  const beside = await camera();
+  await page.evaluate(() => window.__setProfile({ row: {}, view: { summary: 'hide' } }));
+  await page.waitForFunction(() => window.__c._cameraTransition.active, null, { polling: 'raf' });
+  await tap([400, 350]);
+  await page.waitForFunction(() => !window.__c._cameraTransition.active); await settle();
+  out.lockedTouchFinishesTheSummaryMotion = await page.evaluate(() => window.__c._screenAtReference && window.__c._swipeZone)
+    && await camera() !== beside;
+  await page.emulateMedia({ reducedMotion: 'reduce' });
 
   // The dashboard editor lists the profiles and explains a missing one.
   Object.assign(out, await page.evaluate(async () => {

@@ -7869,8 +7869,8 @@ const MUTANT_DEFINITIONS = [
       + 'persisting it is the v1.69.0 regression #396 B1 closes',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '\n    this._cancelCameraTransition(false, true);\n    if (!this._pointers.size) this._gestureStage = null;',
-      replace: '\n    this._cancelCameraTransition(false);\n    if (!this._pointers.size) this._gestureStage = null;',
+      find: '\n    this._cancelCameraTransition(this._cameraLocked, true);\n    if (!this._pointers.size) this._gestureStage = null;',
+      replace: '\n    this._cancelCameraTransition(this._cameraLocked);\n    if (!this._pointers.size) this._gestureStage = null;',
     }],
   },
   {

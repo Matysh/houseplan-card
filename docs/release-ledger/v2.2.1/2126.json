@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2126,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "In v2.2.1 an external screen profile at 100% zoom never counted as standing at its reference view, so the edge swipe panned the plan instead of switching floors.",
+  "summary": {
+    "ru": "На внешнем экране с масштабом профиля 100% свайп от края снова переключает этажи.",
+    "en": "On an external screen with a 100% profile zoom, an edge swipe switches floors again."
+  }
+}
