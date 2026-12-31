@@ -25,11 +25,11 @@
     "floor": 10
   },
   "scenarios": {
-    "approved-ui-info-light-1119": "8c7317b5753291354bdde0b7f71eb8ac41a1986cc1b94db82b009a58053a0733",
+    "approved-ui-info-light-1119": "74c06a4ea7b61eab37bc577dacf60bc05da6b950a72841b1c44453e0f2911e7d",
     "approved-ui-summary-light-1119": "1798d35da72566e50f92a0c152a978adefbe55b248bfd97fcda8fd4e48028f0b",
-    "approved-ui-info-dark-1119": "956cd855b3473734483d4efeddda72b1e54a8124d401e4ce5662d1e23ad80b25",
+    "approved-ui-info-dark-1119": "be29a90e10339c34e8d371db91b3f569e835f23d6fda4593c5151675aa622210",
     "approved-ui-summary-dark-1119": "109bffcb71074f097c3cdba343bf0f535f13f2ca72c848a5138ee7b25db12501",
-    "approved-ui-contacts-90-1119": "9bfa803bb886a757f259c5c2d203f31ae5d46ee561c5fd37baa4c44c78eae7d3",
+    "approved-ui-contacts-90-1119": "92b2c5a6bb8156a7071fcb8a0b127939239c82942596e4a256d25992d1220a29",
     "approved-ui-contacts-270-1119": "9be9ee0c0d2a03c72739210f5931ae0e1824efc5a19cd9f93cb60b82bb96c2ac",
     "isometric-stage6-light-lightfloor": "5ff0178da1516451fb24ece9ca01600a82c533e4e6a8ef7c9c913e2f96fc3dc3",
     "isometric-stage6-light-darkfloor": "ee67033b706eb42b5ae234ba94aca52a30b24940757790b2a0a0c71ce85803de",
@@ -39,12 +39,12 @@
     "view-device-menu-writer-dark": "a5a6b567ff325296a4917fa568c0ab83b971e70d4ff9a60ef15ff20bba24de5f",
     "view-device-menu-readonly-light-ru": "81ae172999b8d380fa734f23ba535df66455da421564987a92f343c477a5e8c2",
     "view-device-menu-iso-edge-dark": "bc4667e277bb2da994fafbf37cb177840f8bc8b663088cc2bda5e441fd9656be",
-    "view-device-menu-hidden-ru": "896646a4214dcc1b1e597db1307281a9eabaf762823a1bf9247e9188bedf5d21",
+    "view-device-menu-hidden-ru": "f31b5488c0333a159c094f2fe11e7569982abf100c0aec7448363a316317daa8",
     "direct-zigbee-lqi-flat-dark": "d71f09323c9c54cb12f973d06bbc836a483d949a3f34d0ed2c757ed884f6f8ac",
     "direct-zigbee-lqi-iso-dark": "cfeba7dd9609a33238bb8ea17a4be7a39d261249ec0d9cc5c059dbfd8ed34eb1",
     "stairs-flat-normal-light": "d012455b060beccfec1540ec18bd80701db3f0d70c7bebfb39cfdf337f9f351a",
     "stairs-flat-hover-dark": "71f71ea01fd4af2cb6056537d482ce58256d15d48e0059f0a799f88761c80c69",
-    "stairs-flat-selected-light": "8e4331747bc6d0e2a7f84ddb21ad2b70178ea946d9324fc7b37e2c4d24ce69ab",
+    "stairs-flat-selected-light": "54be8deba80111d3b7b3d5e242e92c8a533d5768b39c4d4f09af45a4f011f29e",
     "stairs-isometric-dark": "627432749e3a4fb359f9dbcdf71daee618d05ca7e7abd2f4e92207311e56dc4c",
     "panel-wide-kiosk-all": "47f44a352aeec348a34f3a25975421b7fad8f78cefea6097a138f6a418e86f78",
     "panel-narrow-kiosk-fixed": "b2af793e490c0b010066830893785e4c90c59049c718abc6c9844f846f2e0894",
@@ -58,8 +58,8 @@
     "version-mismatch-desktop-dark-en": "022ebe768299adae89efc44ca61cb040147304f1e30b496785b82f9ed01b09cf",
     "version-mismatch-touch-light-ru": "495aae4f51d69e820a97a60d171a902dbb871ad247395ec5522d432e690b1e83",
     "version-mismatch-kiosk-attempted-dark-de": "6d7258d11de7540281b139b0b04e95e4888ac447ecdfc2aaa2807ce183f60261",
-    "hidden-wall-diagnostics-plan-light": "bcdae9db815034864dc7a5e9daee666dffa374f697a5301e5f6bafcea3b9b964",
-    "hidden-wall-diagnostics-plan-dark": "a884125e17606ebe64df1bb328889017d95cfa23b1a891e9b9bbf30809e16df5",
+    "hidden-wall-diagnostics-plan-light": "4c36cc5a848fcdabf6b8aa86a562533af981c503b16b5866ac1f9ddbdb85c8e5",
+    "hidden-wall-diagnostics-plan-dark": "426dadc102d49d47a100d4d4513c8cdfdaf29dba06fb955d87ea5f5ec7d6fbd9",
     "coincident-partition-before-dark": "1ac053f451722074fe385bcd227591cf86ab41f6c7465e6bfae393e12c58a604",
     "coincident-partition-thin-dark": "48962906fa7c0302fa98fea1535294dafda469a36fb9f6eef247c56a404cd0cb",
     "coincident-partition-thick-dark": "bceec91b37529f86a15b271b0e69832ab81a1a6bcd20f52d50a0d9f8ec85956e",
@@ -89,16 +89,16 @@
     "vacuum-history-shown-dark": "025ab80a9101de2c8e39be441417bb89f9f86fe5de870a634e1c9fbe65786c07",
     "vacuum-history-shown-light": "19bc3848db991392a5e0a790279afa29bee89b002457a2d4543e616fea5bdabf",
     "vacuum-history-seconds-narrow": "db36b810b1a552c0144f7239ea1ce012d9ff73a00a8e739eca1db9a2e092cf82",
-    "vacuum-history-dst-light": "7a27f16e289ebb995da4ee7894eec6dc02f3cbc75d1c27906206e34a7a79257f",
+    "vacuum-history-dst-light": "7c1be42da83b548acd527c4862015f17fe6990c779ae530ed8daf63bb3ac1c88",
     "vacuum-live-tail-turn-dark": "251e1f13ed8f0ec9ba2c68b83c2c636394faa0ee9fec406cf5030411afa76c9e",
     "vacuum-live-tail-pending-dialog-dark": "529cc662da751236586ace7b757e42ef3dcb5c2ce1e66a48976696c6b3b0ab89",
-    "vacuum-retained-path-diagnostics-dark": "ab8ed0be87b4d18c40b2f57eb33ae129d379a3d3b87b91dd168a4c0bf2c6cede",
+    "vacuum-retained-path-diagnostics-dark": "2ff3f093fc9b2e2a7aba8fa1250dda9b78ef63b86816e7490cc7e264bc355249",
     "room-label-parity-view-dark": "8260980be6904d55eec3d411783b001236cc99cc45e60558474aa9e23618b9cd",
     "room-co2-flat-light": "e8ab00c9b49414f0467f92ec46c46d403ce898ca333082e6baa08520a49d12ff",
-    "room-co2-iso-dark": "4a27fa23dbe4736170619b32760da8cb574356ac89a5dd6670619dc148934251",
+    "room-co2-iso-dark": "e87c959adb353b145f3f0ac2a12c075fde9a729b1e34f02ef13857a01f8beaf7",
     "room-label-parity-plan-dark": "44482e2fbc330f8f252429fb4e336f4f15d5b2f8ebe6d688ac613e803d37a00f",
-    "room-label-parity-view-light": "15ebf4e773128a0cb6cfeed30ff501247ecd52db1e7af0566a1483832f2de3de",
-    "room-label-parity-plan-light": "13e2df6d1edb041ff995eaa09e56cac6299974f77780e70bbe0b1641a4a797ed",
+    "room-label-parity-view-light": "2df58d64627c69020d1d7cb516a74c36d3506e016326fca44713d7160b832296",
+    "room-label-parity-plan-light": "22f4a4b63ce84f7d17326b8c3bdb54a9500e0501036ad46893c883e181f5d6ed",
     "washer-active-cycle-dark": "264d9bc512ab600f6d277d4a1b9814d1b14438f0168f534ea618d2f3ffef8a2f",
     "washer-idle-cycle-dark": "fdf35dfb0bd28552727252f1091522bf49dad2ee2dc3e3f457e6d920ba3d626f",
     "day-cycle-dawn-dark": "92def57846085c4f45b4a64ab8e528cd673be57a6d2ad610cc6386952f55d73f",
@@ -110,16 +110,16 @@
     "static-bg-moon-gibbous-white-light": "57ae08ed4efe6b7e915f144c829e3c3ad0dec5e5c8f212e31257e1ba32d6fb01",
     "static-bg-moon-crescent-south-dark": "0aef4a1aebd3180b0d17ecef4a8c84b3e47d07b73de741df7fde368dfe0a986e",
     "geometry-plan-editor-dark": "467e31431c4677fdaaa8bbf2029d8cfaedc24baef66e73fc32246d6927f4a61b",
-    "safe-resize-handles-clamp-light": "0a98721fe287f40b67d9e3d2f572be6da164e7ea8f95213ca5116f1c89c72a09",
+    "safe-resize-handles-clamp-light": "f225be7b40c89ac946087b85529c8eb2e3f39959c4e615bb0c8e451cc14213fb",
     "safe-resize-handles-clamp-dark": "8b5a753211ea268b4cbdf25b6e613afbe244fb2946401692f76712ec743ed4b9",
-    "space-tab-drop-before-light": "54e9cf001bec9bb66790f0c34cdd3dcbbe4d5d9ebd17ff608f544b5f3ae663db",
-    "space-tab-drop-after-dark": "6aed047133ba042fa7a14bafd7039ffe5c031f76fcbb7e96d4ccc3859620f798",
+    "space-tab-drop-before-light": "60d982a90bb0c715ce238317d71ed278d64d9eeb10fe02906fc43df638d1e81d",
+    "space-tab-drop-after-dark": "ab0d69189991651291db02da14f0e0dc1be7a2f75a2814114d052344f02fb9f2",
     "plan-snap-endpoint-light": "b1747139f78a4315278faeccdbbd5439b3ca8464d714fc816ad4947f27ce18d6",
-    "plan-snap-line-gaps-dark": "eeba74abf9b460b7d39a98af36c98e7ebc6e1d47e76f12fa0d9e95d92b513ce5",
-    "wall-junctions-plan-preview-light": "31fa473af4cc4ede87a138c1b8b8c8e2109f4d4c1a01908d568f4fb11b7c9100",
-    "wall-junctions-plan-t-dark": "e025669c897e8a3d03d90ec7184d4634ecfef13e04ee8743cf4513298f0d834e",
+    "plan-snap-line-gaps-dark": "891cab0feeffdebf6131a7d38da08176f92cbfd2d177c9df5c8732425b7f1590",
+    "wall-junctions-plan-preview-light": "a92db577923dd5d75ddf0a7b2f5cb83b49da046a85f4d238f46107fa5e216fbd",
+    "wall-junctions-plan-t-dark": "d0b327b46e4d3268588075da191536412fde5b67d7a404e4530d5d611b0acbc5",
     "wall-junctions-view-dark": "425708f8e5bacd4d5b1e9f6af0132b8abbdcd3e605baacbb81842b53d533c461",
-    "junction-patch-resilience-plan-dark": "09d53275902d4cd201ba5d94031793ef566fdf187248ba2f615decac49ecf23f",
+    "junction-patch-resilience-plan-dark": "9d7a0e4c63c5be63571a4caa2611fb2a4c5146d5bde4954b8a721aa01658de18",
     "junction-patch-resilience-view-dark": "4d5575576132c49279b7bc4137bf1fbb64dbab13563c72ce7b1bfe1a522bd792",
     "wall-union-isolation-view-light": "e19f8a5bda9c6d4c754433e1056d9afefc44f0ae4f54c5274f5e155f5f61f8f4",
     "wall-union-isolation-view-dark": "3d770cabc431a95dc8554ce2f06ac29865002f658aa843904c53b78295514faf",
@@ -127,7 +127,7 @@
     "orthogonal-strip-cell-5-view-dark": "7246ff66c9d29f86bba9fa00d2580594ec4fda1eac03be87fd3231c64ec846d4",
     "orthogonal-strip-cell-1-view-dark": "71ed970d77e8634d3ffe95585068e24bb579e6c2099944521fdca74e458eba7a",
     "wall-key-roundtrip-view-dark": "275607c37755ba630d70c259aeda55f19730ca123ddee8d78bb67a424f1a98ef",
-    "isometric-wall-junctions-dark": "8dfa24653d35aa5019f8b31636852909ee02739123c715ec6dfd036172c55e56",
+    "isometric-wall-junctions-dark": "b4768001f1775abbaed3a484bde5699f59906976635a0a1157ecaf79965d6d2a",
     "lighting-interior-window-dark": "b00c90c0579aa2deaa4e7eb22d13416fe0cbf00f71e87f7a6597d81463762f99",
     "lighting-interior-window-oblique-dark": "45c6070544ccbf60eb7bb7e56b0d1c7e38ff8a840831aca59b2e9debefc64d0e",
     "lighting-interior-window-partition-dark": "9cf336d4c0550a06ac6538ac4de4b4305d3fcfce3d1a659972a257b39671dd58",
@@ -138,8 +138,8 @@
     "lighting-sun-transparent-sealed": "1ec1fac857d3d22d7906d6a3e16cc1859157bb55bd017cc3f94d62808b1d97c0",
     "wall-smooth-joint-light": "f8a534416bd3616c9ea8523004c0312aae386d690607a3aef362e8f69be9b972",
     "opening-placement-door-thick-wall-dark": "e1ef9be83daa36f93440366b323f154cbe8e2972a18911b16405bb6453e42524",
-    "opening-placement-passage-thick-wall-dark": "d5d80db09dadfe715f8361295ddf35617ca764c9049d1a6e46c5d4e9df52ab7b",
-    "opening-placement-passage-thick-wall-light": "8e6a5090d7b7750a8aa4f5659de603a2ab95d71d530322031bf57cc88c4b1edb",
+    "opening-placement-passage-thick-wall-dark": "f3236f493317a9e061839f9e612aa3d5c45395b7b290831e9a9cd0d2ac506a81",
+    "opening-placement-passage-thick-wall-light": "563adcb210b3b59c75eb851dc10b9b0bc70aabd09d194cf65662b20d8fa76b1a",
     "opening-symbol-room-wall-light": "4d61aba60307b582ee01e14b00f0d008d2abf6dc7f96cd1d082afc8234d36b2c",
     "static-wall-openings-house-phone-light": "c86a94c466292b0e08e9e3be723f30e8679a7e044f32dd5da3ead8f8541e5fa9",
     "static-wall-openings-content-desktop-light": "35b6e1f20f6a9a512c6b8952f29d32fb359087202ae5e4a344951e9a6c269286",
@@ -153,19 +153,19 @@
     "opening-symbol-flip-pairs-light": "5194ef03dea36ce1a277507099e4e2034434352afaf0cf072a1da205acf51c71",
     "isometric-opening-symbol-parity-dark": "1a89fc76cee45a163cfe7832173d103bb7e653a3ba259e00c08026c95541696a",
     "geometry-devices-editor-dark": "fbcbbbf63534354381574ab9d34fa4359fab18dc1b5627f371dbafcb0d3a9144",
-    "device-inbox-desktop-en-light": "819015c0c923b935be677fd027075ba9b3a645d72ab01729ab5b91e18d63be96",
-    "css-migration-rules-invalid-dark": "2873f566b6ca80726c00a3c9931c7e975ff524cc1c1781d476d6fcb87ce7e68d",
+    "device-inbox-desktop-en-light": "57ba45319ba38d991c1cf19727725f6726348cffc23fb275608ff06fa8df4bf5",
+    "css-migration-rules-invalid-dark": "f3b15418a089b7c65d42761692b7b0e6d07d664f6dedb3004101b52aad3705f7",
     "hidden-devices-view-light": "55f8a77844c4c88a3f458ee351343853973565a4ced763c79d469d15340dabd1",
     "hidden-devices-editor-dark": "00a4ac4912953ee7086258e81f89b6f291339424b67187053c47200ed1a7a352",
-    "hidden-devices-iso-dark": "a9341801ba605c7c094cccdc4bb23c61f76d9af69864808e0d5c99ed12ef3054",
-    "device-inbox-desktop-ru-dark": "ec3063da965e080b8e82b0a6156f16b34ba9d28b1a0cbcabed057de863ffa360",
+    "hidden-devices-iso-dark": "5c6bdf38ffe6e72af9e14e9cca4afbd80a2e73d711acaca9de1d8fdb978fcdeb",
+    "device-inbox-desktop-ru-dark": "4e224807fc2577b0fdd6258df7fcf7f9fe92f9e5286c32a07cb1cb4be59479da",
     "device-inbox-narrow-ru-dark": "d449ae6af1c7c5b8ad75ac0e4cda65cad99e2024ce008f80427ba3bcd453e9d2",
     "geometry-decor-editor-dark": "da05699714941901bfa7e19ee2e3b91aeca7043b75460e2bb059e8516e581d16",
-    "node-menu-walls-1075": "61ed7ed2556ce6a062155867873cba7ebf74b142cb624952207c4e77995eb9ad",
+    "node-menu-walls-1075": "f41377c6b6d464afa59a383cbb610c51eeae156423e37db3dfa7cdec273cb505",
     "tray-wide-selection-en": "41c5e7b693dedafe6610032f91dc39f9fb9074191dde56385563a5cf1013aadf",
-    "tray-wide-tool-ru": "97910df90ce488b8f9e178badf49d5e62046d4127633713b8699bc4e54285ca7",
-    "tray-medium-group-en": "9accecf69d8f4b5e377e2eeeeb63a8737babe1accbb82a623a4e7dbb86ce6753",
-    "tray-medium-selection-ru": "8127dfcbcf64183dc50706060ab9a82a7ffbff2ba17f6dd5ba60cd7c4ae46ca0",
+    "tray-wide-tool-ru": "5472419790abcf1969e4327eac5994c567ee250eae05a09a3e2b4236b7ae20a0",
+    "tray-medium-group-en": "2d0018465afc2a5a175c294217e63d6a06528204b38db684f61d4a62d37ce9f8",
+    "tray-medium-selection-ru": "68b92e6f1d9ff9a6dfbe9044674a533c5f601f2f9ce2ad4a49f1ffb8967c8a9a",
     "decor-multiselect-light": "2ca367b7741f7806700b8f49041fdb070a36e39d62d4dd53204460393671c8d8",
     "decor-multiselect-dark": "4d2415642dc000e2f52758b79b88eddea8391f25edc64c54f22d1c6d62d8c838",
     "decor-group-style-applied-light": "c65f01be11d70b3222b8fec989f284f3090302f03eeb8ce24a39d21719d88fd2",
@@ -185,26 +185,26 @@
     "furniture-plan-art-dark": "00d15eb12d31b3472481eae49bca4d06654497e72eb49e17810bf6ff71118b0a",
     "furniture-new-symbols-light": "19ce12af1634261f6e1b33c2c9065449bda70a04048adb7565650a605a5d85ca",
     "furniture-corrected-art-light": "f5755236e57bf88b8710db8f84ad93ff2404f72ebf28a78c48f3b82d64409edc",
-    "furniture-transform-light": "0e806fed1b8c15cb92628b50b81af08d7e8f877db4e080506043996ccbf33c70",
+    "furniture-transform-light": "ab86c0d39e3004a693decd621e3e554d034eda247647deacbd3387d725655ad1",
     "furniture-transform-dark": "c84a2753cab9fbb9c192afcb76a73e64fdd7f777d44534706efb78863ec94ba4",
     "tray-narrow-tool-ru": "5609d054034aed4cec535d51feb3bae2bb79140d8adf73662583164e7fe15a34",
     "geometry-diagonal-45-opening-dark": "18c8d28b08e9d6cb3d459b04f79c00a858724788ca0b40bd4b795e19025fda7a",
     "openings-thick-wall-dark": "7b5098c1ec4c971645bc794461ee14864eaec5e776703a85744bbe966e6ae817",
     "openings-filled-tunnel-dark": "82666164bfe767caaa216328b6882bdc5f668d0132935b28259a3140a1ada40e",
-    "decor-over-opaque-hover-light": "d6848d38d863cb5bd528a38bc3cbb64c7a93def199ffae8808e0c05ded136528",
+    "decor-over-opaque-hover-light": "19eb8a4e8d46171f9e54293d3a9e29c9de1113bce6bc17b7f2ab8ee038b7b6f5",
     "decor-over-glow-base-dark": "ca13144352e09c6dc53fdc916acfb51969a0f9fc593533e8f10767dda4f59a14",
     "openings-hidden-view-dark": "4e1964417e52b573ee0e06d4ae3ebab0745bb0c29a63c711b7b70290de73da7a",
     "lighting-glow-sun-dark": "936cc274f808e0f03e9244e27368afaa612e2a24908e5a351a251d4ad3db97fe",
     "device-value-badge-positions-dark": "ca2df56bc641d5e68b7ee59026f1dc065ababa0cfa78b58175267410029dba2b",
     "device-battery-board-light": "bb0589db06cccf4371ecc4a0c3c2a8559c6183f3fd29c527fa14871e2cb67d91",
     "device-battery-board-dark": "7b61a438a0b7bc00e9aa5d64b27a61d852f7bf811f61eb07c8ab027815393431",
-    "device-battery-board-medium": "febfaf3245d91ed98aa2976b5360c190c9a7d9935622df0b28aecaf15e7b7e9b",
+    "device-battery-board-medium": "d2f52560c4bdd8c167816271d084f387d52b60de7c94e4ef256a8e8619ca6a9b",
     "device-battery-mobile-dark": "3b4c94df7c2cfe2628a6e73dffe71b603a0a8879cd8f009c57ea404b6fdf4809",
     "device-battery-zigbee-overlap-dark": "28fac3c01a0a140a8d946161f1ef6dd03db320d6c81802e40c7bc6589be61cea",
     "device-value-face-cover-source-dark": "a30fce4f729d0812f5b4dd4f8971c069e384285cf8754a1535f86d29a0c0be53",
     "device-icon-state-table-light": "9327187757fb35668bfaaece0cbe56e6d6b1a956c77d8c6740dab98f334ce538",
     "device-icon-state-table-dark": "5076a4692972cccdcc308ea527d2637b6558240c755df68433fa312c3fc1cde3",
-    "device-text-shell-long-light": "539578e6642f297306f8236fafc52cb26d2204fed318849cb37d562a5a1b7498",
+    "device-text-shell-long-light": "bfabe04b19f0a47324e51258de8c6cec22730608cfff0246ff6baa1824ab4c89",
     "device-text-shell-long-dark": "69652811aab95edfcf2dfe5578f399f23f3ad6a60d1bf1998c594441db8d4b7b",
     "lighting-sun-window-state-only-dark": "27812e5d99820d7548284fed911cb2f11ff8d08969a5ffd3b8654fdc7edbc071",
     "lighting-sun-window-outer-thick-dark": "7ceacd21bdbc2cb640da66f9f5c417772df50a7bb58cc17b5297863fd4c51f26",
@@ -217,7 +217,7 @@
     "lighting-temp-glow-light": "0ba6206ab0ea4b3d8291059069a8fec8bd4c35d8152538cb7bcc9c683634dcc8",
     "lighting-custom-glow-dark": "34538ebfc1ceea66daa8c0a650ec6314c6f4468e2066710f6cedee152659e8ad",
     "lighting-opaque-glow-two-doorways-dark": "cff79e7a10305576fdc46b43ca5bbbed983aa29d0ebb1ced5d0f5829299c192a",
-    "lighting-custom-glow-light": "5e468aa82795504b3bec2c667fe7f3c9b9ee9a36527d7f061e5ca524409b4b53",
+    "lighting-custom-glow-light": "7e3ed9a4f123236cffeb6e4ec8607df41b0bc97c2d7c706aba35917b200bbaf2",
     "lighting-temp-glow-no-sources-dark": "765394f8d8edeacfeae593ecb92de83ba30d9e2cd547ceebc7c248aca34003bf",
     "lighting-temp-glow-room-override-dark": "e31b3372cbc5d1898d2cea10ed17d54eda52d63c395e4d24eeb66402a8e33d06",
     "lighting-manual-auto-spill-overlap-dark": "b810285ac36d991631f37267c2d8baeca569991757a187b0a9bd54490768e507",
@@ -246,34 +246,34 @@
     "large-house-zoom-040-dark": "cc87d098389af2a5ce744b3caee2b356498a1d3deeab03d7d4800e72a73e03a4",
     "large-house-zoom-250-dark": "740f46ee4ec4ca52ccf24728c53b4bb46c6f6cb7339d4306000c2b92758e2d9d",
     "large-house-warm-remount-dark": "fa9f6ce08786ad11446e2cdabf7e08dca707be03ae17492a0fd15272093c31e6",
-    "device-state-source-standard-en": "00755ae76df7994482c50459b501f58891d5c42193097ab245ca33a857fc7edb",
-    "device-state-source-manual-ru": "237d9af93fc06888f52832d2775a21953dfe73d68e747e5184119980f9017702",
+    "device-state-source-standard-en": "e5eb819066b3d502002e7386fdf1f01d07ef65526989cb1c1ed0b2359d1efe82",
+    "device-state-source-manual-ru": "a60f0be053f493959025281b028917278fea04f0a680fa65889103ff5d4ebf08",
     "device-state-source-unknown-en": "d8331857e647a0782e672d3d74488405f02711ac2f64e4eb0684c1de9cecb39a",
-    "device-state-source-protected-ru": "fdba370a2eb25004e92cfdcc346f2bd38bfeb6a8e47abdb93cf88e59d4277019",
-    "device-dialog-desktop-en": "f92d738a1890b6b814c97740372e10cf80f55ba538b54113f36979a2f2b46460",
+    "device-state-source-protected-ru": "5c93bab9f8c5c168fef4303722e1cdac31be5587e38adcbb1b9696d1753d70f5",
+    "device-dialog-desktop-en": "2d600c5cc088a796612a554f14862fa3717401d998c4271a63b65c9055064852",
     "device-dialog-mobile-ru": "f63d7f3c71afbd8fbd8754774d4be765b107b6b461336d0501dd235ab0b40fdc",
-    "device-dialog-desktop-de": "929ea42d77a65a097833be83b18b800b06fa9cb0c8ca40c2817783cd90d397af",
+    "device-dialog-desktop-de": "80e09dce4193e24e9b75cc3c5ae5e24c0c597d4bf1678750ff0ab3c4af8b9f04",
     "room-temperature-dialog-desktop-en": "a3cb07d57b89a95f9f1f85244f07a0be1c34c8d58751286ac65cab8525e3a150",
     "room-temperature-dialog-mobile-ru": "b3dd5a128c401d226909f91f673c0f84128062e64774273606135bb06acb8e61",
     "room-discard-dialog-mobile-ru": "9c2f0390747143624b292ade5f2a69ae6e6f654fa1eada55a1731692d1a58440",
     "german-view-mobile-light": "78d63b3a0dc45bbc590773a8008d815b59613f5dc1e60b3d0abcc64daba84e9b",
-    "more-info-dialog-desktop-en": "d1475636c0d6ca62785b1a774cfb6a7e5c056b6c051bcd5711c81bba129477bb",
+    "more-info-dialog-desktop-en": "942e8dfd3f11bdef31e8e9d20d7a42ee1de6817a5c3d8f9b37f20229dc05b2d1",
     "more-info-dialog-mobile-ru": "611ef1f6667bf2ea89fa0797015cc862d9494782a2e5fbdc7fe4604145c700bb",
-    "toggle-entity-dialog-desktop-en": "869b4d071f25370251e2f23d119d518ffba7ec35acc54a2a6a383d98fecb4a70",
+    "toggle-entity-dialog-desktop-en": "a8e38826c610e4fcb39f322f152b336e9eae6cf219d464ccfe5302d9a9f5061b",
     "toggle-entity-dialog-mobile-ru": "09ed68328649bb8f07bf2cef6e5d01976e465e97d4680d040f72e8e19bc3706a",
-    "device-help-popover-light-ru": "b09d8da079364a932a7b7871b6e3509e71961279be40ff109b58d956b6501722",
-    "decor-color-popover-mobile-ru": "55f638199d3a9eb9ef2d1a5a24ee2ce20822b3550653770cad4bfd2d2cae9e2d",
-    "decor-color-popover-desktop-en": "8dc09201abe9b16f3aeb3471398d31ddf8cdbb09d2e462c8305c4c229e6017e3",
-    "general-color-popover-desktop-en": "7a03cce3a38f200164274b418fb6fb6869e08bf5576ee92101e9dbd2ee3da412",
-    "settings-help-zoom-200-en-light": "3c2d0c933aef3d8929895c96b4df6b5041f6d7ef00117784137b35f46bec7b6c",
-    "settings-help-zoom-200-ru-dark": "b9a38459de1123f2b0565a85e86cfe85afce5c3c271f2a166c27b7b27770a88b",
+    "device-help-popover-light-ru": "402dfe168a37674fd196117f543ef7d994a97b4fb52ea532ad3854665d172ecb",
+    "decor-color-popover-mobile-ru": "e486b8bf59fcbb15bc88f4d2d4d580241f0adbe7a7c9990bab8b0de08eef3f20",
+    "decor-color-popover-desktop-en": "b42ccc10c44b400f65122b5abf1fd4f9db215bd3c7771b90391565b94b39d993",
+    "general-color-popover-desktop-en": "3152cc0d0d32c8d7cb7f44b17cbaf1dd95a6ac8a7f574b15a214fba9fdb8f061",
+    "settings-help-zoom-200-en-light": "80e41e3df2ff0edaa7cd78fdd2cfaa298ad9432b4e8f5a1cb5f61cfab4d13988",
+    "settings-help-zoom-200-ru-dark": "9dfec86d86373b86f54347f76f5a3a683a229ec970b0c1d23b0de726297254e3",
     "support-desktop-empty-light-en": "9747b97d2e0cb0c2e91383ef515aa6cc5c3dec533aca5f231f56ff6d8b964c94",
     "support-desktop-preview-dark-en": "7ca786b1aa70a7ade2d86c6a376894b800f9b380b4c17e6a0da27d7fa08399b4",
     "support-phone-validation-light-ru": "9cb3812d87dd06013b4858448c9104dc519cdb595d91d95d5c2a3724bd4bdcf4",
     "support-phone-success-dark-en": "1fb1208a2746d94f187c82e7dfd51fa57679da43fd53466280c9acfe5db5a41b",
     "support-relay-error-light-en": "188cd0655f401db858f09b8c54b40ff8bf9d94d430e5046b6d7147b26b97cbcf",
     "support-tablet-preview-dark-ru": "b4a534a7f1f708ae030313987327034b84ef6cfed55c039e4c2bca86a4edfa00",
-    "device-ripple-color-popover-mobile-ru": "ed704eb0cd74a0a4cf138582965da96f4f4646050ee63f096dd1644d967d9388",
+    "device-ripple-color-popover-mobile-ru": "707f3cd692b043d94bbeb64e4941316418112b8dca901086d6ca184982ca9ed9",
     "space-room-color-popover-desktop-ru": "2503254e3622919c7d1898deda495c0d2c8de497c22fccc065c2fd38f422d3bd",
     "backup-full-preview-desktop-en": "c28568940b919fa67f99b9106b8d38637855de973a5e58dc33701d41d3225c5e",
     "backup-plan-only-export-desktop-en": "48fc57e99cf350e01720b32dd92260e5999249f2f3c3d0e68137dd319e0e8c24",
@@ -284,7 +284,7 @@
     "optimize-orphan-references-light-ru": "f6e65cdce92cec17085dc13c49356f3487ceaebaf01cb3ad45c1019d0a189209",
     "card-editor-invalid-default-floor-light-en": "bb47747ce4f7f5669984c814cc479c63241f11843d8ed9622986d6f4bf935834",
     "card-editor-invalid-default-floor-dark-ru": "bda017281c853e99c418da588fa085463e3e901806c62f05480bab4cf0fe2b07",
-    "device-contacts-designer-light": "198ada66859c381ffa0fc2dbec622a03ba6fd0614832e8b57a7741b0a01891d3",
+    "device-contacts-designer-light": "c2fc6dbbb5b4967fc3cb9620d725928b209cee6728f9a2db48bc0935250fa4b0",
     "device-contacts-designer-dark": "e605ce9da14b9c5437a48689e2c623de8bb19167fd0088e9f548a2c0a60cc59c",
     "led-strip-design-reference-off-light": "53a7b9585c439c4a17f9fb51683186a661f500305ab54e49fdfb421f48f8564b",
     "led-strip-design-reference-on-light": "a16c3bddca6b4183d64502366b2143b9ba8de60db308c82821705ac04ab8f0fa",
@@ -297,7 +297,7 @@
     "zigbee-led-flat-light": "3562a16f8349a257c3aab08aa3e275ac687b0531cbc079fa357d14985ac1f7ad",
     "zigbee-hidden-child-flat-light": "6fb9ddf35ad590c9b915b020736ee417f58a913e3003f9e0905214176069b01e",
     "zigbee-led-iso-dark": "7a96f32a520d10c7eda4a0f81681c33fe52550e744d60feee5b083238fb41cc5",
-    "device-offline-light": "f49e067b83373ef0d5bdffa1573cc235d12085bdc42c3ea839869dea5a3ad84b",
+    "device-offline-light": "68a83aa34b22bde46277642a6e0668061e3431e9f70269f0235d23c1c488b872",
     "device-offline-dark": "976dee3341a2eed2fb4e39dfbf8549df866b12c608473a6084a146a08a7012a5",
     "device-alert-attention-flat": "aadcf0cb3cc183afd44037325979fda3870cb72597ef23ebdecacc8c6dbd1778",
     "device-alert-attention-iso": "a9b9046e4fc76f3e4a57f17c1cbe5ad4a4c2066fd9d6c419cb870105b93c8395",
@@ -305,10 +305,10 @@
     "device-alert-maintenance-iso": "c436480d4b86cc19ea84d51cee68b7c1f82852bb1487e24c3ac52164dc7a309a",
     "device-alert-alarm-flat": "08dbc07cd9793bc9934efea8198c6bc2b6fc8c5e01674eae49c471c79b97b96e",
     "device-alert-alarm-iso": "5caf5888c0a169e9a5c792a30a18f11713437095740d8cdb8b267fc6df119db4",
-    "device-alert-reasons": "5c1d7ca8a7db584c947fba1d37dab884aee16c2c7425c3e3e77677e3e58824ca",
-    "device-alert-form-empty": "909f7de93bb86845d1c6c334de6678e1dda1eadc63be59e141a61561259cb9c0",
+    "device-alert-reasons": "326ee7e4eafab1dae3ca408e35d7389caa9b23812e31b8a3ecfebb71548bbfb2",
+    "device-alert-form-empty": "1c1d6391989eb764af37bf9e8bb43d8353a0ffe10a1cde995a6cb2d690da114c",
     "device-alert-form-numeric": "d7556dc44db824bdbaae699e38973d1ac628f6b917bd7ea0d367637fad66f19e",
-    "device-alert-form-enum": "87b18ec0918d0061dfd1a7689db5ce84096814bbbb0608f87f18aee11abf0415",
+    "device-alert-form-enum": "fe2ef2439cf3f8660a41a4e61ed6590e763e981fa3e8f274f211d3bde14f2ce6",
     "device-issues-maintenance-plan": "e25b3651dd7fbaae79f9c825f90148f285a8982d70fc2f0c0b822ae9dbcd2b4d",
     "device-issues-maintenance-card": "fcbd423302a6db77cdd7a05b8a20e4946e0e55fbfe9ff6756627159534370c14",
     "device-issues-alarm-plan": "08dbc07cd9793bc9934efea8198c6bc2b6fc8c5e01674eae49c471c79b97b96e",
@@ -333,8 +333,8 @@
     "first-space-no-storage-dark": "119d766e9b245a11f154078a137385f3cd4c05f2895f7e8e5c47ddadad4e4210",
     "first-space-floors-narrow-light": "20ca3e012b26f6c59571ba7d04c2f3435fa3f3260495d39b647ea52bb83d5617",
     "first-space-floors-narrow-dark": "7b027288f75692c4044747d9dec7ccdce492e49025f519299ae7f53fd4b5424d",
-    "plan-rotation-flat-90-1070": "162fbe592bbfa8120555b146631ad3fdf72c86a49d7b77b3cae34e3911afaaf1",
-    "plan-rotation-flat-270-1070": "4eaa6affda5abf9bcc6ce2f9142b5bd4bdb4b7dac0390f3b016be79a9447a9d8",
+    "plan-rotation-flat-90-1070": "02a59279f0ef7ccc5d4934bc14c170e5150cbb0ee2073e77553dcc695a6f92e8",
+    "plan-rotation-flat-270-1070": "8a780f7e4fe8bb21ebde20f84c0197a43f010e964908fd449c4b27ffacfe52ce",
     "plan-rotation-iso-0-1070": "f57a7e22e87097d5bd02b26c893cbb23948281232e3a4d9cc61185c83fd46a36",
     "plan-rotation-iso-90-1070": "6237f417a715124531906798f8d6d5d9d7bbc7082af5015fbefa4132ed48b1bf",
     "plan-rotation-iso-180-1070": "d9ba5782198efcf54ad59b2efa5c55ff858b62beb97ceb31182684147061308d",
@@ -342,10 +342,10 @@
     "plan-rotation-phone-view-320-1070": "1e4c07e869a59ced0b9f928ee1809196ab082e356cba77f5c6508ae1eb81e683",
     "plan-rotation-phone-editor-320-1070": "1e9688378b13522f9d6d2ce25d973ba1584e6c535106509b0a6aac2998868c3e",
     "plan-rotation-phone-editor-360-1070": "78167601d6ba1996506ff8ff927db51d72b49e8af8478a20e89a5cf37b05ba96",
-    "settings-external-screens-empty-light": "a46e652cfa0845b032b510acad46506b68070b23e4eb5911b6931e25bfacd849",
-    "settings-external-screens-empty-dark": "52ddf69829e8ff2fb713c84b92d37ff782ce8db5c3758d0abfef01ce6f1bec5f",
-    "settings-external-screens-list-light": "0442d42cc006f421ea40ae67377a1e560d0617046a1d695235ee09835a7eb762",
-    "settings-external-screens-list-dark": "d781665a14f73051879b5c0bcce2adef4832d5068a06f723f4b72010b8f71ab3",
+    "settings-external-screens-empty-light": "fe47cab68d817fdb15fbe618d0204be0c319d746bb96988e38f252e643040520",
+    "settings-external-screens-empty-dark": "44d6e2f8f7ab412e34408fe8f8ca6a58ce124e6f2a0e25c1eb0205101f80ffe2",
+    "settings-external-screens-list-light": "52b69e99c57cc7343387285f7d277106ee480fce414bf57559a51c189cd8dfae",
+    "settings-external-screens-list-dark": "ae9b309663f7f5e2f4eced6c45fc005a292a04d857d4d5c63b8a61ece22dd03d",
     "settings-external-screens-constructor-light": "ad41f66f24f00b5439304087004b097e100c0b4f3c2df71ce25662863875e440",
     "settings-external-screens-constructor-dark": "6a72b842b75addb6fe94718cb411ef14d9febe2009bf6662cf24e76a08c47a97",
     "panel-kiosk-profile-rotated-90": "65b0fe5f13012c2d2142646e0d64842464f7920cb0b720715c5c5ef65a826ca6",
@@ -408,15 +408,15 @@
     "panel-device-icon-picker-dark-1375": "091c46261fb8d5983c31941692824bddda7bad4e901b5bb781a422038b1d4e16",
     "panel-device-icon-picker-open-dark-1376": "5af77e67c7fa3f8fd095a38747399231dc927925de2f22b9f8e28b80200c0ffc",
     "panel-device-icon-picker-clear-hover-light-1376": "6ca213ce3f705d77afc6a6f320b5ee5648796174e102537d0064df9d4559cfb3",
-    "panel-resize-junction-tee-before": "5d8521b18975e7ab19b1448cdc9173a009b3a4b41892b83c862cceba2f24bfbe",
-    "panel-resize-junction-tee-during": "10a81026538f74294d7acde19254d6218d2fd031f4f4b1b3fe72fddb17e932a2",
-    "panel-resize-junction-tee-after": "5756425a7036e91a24a2ff7190a6aa6c638833de4e3954f810faf55a59551b9b",
-    "panel-resize-junction-cross-before": "7fb1887822d3b90d0a6385c5d10b497ba2ee5353e197df4aafd5680ca1f1a8ac",
-    "panel-resize-junction-cross-during": "14696247ab6397f88ee113253f4a6de4218f9698a8e5cb14b4ae54a458a7f725",
-    "panel-resize-junction-cross-after": "97d99f91c5b6969c8d4c2b3b19c9e22c79735029ce3753c325e546803dd371de",
-    "panel-resize-junction-partition-before": "74576c1a1c3fac4a2111edc6f70bf62c2effc602c5966b60a90709a04348341e",
-    "panel-resize-junction-partition-during": "1e2d7b47d857f8e0d5dccb200f374105aa47bc7c139a57bc6edea0a0adc9f69a",
-    "panel-resize-junction-partition-after": "b0384898413213bf242645e7d2cb271c64424756a6c9acf8c33c40e5fc71a3d0",
+    "panel-resize-junction-tee-before": "4a79e755b820982fa1ee733e96371f7c90faed43bb42228414c2d71ade91cb88",
+    "panel-resize-junction-tee-during": "38d2cb50f0c86741c5b64eedf468ade25572e14afc40226e170cccf8e0b1fd2d",
+    "panel-resize-junction-tee-after": "44a779b826c10164fa26b99483be64c96930b47a7d8124611184329971fb9432",
+    "panel-resize-junction-cross-before": "b7928be5b7839ac99230718716733d3d4fd5680bcdfa7c8bf422aeb1dbf163ef",
+    "panel-resize-junction-cross-during": "3324b3862cd339f6accac511829fe515e05949ad0f913697c6e881f5fbb08b96",
+    "panel-resize-junction-cross-after": "6e16cea19db2ada1b63146c8eb5370257560db6a1e4b291b24f3cf713cf93ea9",
+    "panel-resize-junction-partition-before": "4c529fa5d2bb6bb77af239d51c3e3fd6b89fadbcce0b46f604f2a46e95de3f3c",
+    "panel-resize-junction-partition-during": "276a0367feaaf42aab75ff3ecf7dfcfa4f5ee7092f36ad99e86654de65fba87e",
+    "panel-resize-junction-partition-after": "11fc11e7a5ccf8d8e4ec8039e8f160e4abdb17ab45f57780f4c4e30124f4d0c0",
     "lighting-closed-door-panel-dark": "4c4b099627e3224d843cdb509209a352f8dbe8f6b6249a83829f8e773fcbd3c5",
     "lighting-open-door-panel-dark": "1d639230bda9f4fe616c40b47dc13b11cb73dec4e7248cae69127fa556332fb1",
     "lighting-closed-door-panel-iso-dark": "ba6716bf83016b7335775cc7c7893dff6497c0585d8d6d2494b74b6bf5c909eb",
@@ -1853,41 +1853,51 @@
       "sourceSceneId": "device-alert-form-numeric"
     },
     "approved-ui-info-light-1119": {
-      "acceptedAt": "2026-12-03T04:58:23.657Z",
-      "decision": "owner-chat:2026-12-03 beta.4 stable visual review; all 31 frames accepted",
-      "reportSha256": "312e475eaac8754f581cee954269d9a99f64fc731e87b5ae695be332fa1bc2f2",
-      "sourceSha": "d8bc83a861e0a99ec4e72c28efaac53f44771cb4",
-      "sourceFingerprint": "21ba6bf521990427d3c5a78feb6411895437d45bf916ec848aa77ae9b26d0900",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "d8bc83a861e0a99ec4e72c28efaac53f44771cb4",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "21ba6bf521990427d3c5a78feb6411895437d45bf916ec848aa77ae9b26d0900",
-        "harnessIconsSha256": "d89c0a45e9d41b53a3501cdbd523a652b536a5fa2e9d2d6d4e4144b35701c6d6",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "approved-ui-info-light-1119"
     },
     "approved-ui-info-dark-1119": {
-      "acceptedAt": "2026-12-03T04:58:23.657Z",
-      "decision": "owner-chat:2026-12-03 beta.4 stable visual review; all 31 frames accepted",
-      "reportSha256": "312e475eaac8754f581cee954269d9a99f64fc731e87b5ae695be332fa1bc2f2",
-      "sourceSha": "d8bc83a861e0a99ec4e72c28efaac53f44771cb4",
-      "sourceFingerprint": "21ba6bf521990427d3c5a78feb6411895437d45bf916ec848aa77ae9b26d0900",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "d8bc83a861e0a99ec4e72c28efaac53f44771cb4",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "21ba6bf521990427d3c5a78feb6411895437d45bf916ec848aa77ae9b26d0900",
-        "harnessIconsSha256": "d89c0a45e9d41b53a3501cdbd523a652b536a5fa2e9d2d6d4e4144b35701c6d6",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "approved-ui-info-dark-1119"
@@ -1913,21 +1923,26 @@
       "sourceSceneId": "approved-ui-summary-dark-1119"
     },
     "approved-ui-contacts-90-1119": {
-      "acceptedAt": "2026-11-04T14:29:48.251Z",
-      "decision": "Owner reply 2026-11-04, #1277, question call_d83f707970fc4984a90b532304a5394a: «Принять все 236 кадров из галереи»; review-manifest sha256=35518dfff51b9ac0b97ba12a14082d362fb2312a215228b937752aaeeaf5c7b2",
-      "reportSha256": "d4e8246cfc517d74aa8f776e7deac7a0163c526c1380088bb87b1cf2e7227003",
-      "sourceSha": "04a84d09af5d9c412d3c9f0ae71314ddac369546",
-      "sourceFingerprint": "1fa48a27ad7905444f3c100fc83d53e8c45dd108360a4c3fe729e1e2438b6a80",
-      "matrixVersion": 110,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "04a84d09af5d9c412d3c9f0ae71314ddac369546",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "1fa48a27ad7905444f3c100fc83d53e8c45dd108360a4c3fe729e1e2438b6a80",
-        "harnessIconsSha256": "574093732c3b970b51d5609ec496bc0ddcf3417eb01e44418ffa57cf36314327",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "approved-ui-contacts-90-1119"
@@ -2073,21 +2088,26 @@
       "sourceSceneId": "view-device-menu-iso-edge-dark"
     },
     "view-device-menu-hidden-ru": {
-      "acceptedAt": "2026-12-21T02:40:05.522Z",
-      "decision": "Владелец в чате: «закончи 1883, принимаю эталоны». 102 кадра из https://github.com/Matysh/houseplan-card/issues/1883#issuecomment-7896910708; контрольный захват с 0a0d770e0c9.",
-      "reportSha256": "8dfcc59e8f130441c72fe07513b67422e34cf0a71a0701fdaad7f4e83bab8e12",
-      "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
-      "sourceFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "view-device-menu-hidden-ru"
@@ -2153,21 +2173,26 @@
       "sourceSceneId": "stairs-flat-hover-dark"
     },
     "stairs-flat-selected-light": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "stairs-flat-selected-light"
@@ -2233,41 +2258,51 @@
       "sourceSceneId": "version-mismatch-desktop-dark-en"
     },
     "hidden-wall-diagnostics-plan-light": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "hidden-wall-diagnostics-plan-light"
     },
     "hidden-wall-diagnostics-plan-dark": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "hidden-wall-diagnostics-plan-dark"
@@ -2593,21 +2628,26 @@
       "sourceSceneId": "geometry-view-dark-fit"
     },
     "vacuum-history-dst-light": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "vacuum-history-dst-light"
@@ -2633,21 +2673,26 @@
       "sourceSceneId": "vacuum-live-tail-turn-dark"
     },
     "vacuum-retained-path-diagnostics-dark": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "vacuum-retained-path-diagnostics-dark"
@@ -2673,61 +2718,76 @@
       "sourceSceneId": "room-label-parity-view-dark"
     },
     "room-co2-iso-dark": {
-      "acceptedAt": "2026-12-16T06:12:08.378Z",
-      "decision": "Owner approval #1824, 2026-12-16, 38 scenes, review.json 7942db86799e21543a4b5ac6f527d748143aba0bda1922b7c351902b84a0edb3",
-      "reportSha256": "23fd25628fc4ec4d06d99c67abe735a5e89c7392487d7b46b27e37b110c8d688",
-      "sourceSha": "21c0aa0e26be65d722730fb8cc2586ecf276af75",
-      "sourceFingerprint": "e01eaa89836b9c79f952c1d7477085f38e6000dc80c209583bcaf0fed32633ba",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "21c0aa0e26be65d722730fb8cc2586ecf276af75",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "e01eaa89836b9c79f952c1d7477085f38e6000dc80c209583bcaf0fed32633ba",
-        "harnessIconsSha256": "e164de2c60b2a8d5271e9faf00db7dee219658367299a9b9bf00cb869fcca647",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "room-co2-iso-dark"
     },
     "room-label-parity-view-light": {
-      "acceptedAt": "2026-11-20T18:57:32.101Z",
-      "decision": "Owner in Codex, 2026-11-20: Принять все 109 кадров. https://github.com/Matysh/houseplan-card/issues/1500",
-      "reportSha256": "abe4a7c5470f777f6b73acac0ee4abee272f4f70d239e4a422d7c5182acfcd5f",
-      "sourceSha": "6af2e11c1e83442c2dbfd7bbfa2a888466fbbcc1",
-      "sourceFingerprint": "4a839b9052f25fa84b60c70c223afa06f6b03b43103789dbfdd2b860bc1f0233",
-      "matrixVersion": 114,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "6af2e11c1e83442c2dbfd7bbfa2a888466fbbcc1",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "4a839b9052f25fa84b60c70c223afa06f6b03b43103789dbfdd2b860bc1f0233",
-        "harnessIconsSha256": "974acfcf2ca273d4b9d7fd5446224d4dffadf17cf123f85f889b3d071abb9cf1",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "room-label-parity-view-light"
     },
     "room-label-parity-plan-light": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "room-label-parity-plan-light"
@@ -2893,141 +2953,176 @@
       "sourceSceneId": "static-bg-moon-crescent-south-dark"
     },
     "safe-resize-handles-clamp-light": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "safe-resize-handles-clamp-light"
     },
     "space-tab-drop-before-light": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "space-tab-drop-before-light"
     },
     "space-tab-drop-after-dark": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "space-tab-drop-after-dark"
     },
     "plan-snap-line-gaps-dark": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "plan-snap-line-gaps-dark"
     },
     "wall-junctions-plan-preview-light": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "wall-junctions-plan-preview-light"
     },
     "wall-junctions-plan-t-dark": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "wall-junctions-plan-t-dark"
     },
     "junction-patch-resilience-plan-dark": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "junction-patch-resilience-plan-dark"
@@ -3133,21 +3228,26 @@
       "sourceSceneId": "wall-key-roundtrip-view-dark"
     },
     "isometric-wall-junctions-dark": {
-      "acceptedAt": "2026-12-16T06:12:08.378Z",
-      "decision": "Owner approval #1824, 2026-12-16, 38 scenes, review.json 7942db86799e21543a4b5ac6f527d748143aba0bda1922b7c351902b84a0edb3",
-      "reportSha256": "23fd25628fc4ec4d06d99c67abe735a5e89c7392487d7b46b27e37b110c8d688",
-      "sourceSha": "21c0aa0e26be65d722730fb8cc2586ecf276af75",
-      "sourceFingerprint": "e01eaa89836b9c79f952c1d7477085f38e6000dc80c209583bcaf0fed32633ba",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "21c0aa0e26be65d722730fb8cc2586ecf276af75",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "e01eaa89836b9c79f952c1d7477085f38e6000dc80c209583bcaf0fed32633ba",
-        "harnessIconsSha256": "e164de2c60b2a8d5271e9faf00db7dee219658367299a9b9bf00cb869fcca647",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "isometric-wall-junctions-dark"
@@ -3273,41 +3373,51 @@
       "sourceSceneId": "wall-smooth-joint-light"
     },
     "opening-placement-passage-thick-wall-dark": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "opening-placement-passage-thick-wall-dark"
     },
     "opening-placement-passage-thick-wall-light": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "opening-placement-passage-thick-wall-light"
@@ -3413,41 +3523,51 @@
       "sourceSceneId": "static-hatch-openings-140-dpr2-light"
     },
     "device-inbox-desktop-en-light": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-inbox-desktop-en-light"
     },
     "css-migration-rules-invalid-dark": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "css-migration-rules-invalid-dark"
@@ -3473,61 +3593,76 @@
       "sourceSceneId": "hidden-devices-editor-dark"
     },
     "hidden-devices-iso-dark": {
-      "acceptedAt": "2026-12-21T23:13:29.687Z",
-      "decision": "Owner approved exactly three frames in local stable audit 2.2.0-beta.4, gallery review.json SHA-256 5be25f58922b49585cd11a97a0ff246ba66f6cdb8f47fdbdd3d9d7e96e6c2519; #1911",
-      "reportSha256": "94b4faba13e9d900e66a97078c5212dad69aead4ee76b4f67ab0489a105e204f",
-      "sourceSha": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
-      "sourceFingerprint": "0857e72d59f5d3d4adc5ae79ffd0051112213c0a4dacbb141d93e3ceec01717a",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "8f761b6bec65291e5bce4039c5f222f58d8ff6ef",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "0857e72d59f5d3d4adc5ae79ffd0051112213c0a4dacbb141d93e3ceec01717a",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "hidden-devices-iso-dark"
     },
     "device-inbox-desktop-ru-dark": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-inbox-desktop-ru-dark"
     },
     "node-menu-walls-1075": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "node-menu-walls-1075"
@@ -3553,61 +3688,76 @@
       "sourceSceneId": "tray-wide-selection-en"
     },
     "tray-wide-tool-ru": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "tray-wide-tool-ru"
     },
     "tray-medium-group-en": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "tray-medium-group-en"
     },
     "tray-medium-selection-ru": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "tray-medium-selection-ru"
@@ -3953,21 +4103,26 @@
       "sourceSceneId": "furniture-corrected-art-light"
     },
     "furniture-transform-light": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "furniture-transform-light"
@@ -4013,21 +4168,26 @@
       "sourceSceneId": "openings-filled-tunnel-dark"
     },
     "decor-over-opaque-hover-light": {
-      "acceptedAt": "2026-11-13T06:52:54.828Z",
-      "decision": "https://github.com/Matysh/houseplan-card/issues/1401#issuecomment-6846341632",
-      "reportSha256": "382c7631b925587403647c9952fc3dc0c391cb9250de1b26f54521bd5490b8d0",
-      "sourceSha": "8f814069d9827d78adfb22a4b89f719762a83ded",
-      "sourceFingerprint": "046e96fffc3a41e3130fe66b0fc64e02aa6bbaab73fa3c5fea5ea9dcdcb9bb3b",
-      "matrixVersion": 113,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "8f814069d9827d78adfb22a4b89f719762a83ded",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "046e96fffc3a41e3130fe66b0fc64e02aa6bbaab73fa3c5fea5ea9dcdcb9bb3b",
-        "harnessIconsSha256": "974acfcf2ca273d4b9d7fd5446224d4dffadf17cf123f85f889b3d071abb9cf1",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "decor-over-opaque-hover-light"
@@ -4113,21 +4273,26 @@
       "sourceSceneId": "device-battery-board-dark"
     },
     "device-battery-board-medium": {
-      "acceptedAt": "2026-11-04T14:29:48.251Z",
-      "decision": "Owner reply 2026-11-04, #1277, question call_d83f707970fc4984a90b532304a5394a: «Принять все 236 кадров из галереи»; review-manifest sha256=35518dfff51b9ac0b97ba12a14082d362fb2312a215228b937752aaeeaf5c7b2",
-      "reportSha256": "d4e8246cfc517d74aa8f776e7deac7a0163c526c1380088bb87b1cf2e7227003",
-      "sourceSha": "04a84d09af5d9c412d3c9f0ae71314ddac369546",
-      "sourceFingerprint": "1fa48a27ad7905444f3c100fc83d53e8c45dd108360a4c3fe729e1e2438b6a80",
-      "matrixVersion": 110,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "04a84d09af5d9c412d3c9f0ae71314ddac369546",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "1fa48a27ad7905444f3c100fc83d53e8c45dd108360a4c3fe729e1e2438b6a80",
-        "harnessIconsSha256": "574093732c3b970b51d5609ec496bc0ddcf3417eb01e44418ffa57cf36314327",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-battery-board-medium"
@@ -4173,21 +4338,26 @@
       "sourceSceneId": "device-value-face-cover-source-dark"
     },
     "device-text-shell-long-light": {
-      "acceptedAt": "2026-11-20T18:57:32.101Z",
-      "decision": "Owner in Codex, 2026-11-20: Принять все 109 кадров. https://github.com/Matysh/houseplan-card/issues/1500",
-      "reportSha256": "abe4a7c5470f777f6b73acac0ee4abee272f4f70d239e4a422d7c5182acfcd5f",
-      "sourceSha": "6af2e11c1e83442c2dbfd7bbfa2a888466fbbcc1",
-      "sourceFingerprint": "4a839b9052f25fa84b60c70c223afa06f6b03b43103789dbfdd2b860bc1f0233",
-      "matrixVersion": 114,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "6af2e11c1e83442c2dbfd7bbfa2a888466fbbcc1",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "4a839b9052f25fa84b60c70c223afa06f6b03b43103789dbfdd2b860bc1f0233",
-        "harnessIconsSha256": "974acfcf2ca273d4b9d7fd5446224d4dffadf17cf123f85f889b3d071abb9cf1",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-text-shell-long-light"
@@ -4373,21 +4543,26 @@
       "sourceSceneId": "lighting-custom-glow-dark"
     },
     "lighting-custom-glow-light": {
-      "acceptedAt": "2026-12-20T17:22:46.938Z",
-      "decision": "Owner reply in Codex conversation: Да, принять эти девять кадров; label-pixel-proof SHA-256 7bade4959b92.",
-      "reportSha256": "97c93acd45090ac4441f59fa8b423e2f1f1793f653cded5b3915bffd9499c4c3",
-      "sourceSha": "6cfca5282c647efd05ac92e13685e6a146093918",
-      "sourceFingerprint": "0614666e73ef9c22e25dac8f5459cbf2100747e2ccafc7e9f17374fdabe8319f",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "6cfca5282c647efd05ac92e13685e6a146093918",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "0614666e73ef9c22e25dac8f5459cbf2100747e2ccafc7e9f17374fdabe8319f",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "lighting-custom-glow-light"
@@ -4933,101 +5108,126 @@
       "sourceSceneId": "large-house-zoom-250-dark"
     },
     "device-state-source-standard-en": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-state-source-standard-en"
     },
     "device-state-source-manual-ru": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-state-source-manual-ru"
     },
     "device-state-source-protected-ru": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-state-source-protected-ru"
     },
     "device-dialog-desktop-en": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-dialog-desktop-en"
     },
     "device-dialog-desktop-de": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-dialog-desktop-de"
@@ -5093,161 +5293,201 @@
       "sourceSceneId": "german-view-mobile-light"
     },
     "more-info-dialog-desktop-en": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "more-info-dialog-desktop-en"
     },
     "toggle-entity-dialog-desktop-en": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "toggle-entity-dialog-desktop-en"
     },
     "device-help-popover-light-ru": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-help-popover-light-ru"
     },
     "decor-color-popover-mobile-ru": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "decor-color-popover-mobile-ru"
     },
     "decor-color-popover-desktop-en": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "decor-color-popover-desktop-en"
     },
     "general-color-popover-desktop-en": {
-      "acceptedAt": "2026-11-14T23:56:55.725Z",
-      "decision": "owner-chat-call_545261b45c124c03afcfa4d15e73c71d-8d629b99",
-      "reportSha256": "aee89c6f6924f6e93408a104aca939b5ea2155fb04e2ea299dfd9307a36b0ecc",
-      "sourceSha": "d4f163e3a451dbacec1d19ee594b29b071c34c46",
-      "sourceFingerprint": "4fc26de539b1d91896d2da6478646cc7a8f61cd5ea1748f59468cfe205ba3f0a",
-      "matrixVersion": 113,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "d4f163e3a451dbacec1d19ee594b29b071c34c46",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "4fc26de539b1d91896d2da6478646cc7a8f61cd5ea1748f59468cfe205ba3f0a",
-        "harnessIconsSha256": "974acfcf2ca273d4b9d7fd5446224d4dffadf17cf123f85f889b3d071abb9cf1",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "general-color-popover-desktop-en"
     },
     "settings-help-zoom-200-en-light": {
-      "acceptedAt": "2026-11-28T00:07:40.011Z",
-      "decision": "Owner chat 2026-11-28: все допуски и эталоны принимаю. Reviewed: Flat fallback without borders, settings section grouping, and 3D naming. The duplicated sofa outline is excluded and corrected in #1620.",
-      "reportSha256": "8293332bf785698aece706a7cce09b80e44c487ef4031eb527e3c88f494b5407",
-      "sourceSha": "d8d9ea51e050360760f09825e708d4029c2f87a8",
-      "sourceFingerprint": "20b419b0b7cc55b1de64ae354bab15688358458daa9ee2a617eedc07403431ce",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "d8d9ea51e050360760f09825e708d4029c2f87a8",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "20b419b0b7cc55b1de64ae354bab15688358458daa9ee2a617eedc07403431ce",
-        "harnessIconsSha256": "c2bf194418ba7e92128e62c33a2045572c63635cb0fe7c0f3925c0ceb968fb19",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "settings-help-zoom-200-en-light"
     },
     "settings-help-zoom-200-ru-dark": {
-      "acceptedAt": "2026-11-28T00:07:40.011Z",
-      "decision": "Owner chat 2026-11-28: все допуски и эталоны принимаю. Reviewed: Flat fallback without borders, settings section grouping, and 3D naming. The duplicated sofa outline is excluded and corrected in #1620.",
-      "reportSha256": "8293332bf785698aece706a7cce09b80e44c487ef4031eb527e3c88f494b5407",
-      "sourceSha": "d8d9ea51e050360760f09825e708d4029c2f87a8",
-      "sourceFingerprint": "20b419b0b7cc55b1de64ae354bab15688358458daa9ee2a617eedc07403431ce",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "d8d9ea51e050360760f09825e708d4029c2f87a8",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "20b419b0b7cc55b1de64ae354bab15688358458daa9ee2a617eedc07403431ce",
-        "harnessIconsSha256": "c2bf194418ba7e92128e62c33a2045572c63635cb0fe7c0f3925c0ceb968fb19",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "settings-help-zoom-200-ru-dark"
@@ -5513,21 +5753,26 @@
       "sourceSceneId": "card-editor-invalid-default-floor-dark-ru"
     },
     "device-contacts-designer-light": {
-      "acceptedAt": "2026-11-04T14:29:48.251Z",
-      "decision": "Owner reply 2026-11-04, #1277, question call_d83f707970fc4984a90b532304a5394a: «Принять все 236 кадров из галереи»; review-manifest sha256=35518dfff51b9ac0b97ba12a14082d362fb2312a215228b937752aaeeaf5c7b2",
-      "reportSha256": "d4e8246cfc517d74aa8f776e7deac7a0163c526c1380088bb87b1cf2e7227003",
-      "sourceSha": "04a84d09af5d9c412d3c9f0ae71314ddac369546",
-      "sourceFingerprint": "1fa48a27ad7905444f3c100fc83d53e8c45dd108360a4c3fe729e1e2438b6a80",
-      "matrixVersion": 110,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "04a84d09af5d9c412d3c9f0ae71314ddac369546",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "1fa48a27ad7905444f3c100fc83d53e8c45dd108360a4c3fe729e1e2438b6a80",
-        "harnessIconsSha256": "574093732c3b970b51d5609ec496bc0ddcf3417eb01e44418ffa57cf36314327",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-contacts-designer-light"
@@ -5753,21 +5998,26 @@
       "sourceSceneId": "zigbee-led-iso-dark"
     },
     "device-offline-light": {
-      "acceptedAt": "2026-11-04T14:29:48.251Z",
-      "decision": "Owner reply 2026-11-04, #1277, question call_d83f707970fc4984a90b532304a5394a: «Принять все 236 кадров из галереи»; review-manifest sha256=35518dfff51b9ac0b97ba12a14082d362fb2312a215228b937752aaeeaf5c7b2",
-      "reportSha256": "d4e8246cfc517d74aa8f776e7deac7a0163c526c1380088bb87b1cf2e7227003",
-      "sourceSha": "04a84d09af5d9c412d3c9f0ae71314ddac369546",
-      "sourceFingerprint": "1fa48a27ad7905444f3c100fc83d53e8c45dd108360a4c3fe729e1e2438b6a80",
-      "matrixVersion": 110,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "04a84d09af5d9c412d3c9f0ae71314ddac369546",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "1fa48a27ad7905444f3c100fc83d53e8c45dd108360a4c3fe729e1e2438b6a80",
-        "harnessIconsSha256": "574093732c3b970b51d5609ec496bc0ddcf3417eb01e44418ffa57cf36314327",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-offline-light"
@@ -5853,61 +6103,76 @@
       "sourceSceneId": "device-alert-alarm-iso"
     },
     "device-alert-reasons": {
-      "acceptedAt": "2026-11-13T06:52:54.828Z",
-      "decision": "https://github.com/Matysh/houseplan-card/issues/1401#issuecomment-6846341632",
-      "reportSha256": "382c7631b925587403647c9952fc3dc0c391cb9250de1b26f54521bd5490b8d0",
-      "sourceSha": "8f814069d9827d78adfb22a4b89f719762a83ded",
-      "sourceFingerprint": "046e96fffc3a41e3130fe66b0fc64e02aa6bbaab73fa3c5fea5ea9dcdcb9bb3b",
-      "matrixVersion": 113,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "8f814069d9827d78adfb22a4b89f719762a83ded",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "046e96fffc3a41e3130fe66b0fc64e02aa6bbaab73fa3c5fea5ea9dcdcb9bb3b",
-        "harnessIconsSha256": "974acfcf2ca273d4b9d7fd5446224d4dffadf17cf123f85f889b3d071abb9cf1",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-alert-reasons"
     },
     "device-alert-form-empty": {
-      "acceptedAt": "2026-12-23T13:32:29.223Z",
-      "decision": "Houseplan #1945: approved gallery manifests d0cf12e83a1b0c3aec979f5d769fce63f96c96920f6dc2ca04e139d69b9758f1 and 52673a3cda4488e623670874fbacc02f828bdeff7a637acccb993f24f6d7613f",
-      "reportSha256": "db829ff11bd3e4825be3a16cf8b428e48a6195cb01f7722b21ca54e5d39b2f7a",
-      "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
-      "sourceFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "4ef8a016f5ab6b8f86f9c6ada3267457aff2de18",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "5a8d52d37cf139f4c7598b634f071b1db4f18c43d41eabe2637c3b108035d1a8",
-        "harnessIconsSha256": "0ba06d1838ffb9dc9ee42912eb2a240ae6648fa6aaa9c67d52d451f16ab85c8f",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-alert-form-empty"
     },
     "device-alert-form-enum": {
-      "acceptedAt": "2026-11-04T14:29:48.251Z",
-      "decision": "Owner reply 2026-11-04, #1277, question call_d83f707970fc4984a90b532304a5394a: «Принять все 236 кадров из галереи»; review-manifest sha256=35518dfff51b9ac0b97ba12a14082d362fb2312a215228b937752aaeeaf5c7b2",
-      "reportSha256": "d4e8246cfc517d74aa8f776e7deac7a0163c526c1380088bb87b1cf2e7227003",
-      "sourceSha": "04a84d09af5d9c412d3c9f0ae71314ddac369546",
-      "sourceFingerprint": "1fa48a27ad7905444f3c100fc83d53e8c45dd108360a4c3fe729e1e2438b6a80",
-      "matrixVersion": 110,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "04a84d09af5d9c412d3c9f0ae71314ddac369546",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "1fa48a27ad7905444f3c100fc83d53e8c45dd108360a4c3fe729e1e2438b6a80",
-        "harnessIconsSha256": "574093732c3b970b51d5609ec496bc0ddcf3417eb01e44418ffa57cf36314327",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-alert-form-enum"
@@ -6253,41 +6518,51 @@
       "sourceSceneId": "first-space-floors-narrow-light"
     },
     "plan-rotation-flat-90-1070": {
-      "acceptedAt": "2026-11-20T18:57:32.101Z",
-      "decision": "Owner in Codex, 2026-11-20: Принять все 109 кадров. https://github.com/Matysh/houseplan-card/issues/1500",
-      "reportSha256": "abe4a7c5470f777f6b73acac0ee4abee272f4f70d239e4a422d7c5182acfcd5f",
-      "sourceSha": "6af2e11c1e83442c2dbfd7bbfa2a888466fbbcc1",
-      "sourceFingerprint": "4a839b9052f25fa84b60c70c223afa06f6b03b43103789dbfdd2b860bc1f0233",
-      "matrixVersion": 114,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "6af2e11c1e83442c2dbfd7bbfa2a888466fbbcc1",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "4a839b9052f25fa84b60c70c223afa06f6b03b43103789dbfdd2b860bc1f0233",
-        "harnessIconsSha256": "974acfcf2ca273d4b9d7fd5446224d4dffadf17cf123f85f889b3d071abb9cf1",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "plan-rotation-flat-90-1070"
     },
     "plan-rotation-flat-270-1070": {
-      "acceptedAt": "2026-11-20T18:57:32.101Z",
-      "decision": "Owner in Codex, 2026-11-20: Принять все 109 кадров. https://github.com/Matysh/houseplan-card/issues/1500",
-      "reportSha256": "abe4a7c5470f777f6b73acac0ee4abee272f4f70d239e4a422d7c5182acfcd5f",
-      "sourceSha": "6af2e11c1e83442c2dbfd7bbfa2a888466fbbcc1",
-      "sourceFingerprint": "4a839b9052f25fa84b60c70c223afa06f6b03b43103789dbfdd2b860bc1f0233",
-      "matrixVersion": 114,
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+      "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "6af2e11c1e83442c2dbfd7bbfa2a888466fbbcc1",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "4a839b9052f25fa84b60c70c223afa06f6b03b43103789dbfdd2b860bc1f0233",
-        "harnessIconsSha256": "974acfcf2ca273d4b9d7fd5446224d4dffadf17cf123f85f889b3d071abb9cf1",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "plan-rotation-flat-270-1070"
@@ -6413,81 +6688,101 @@
       "sourceSceneId": "plan-rotation-phone-editor-360-1070"
     },
     "settings-external-screens-empty-light": {
-      "acceptedAt": "2026-12-30T12:46:39.263Z",
-      "decision": "Owner accepted exactly 32 listed frames, review SHA-256 a4525372aba80985e0663cca80ba8dbb6a050b04e861578cd927e68b0af226d8, tracked in #2111",
-      "reportSha256": "a79a5aae2c1ad7c04a8ccbc2c8cc046628a9c2d07b8ec5791902b1be7f2ff5e2",
-      "sourceSha": "1019df684599d5116d3e89a4ea87d2aca379b38c",
-      "sourceFingerprint": "c4a51c8f589abd8f2ba1f06f76144bc24077d446f6b28bc0142d389a11270051",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "1019df684599d5116d3e89a4ea87d2aca379b38c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "c4a51c8f589abd8f2ba1f06f76144bc24077d446f6b28bc0142d389a11270051",
-        "harnessIconsSha256": "859f0ac2866e3e2000e416b822662117b7b537faf7be87792b5045e7db0f899b",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "settings-external-screens-empty-light"
     },
     "settings-external-screens-empty-dark": {
-      "acceptedAt": "2026-12-30T12:46:39.263Z",
-      "decision": "Owner accepted exactly 32 listed frames, review SHA-256 a4525372aba80985e0663cca80ba8dbb6a050b04e861578cd927e68b0af226d8, tracked in #2111",
-      "reportSha256": "a79a5aae2c1ad7c04a8ccbc2c8cc046628a9c2d07b8ec5791902b1be7f2ff5e2",
-      "sourceSha": "1019df684599d5116d3e89a4ea87d2aca379b38c",
-      "sourceFingerprint": "c4a51c8f589abd8f2ba1f06f76144bc24077d446f6b28bc0142d389a11270051",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "1019df684599d5116d3e89a4ea87d2aca379b38c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "c4a51c8f589abd8f2ba1f06f76144bc24077d446f6b28bc0142d389a11270051",
-        "harnessIconsSha256": "859f0ac2866e3e2000e416b822662117b7b537faf7be87792b5045e7db0f899b",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "settings-external-screens-empty-dark"
     },
     "settings-external-screens-list-light": {
-      "acceptedAt": "2026-12-30T12:46:39.263Z",
-      "decision": "Owner accepted exactly 32 listed frames, review SHA-256 a4525372aba80985e0663cca80ba8dbb6a050b04e861578cd927e68b0af226d8, tracked in #2111",
-      "reportSha256": "a79a5aae2c1ad7c04a8ccbc2c8cc046628a9c2d07b8ec5791902b1be7f2ff5e2",
-      "sourceSha": "1019df684599d5116d3e89a4ea87d2aca379b38c",
-      "sourceFingerprint": "c4a51c8f589abd8f2ba1f06f76144bc24077d446f6b28bc0142d389a11270051",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "1019df684599d5116d3e89a4ea87d2aca379b38c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "c4a51c8f589abd8f2ba1f06f76144bc24077d446f6b28bc0142d389a11270051",
-        "harnessIconsSha256": "859f0ac2866e3e2000e416b822662117b7b537faf7be87792b5045e7db0f899b",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "settings-external-screens-list-light"
     },
     "settings-external-screens-list-dark": {
-      "acceptedAt": "2026-12-30T12:46:39.263Z",
-      "decision": "Owner accepted exactly 32 listed frames, review SHA-256 a4525372aba80985e0663cca80ba8dbb6a050b04e861578cd927e68b0af226d8, tracked in #2111",
-      "reportSha256": "a79a5aae2c1ad7c04a8ccbc2c8cc046628a9c2d07b8ec5791902b1be7f2ff5e2",
-      "sourceSha": "1019df684599d5116d3e89a4ea87d2aca379b38c",
-      "sourceFingerprint": "c4a51c8f589abd8f2ba1f06f76144bc24077d446f6b28bc0142d389a11270051",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "1019df684599d5116d3e89a4ea87d2aca379b38c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "c4a51c8f589abd8f2ba1f06f76144bc24077d446f6b28bc0142d389a11270051",
-        "harnessIconsSha256": "859f0ac2866e3e2000e416b822662117b7b537faf7be87792b5045e7db0f899b",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "settings-external-screens-list-dark"
@@ -6633,21 +6928,26 @@
       "sourceSceneId": "static-wall-openings-diagonal-house-dark"
     },
     "device-ripple-color-popover-mobile-ru": {
-      "acceptedAt": "2026-11-28T00:07:40.011Z",
-      "decision": "Owner chat 2026-11-28: все допуски и эталоны принимаю. Reviewed: Flat fallback without borders, settings section grouping, and 3D naming. The duplicated sofa outline is excluded and corrected in #1620.",
-      "reportSha256": "8293332bf785698aece706a7cce09b80e44c487ef4031eb527e3c88f494b5407",
-      "sourceSha": "d8d9ea51e050360760f09825e708d4029c2f87a8",
-      "sourceFingerprint": "20b419b0b7cc55b1de64ae354bab15688358458daa9ee2a617eedc07403431ce",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "d8d9ea51e050360760f09825e708d4029c2f87a8",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "20b419b0b7cc55b1de64ae354bab15688358458daa9ee2a617eedc07403431ce",
-        "harnessIconsSha256": "c2bf194418ba7e92128e62c33a2045572c63635cb0fe7c0f3925c0ceb968fb19",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "lovelace",
       "sourceSceneId": "device-ripple-color-popover-mobile-ru"
@@ -6713,181 +7013,226 @@
       "sourceSceneId": "panel-device-icon-picker-clear-hover-light-1376"
     },
     "panel-resize-junction-tee-before": {
-      "acceptedAt": "2026-12-21T02:40:05.522Z",
-      "decision": "Владелец в чате: «закончи 1883, принимаю эталоны». 102 кадра из https://github.com/Matysh/houseplan-card/issues/1883#issuecomment-7896910708; контрольный захват с 0a0d770e0c9.",
-      "reportSha256": "8dfcc59e8f130441c72fe07513b67422e34cf0a71a0701fdaad7f4e83bab8e12",
-      "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
-      "sourceFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "panel",
       "sourceSceneId": "panel-resize-junction-tee-before"
     },
     "panel-resize-junction-tee-during": {
-      "acceptedAt": "2026-12-21T02:40:05.522Z",
-      "decision": "Владелец в чате: «закончи 1883, принимаю эталоны». 102 кадра из https://github.com/Matysh/houseplan-card/issues/1883#issuecomment-7896910708; контрольный захват с 0a0d770e0c9.",
-      "reportSha256": "8dfcc59e8f130441c72fe07513b67422e34cf0a71a0701fdaad7f4e83bab8e12",
-      "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
-      "sourceFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "panel",
       "sourceSceneId": "panel-resize-junction-tee-during"
     },
     "panel-resize-junction-tee-after": {
-      "acceptedAt": "2026-12-21T02:40:05.522Z",
-      "decision": "Владелец в чате: «закончи 1883, принимаю эталоны». 102 кадра из https://github.com/Matysh/houseplan-card/issues/1883#issuecomment-7896910708; контрольный захват с 0a0d770e0c9.",
-      "reportSha256": "8dfcc59e8f130441c72fe07513b67422e34cf0a71a0701fdaad7f4e83bab8e12",
-      "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
-      "sourceFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "panel",
       "sourceSceneId": "panel-resize-junction-tee-after"
     },
     "panel-resize-junction-cross-before": {
-      "acceptedAt": "2026-12-21T02:40:05.522Z",
-      "decision": "Владелец в чате: «закончи 1883, принимаю эталоны». 102 кадра из https://github.com/Matysh/houseplan-card/issues/1883#issuecomment-7896910708; контрольный захват с 0a0d770e0c9.",
-      "reportSha256": "8dfcc59e8f130441c72fe07513b67422e34cf0a71a0701fdaad7f4e83bab8e12",
-      "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
-      "sourceFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "panel",
       "sourceSceneId": "panel-resize-junction-cross-before"
     },
     "panel-resize-junction-cross-during": {
-      "acceptedAt": "2026-12-21T02:40:05.522Z",
-      "decision": "Владелец в чате: «закончи 1883, принимаю эталоны». 102 кадра из https://github.com/Matysh/houseplan-card/issues/1883#issuecomment-7896910708; контрольный захват с 0a0d770e0c9.",
-      "reportSha256": "8dfcc59e8f130441c72fe07513b67422e34cf0a71a0701fdaad7f4e83bab8e12",
-      "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
-      "sourceFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "panel",
       "sourceSceneId": "panel-resize-junction-cross-during"
     },
     "panel-resize-junction-cross-after": {
-      "acceptedAt": "2026-12-21T02:40:05.522Z",
-      "decision": "Владелец в чате: «закончи 1883, принимаю эталоны». 102 кадра из https://github.com/Matysh/houseplan-card/issues/1883#issuecomment-7896910708; контрольный захват с 0a0d770e0c9.",
-      "reportSha256": "8dfcc59e8f130441c72fe07513b67422e34cf0a71a0701fdaad7f4e83bab8e12",
-      "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
-      "sourceFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "panel",
       "sourceSceneId": "panel-resize-junction-cross-after"
     },
     "panel-resize-junction-partition-before": {
-      "acceptedAt": "2026-12-21T02:40:05.522Z",
-      "decision": "Владелец в чате: «закончи 1883, принимаю эталоны». 102 кадра из https://github.com/Matysh/houseplan-card/issues/1883#issuecomment-7896910708; контрольный захват с 0a0d770e0c9.",
-      "reportSha256": "8dfcc59e8f130441c72fe07513b67422e34cf0a71a0701fdaad7f4e83bab8e12",
-      "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
-      "sourceFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "panel",
       "sourceSceneId": "panel-resize-junction-partition-before"
     },
     "panel-resize-junction-partition-during": {
-      "acceptedAt": "2026-12-21T02:40:05.522Z",
-      "decision": "Владелец в чате: «закончи 1883, принимаю эталоны». 102 кадра из https://github.com/Matysh/houseplan-card/issues/1883#issuecomment-7896910708; контрольный захват с 0a0d770e0c9.",
-      "reportSha256": "8dfcc59e8f130441c72fe07513b67422e34cf0a71a0701fdaad7f4e83bab8e12",
-      "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
-      "sourceFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "panel",
       "sourceSceneId": "panel-resize-junction-partition-during"
     },
     "panel-resize-junction-partition-after": {
-      "acceptedAt": "2026-12-21T02:40:05.522Z",
-      "decision": "Владелец в чате: «закончи 1883, принимаю эталоны». 102 кадра из https://github.com/Matysh/houseplan-card/issues/1883#issuecomment-7896910708; контрольный захват с 0a0d770e0c9.",
-      "reportSha256": "8dfcc59e8f130441c72fe07513b67422e34cf0a71a0701fdaad7f4e83bab8e12",
-      "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
-      "sourceFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
+      "acceptedAt": "2026-12-31T07:30:06.218Z",
+      "decision": "Owner accepted the 71 reviewed v2.3.0-beta.6 frames on 2026-12-31 (run 52876844648), tracked in #2129; 69 recorded, 2 changed later in dev",
+      "reportSha256": "4630d382ba29019ade3f63af218c300279abf83cb1ec3477fda5b8c16d1c27d3",
+      "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
+      "sourceFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
       "matrixVersion": 117,
       "chromium": "151.0.7922.34",
       "capture": {
-        "sourceSha": "0a0d770e0c994af4d5169ea3474ab176c9a5b60c",
+        "sourceSha": "b18f338a7a867fc888fff79ac35f670052cc7de9",
         "platform": "linux",
         "arch": "x64",
         "chromium": "151.0.7922.34",
-        "buildFingerprint": "461b33d29807a31e0659a6391ea5722498a716153357b6e69c1d7e51235084f7",
-        "harnessIconsSha256": "40fcfcd32c567c04d030ebd059b79db89a7ac354f4d8d571629cd6a88ae5ad47",
-        "ci": null
+        "buildFingerprint": "199a9d3f891e28f0e5cd5cb221cb25ac87c64ec3e42e1075ee1f2e49379d8307",
+        "harnessIconsSha256": "24c72bf07e27eba4b540652347ec21c0d8ec1544d920afbb22762e4962145ad3",
+        "ci": {
+          "repository": "Matysh/houseplan-card",
+          "run": 52876844648,
+          "attempt": 1,
+          "sha": "f2ee99a17d902db304c07049b35601d6c0afc2ea"
+        }
       },
       "host": "panel",
       "sourceSceneId": "panel-resize-junction-partition-after"
