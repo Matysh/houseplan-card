@@ -599,7 +599,7 @@
   "screens.lock_camera_hint": "Knijpen, slepen, scrollen, dubbeltikken, op een kamer tikken en 3D-draaien verplaatsen de plattegrond niet meer. Op apparaten tikken en van verdieping wisselen blijft werken.",
   "screens.shadows": "3D-schaduwen",
   "screens.reduced_shadows": "Minder schaduwen",
-  "screens.reduced_shadows_hint": "Fysieke schaduwen worden voor maximaal vijf gewone lampen berekend. Alle ingeschakelde lampen blijven licht geven.",
+  "screens.reduced_shadows_hint": "Fysieke schaduwen worden voor maximaal vijf gewone lampen berekend. Schaduwen van ledstrips en lampschaduwen op 3D-meubels worden vereenvoudigd. Alle ingeschakelde lichtbronnen blijven licht geven.",
   "screens.note": "Wijzigingen gelden nadat je in Algemene instellingen op Opslaan drukt.",
   "screens.missing": "Verdieping verwijderd",
   "screens.future": "De profielen zijn gemaakt met een nieuwere versie van House Plan",

@@ -599,7 +599,7 @@
   "screens.lock_camera_hint": "Pinch, drag, wheel, double tap, tapping a room and 3D rotation no longer move the plan. Tapping devices and switching spaces still work.",
   "screens.shadows": "3D shadows",
   "screens.reduced_shadows": "Reduced shadows",
-  "screens.reduced_shadows_hint": "Physical shadows are rendered for up to five regular lamps. All lamps that are on still emit light.",
+  "screens.reduced_shadows_hint": "Up to five regular lamps cast physical shadows. LED strip shadows and lamp shadows on 3D furniture are simplified. All active lights still emit light.",
   "screens.note": "Changes apply after you press Save in General settings.",
   "screens.missing": "Space deleted",
   "screens.future": "Profiles were created by a newer version of House Plan",

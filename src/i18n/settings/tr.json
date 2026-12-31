@@ -599,7 +599,7 @@
   "screens.lock_camera_hint": "Kıstırma, sürükleme, tekerlek, çift dokunma, odaya dokunma ve 3D döndürme artık planı oynatmaz. Cihazlara dokunma ve mekân değiştirme çalışmaya devam eder.",
   "screens.shadows": "3B gölgeler",
   "screens.reduced_shadows": "Azaltılmış gölgeler",
-  "screens.reduced_shadows_hint": "En fazla beş normal lamba için fiziksel gölgeler hesaplanır. Açık olan tüm lambalar ışık vermeye devam eder.",
+  "screens.reduced_shadows_hint": "En fazla beş normal lamba için fiziksel gölgeler hesaplanır. LED şeritlerin gölgeleri ve lambaların 3B mobilyalara düşen gölgeleri sadeleştirilir. Açık olan tüm ışık kaynakları ışık vermeye devam eder.",
   "screens.note": "Değişiklikler, Genel ayarlar’da Kaydet’e bastıktan sonra uygulanır.",
   "screens.missing": "Mekân silindi",
   "screens.future": "Profiller daha yeni bir House Plan sürümüyle oluşturulmuş",
