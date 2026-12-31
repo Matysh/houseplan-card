@@ -446,3 +446,72 @@ test('#2145 room recoloring and a settled gate invalidate each capture once', as
   assert.equal(marks, 3);
   world.updateRooms([]);
 });
+
+test('#2145 late backdrop and floor ink refresh room captures, while camera detail leaves the cache intact', async () => {
+  const { Plan3dWorld } = await import('../test-build/plan-3d-world.js');
+  const { RoomReflections, linkProbe } = await import('../test-build/finishes/room-probes.js');
+  const { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Scene, Texture, WebGLCoordinateSystem } = await import('three');
+  const reflections = new RoomReflections();
+  const geometry = [[[[0,0],[100,0],[100,100],[0,100]]]];
+  reflections.configure([{ id:'room', geometry }], [], 100);
+  const decodes = [];
+  const document = { createElement(name) {
+    if (name === 'img') return { naturalWidth:128, naturalHeight:128, decode:() => new Promise(resolve => decodes.push(resolve)) };
+    return {getContext:()=>({drawImage(){},getImageData(){return {data:new Uint8ClampedArray(128*128*4)};}})};
+  } };
+  const backdrop = new Group(), floorInk = new Group(), scene = new Scene();
+  const world = Object.assign(Object.create(Plan3dWorld.prototype),{
+    document, light:{reflections}, backdrop, floorInk, floorInkKey:[], imageGeneration:0, wells:{},
+    replace(group, children){ group.clear(); group.add(...children); },
+    planarInk(texture){ return new Mesh(new PlaneGeometry(), new MeshBasicMaterial({map:texture})); },
+  });
+  const receiver = new Mesh(new PlaneGeometry(), new MeshBasicMaterial());
+  linkProbe(receiver.material, reflections.floor('room'));
+  scene.add(receiver, backdrop, floorInk);
+  let target = null;
+  const faces = [];
+  const renderer = {
+    coordinateSystem:WebGLCoordinateSystem, xr:{enabled:false}, clippingPlanes:[], autoClear:false,
+    getRenderTarget:()=>target, getActiveCubeFace:()=>0, getActiveMipmapLevel:()=>0,
+    setRenderTarget(texture){target=texture;},
+    render(){faces.push([backdrop.children.length>0, floorInk.children.length>0]);},
+  };
+  const capture = () => reflections.render(renderer, scene, []);
+  const bounds = {x:0,y:0,w:100,h:100};
+  world.updateBackdrop({...bounds,url:'/backdrop',angle:0,opacity:1});
+  world.updateFloorInk({scope:'floor',key:['floor-art'],bounds,capture:async()=>new Blob(['<svg/>'])});
+  await Promise.resolve();
+  assert.equal(decodes.length,2);
+  capture();
+  assert.deepEqual(faces.slice(0,6),Array(6).fill([false,false]));
+  decodes[0]();
+  await world.backdropReady;
+  capture();
+  assert.deepEqual(faces.slice(6,12),Array(6).fill([true,false]));
+  decodes[1]();
+  await world.floorInkWork.ready;
+  capture();
+  assert.deepEqual(faces.slice(12,18),Array(6).fill([true,true]));
+  world.floorDetail={ area:{x:10,y:10,w:20,h:20}, texture:new Texture() };
+  world.renderFloorInk(bounds);
+  assert.ok(floorInk.children.length > 1, 'refinement replaced display geometry');
+  capture();
+  assert.equal(faces.length,18);
+  world.updateBackdrop(undefined);
+  world.updateFloorInk(undefined);
+  capture();
+  assert.deepEqual(faces.slice(18),Array(6).fill([false,false]));
+  reflections.invalidate();
+});
+
+test('#2145 roof windows report when real visible geometry is added, replaced or removed', async () => {
+  const { RoofWindowWorld } = await import('../test-build/roof-window-world.js');
+  const windows = new RoofWindowWorld();
+  const window = {id:'roof',x:1,y:2,width:.9,height:1.2,angle:25};
+  assert.equal(windows.present([],100,'#111111'),false);
+  assert.equal(windows.present([window],100,'#111111'),true);
+  assert.equal(windows.present([{...window}],100,'#111111'),false);
+  assert.equal(windows.present([{...window,angle:80}],100,'#111111'),true);
+  assert.equal(windows.present([],100,'#111111'),true);
+  assert.equal(windows.present([],105,'#111111'),false);
+});

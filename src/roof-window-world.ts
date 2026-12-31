@@ -6,10 +6,11 @@ import type { RoofWindow } from './roof-window-geometry';
 export class RoofWindowWorld {
   readonly group = new Group();
   private key = '';
-  present(windows: readonly RoofWindow[], wallHeight: number, ink: string): void {
+  present(windows: readonly RoofWindow[], wallHeight: number, ink: string): boolean {
     const rail = 15 * CANONICAL_VIEW_BASIS.canonicalToScene;
     const key = JSON.stringify([windows, wallHeight, rail, ink]);
-    if (key === this.key) return;
+    if (key === this.key) return false;
+    const changed = this.group.children.length > 0 || windows.length > 0;
     this.key = key;
     this.clearMeshes();
     for (const window of windows) {
@@ -31,6 +32,7 @@ export class RoofWindowWorld {
       frame.rotation.y = -window.angle * Math.PI / 180;
       this.group.add(frame);
     }
+    return changed;
   }
 
   dispose(): void {

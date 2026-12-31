@@ -1481,8 +1481,10 @@ export class Plan3dWorld {
       });
       return [...solid, ...rails, ink];
     });
+    const stairContentChanged = this.stairs.children.length > 0 || meshes.length > 0;
     this.replace(this.stairs, meshes);
     this.replace(this.ledStairCasters,ledCasters);
+    if (stairContentChanged) this.light.reflections.mark();
     this.stairKey = key;
   }
 
@@ -1707,7 +1709,9 @@ export class Plan3dWorld {
     const generation = ++this.imageGeneration;
     this.endBackdropWait?.();
     this.endBackdropWait = undefined;
+    const hadBackdrop = this.backdrop.children.length > 0;
     this.replace(this.backdrop, []);
+    if (hadBackdrop) this.light.reflections.mark();
     this.backdropTexture?.dispose();
     this.backdropTexture = this.backdropReady = undefined;
     this.backdropFailed = false;
@@ -1732,6 +1736,7 @@ export class Plan3dWorld {
       this.backdropTexture = texture;
       this.backdropFailed = false;
       this.replace(this.backdrop, [this.planarInk(texture, input, input.angle, input.opacity, -3)]);
+      this.light.reflections.mark();
     }, () => {
       if (this.imageGeneration === generation) this.backdropFailed = true;
     }).finally(() => {
@@ -1820,7 +1825,9 @@ export class Plan3dWorld {
     if (same(key, this.wallBaseKey)) return;
     this.wallBaseKey = key;
     if (!input || !bounds || !(bounds.w > 0 && bounds.h > 0)) {
+      const hadWallBase = this.wallBase.children.length > 0;
       this.replace(this.wallBase, []);
+      if (hadWallBase) this.light.reflections.mark();
       return;
     }
 
@@ -1870,6 +1877,7 @@ export class Plan3dWorld {
     // Bound resident raster memory per card, including after material edits.
     if (this.wallBasePaints.length > 2) this.wallBasePaints.shift()!.texture.dispose();
     this.replace(this.wallBase, [this.planarInk(paint.texture, bounds, 0, 1, -.75)]);
+    this.light.reflections.mark();
   }
 
   private cancelFloorDetail(): void {
@@ -1961,7 +1969,9 @@ export class Plan3dWorld {
     this.floorInkWork = undefined;
     this.floorInkLoading = false;
     if (!input || input.scope !== this.floorInkScope) {
+      const hadFloorInk = this.floorInk.children.length > 0;
       this.replace(this.floorInk, []);
+      if (hadFloorInk) this.light.reflections.mark();
       this.floorInkTexture?.dispose();
       this.floorInkTexture = undefined;
       this.floorDetail?.texture.dispose();
@@ -2002,6 +2012,7 @@ export class Plan3dWorld {
           density: { x: image.naturalWidth / input.bounds.w, y: image.naturalHeight / input.bounds.h },
           imageBounds: input.imageBounds?.() ?? [] };
         this.renderFloorInk(input.bounds);
+        this.light.reflections.mark();
         return true;
       } finally { URL.revokeObjectURL(url); }
     }).catch(error => {
@@ -2266,7 +2277,7 @@ export class Plan3dWorld {
     this.paintPick = input.paintPick === true;
     if (!this.snapshot) this.light.reflections.configure(input.rooms, physical.floor, sectionHeight);
     this.updateArchitectureFinishes(input, sectionHeight);
-    this.roofWindows.present(input.roofWindows ?? [], sectionHeight, display.color);
+    if (this.roofWindows.present(input.roofWindows ?? [], sectionHeight, display.color)) this.light.reflections.mark();
     const paper = contrastColors?.paper ?? input.paper;
     // The mask feather uses authored visual units, while light travel,
     // receiver UVs and heights use centimetres projected to the scene.
