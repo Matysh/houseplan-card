@@ -7,6 +7,9 @@ export const FURNITURE_NOMINAL_CM_SCALE = FURNITURE_HEIGHT_SCALE * GRID_VISUAL_R
 const valid = (value: unknown, min: number): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= min && value <= 10000;
 
+export const ceilingLampElevation = (sectionHeightCm: number, heightCm: number): number =>
+  Math.max(0, sectionHeightCm - heightCm);
+
 /** The defaults describe the existing rendered volume, including hanging furniture. */
 export function furnitureVerticalSize(
   shape: Pick<DecorFurniture, 'symbol' | 'workstation' | 'height_cm' | 'elevation_cm'>,

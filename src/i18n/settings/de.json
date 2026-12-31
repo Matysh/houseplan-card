@@ -125,6 +125,7 @@
   "decor.height_3d": "Höhe",
   "decor.height_3d.help": "Physische Höhe des Möbels. Beim Ändern bleibt die Unterkante auf derselben Höhe.",
   "decor.elevation_3d": "Höhe über dem Boden",
+  "decor.elevation_3d.help_ceiling": "Abstand vom Boden zur Unterkante der Leuchte. Bei leerem Feld liegt die Halterung auf Höhe der Wände dieses Bereichs. Null setzt die Leuchte auf den Boden.",
   "decor.elevation_3d.help": "Abstand vom Boden zur Unterkante. Bei null steht das Möbel auf dem Boden.",
   "space.opening_accent_3d": "Akzentfarbe für Fenster und Türen in 3D",
   "space.opening_accent_3d.help": "Tönt Rahmen, Türblätter, Laibungen und Fensterbänke in 3D. Die Deckkraft bestimmt die Farbstärke. Weiß und 0 % erhalten das ursprüngliche Material.",

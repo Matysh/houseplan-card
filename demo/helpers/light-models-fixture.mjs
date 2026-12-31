@@ -13,6 +13,7 @@ export function lampCatalog() {
     fallback: [], width, depth, height, elevation, model: row.asset_id, preview: PREVIEW, ...(light ? { light: { glow: ['furn.lights'], ...light } } : {}) });
   return { bytes, manifest: { format: 1, version: REFERENCE.version, features: ['material-finishes'], items: {
     test_pendant: item('Test pendant', 'light', 60, 60, 40, 190, { mount: 'ceiling', source: [.75, 0, .375] }),
+    test_flush: item('Test flush mount', 'light', 45, 45, 12, 210, { mount: 'ceiling', source: [.75, 0, .375] }),
     test_sconce: item('Test sconce', 'light', 40, 20, 30, 150, { mount: 'wall', source: [.75, .6, .375], axis: [0, -1, 1], beam_deg: 80 }),
     test_table_lamp: item('Test table lamp', 'light', 40, 40, 50, 0, { mount: 'table', source: [.75, .9, .375] }),
     test_table: item('Test table', 'table', 160, 90, 75, 0),

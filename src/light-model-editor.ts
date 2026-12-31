@@ -20,6 +20,7 @@ import { planHostOf } from './ha-plan-host';
 import { langOf } from './i18n';
 import { LED_LANGUAGE_RUNTIME, ledT, type LedI18nKey } from './i18n/led';
 import { leaveMarkerDialog } from './leave-marker-dialog';
+import { isoWallSectionHeightCm } from './iso-projection';
 import { adoptLamp, type LampSize, type LightItem } from './light-fixture';
 import { lightFormChange, lightFormCurrent, lightModelOf, pinDeviceMarker, restoreLightForm, showLightForm, type LightFormHistory } from './light-model-links';
 import type { LampInput, LightModelHost, LightModelView } from './light-model-runtime';
@@ -34,7 +35,7 @@ import type { DevItem, LedStripModel, ServerConfig } from './types';
 export const LIGHT_EDITOR_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
 
 type Form = 'icon' | 'strip' | 'model';
-type Space = { id: string; decor?: import('./editors/decor/types').DecorShape[]; led_strips?: LedStripModel[] };
+type Space = { id: string; settings?: Record<string, unknown>; decor?: import('./editors/decor/types').DecorShape[]; led_strips?: LedStripModel[] };
 type CatalogLamp = LightItem & { name: Record<string, string>; finishes?: readonly { key: string }[] };
 export interface LightFormCommand { name: string; before: LightFormHistory; after: LightFormHistory }
 
@@ -201,13 +202,13 @@ export class LightModelEditor implements LampInput {
     if (await this.write(this.t('led.history_view'), home, space => showLightForm(space, id, form))) this.select(id);
   }
   /** What an empty height field means for the device while it is shown as a lamp. */
-  automaticHeight(id: string | undefined): number | undefined {
+  automaticSize(id: string | undefined): LampSize | undefined {
     if (!id) {
       const { waiting } = this, item = waiting ? this.itemOf(waiting.spaceId, waiting.item) : undefined;
-      return item && this.size({ ...item, elevation_cm: undefined, elevation_auto: true })?.elevation;
+      return item && this.size({ ...item, elevation_cm: undefined, elevation_auto: true });
     }
     const found = this.owned(id);
-    return found?.item.light?.active ? this.size({ ...found.item, elevation_cm: undefined })?.elevation : undefined;
+    return found?.item.light?.active ? this.view.size({ ...found.item, elevation_cm: undefined }, isoWallSectionHeightCm(found.space)) : undefined;
   }
   /** Bring the lamp to the middle of the screen at the current scale. */
   private locate(id: string) {

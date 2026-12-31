@@ -375,7 +375,7 @@ import {
   currentLabs, hashSpace, noteLabsRender, subscribeLabs, type LabsSnapshot,
 } from './labs';
 import {
-  sceneWallSectionHeight, isoCameraFor, directIsoRotation, isoViewTurn, isoFloorMatrix, isoFloorMatrixCss, isoFloorLinearCss, isoTileDepthStyles, isoReadingYaw, projectPlanPoint, unprojectFloorPoint,
+  isoWallSectionHeightCm, sceneWallSectionHeight, isoCameraFor, directIsoRotation, isoViewTurn, isoFloorMatrix, isoFloorMatrixCss, isoFloorLinearCss, isoTileDepthStyles, isoReadingYaw, projectPlanPoint, unprojectFloorPoint,
   DEFAULT_ROOM_LABEL_HEIGHT_CM, roomLabelHeightOverrideCm,
 } from './iso-projection';
 import { renderIsoPerspectiveFloor } from './iso-perspective-floor';
@@ -383,7 +383,7 @@ import { ISO_LAB_FLOOR_MARKERS, ISO_LAB_FURNITURE } from './iso-lab-camera';
 import type { PlanLightFieldSource } from './plan-3d-light-field';
 import {acceptedViewFrame, canonicalPhysicalCamera, hasMeasuredViewSize, physicalViewCamera, presentedView, presentedViewPlane, shouldRebaseViewFrame, type ProjectionViewFrame, type ViewPlane} from './projection-view-camera';
 import { FURNITURE_HEIGHT_SCALE, furnitureParts, tvCabinetSurfaceCm } from './iso-lab-furniture';
-import { FURNITURE_NOMINAL_CM_SCALE } from './furniture-height';
+import { ceilingLampElevation, FURNITURE_NOMINAL_CM_SCALE } from './furniture-height';
 import type { Plan3dFitPoint } from './iso-scene-geometry';
 import { tvCabinet, tvOnCabinet } from './tv-mount';
 import {desktopSurface, TOWER_BOX} from './iso-lab-workstation';
@@ -413,7 +413,7 @@ import {
   resolveHaBindingStatus,
   type HaBindingStatus, type HaRegistrySnapshot,
 } from './ha-binding-status';
-import type { DecorModel3d, DecorShape, DecorStyle } from './editors/decor/types';
+import type { DecorFurniture, DecorModel3d, DecorShape, DecorStyle } from './editors/decor/types';
 import type { PropertiesPlanPreview } from './editors/properties/editor';
 import { StairViewRuntime, type StairViewHostPort } from './stairs-view';
 import { cleanFloorForRoom, type CleanFloorResult } from './clean-floor';
@@ -8016,6 +8016,15 @@ export class HouseplanCard extends LitElement {
     return { has: (model: string) => loadedModelAssets(host).has(model), revision: modelRevision(host) };
   }
   public readonly _lampUnit = CANONICAL_VIEW_BASIS.sceneUnitsPerCm;
+  public get _lampSectionHeightCm(): number { return isoWallSectionHeightCm(this._curSpaceCfg); }
+
+  private _placed3dFurniture(item: DecorFurniture, lamps: import('./light-model-runtime').LightModelView | null): DecorFurniture {
+    if (lamps && (item.light || item.elevation_auto)) return lamps.placed(item);
+    const entry = this._furnitureCatalog.variant(item);
+    if (entry?.light?.mount !== 'ceiling') return item;
+    const height = item.height_cm ?? entry.height;
+    return { ...item, height_cm: height, elevation_cm: item.elevation_cm ?? ceilingLampElevation(this._lampSectionHeightCm, height) };
+  }
   /** The lamp body under a 3D pointer. A chandelier is mostly gaps, so a near miss counts:
    * hover, tap and room zoom all ask here and cannot disagree. Another device always wins. */
   private _lampAt(event: { clientX: number; clientY: number }): DevItem | undefined {
@@ -9000,10 +9009,10 @@ export class HouseplanCard extends LitElement {
 
   private _decorFitPoints(frame: Rect): Plan3dFitPoint[] {
     const points: Plan3dFitPoint[] = [];
-    const scale = RENDER_UNITS_PER_CM;
+    const scale = RENDER_UNITS_PER_CM, lamps = this._lampView();
     for (const source of this._decorList) {
       if (lightModelHidden(source)) continue;
-      const item = source.kind === 'furniture' && source.elevation_auto ? this._lampView()?.placed(source) ?? source : source;
+      const item = source.kind === 'furniture' ? this._placed3dFurniture(source, lamps) : source;
       let top: number, box: DecorBox;
       if (item.kind === 'model3d') {
         box = item;
@@ -14867,8 +14876,7 @@ export class HouseplanCard extends LitElement {
             // While the lamp chunk loads, a body without its device would take no input and shade its own icon.
             if (source.kind !== 'furniture' || source.light && !lamps && !sessionScene) continue;
             const object = sessionScene?.object(source, 'decor') ?? source;
-            // A lamp that was ever linked has real centimetres and stands on what is under it now.
-            const item = object.light || object.elevation_auto ? lamps?.placed(object) ?? object : object;
+            const item = this._placed3dFurniture(object, lamps);
             const cabinet = item.tv_cabinet_id ? tvCabinet(this._decorList, item) : undefined;
             const liftCm = cabinet ? tvCabinetSurfaceCm() : 0;
             const shape = cabinet ? tvOnCabinet(item, cabinet) : item;

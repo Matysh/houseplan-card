@@ -143,10 +143,23 @@ const catalog = { variant: shape => ENTRIES[shape.symbol.replace('catalog:', '')
   renderedVerticalSize: shape => { const e = ENTRIES[shape.symbol.replace('catalog:', '')]; return { height: shape.height_cm ?? e.height, elevation: shape.elevation_cm ?? e.elevation }; } };
 const at = (symbol, extra = {}) => ({ id: symbol, kind: 'furniture', symbol: 'catalog:' + symbol, x: .4, y: .4, w: .2, h: .2, ...extra });
 const small = extra => at('lamp', { x: .48, y: .48, w: .04, h: .04, elevation_auto: true, ...extra });
-const size = (item, ...items) => lampSize(item, [...items, item], catalog, 1000, 1000);
+const size = (item, ...items) => lampSize(item, [...items, item], catalog, 1000, 1000, 270);
 
-test('AC12 #1778 own height ignores what is below, the others stand on it', () => {
-  assert.deepEqual(size(at('chandelier'), at('table')), { height: 80, elevation: 196, from: 'own' });
+test('#2134 a ceiling fixture keeps its top at the configured height and respects explicit zero', () => {
+  const item = at('chandelier', { height_cm: 40 });
+  const place = (shape, cm) => lampSize(shape, [shape], catalog, 1000, 1000, cm);
+  assert.deepEqual(place(item, 270), { height: 40, elevation: 230, from: 'ceiling' });
+  assert.equal(place(item, 300).elevation, 260);
+  assert.equal(place({ ...item, height_cm: 60 }, 300).elevation, 240);
+  const floor = { ...item, elevation_cm: 0 };
+  assert.deepEqual(place(floor, 300), { height: 40, elevation: 0, from: 'user' });
+  assert.equal(adoptLamp(floor, [floor], catalog, 1000, 1000).elevation_cm, 0);
+  assert.equal(place({ ...floor, elevation_cm: undefined }, 300).elevation, 260);
+  assert.equal(Object.hasOwn(item, 'elevation_cm'), false);
+});
+
+test('AC12 #1778 mounted fixtures ignore what is below, the others stand on it', () => {
+  assert.deepEqual(size(at('chandelier'), at('table')), { height: 80, elevation: 190, from: 'ceiling' });
   assert.deepEqual(size(small()), { height: 45, elevation: 0, from: 'floor' });
   assert.deepEqual(size(small(), at('table')), { height: 45, elevation: 75, from: 'support', support: 'table' });
   assert.equal(size(small(), at('chair')).elevation, 45, 'the seat, not the back');

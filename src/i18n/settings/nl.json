@@ -133,6 +133,7 @@
   "decor.height_3d": "Hoogte",
   "decor.height_3d.help": "Fysieke hoogte van het meubel. Als je deze wijzigt, blijft de onderkant op dezelfde hoogte.",
   "decor.elevation_3d": "Hoogte boven vloer",
+  "decor.elevation_3d.help_ceiling": "Afstand van de vloer tot de onderkant van de lamp. Laat leeg om de bevestiging op wandhoogte van deze ruimte te plaatsen. Nul zet de lamp op de vloer.",
   "decor.elevation_3d.help": "Afstand van de vloer tot de onderkant. Bij nul staat het meubel op de vloer.",
   "space.opening_accent_3d": "Accentkleur voor ramen en deuren in 3D",
   "space.opening_accent_3d.help": "Kleurt kozijnen, deurbladen, dagkanten en vensterbanken in 3D. De dekking bepaalt de kleursterkte. Wit en 0% behouden het oorspronkelijke materiaal.",

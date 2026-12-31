@@ -133,6 +133,7 @@
   "decor.height_3d": "Yükseklik",
   "decor.height_3d.help": "Mobilyanın fiziksel yüksekliği. Değiştirildiğinde alt kenar aynı yükseklikte kalır.",
   "decor.elevation_3d": "Zeminden yükseklik",
+  "decor.elevation_3d.help_ceiling": "Zeminden armatürün alt kenarına olan mesafe. Montaj noktasını bu alanın duvar yüksekliğine hizalamak için boş bırakın. Sıfır, armatürü zemine yerleştirir.",
   "decor.elevation_3d.help": "Zeminden alt kenara kadar olan mesafe. Sıfır, mobilyayı zemine koyar.",
   "space.opening_accent_3d": "3D pencere ve kapıların vurgu rengi",
   "space.opening_accent_3d.help": "3D’de kasaları, kapı kanatlarını, pervazları ve denizlikleri renklendirir. Rengin gücünü opaklık belirler. Beyaz ve %0, orijinal malzemeyi korur.",

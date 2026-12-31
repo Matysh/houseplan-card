@@ -19,7 +19,7 @@ import type { ModelFinish } from '../../model-finishes';
 import { decorPropertiesBox, canonicalPropertiesAngle, type PropertiesBackdrop } from './transforms';
 import { freePartitionEnds, propertiesContourRooms } from './physical';
 import type { OpeningDimension } from '../../opening-dimensions';
-import { furnitureVerticalSize } from '../../furniture-height';
+import { ceilingLampElevation, furnitureVerticalSize } from '../../furniture-height';
 import { isTelevision, tvDiagonalChoices, tvHeightCm } from '../../tv-size';
 import { openingHeightDefault, openingVerticalFields } from '../../opening-dialog-model';
 import { isoDisplayWallHeight, isoWallSectionHeightCm } from '../../iso-projection';
@@ -392,6 +392,10 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
           if (context.sceneHeightsEditable) {
             const vertical = furnitureVerticalSize({symbol:shape.symbol,workstation:shape.workstation}, item);
             if (isTelevision(shape)) vertical.height = tvHeightCm(shape.symbol, shape.w * factor);
+            if (item?.light?.mount === 'ceiling') {
+              vertical.height = item.height;
+              vertical.elevation = ceilingLampElevation(isoWallSectionHeightCm(space), shape.height_cm ?? item.height);
+            }
             features.push(
               {key:'furniture_height',label:'model_height',value:shape.height_cm ?? null,unit:'cm',
                 min:.1,max:10000,placeholder:vertical.height,wide:true},

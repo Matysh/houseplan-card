@@ -44,6 +44,7 @@ export interface LightModelHost {
   _renderDevices: DevItem[];
   _lampAssets(): { has(model: string): boolean; revision: number };
   _lampUnit: number;
+  _lampSectionHeightCm: number;
   _furnitureCatalog: LightCatalog & {
     revision: string;
     models(): Map<string, { model?: { min: readonly number[]; max: readonly number[] } }>;
@@ -90,7 +91,7 @@ export class LightModelView {
   /** One pass over the plan per change of the plan, the catalog or the decoded models. */
   private get scene() {
     const { host } = this, assets = host._lampAssets(), space = host._spaceModel(), decor = host._decorList;
-    const key = [space, decor, host._furnitureCatalog.revision, assets.revision, host._space, FURNITURE_VOLUME_RUNTIME.state()];
+    const key = [space, decor, host._furnitureCatalog.revision, assets.revision, host._space, host._lampSectionHeightCm, FURNITURE_VOLUME_RUNTIME.state()];
     if (this.cache && key.every((value, i) => value === this.cache!.key[i])) return this.cache;
     const linked = lightModelsByMarker(space, decor), fixtures = new Map<string, Fixture>(), carriers = new Set<string>();
     // The tops of built-in tables come with their volumes.
@@ -110,8 +111,8 @@ export class LightModelView {
   carries(id: string): boolean { return this.scene.carriers.has(id); }
 
   item(shape: DecorFurniture): LightItem | undefined { return this.host._furnitureCatalog.variant(shape); }
-  size(item: DecorFurniture): LampSize | undefined {
-    return lampSize(item, this.host._decorList, this.host._furnitureCatalog, NORM_W, this.host._decorH);
+  size(item: DecorFurniture, sectionHeightCm = this.host._lampSectionHeightCm): LampSize | undefined {
+    return lampSize(item, this.host._decorList, this.host._furnitureCatalog, NORM_W, this.host._decorH, sectionHeightCm);
   }
   /** The item with the height it stands at now. Ordinary furniture is returned as it is. */
   placed(item: DecorFurniture): DecorFurniture {

@@ -21,7 +21,8 @@ const lamp = (extra = {}) => furniture('l', 'test_pendant', 480, 330, 60, 60, { 
 const link = { light: { marker: 'a', active: true } };
 const decorOf = decor => evaluate(async decor => { await __hpTest.setServerConfig(cfg => { cfg.spaces[0].decor = decor; }); }, decor);
 
-await mountLamps(page, { decor: [lamp({ elevation_auto: undefined })] });
+const ceilingSettings = { wall_section_height_cm: 270 };
+await mountLamps(page, { decor: [lamp({ elevation_auto: undefined })], settings: ceilingSettings });
 await page.waitForTimeout(600);
 check('AC25: an ordinary catalogue lamp loads no lamp code', chunks.length, 0);
 check('AC25: and stays an ordinary item', await evaluate(() => __card.shadowRoot.querySelectorAll('[data-hp="lamp-hit"]').length), 0);
@@ -121,11 +122,41 @@ await set('unavailable'); await page.waitForTimeout(900);
 check('AC11: an unavailable lamp gives no light and has a small icon', Math.abs(await level(under) - dark) < 3 && await evaluate(() => __card.shadowRoot.querySelectorAll('[data-lamp-alert="a"].unavailable').length) === 1);
 await set('on');
 
+// The actual scene submits both models to the painter at the authored cut.
+const ceiling = async (cm, height, explicit) => {
+  await evaluate(async ({ cm, height, explicit, records }) => {
+    await __hpTest.setServerConfig(cfg => {
+      cfg.spaces[0].settings.wall_section_height_cm = cm;
+      cfg.spaces[0].decor = records;
+    });
+  }, { cm, height, explicit, records: [
+    lamp({ ...link, height_cm: height, elevation_cm: explicit }),
+    furniture('flush', 'test_flush', 620, 330, 45, 45),
+  ] });
+  await page.waitForFunction(([cm, bottom]) => {
+    const h = __card._plan3dHost, models = h?.presentation?.world?.modelShapes;
+    return models?.some(model => model.id === 'l' && model.elevation_cm === bottom)
+      && models.some(model => model.id === 'flush' && model.elevation_cm === cm - 12);
+  }, [cm, explicit ?? cm - height]);
+  await painted();
+  return evaluate(() => {
+    const unit = __card._lampUnit, h = __card._plan3dHost, fixture = __card._fixture('a');
+    const models = h.presentation.world.modelShapes;
+    const top = id => { const m = models.find(model => model.id === id); return m.height_cm + m.elevation_cm; };
+    return [top('l'), top('flush'), Math.round(fixture.emission.source[1] / unit), Math.round(h.presentation.physical.wallHeight / unit)];
+  });
+};
+check('#2134 pendant and standalone flush mount meet the wall cut', await ceiling(270, 40), [270, 270, 230, 270]);
+check('#2134 both models and the linked source move with the cut', await ceiling(300, 40), [300, 300, 260, 300]);
+check('#2134 a taller pendant still meets the cut', await ceiling(300, 60), [300, 300, 240, 300]);
+check('#2134 explicit zero puts the pendant on the floor', await ceiling(300, 60, 0), [60, 300, 0, 300]);
+check('#2134 clearing manual height restores ceiling placement', await ceiling(300, 60), [300, 300, 240, 300]);
+
 // ---------------------------------------------------------------- a missing model file
 await page.reload(); await page.waitForFunction(() => window.__card?._loadOk);
 await installHpTestOnPage(page);
 await page.unroute(LAMP_FILES);
-await mountLamps(page, { decor: [lamp(link)], broken: true });
+await mountLamps(page, { decor: [lamp(link)], broken: true, settings: ceilingSettings });
 await evaluate(async () => { __lamps.set('light.lamp_a', 'on'); await __hpTest.setVolumetricView(true); __card._fitAll(); });
 await painted(); await page.waitForTimeout(1500);
 check('AC21: without the file the icon works at the point of light', await evaluate(() => [__card._fixture('a')?.shown, __card.shadowRoot.querySelectorAll('[data-hp="device"][data-id="a"]').length].join()), 'false,1');

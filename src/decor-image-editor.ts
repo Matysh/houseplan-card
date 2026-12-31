@@ -28,7 +28,8 @@ import { ensureSettingsDialogStyles } from './editors/settings-styles';
 import { toggleRow, helpLabel, unitInput } from './editors/form-kit';
 import { settingsCopy } from './editors/settings-copy';
 import { furnitureHeightBounds, furnitureHeightDraftInvalid, sceneHeightDraftInvalid, sceneHeightInput, sceneHeightText, type FurnitureHeightDraft } from './editors/scene-height-input';
-import { furnitureVerticalSize } from './furniture-height';
+import { ceilingLampElevation, furnitureVerticalSize } from './furniture-height';
+import { isoWallSectionHeightCm } from './iso-projection';
 import { propertiesT } from './editors/properties/strings';
 import { isTelevision, TV_DIAGONALS, tvDiagonalChoices, tvHeightCm, tvWidthCm } from './tv-size';
 import { finishFields } from './editors/finish-fields';
@@ -690,6 +691,11 @@ export class DecorImageEditor<Snapshot> {
     const vertical = displayedFurniture && this.host._haSceneHeightsApi === 1
       ? furnitureVerticalSize(displayedFurniture, model)
       : null;
+    const ceiling = model?.light?.mount === 'ceiling' ? model : undefined;
+    const heightPlaceholder = ceiling?.height ?? vertical?.height;
+    const elevationPlaceholder = ceiling
+      ? ceilingLampElevation(isoWallSectionHeightCm(this.host._curSpaceCfg), dialog.furnitureHeightCm ?? ceiling.height)
+      : vertical?.elevation;
     const invalidVertical = !!vertical && furnitureHeightDraftInvalid(dialog.furnitureHeightInput, this.host._imperial);
     const { st } = settingsCopy(this.host);
     ensureSettingsDialogStyles(this.host);
@@ -870,8 +876,9 @@ export class DecorImageEditor<Snapshot> {
               ...dialog, angle: (event.target as HTMLInputElement).value,
             })} />
           ${vertical ? html`<div class="hpf-section-title">3D</div>
-            ${([['furnitureHeightCm', 'decor.height_3d', 'decor.height_3d.help', vertical.height],
-              ['furnitureElevationCm', 'decor.elevation_3d', 'decor.elevation_3d.help', vertical.elevation]] as const).map(([key, labelKey, hintKey, fallback]) => {
+            ${([['furnitureHeightCm', 'decor.height_3d', 'decor.height_3d.help', heightPlaceholder],
+              ['furnitureElevationCm', 'decor.elevation_3d',
+                ceiling ? 'decor.elevation_3d.help_ceiling' : 'decor.elevation_3d.help', elevationPlaceholder]] as const).map(([key, labelKey, hintKey, fallback]) => {
               const id = `decor-${key}`, imperial = this.host._imperial, bounds = furnitureHeightBounds(key);
               const label = st(labelKey), input = dialog.furnitureHeightInput?.[key];
               const invalid = sceneHeightDraftInvalid(input, imperial, bounds);

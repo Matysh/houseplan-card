@@ -2173,7 +2173,7 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 
 &emsp;&emsp;The model is the handle of the device: a tap, a long press and the context menu act as on its icon, in 2D and in 3D. In the Devices editor it is dragged and turned like furniture. In 2D a small icon stays at its top right corner.
 
-&emsp;&emsp;Ceiling and wall lamps hang at their own height. A floor lamp stands on the floor and a desk lamp on the furniture under it. A value in **Height above floor in 3D** has priority; clear it to return to the automatic height. Lowering the wall cut does not move the lamp.
+&emsp;&emsp;A ceiling lamp with an empty **Height above floor in 3D** field hangs from the wall height set for its space. A 40 cm lamp in a space with 270 cm walls starts 230 cm above the floor. Temporarily lowered walls and shorter partitions leave the mounting point where it is. Wall lamps keep their mounting height, floor lamps stand on the floor, and desk lamps follow the furniture beneath them. Enter a value to set the distance from the floor to the bottom of the lamp, or clear it to return to automatic placement.
 
 &emsp;&emsp;In 3D the light leaves the shade of the model, and a spot shines the way it points. Brightness and colour come from the device. During an alarm, or while the device is unavailable, the whole model shimmers and a small icon appears beside it.
 

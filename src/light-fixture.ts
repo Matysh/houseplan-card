@@ -1,4 +1,5 @@
 /** #1778: where a catalog lamp stands and shines. Pure geometry; loaded with the lazy lamp chunks. */
+import { ceilingLampElevation } from './furniture-height';
 import type { DecorFurniture, DecorShape } from './editors/decor/types';
 import { canonicalFurnitureId } from './furniture-id';
 import { furnitureStackSize, isSeat, supportTopFor } from './furniture-stacking';
@@ -59,7 +60,7 @@ export interface LightCatalog {
   variant(shape: DecorFurniture): LightItem | undefined;
   renderedVerticalSize(shape: DecorFurniture): { height: number; elevation: number };
 }
-export interface LampSize { height: number; elevation: number; from: 'user' | 'own' | 'support' | 'floor'; support?: string }
+export interface LampSize { height: number; elevation: number; from: 'user' | 'ceiling' | 'own' | 'support' | 'floor'; support?: string }
 
 const SEAT_CATEGORIES = new Set(['chair', 'armchair', 'sofa', 'bench']);
 /** Its `surface_cm` is the bench, but a lamp stands on the table between the benches. */
@@ -83,15 +84,16 @@ function supportUnder(shape: DecorFurniture, items: readonly DecorShape[], catal
 }
 
 /**
- * Real catalog centimetres. The height above the floor is the user's, else the
- * model's own, else the top of whatever is underneath now.
+ * Real catalog centimetres. Ceiling fixtures hang from the authored section.
+ * Other fixtures keep their mounting height or follow the furniture beneath them.
  */
 export function lampSize(shape: DecorFurniture, items: readonly DecorShape[], catalog: LightCatalog,
-  width: number, depth: number): LampSize | undefined {
+  width: number, depth: number, sectionHeightCm: number): LampSize | undefined {
   const entry = catalog.variant(shape);
   if (!entry) return;
   const height = shape.height_cm ?? entry.height;
   if (shape.elevation_cm != null) return { height, elevation: shape.elevation_cm, from: 'user' };
+  if (entry.light?.mount === 'ceiling') return { height, elevation: ceilingLampElevation(sectionHeightCm, height), from: 'ceiling' };
   if (entry.elevation > 0) return { height, elevation: entry.elevation, from: 'own' };
   const support = supportUnder(shape, items, catalog, width, depth);
   return support ? { height, elevation: support.top, from: 'support', support: support.id } : { height, elevation: 0, from: 'floor' };
@@ -105,7 +107,7 @@ export function adoptLamp(shape: DecorFurniture, items: readonly DecorShape[], c
   width: number, depth: number): DecorFurniture {
   const entry = catalog.variant(shape);
   const next: DecorFurniture = { ...shape, elevation_auto: true, ...(shape.height_cm == null && entry ? { height_cm: entry.height } : {}) };
-  if (shape.elevation_auto || shape.elevation_cm == null || !entry || entry.elevation > 0) return next;
+  if (shape.elevation_auto || shape.elevation_cm == null || !entry || entry.light?.mount === 'ceiling' || entry.elevation > 0) return next;
   const support = supportUnder(shape, items, catalog, width, depth);
   if (support && Math.abs(support.top - shape.elevation_cm) < .01) delete next.elevation_cm;
   return next;

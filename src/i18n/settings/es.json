@@ -133,6 +133,7 @@
   "decor.height_3d": "Altura",
   "decor.height_3d.help": "Altura física del mueble. Al cambiarla, el borde inferior se mantiene a la misma altura.",
   "decor.elevation_3d": "Altura sobre el suelo",
+  "decor.elevation_3d.help_ceiling": "Distancia del suelo a la parte inferior de la luminaria. Déjalo vacío para colocar el soporte a la altura de las paredes del espacio. Cero coloca la luminaria en el suelo.",
   "decor.elevation_3d.help": "Distancia del suelo al borde inferior. Con cero, el mueble queda en el suelo.",
   "space.opening_accent_3d": "Color de realce de ventanas y puertas en 3D",
   "space.opening_accent_3d.help": "Tiñe marcos, hojas de puerta, jambas y alféizares en 3D. La opacidad controla la intensidad. El blanco y 0 % conservan el material original.",
