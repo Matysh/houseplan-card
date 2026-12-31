@@ -5862,10 +5862,12 @@ export class HouseplanCard extends LitElement {
     if (!selection.id) return selection;
     this._commitSpace(selection.id, true);
     if (selection.source === 'hash') this._hashApplied = true;
-    // A profile card selects again on every update; once its config is loaded,
-    // another card's saved floor in this browser must not move it.
+    // A card with a screen route (a dashboard profile or a panel kiosk) selects
+    // again on every update. Once its config is loaded, whatever floor it shows,
+    // one restored after a reload included, stays: another card's saved floor in
+    // this browser must not move it. `#space=` and a fixed floor lead as before.
     if (selection.source === 'saved' || authoritative && this._screenRoute?.enabled
-      && (selection.source === 'default' || selection.source === 'first')) this._navApplied = true;
+      && selection.source !== 'hash' && selection.source !== 'fixed') this._navApplied = true;
     return selection;
   }
 

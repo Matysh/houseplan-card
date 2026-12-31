@@ -28,7 +28,7 @@ try {
     card._settingsDialog = null; await card.updateComplete;
     return !before && draft.lock_camera === true;
   });
-  await page.evaluate(() => {
+  const install = () => page.evaluate(() => {
     window.__setProfile = patch => {
       const config = structuredClone(window.__profileConfig ?? window.__card._serverCfg);
       const row = config.settings.external_screens.screens[0];
@@ -38,7 +38,6 @@ try {
       window.__profileConfig = config;
       return window.__pushServerConfig(config);
     };
-    window.__setProfile({ row: { lock_camera: true } });
     window.__mountCard = config => {
       const host = document.getElementById('host');
       host.style.cssText = 'width:100%;margin:0;padding:0';
@@ -48,8 +47,9 @@ try {
       dashboard.cards = [card]; dashboard.append(card); host.replaceChildren(dashboard);
       window.__c = card;
     };
-    window.__mountCard({ screen_profile: 1 });
   });
+  await install();
+  await page.evaluate(() => { window.__setProfile({ row: { lock_camera: true } }); window.__mountCard({ screen_profile: 1 }); });
   const ready = () => page.waitForFunction(() => {
     const c = window.__c;
     return c._loadOk && !c._booting && c._continuity.state === 'steady' && !c._floorPreparation?.pending
@@ -199,12 +199,47 @@ try {
   await ready();
   const beside = await camera();
   await page.evaluate(() => window.__setProfile({ row: {}, view: { summary: 'hide' } }));
+  // Count the check only when the press really lands inside the short motion.
+  await page.evaluate(() => {
+    const c = window.__c, down = c._stagePointerDown; window.__pressedInMotion = null;
+    c._stagePointerDown = function (event) { window.__pressedInMotion ??= c._cameraTransition.active; return down.call(this, event); };
+    c.requestUpdate();
+  });
   await page.waitForFunction(() => window.__c._cameraTransition.active, null, { polling: 'raf' });
   await tap([400, 350]);
   await page.waitForFunction(() => !window.__c._cameraTransition.active); await settle();
   out.lockedTouchFinishesTheSummaryMotion = await page.evaluate(() => window.__c._screenAtReference && window.__c._swipeZone)
     && await camera() !== beside;
+  out.touchLandedInsideTheMotion = await page.evaluate(() => window.__pressedInMotion === true);
   await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  // #2126: the floor restored after a document reload is not up for selection again.
+  for (const lock_camera of [false, true]) {
+    await page.evaluate(lock => {
+      localStorage.removeItem('houseplan_card_nav_v1');
+      window.__setProfile({ row: { lock_camera: lock }, view: { zoom: 1, summary: 'hide', center_summary: false } });
+      window.__mountCard({ screen_profile: 1 });
+    }, lock_camera);
+    await ready();
+    const first = await page.evaluate(() => window.__c._space);
+    await drag([980, 350], -250, 4); await ready();
+    const shown = await page.evaluate(() => window.__c._space);
+    const config = await page.evaluate(floor => {
+      localStorage.setItem('houseplan_card_nav_v1', JSON.stringify({ space: floor }));
+      return window.__profileConfig;
+    }, first);
+    await Promise.all([page.waitForEvent('load'), page.evaluate(() => { setTimeout(() => window.__c._reloadDocument()); })]);
+    await page.waitForFunction(() => window.__card?._loadOk);
+    await install();
+    await page.evaluate(value => {
+      window.__profileConfig = value; window.__pushServerConfig(value); window.__mountCard({ screen_profile: 1 });
+    }, config);
+    await ready();
+    await page.waitForFunction(() => window.__c._recoveryViewportTaken && !window.__c._recoveryViewport);
+    await page.evaluate(async () => { window.__c.requestUpdate(); await window.__c.updateComplete; });
+    out[lock_camera ? 'lockedReloadKeepsTheShownFloor' : 'reloadKeepsTheShownFloor'] = first !== shown
+      && await page.evaluate(id => window.__c._space === id && window.__c._hasScreenProfile, shown);
+  }
 
   // The dashboard editor lists the profiles and explains a missing one.
   Object.assign(out, await page.evaluate(async () => {
