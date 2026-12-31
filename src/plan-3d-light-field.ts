@@ -747,6 +747,7 @@ export class Plan3dLightField {
   private readonly grains: Partial<Record<SurfaceGrain, DataTexture>> = {};
   private studio?: WebGLRenderTarget;
   private readonly models = new Set<MeshStandardMaterial>();
+  private readonly modelShadowReceivers = new WeakSet<MeshBasicMaterial | MeshStandardMaterial>();
 
   constructor(document: Document, normalOffset: number, private readonly createGrain = grainTexture) {
     const floorMask = document.createElement('canvas');
@@ -894,7 +895,7 @@ export class Plan3dLightField {
       this.windowOptics ||= addWindowOptics;
       for (const material of this.materials) material.needsUpdate = true;
     } else if (modelFilterChanged && this.depthProgram) {
-      for (const model of this.models) model.needsUpdate = true;
+      for (const model of this.models) if (this.modelShadowReceivers.has(model)) model.needsUpdate = true;
     }
     const recipes = usable.map(({ points, surfaces, receivers, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
       JSON.stringify([points, surfaces, receivers, sun && radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
@@ -1047,11 +1048,12 @@ export class Plan3dLightField {
     return this.bindLight(material, shadeSides, floorPaint, glass, grain);
   }
 
-  /** Only GLB receivers use the physical BRDF. No second set of Three lights. */
-  modelMaterial(source: MeshStandardMaterial): MeshStandardMaterial {
+  /** Physical models and finishes share the BRDF and the plan's lights. */
+  physicalMaterial(source: MeshStandardMaterial, receiver: 'model' | 'finish'): MeshStandardMaterial {
     const model = source.clone();
     model.envMap = this.studio?.texture ?? null;
     this.models.add(model);
+    if (receiver === 'model') this.modelShadowReceivers.add(model);
     model.addEventListener('dispose', () => this.models.delete(model));
     model.userData.hpPhysicalGlb = true;
     model.envMapIntensity = .95;
@@ -1130,11 +1132,12 @@ export class Plan3dLightField {
   private bindLight<T extends MeshBasicMaterial | MeshStandardMaterial>(material: T,
     shadeSides: boolean, floorPaint: boolean, glass: boolean, grain?: SurfaceGrain): T {
     const physical = 'isMeshStandardMaterial' in material;
+    const modelReceiver = this.modelShadowReceivers.has(material);
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms);
       const lighting = (this.extendedEmitters ? '#define HP_EXTENDED_EMITTERS\n' : '')
         + (this.windowOptics ? '#define HP_WINDOW_OPTICS\n' : '')
-        + (physical && this.depthProgram && this.reducedShadows ? '#define HP_REDUCED_MODEL_POINT_SHADOWS\n' : '')
+        + (modelReceiver && this.depthProgram && this.reducedShadows ? '#define HP_REDUCED_MODEL_POINT_SHADOWS\n' : '')
         + (this.depthProgram ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '') + LIGHT_GLSL;
       shader.uniforms.uHpSideShade = { value: shadeSides ? 1 : 0 };
       shader.uniforms.uHpFloorPaint = { value: floorPaint };
@@ -1210,7 +1213,7 @@ export class Plan3dLightField {
           + (grain ? grainShader(grain) : '') + '\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
-      this.depthProgram ? 'depth' : 'direct', physical && this.depthProgram && this.reducedShadows ? 'reduced-point' : '',
+      this.depthProgram ? 'depth' : 'direct', modelReceiver && this.depthProgram && this.reducedShadows ? 'reduced-point' : '',
       this.extendedEmitters ? 'extended' : 'point', this.windowOptics ? 'sky-rays' : '', grain ?? '',
       material.userData.hpSpiralDepth ? 'spiral' : '', material.userData.hpSpiralStep ? 'steps' : '',
       material.userData.hpSpiralFloor ? 'floor' : ''].join(':');

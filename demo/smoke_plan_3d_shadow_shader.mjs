@@ -103,8 +103,8 @@ try {
             vec2 radius=vec2(r, mod(gl_FragCoord.y-.5,3.)==0. ? 0. : r)*uHpShadowTexel;
             vec2 slope=vec2(.73,-.45);
             float reference=0.;
-            for (int i=0;i<32;i+=${reduced ? 4 : 1})
-              reference+=hpPointTap(vec2(0.),tile,uv,uHpShadowFilter[i]*radius,slope,.52,.008);
+            for (int i=0;i<${reduced ? 8 : 32};i++)
+              reference+=hpPointTap(vec2(0.),tile,uv,uHpShadowFilter[i]*radius*${reduced ? '2.' : '1.'},slope,.52,.008);
             float a=hpPointFilter(vec2(0.),tile,uv,radius,slope,.52,.008);
             bool wrongPath=cachedReads!=(${reduced ? '0' : 'r<=2.?36:0'}) || taps!=${reduced ? 8 : 32};
             float b=hpPointFilter(2.*tile,tile,uv,radius,slope,.52,.008);
@@ -192,6 +192,35 @@ try {
     const wallSamples = [wallProbe(false),wallProbe(true)];
     const filter = pointFilter();
     const reducedFilter = pointFilter(true);
+    const materialProfile = () => {
+      const world = new Plan3dWorld(document, .005);
+      const field = world.light;
+      const source = new T.MeshStandardMaterial({ color: '#999999', roughness: .25 });
+      const model = field.physicalMaterial(source, 'model');
+      const finish = field.physicalMaterial(source, 'finish');
+      const wall = field.material({ color: '#999999' }, true);
+      const lamps = [{ ...lamp, id: 'profile-lamp' }];
+      const sample = material => {
+        const shader = { ...(material === wall ? T.ShaderLib.basic : T.ShaderLib.standard), uniforms: {} };
+        material.onBeforeCompile(shader);
+        const key = material.customProgramCacheKey();
+        const reduced = has(shader.fragmentShader, 'HP_REDUCED_MODEL_POINT_SHADOWS');
+        if (reduced !== key.includes(':reduced-point:') || !has(shader.fragmentShader, 'HP_PHYSICAL_SHADOWS'))
+          throw Error('Profile shader and program cache key disagree');
+        return { version: material.version, reduced };
+      };
+      try {
+        field.set(lamps);
+        const full = [model, finish, wall].map(sample);
+        field.set(lamps, undefined, ['profile-lamp']);
+        const reduced = [model, finish, wall].map(sample);
+        field.set(lamps);
+        return { full, reduced, restored: [model, finish, wall].map(sample) };
+      } finally {
+        source.dispose(); model.dispose(); finish.dispose(); wall.dispose(); world.dispose();
+      }
+    };
+    const profileMaterials = materialProfile();
     function render(reference, lateUv = false) {
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl2', { antialias: false, alpha: true });
@@ -243,7 +272,7 @@ try {
       a.position.set(-15, 5.5, 25);
       b.position.set(20, 8.5, 42);
       const surface = new T.MeshStandardMaterial({ normalMap: texture, normalScale: new T.Vector2(.9,-.9) });
-      const mapped = new T.Mesh(new T.BoxGeometry(15,9,13), world.light.modelMaterial(surface));
+      const mapped = new T.Mesh(new T.BoxGeometry(15,9,13), world.light.physicalMaterial(surface, 'model'));
       mapped.position.set(6,4.5,30);
       world.scene.add(a, b, mapped);
       const pixels = () => {
@@ -336,7 +365,7 @@ try {
     let reuse;
     const transition = {};
     const surface = new T.MeshStandardMaterial({ color: '#bd8b45', roughness: .37 });
-    const accent = new T.Mesh(new T.BoxGeometry(11,14,12),floor.light.modelMaterial(surface));
+    const accent = new T.Mesh(new T.BoxGeometry(11,14,12),floor.light.physicalMaterial(surface, 'model'));
     accent.position.set(17,7,32);
     floor.scene.add(accent);
     try {
@@ -476,7 +505,7 @@ try {
       if (!floorDisposed) floor.dispose();
       viewportCanvas.remove();
     }
-    return { filter, reducedFilter, wallSamples, transition, warmWalls, rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
+    return { filter, reducedFilter, profileMaterials, wallSamples, transition, warmWalls, rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
       rewritten: reference.rewritten, referenceConstructors: reference.constructors,
       errors: [...actual.shaderFailures, ...reference.shaderFailures, ...lateUv.shaderFailures],
       different: Object.fromEntries(['dark', 'lamp', 'sun'].map(mode =>
@@ -493,8 +522,12 @@ try {
   assert.equal(evidence.filter.moved, 0, 'depth must not cross tile edges or change with slot');
   assert.ok(evidence.reducedFilter.mixed > 20000, JSON.stringify(evidence.reducedFilter));
   assert.equal(evidence.reducedFilter.wrongPath, 0, 'reduced shadows read eight taps at every radius');
-  assert.equal(evidence.reducedFilter.mismatch, 0, 'reduced taps use every fourth sample of the shared kernel');
+  assert.equal(evidence.reducedFilter.mismatch, 0, 'reduced taps form an eight-point disk at the full filter radius');
   assert.equal(evidence.reducedFilter.moved, 0, 'reduced shadows stay inside their atlas tile');
+  const { full, reduced, restored } = evidence.profileMaterials;
+  assert.deepEqual(full.map(value => value.reduced), [false, false, false]);
+  assert.deepEqual(reduced, [{ version: full[0].version + 1, reduced: true }, full[1], full[2]]);
+  assert.deepEqual(restored, [{ version: full[0].version + 2, reduced: false }, full[1], full[2]]);
   assert.ok(evidence.warmWalls, 'startup covers both flat low-wall caps and plaster sides');
   assert.equal(evidence.rejectedConstructors, 0, 'GLSL sent to WebGL must contain no array constructor');
   assert.deepEqual(evidence.errors, []);

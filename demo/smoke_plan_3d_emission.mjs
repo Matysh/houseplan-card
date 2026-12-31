@@ -142,7 +142,7 @@ try {
     const top = () => heights.map(h => frame(h === null ? null : { ...lamp, height: h }, [[0], [15]])[0]);
     const furniture = top();
     receiver.geometry.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(12).fill(1), 3));
-    receiver.material = field.modelMaterial(new T.MeshStandardMaterial({ color: '#808080' }));
+    receiver.material = field.physicalMaterial(new T.MeshStandardMaterial({ color: '#808080' }), 'model');
     const model = top();
     receiver.position.set(0, 50, 0);
     receiver.rotation.x = Math.PI / 2;

@@ -687,14 +687,18 @@ export const PHYSICAL_SHADOW_GLSL = `
   float hpPointFilter(vec2 atlasOffset, vec2 extent, vec2 uv, vec2 radius, vec2 slope, float depth, float bias) {
     #ifdef HP_REDUCED_MODEL_POINT_SHADOWS
       const int samples = 8;
+      // The first eight points rescaled to the full disk form an eight-tap
+      // Vogel kernel. Subsampling every fourth angle makes it directional.
+      const float kernelScale = 2.0;
     #else
       const int samples = ${SHADOW_FILTER_SIZE};
+      const float kernelScale = 1.0;
       if (all(greaterThanEqual(extent,vec2(6.0*uHpShadowTexel))) && all(lessThanEqual(radius,vec2(2.0*uHpShadowTexel))))
         return hpPointWindow(atlasOffset,extent,uv,radius,slope,depth,bias);
     #endif
     float sum=0.0;
-    for (int j=0;j<${SHADOW_FILTER_SIZE};j+=${SHADOW_FILTER_SIZE}/samples) {
-      sum+=hpPointTap(atlasOffset,extent,uv,uHpShadowFilter[j]*radius,slope,depth,bias);
+    for (int j=0;j<samples;j++) {
+      sum+=hpPointTap(atlasOffset,extent,uv,uHpShadowFilter[j]*radius*kernelScale,slope,depth,bias);
     }
     return sum/float(samples);
   }

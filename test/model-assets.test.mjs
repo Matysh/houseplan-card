@@ -335,7 +335,7 @@ test('#1627 unlit vertex RGBA bypasses scene shading while MASK and BLEND keep d
 
 function physicalWorld() {
   const field = new Plan3dLightField({ createElement: () => ({ getContext() { return { canvas: this }; } }) }, .1);
-  const world = new LabModelWorld(undefined, params => field.material(params), source => field.modelMaterial(source));
+  const world = new LabModelWorld(undefined, params => field.material(params), source => field.physicalMaterial(source, 'model'));
   return { world, field };
 }
 

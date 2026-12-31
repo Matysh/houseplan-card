@@ -724,7 +724,7 @@ export class Plan3dWorld {
       () => installFurnitureBatchPaint(new MeshBasicMaterial({ ...batchedGlass, side: DoubleSide, toneMapped: false })),
     );
     this.labModels = new LabModelWorld(changed, params => this.light.material(params),
-      source => this.light.modelMaterial(source));
+      source => this.light.physicalMaterial(source, 'model'));
     this.scene.add(this.labModels.group, this.labModels.stockBatches, this.labModels.fixturePicks, this.labModels.fixtureCoats, this.roofWindows.group);
     lightFields.set(this.scene, this.light);
     modelFallbacks.set(this.scene, () => {
