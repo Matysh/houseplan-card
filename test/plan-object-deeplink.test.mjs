@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   planObjectHash, planObjectMatches, readPlanObjectHash, readPlanGeometryDiagnostic,
-} from '../test-build/plan-object-reference.js';
+} from '../test-build/plan-object-deeplink.js';
 
 test('#2139 address preserves exact IDs and other hash fields', () => {
   const ref = { space: 'Level + 2', kind: 'opening', id: 'WW&+ü# /' };

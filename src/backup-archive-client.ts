@@ -6,7 +6,7 @@ import type { I18nKey } from './i18n';
 import type { ToolsI18nKey } from './i18n/tools';
 import { planHostOf, type PlanHostProvider } from './ha-plan-host';
 import type { PlanHost, HouseplanHttpPath } from './plan-host';
-import { readPlanGeometryDiagnostic, type PlanGeometryDiagnostic } from './plan-object-reference';
+import { readPlanGeometryDiagnostic, type PlanGeometryDiagnostic } from './plan-object-deeplink';
 import { readHousePrefix } from './house-transfer-prefix';
 import type { DevItem } from './types';
 

@@ -1,6 +1,6 @@
 import {
   type PlanGeometryDiagnostic, type PlanObjectRef, planObjectMatches, readPlanGeometryDiagnostic,
-} from './plan-object-reference';
+} from './plan-object-deeplink';
 import { capturePointer } from './capture-pointer';
 import { retainOpeningFinish } from './surface-finish';
 import { jsonValueEqual } from './json-value-equal';

@@ -37,7 +37,7 @@ import { swingDoorPositionInBasis } from '../../opening-symbol-placement';
 import { patchPropertiesTarget, propertiesColor } from './patch';
 import { sceneHeightInput } from '../scene-height-input';
 import { renderPropertiesSelection } from './selection';
-import { planObjectHash, type PlanObjectRef } from '../../plan-object-reference';
+import { planObjectHash, type PlanObjectRef } from '../../plan-object-deeplink';
 import { presentationRouteOwner } from '../../route-kiosk';
 import { PropertiesSectionMotion } from './section-motion';
 import { wallDimensionHint } from './dimension-hint';

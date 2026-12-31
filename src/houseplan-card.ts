@@ -377,7 +377,7 @@ import {
   currentLabs, hashSpace, noteLabsRender, subscribeLabs, type LabsSnapshot,
 } from './labs';
 import { planObjectEndpoints, planObjectHash, planObjectMatches, readPlanObjectHash,
-  type PlanObjectRef } from './plan-object-reference';
+  type PlanObjectRef } from './plan-object-deeplink';
 import {
   isoWallSectionHeightCm, sceneWallSectionHeight, isoCameraFor, directIsoRotation, isoViewTurn, isoFloorMatrix, isoFloorMatrixCss, isoFloorLinearCss, isoTileDepthStyles, isoReadingYaw, projectPlanPoint, unprojectFloorPoint,
   DEFAULT_ROOM_LABEL_HEIGHT_CM, roomLabelHeightOverrideCm,
@@ -3896,7 +3896,7 @@ export class HouseplanCard extends LitElement {
     filename: string; size: number; token: string; preview: any;
     expectedConfigRev: number; expectedLayoutRev: number;
     duplicatePolicy: 'skip' | 'virtual'; confirmMissing: boolean;
-    busy: boolean; error: string; diagnostic?: import('./plan-object-reference').PlanGeometryDiagnostic;
+    busy: boolean; error: string; diagnostic?: import('./plan-object-deeplink').PlanGeometryDiagnostic;
   } | null = null;
   /** Wedge memo: recomputed only when (azimuth, elevation, north, cfg rev) change (docs/SUN.md). */
   private _sunRaysCache: { key: string; rays: SunRay[]; rims: number[][][][] } | null = null;
