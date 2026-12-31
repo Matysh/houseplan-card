@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2137,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "Fixes an upgrade refusal from legacy layouts already present in the published 2.2.1 stable."
+}

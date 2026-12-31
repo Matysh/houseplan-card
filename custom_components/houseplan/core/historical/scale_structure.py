@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 
 from ..constants import CANVAS_LIMIT
+from ..graph_host_continuity import GraphHostContinuity
 from ..plan_graph import project_graph_space, verify_projection
 from ..plan_graph_exact import (
     ExactPoint,
@@ -12,6 +13,18 @@ from ..plan_graph_exact import (
     encode_point,
     parse_decimal,
 )
+
+
+from ..validation import opening_fits_host_interval
+
+
+def _fit_source_rounding(length: float, span: float, along: float) -> float:
+    # Correct only overhang already allowed in the legacy frame. Scaling it
+    # would otherwise turn valid rounding into an invalid stored opening.
+    available = 2 * min(along, span - along)
+    if available < length and opening_fits_host_interval(length, span, along):
+        return available
+    return length
 
 
 def scale_structure(space: dict, factor: float) -> None:
@@ -52,10 +65,19 @@ def scale_structure(space: dict, factor: float) -> None:
     if "openings" in space:
         base["openings"] = space["openings"]
     candidate = project_graph_space(base, {**graph, "nodes": nodes})["space"]
+    continuity = None
     for opening in candidate.get("openings", []):
-        opening["length"] = scaled(opening["length"])
-        if not opening.get("host"):
+        length = opening["length"]
+        opening["length"] = scaled(length)
+        host = opening.get("host")
+        if not host:
             opening["x"], opening["y"] = scaled(opening["x"]), scaled(opening["y"])
+        elif factor > 1:
+            if continuity is None:
+                continuity = GraphHostContinuity(space)
+            if (interval := continuity.interval(host)) is not None:
+                _, span, along = interval
+                opening["length"] = scaled(_fit_source_rounding(length, span, along))
     if "wall_columns" in space:
         candidate["wall_columns"] = [
             {**column, "center": [scaled(value) for value in column["center"]]}

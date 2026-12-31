@@ -2196,12 +2196,16 @@ WALL_OPENING_HOST_SCHEMA = vol.Schema(
 OPENING_HOST_SCHEMA = vol.Any(PARTITION_OPENING_HOST_SCHEMA, WALL_OPENING_HOST_SCHEMA)
 
 
+def opening_fits_host_interval(length: float, span: float, along: float) -> bool:
+    return not (length > span or along - length / 2 < -1e-9 or along + length / 2 > span + 1e-9)
+
+
 def _reserve_host_interval(
     opening: dict, span: float, along: float, occupied: list[tuple[float, float]],
     *, fit: str, overlap: str,
 ) -> str | None:
     length = float(opening["length"])
-    if length > span or along - length / 2 < -1e-9 or along + length / 2 > span + 1e-9:
+    if not opening_fits_host_interval(length, span, along):
         return fit
     lo, hi = along - length / 2, along + length / 2
     for old_lo, old_hi in occupied:
@@ -2210,6 +2214,10 @@ def _reserve_host_interval(
             return overlap
     occupied.append((lo, hi))
     return None
+
+
+def _invalid_opening_host(opening: dict, reason: str) -> vol.Invalid:
+    return vol.Invalid(f"{reason} (opening ID {opening['id']!r})")
 
 
 def partition_opening_host_fault(
@@ -2320,7 +2328,7 @@ def _space_geometry_invariants(value: dict) -> dict:
         if continuity is not None:
             run = _graph_host_interval(continuity, host)
             if run is None:
-                raise vol.Invalid("opening host must have positive thickness")
+                raise _invalid_opening_host(opening, "opening host must have positive thickness")
             identity, span, along = run
             fault = _reserve_host_interval(opening, span, along, hosted_intervals.setdefault(identity, []),
                 fit="partition opening must fit inside its host", overlap="partition openings must not overlap")
@@ -2329,7 +2337,7 @@ def _space_geometry_invariants(value: dict) -> dict:
                 opening, partitions.get(host["id"]), hosted_intervals.setdefault(host["id"], []),
             )
         if fault:
-            raise vol.Invalid(fault)
+            raise _invalid_opening_host(opening, fault)
     return validate_workstation_space(value)
 
 
@@ -2652,16 +2660,16 @@ def _config_wall_segment_invariants(value: dict) -> dict:
                     continue
                 run = _graph_host_interval(continuity, host)
                 if run is None:
-                    raise vol.Invalid("opening host must have positive thickness")
+                    raise _invalid_opening_host(opening, "opening host must have positive thickness")
                 identity, span, along = run
                 segment = segments_by_id[host["id"]]
                 angle = math.degrees(math.atan2(segment["b"][1]-segment["a"][1], segment["b"][0]-segment["a"][0]))
                 if _angle_delta_mod_180(float(opening["angle"]), angle) > 8:
-                    raise vol.Invalid("wall opening angle must match its host")
+                    raise _invalid_opening_host(opening, "wall opening angle must match its host")
                 fault = _reserve_host_interval(opening, span, along, occupied.setdefault(identity, []),
                     fit="wall opening must fit inside its host", overlap="wall openings must not overlap")
                 if fault:
-                    raise vol.Invalid(fault)
+                    raise _invalid_opening_host(opening, fault)
             continue
         segments = space.get("wall_segments")
         if segments is None:
@@ -2719,16 +2727,16 @@ def _config_wall_segment_invariants(value: dict) -> dict:
                 continue
             if host["kind"] == "partition":
                 if host["id"] not in partitions:
-                    raise vol.Invalid("partition opening host must exist in the same space")
+                    raise _invalid_opening_host(opening, "partition opening host must exist in the same space")
                 if float(partitions[host["id"]]["cm"]) <= 0:
-                    raise vol.Invalid("opening host must have positive thickness")
+                    raise _invalid_opening_host(opening, "opening host must have positive thickness")
                 continue
             fault = wall_opening_host_fault(
                 opening, by_id.get(host["id"]),
                 wall_opening_intervals.setdefault(host["id"], []),
             )
             if fault:
-                raise vol.Invalid(fault)
+                raise _invalid_opening_host(opening, fault)
     return value
 
 

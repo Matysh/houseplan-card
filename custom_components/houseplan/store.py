@@ -624,8 +624,8 @@ async def _async_convert_pair(hass: HomeAssistant, config: dict[str, Any],
     try:
         return await hass.async_add_executor_job(admit_pair, config, layout)
     except ValueError as err:
-        _LOGGER.warning("House Plan: plan upgrade refused; original plan retained (%s)",
-                        getattr(err, "code", type(err).__name__))
+        _LOGGER.warning("House Plan: plan upgrade refused; original plan retained (%s): %r",
+                        getattr(err, "code", type(err).__name__), str(err)[:512])
         return None
 
 

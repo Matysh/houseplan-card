@@ -180,6 +180,69 @@ async def test_coordinate_migration_keeps_independent_before_image_and_is_idempo
     assert reread.layout_data == converted.layout_data
 
 
+async def seed_window_near_wall_end(hass, numerator, length):
+    from custom_components.houseplan.core.plan_graph import project_graph_space
+
+    stored = source()
+    space = stored["config"]["spaces"][0]
+    graph = empty_graph()
+    graph["nodes"] = [
+        {"id": node, "p": ["l", x, y]}
+        for node, x, y in (("a", "0", "0"), ("b", "11", "0"), ("c", "11", "20"), ("d", "0", "20"))
+    ]
+    graph["edges"] = [
+        {"kind": "wall", "id": start, "from": start, "to": end, "cm": 15}
+        for start, end in zip("abcd", "bcda", strict=True)
+    ]
+    graph["rooms"] = [{
+        "room": "r", "edges": [{"kind": "wall", "id": node, "reverse": False} for node in "abcd"],
+    }]
+    space.update(cell_cm=10, rooms=[{"id": "r", "name": "Room"}], openings=[{
+        "id": "flush-window", "type": "window", "length": length, "angle": 0,
+        "host": {"id": "a", "kind": "wall", "tq": [str(numerator), "11"]},
+    }])
+    stored["config"]["spaces"][0] = project_graph_space(space, graph)["space"]
+    runtime = create_data(hass)
+    await runtime.config_store.async_save(stored)
+    await runtime.store.async_save({"layout": {}, "rev": 7})
+    return runtime
+
+
+@pytest.mark.parametrize("numerator", [5, 6], ids=["start", "end"])
+async def test_coordinate_migration_preserves_flush_window_after_rounding(hass, numerator):
+    from custom_components.houseplan.core.pair_admission import admit_pair
+    from custom_components.houseplan.core.validation import CONFIG_SCHEMA
+
+    runtime = await seed_window_near_wall_end(hass, numerator, 0.041666667)
+    async with runtime.write_lock:
+        before = await async_resolve_pending_pair(runtime)
+        CONFIG_SCHEMA(deepcopy(before.config_data["config"]))
+        result = await async_migrate_scale(runtime, before)
+    assert result.coordinate_failure is None
+    config, layout = result.config_data["config"], result.layout_data["layout"]
+    space = config["spaces"][0]
+    window, = space["openings"]
+    source_window, = before.config_data["config"]["spaces"][0]["openings"]
+    assert space["coordinate_version"] == 1
+    assert window == {
+        **source_window, "x": pytest.approx(numerator * 10 / 240), "length": pytest.approx(100 / 240, abs=1e-12),
+    }
+    assert admit_pair(config, layout) == (config, layout)
+
+
+async def test_coordinate_migration_logs_outside_opening_and_retains_source(hass, caplog):
+    runtime = await seed_window_near_wall_end(hass, 6, 0.042)
+    async with runtime.write_lock:
+        before = await async_resolve_pending_pair(runtime)
+        result = await async_migrate_scale(runtime, before)
+    assert result.coordinate_failure == "source_invalid"
+    assert await runtime.config_store.async_load() == before.config_data
+    assert await runtime.store.async_load() == before.layout_data
+    warning, = [message for message in caplog.messages if "plan upgrade refused" in message]
+    assert "wall opening must fit inside its host" in warning
+    assert "flush-window" in warning
+
+
 async def test_coordinate_migration_interrupted_after_config_resumes_only_once(hass, monkeypatch):
     class Interrupted(BaseException):
         """Stop the writer before its normal retry/rollback path."""
