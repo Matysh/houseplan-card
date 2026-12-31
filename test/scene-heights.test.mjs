@@ -146,8 +146,8 @@ test('#2138 a hanging fixture is never the support of a new or moved object', ()
   const moved = { ...former, x: .68 };
   assert.equal(lift(moved, [lamp, lower], former, dimensions).elevation_cm, 60);
   assert.equal(lift(moved, [lower], former, dimensions), moved);
-  const narrowLamp = { ...lamp, w: .08, h: .09 };
-  const stillOnDesk = { ...former, x: .30 };
+  const narrowLamp = { ...lamp, x: former.x, y: former.y, angle: 0, w: .11, h: .11 };
+  const stillOnDesk = { ...former, x: .38 };
   assert.equal(lift(stillOnDesk, [desk, narrowLamp], former, dimensions).elevation_cm, 96.125);
   const adjusted = { ...model, elevation_cm: 105 };
   assert.equal(lift({ ...adjusted, x: .30 }, [desk, lamp], adjusted, dimensions).elevation_cm, 105);
