@@ -106,7 +106,8 @@ try {
     window.__mountModelNotice = view => {
       const next = document.createElement('houseplan-card');
       next.setConfig({ type: 'custom:houseplan-card', view });
-      next.hass = { ...base, callWS };
+      next.hass = { ...base, callWS, fetchWithAuth: (path, init) => signed[path]
+        ? window.fetch(signed[path], init) : Promise.resolve(new Response(null, { status: 404 })) };
       window.__card.replaceWith(next);
       window.__card = next;
     };

@@ -68,6 +68,8 @@ interface CardPlan3dPort {
   recoveryAssetsReady(): boolean;
   protectScene(hold: boolean): void;
   report(event: string, generation: number): void;
+  /** The loading status is already on screen when a recovery begins. */
+  statusShown?(): boolean;
   reducedMotion(): boolean;
   appearanceKey?(): readonly unknown[];
   contacts(): LiveRuntime['contacts'] | undefined;
@@ -186,7 +188,8 @@ export class CardPlan3d {
     this.entering = false;
     if (!this.recovery) {
       this.generation++;
-      const recovery: Recovery = this.recovery = { retained, cachedPanel, showStatus: false };
+      const recovery: Recovery = this.recovery = { retained, cachedPanel,
+        showStatus: this.port.statusShown?.() ?? false };
       recovery.timer = window.setTimeout(() => {
         if (this.recovery !== recovery) return;
         recovery.showStatus = true;

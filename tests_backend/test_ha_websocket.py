@@ -4300,10 +4300,11 @@ async def test_uploaded_svg_is_sandboxed_and_a_pdf_is_not(
     assert await pdf.read() == b"%PDF-1.4"
 
 
-async def test_stock_model_cache_varies_by_authorization(hass, hass_client, hass_client_no_auth) -> None:
+@pytest.mark.parametrize("kind", ["furniture", "assets"])
+async def test_model_cache_varies_by_authorization(hass, hass_client, hass_client_no_auth, kind) -> None:
     import hashlib
 
-    from custom_components.houseplan.const import CONTENT_URL
+    from custom_components.houseplan.const import ASSETS_DIR, CONTENT_URL
     from custom_components.houseplan.core.furniture_catalog import CATALOG_DIR
 
     await _setup(hass)
@@ -4311,12 +4312,12 @@ async def test_stock_model_cache_varies_by_authorization(hass, hass_client, hass
     digest = hashlib.sha256(body).hexdigest()
 
     def write_model() -> None:
-        objects = Path(hass.config.path(CATALOG_DIR, "objects"))
+        objects = Path(hass.config.path(*((CATALOG_DIR, "objects") if kind == "furniture" else (ASSETS_DIR,))))
         objects.mkdir(parents=True, exist_ok=True)
         (objects / f"{digest}.glb").write_bytes(body)
 
     await hass.async_add_executor_job(write_model)
-    path = f"{CONTENT_URL}/furniture/_/{digest}.glb"
+    path = f"{CONTENT_URL}/{kind}/_/{digest}.glb"
     authenticated = await hass_client()
     async with authenticated.get(path) as response:
         assert response.status == 200 and await response.read() == body

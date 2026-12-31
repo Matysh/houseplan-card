@@ -225,7 +225,7 @@ class HouseplanContentView(HomeAssistantView):
             "Content-Type": _MIME.get(suffix, "application/octet-stream"),
             "X-Content-Type-Options": "nosniff",
         }
-        if kind == "furniture" and suffix == ".glb":
+        if suffix == ".glb":
             headers["Vary"] = "Authorization"
         if suffix == ".svg":
             # An uploaded SVG is user content served from Home Assistant's own

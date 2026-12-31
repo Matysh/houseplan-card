@@ -300,7 +300,7 @@ class Plan3dOutput {
     try {
       // Camera-dependent color batches are created on demand. Submit their
       // programs with the rest of the scene, without running GPU depth passes.
-      preparePlan3dColorScene(frame.scene, frame.camera);
+      preparePlan3dColorScene(frame.scene, frame.camera, renderer);
       // Do not call render or inspect link status on the main thread. The
       // viewport will take a new turn when Three's completion polls finish.
       return renderer.compileAsync(frame.scene, frame.camera);

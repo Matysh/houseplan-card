@@ -68,3 +68,21 @@ test('a late model frame wakes the waiting floor only after its current copy', (
   assert.equal(redraws, 0, 'floor readiness does not schedule an unconditional redraw');
   card.dispose();
 });
+
+test('#2136 waiting for the first 3D frame keeps a status that is already on screen', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const window = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: globalThis });
+  t.after(() => { if (window) Object.defineProperty(globalThis, 'window', window); else delete globalThis.window; });
+  const wait = shown => {
+    const card = new CardPlan3d({ authority: () => 'local', frameScope: () => undefined, report() {},
+      protectScene() {}, connected: () => true, redraw() {}, statusShown: () => shown });
+    card.waitForInitialFrame('3d-model-frame');
+    return card;
+  };
+  assert.equal(wait(true).statusVisible, true);
+  const quiet = wait(false);
+  assert.equal(quiet.statusVisible, false, 'a short recovery without a status stays quiet');
+  t.mock.timers.tick(150);
+  assert.equal(quiet.statusVisible, true);
+});

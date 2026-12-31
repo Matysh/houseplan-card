@@ -572,16 +572,16 @@ export function plan3dSceneLight(scene: Scene): Plan3dLightField | undefined {
   return lightFields.get(scene);
 }
 
-const colorPreparers = new WeakMap<Scene, (camera: Camera) => void>();
+const colorPreparers = new WeakMap<Scene, (camera: Camera, renderer: WebGLRenderer) => void>();
 
-export function preparePlan3dColorScene(scene: Scene, camera: Camera): void {
+export function preparePlan3dColorScene(scene: Scene, camera: Camera, renderer: WebGLRenderer): void {
   const prepare = colorPreparers.get(scene);
   if (!prepare) return;
   // Three updates the transforms before calling onBeforeRender, but its
   // compile traversal does neither. Use the same view to assemble the batches.
   if (scene.matrixWorldAutoUpdate) scene.updateMatrixWorld();
   if (!camera.parent && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld();
-  prepare(camera);
+  prepare(camera, renderer);
 }
 
 const modelFallbacks = new WeakMap<Scene, () => boolean>();
@@ -736,14 +736,14 @@ export class Plan3dWorld {
     this.scene.add(this.ground, this.joinedCut, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor,
       this.stairRimBacking, this.contacts,
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass, this.furnitureBatches.group);
-    colorPreparers.set(this.scene, camera => this.prepareColorScene(camera));
+    colorPreparers.set(this.scene, (camera, renderer) => {
+      // The environment map selects another program. Assign it before the
+      // links are submitted, or the first draw waits for them (#2136).
+      this.prepareModelMaterials(renderer);
+      this.prepareColorScene(camera);
+    });
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
-      // Reconfiguring the shared context keeps CPU scenes and presentation
-      // canvases, but a new renderer has none of their GPU-generated maps.
-      if (this.renderedBy && this.renderedBy !== _renderer) this.invalidatePhysicalShadows();
-      if (this.hasModels && !_renderer.extensions.has('EXT_color_buffer_float') &&
-          !_renderer.extensions.has('EXT_color_buffer_half_float')) simplifyPlan3dModels(this.scene);
-      this.renderedBy = _renderer;
+      this.prepareModelMaterials(_renderer);
       // A geometry-only bootstrap frame would allocate a depth atlas and
       // immediately replace its contents when the furniture catalogue arrives.
       if (!this.furnitureLoading) {
@@ -759,7 +759,6 @@ export class Plan3dWorld {
           });
         }
       }
-      this.light.prepareModels(_renderer);
       this.labModels.prepareAmbient(_renderer);
       this.prepareColorScene(camera);
     };
@@ -769,6 +768,16 @@ export class Plan3dWorld {
     const snapshot = new Plan3dWorld(this.document, 0);
     snapshot.light.inheritProgramVariants(this.light);
     return snapshot;
+  }
+
+  private prepareModelMaterials(renderer: WebGLRenderer): void {
+    // Reconfiguring the shared context keeps CPU scenes and presentation
+    // canvases, but a new renderer has none of their GPU-generated maps.
+    if (this.renderedBy && this.renderedBy !== renderer) this.invalidatePhysicalShadows();
+    if (this.hasModels && !renderer.extensions.has('EXT_color_buffer_float') &&
+        !renderer.extensions.has('EXT_color_buffer_half_float')) simplifyPlan3dModels(this.scene);
+    this.renderedBy = renderer;
+    this.light.prepareModels(renderer);
   }
 
   private prepareColorScene(camera: Camera): void {

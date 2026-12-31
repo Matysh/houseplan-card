@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2136,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "The loading indicator jumped, uploaded models were downloaded on every open and model shaders could block the page before the first 3D frame.",
+  "summary": {
+    "ru": "План в 3D открывается ровнее: индикатор загрузки не дёргается, а загруженные модели не скачиваются заново при каждом открытии.",
+    "en": "A 3D plan opens more smoothly: the loading indicator no longer jumps, and uploaded models are not downloaded again on every open."
+  }
+}

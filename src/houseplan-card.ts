@@ -44,6 +44,8 @@ import { haIntegrationMetadataSource, type IntegrationMetadataSource } from './i
 import { acquireButtonTabFocus } from './ui-button-tab-focus';
 import type { PlanHost, HostEnvironment, HostPresentationContext } from './plan-host';
 import { live } from 'lit/directives/live.js';
+import { ref } from 'lit/directives/ref.js';
+import { StartupStatusMotion } from './startup-status';
 import { styleMap } from 'lit/directives/style-map.js';
 import { renderModeSceneLayers, type ModeSceneLayer } from './mode-scene-layers';
 import { guard } from 'lit/directives/guard.js';
@@ -840,6 +842,7 @@ export class HouseplanCard extends LitElement {
       this._stageEl?.toggleAttribute('data-hp-3d-recovery-waiting', !hold);
     },
     report: (event, spatialGeneration) => this._continuity.note(event, { spatialGeneration }),
+    statusShown: () => this._startupStatusMotion.visible,
     reducedMotion: () => this._reducedMotion,
     appearanceKey: () => [this._presentation.themes, this._presentation.themes?.darkMode,
       this.getAttribute('style'), this._effectiveKioskScale.font, this._effectiveKioskScale.icon],
@@ -3126,8 +3129,10 @@ export class HouseplanCard extends LitElement {
 
   public houseplanStartupFloorDiagnostics() { return this._startupFloor ? { ...this._startupFloor.facts } : null; }
 
+  private readonly _startupStatusMotion = new StartupStatusMotion();
   private _startupStatus() {
-    return html`<div class="editorloading hpf-loading-pill hpf-motion floor-preparation-status" role="status" aria-live="polite">
+    return html`<div class="editorloading hpf-loading-pill hpf-motion floor-preparation-status" role="status" aria-live="polite"
+      ${ref(this._startupStatusMotion.track)}>
       <ha-icon icon="mdi:loading"></ha-icon><span>${this._t('plan.updating')}</span></div>`;
   }
 

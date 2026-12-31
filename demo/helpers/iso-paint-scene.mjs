@@ -44,6 +44,8 @@ export async function startIsoPaintScene({width=1480,height=1080,referenceRoot,b
         devices:fixture.devices,entities:fixture.entities,areas:fixture.areas,floors:{},states:fixture.states,
         connection,localize:()=>null,formatEntityState:state=>state.state,
         config:{unit_system:{length:'km'}},
+        ...(fixture.stockCatalog?{fetchWithAuth:async(path,init)=>path.startsWith('/api/houseplan/furniture/catalog')
+          ?Response.json(fixture.stockCatalog):fetch(path,init)}:{}),
         callService:async()=>{window.__isoPaintWrites.push('service');throw Error('No device control is permitted in the paint fixture');},
         callWS:async message=>{
           window.__isoPaintCalls.push(message.type);

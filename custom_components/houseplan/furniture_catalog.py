@@ -476,7 +476,8 @@ class FurnitureCatalogView(HomeAssistantView):
             await catalog.read_host_status()
         elif request.query.get("view") == "3d":
             catalog.start()
-        return web.json_response(catalog.snapshot(), headers={"Cache-Control": "no-store"})
+        # self.json compresses; the catalogue is about 400 KB and read on every open.
+        return self.json(catalog.snapshot(), headers={"Cache-Control": "no-store"})
 
     async def post(self, request: web.Request) -> web.Response:
         if not getattr(request.get("hass_user"), "is_admin", False):

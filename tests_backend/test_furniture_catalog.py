@@ -194,6 +194,7 @@ async def test_read_only_get_and_dev_host_reloads_do_not_start_downloads(tmp_pat
                                get=lambda _: SimpleNamespace(is_admin=admin))
 
     initial = await view.get(request(False, {"view": "3d"}))
+    assert initial.headers["Cache-Control"] == "no-store"
     assert json.loads(initial.body)["status"]["managedBy"] == "host"
     assert (await view.post(request(False, {}))).status == 403
     blocked = await view.post(request(True, {}))

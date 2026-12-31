@@ -280,15 +280,20 @@ async function fetchSignedAsset(host: ModelAssetHost, row: ModelAssetRow, signal
   });
 }
 
+const notReady = (error: unknown): boolean =>
+  error instanceof Error && 'code' in error && error.code === 'not_ready';
+
 async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: AbortSignal): Promise<ArrayBuffer> {
-  // Stock models are content-addressed. A stable authenticated URL lets the
-  // browser reuse immutable bytes after a page reload.
+  // Models are content-addressed. A stable authenticated URL lets the browser
+  // reuse immutable bytes after a page reload; a signature changes every time.
   const stockPath = `/api/houseplan/content/furniture/_/${row.asset_id}.glb` as const;
-  const response = row.url === stockPath
-    ? await host.planHost.http.request(stockPath, { redirect: 'error', signal }).catch(error => {
-      if (error instanceof TypeError
-        || error instanceof Error && 'code' in error && error.code === 'not_ready')
-        throw new ModelLoadError('prepare-error', true);
+  const uploadPath = `/api/houseplan/content/assets/_/${row.asset_id}.glb` as const;
+  const path = row.url === stockPath ? stockPath : row.url === uploadPath && host.planHost.http ? uploadPath : undefined;
+  const response = path
+    ? await host.planHost.http.request(path, { redirect: 'error', signal }).catch(error => {
+      // A host without direct content requests still signs uploaded models.
+      if (path === uploadPath && notReady(error)) return fetchSignedAsset(host, row, signal);
+      if (error instanceof TypeError || notReady(error)) throw new ModelLoadError('prepare-error', true);
       throw error;
     })
     : await fetchSignedAsset(host, row, signal);

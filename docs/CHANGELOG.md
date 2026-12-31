@@ -4,6 +4,7 @@
 
 - Ceiling light models with an empty floor height hang from the space’s configured wall height in 3D. [#2134](https://github.com/Matysh/houseplan-card/issues/2134)
 - Preserve openings at wall ends and touching openings when converting historical plans to centimetres. Log the opening ID and reason if host validation rejects an upgrade. [#2137](https://github.com/Matysh/houseplan-card/issues/2137)
+- On the first 3D open, keep the "Updating plan" indicator on screen and moving without restarts, prepare model shaders without stopping the page, reuse uploaded models from the browser cache, and send the furniture catalogue compressed. [#2136](https://github.com/Matysh/houseplan-card/issues/2136)
 - Keep the neighbouring wall solid in 3D when a wall with a door or window next to the junction lowers. [#2132](https://github.com/Matysh/houseplan-card/issues/2132)
 - Furniture and imported 3D models use the same Width, Depth and Height labels in their properties. [#2131](https://github.com/Matysh/houseplan-card/issues/2131)
 - Choose a device icon, LED strip or light model from the same settings in View and the Devices editor. [#2135](https://github.com/Matysh/houseplan-card/issues/2135)

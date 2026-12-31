@@ -81,12 +81,12 @@ try {
       config.markers = [];
       return config;
     });
-    const base = c.hass, transport = { assets: [], upload: [], writes: [], signs: 0, downloads: 0, uploadRequests: 0 };
+    const base = c.hass, transport = { assets: [], upload: [], writes: [], downloads: 0, uploadRequests: 0 };
     window.__modelTransport = transport;
-    const signed = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'model/gltf-binary' }));
+    const stored = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'model/gltf-binary' }));
     const fetch = window.fetch;
     window.fetch = function (url, init) {
-      if (String(url) === signed) transport.downloads++;
+      if (String(url) === stored) transport.downloads++;
       return fetch.call(this, url, init);
     };
     c.hass = { ...base, callWS: async command => {
@@ -98,15 +98,10 @@ try {
         case 'houseplan/assets/list': return { assets: transport.assets };
         case 'houseplan/assets/resolve':
           return { assets: transport.assets.filter(asset => command.asset_ids.includes(asset.asset_id)) };
-        case 'houseplan/content/sign': {
-          const result = await base.callWS(command);
-          if (!command.paths.includes(row.url)) return result;
-          transport.signs++;
-          return { urls: { ...(result?.urls ?? {}), [row.url]: signed } };
-        }
         default: return base.callWS(command);
       }
     }, fetchWithAuth: async (path, request) => {
+      if (path === row.url) return window.fetch(stored, request);
       if (path !== '/api/houseplan/assets/upload') return base.fetchWithAuth(path, request);
       transport.uploadRequests++;
       const failure = transport.nextUpload;
@@ -168,7 +163,7 @@ try {
   await uploadFile(catalog);
   await catalog.getByText(row.name, { exact: true }).waitFor();
   await expect(catalog.getByRole('alert')).toHaveCount(0);
-  await page.waitForFunction(() => window.__modelTransport.signs > 0);
+  await page.waitForFunction(() => window.__modelTransport.downloads > 0);
   await field(catalog, 'length').fill('118.5');
   await field(catalog, 'width').fill('62.5');
   await field(catalog, 'height').fill('91.5');
@@ -310,7 +305,7 @@ try {
   assert.deepEqual((await saved()).placements[0], { ...beforeReplace, asset_id: row.asset_id, name: row.name });
   await page.evaluate(() => window.__hpTest.switchSpace('model-floor'));
   // Mount a fresh product card, reading only the config this editor sent to
-  // the writer and the original signed bytes. No JS scene survives the mount.
+  // the writer and the original stored bytes. No JS scene survives the mount.
   await page.evaluate(async ({ config }) => {
     const previous = window.__card;
     const restored = document.createElement('houseplan-card');
@@ -386,7 +381,7 @@ try {
   console.log(JSON.stringify({ modelPerformance, warmReturnMs: Date.now() - warmStarted }));
   assert.equal(await reportPageErrors(), false);
   console.log('#1695 GLB upload failures explain the cause, then the corrected file can be added or used as a replacement');
-  console.log('#1627 GLB upload, signed 2D preview, reuse, saved transforms and fresh native 3D mount passed');
+  console.log('#1627 GLB upload, 2D preview, reuse, saved transforms and fresh native 3D mount passed');
 } finally {
   await browser.close();
 }

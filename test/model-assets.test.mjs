@@ -462,3 +462,31 @@ test('#1788 repeated opaque PBR parts retain individual culling, picks and caste
   } finally { world.dispose(); field.dispose(); release(); }
   assert.equal(field.models.size,0);
 });
+
+test('#2136 an uploaded model has one stable authenticated address, with the signed one as a fallback', async t => {
+  const { row, bytes } = modelGlbFixture();
+  const shapes = [{ id: 'm', asset_id: row.asset_id }];
+  const requests = [], signed = [];
+  t.mock.method(globalThis, 'fetch', async url => { signed.push(String(url)); return new Response(bytes); });
+  const saved = ['document', 'location'].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { baseURI: 'http://lab/' } });
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin: 'http://lab' } });
+  t.after(() => { for (const [name, value] of saved)
+    if (value) Object.defineProperty(globalThis, name, value); else delete globalThis[name]; });
+  const load = async request => {
+    const ready = Promise.withResolvers();
+    const host = { planHost: { authorityKey: 'uploads',
+      environment: { ready: true, permissions: { read: true } }, http: { request },
+      content: { resolveAssets: async () => ({ assets: [row] }),
+        resolve: async () => ({ [row.url]: row.url + '?authSig=once' }) },
+    }, requestUpdate: ready.resolve };
+    t.after(() => clearModelViews(host));
+    ensureModelViews(host, shapes);
+    await ready.promise;
+    return modelStatus(host, 'm');
+  };
+  assert.equal(await load(async path => { requests.push(path); return new Response(bytes); }), 'visible');
+  assert.deepEqual([requests, signed], [[row.url], []], 'the browser cache sees the same URL on every open');
+  assert.equal(await load(async () => { throw Object.assign(new Error('not_ready'), { code: 'not_ready' }); }), 'visible');
+  assert.deepEqual(signed, ['http://lab' + row.url + '?authSig=once']);
+});
