@@ -25,31 +25,34 @@ try {
     return route.fulfill(body ? { contentType: 'text/javascript', body } : { status: 404 });
   });
   await page.goto('http://cutaway-finish.test/');
-  const run = (angle, variant = 'corner') => page.evaluate(async ({ angle, variant }) => {
+  const run = (angle, variant = 'corner', width) => page.evaluate(async ({ angle, variant, width }) => {
     const T = await import('/engine.js');
     const { Plan3dWorld } = await import('/world.js');
-    const h = 140, half = 8, size = 400;
+    const unitsPerCm = 1000 / 240;
+    const h = 140, size = 400;
+    const half = width ? width * unitsPerCm / 2 : 8;
+    const length = width ? 400 * unitsPerCm : 120;
     const rect = (x, z, right, bottom) => [[x,z],[right,z],[right,bottom],[x,bottom],[x,z]];
     const world = new Plan3dWorld(document, .005);
     const render = new T.WebGLRenderer({ antialias: false });
     render.setSize(size, size, false);
     const cos = Math.cos(angle), sin = Math.sin(angle);
     const rotate = ([x,z]) => [x * cos - z * sin, x * sin + z * cos];
-    const room = rect(0,0,120,120).map(rotate);
+    const room = rect(0,0,length,length).map(rotate);
     const low = variant === 'low';
     const door = variant === 'door';
     const head = 100;
     const night = [.108,.161,.26];
     const segments = [
-      { id: 'horizontal', a: [0,0], b: [120,0], half, full: low ? 120 : h },
-      { id: 'vertical', a: [0,0], b: [0,120], half, full: low ? 90 : h },
+      { id: 'horizontal', a: [0,0], b: [length,0], half, full: low ? 120 : h },
+      { id: 'vertical', a: [0,0], b: [0,length], half, full: low ? 90 : h },
     ].map(w => ({ ...w, a: rotate(w.a), b: rotate(w.b) }));
     const parts = [
       ...(door ? [
         { owners: ['horizontal'], ring: rect(half,-half,46,half) },
-        { owners: ['horizontal'], ring: rect(74,-half,120,half) },
-      ] : [{ owners: ['horizontal'], ring: rect(half,-half,120,half) }]),
-      { owners: ['vertical'], ring: rect(-half,half,half,120) },
+        { owners: ['horizontal'], ring: rect(74,-half,length,half) },
+      ] : [{ owners: ['horizontal'], ring: rect(half,-half,length,half) }]),
+      { owners: ['vertical'], ring: rect(-half,half,half,length) },
       { owners: segments.map(w => w.id), ring: rect(-half,-half,half,half) },
     ].map(part => ({ ...part, ring: part.ring.map(rotate) }));
     const opening = {
@@ -60,7 +63,7 @@ try {
       reveals: [], leaves: [],
     };
     const outline = [[[
-      [-half,-half],[120,-half],[120,half],[half,half],[half,120],[-half,120],[-half,-half],
+      [-half,-half],[length,-half],[length,half],[half,half],[half,length],[-half,length],[-half,-half],
     ].map(rotate)]];
     const physical = { walls: outline, floor: [[room]], openings: door ? [opening] : [],
       openingSurfaces: [], wallHeight: h,
@@ -76,9 +79,9 @@ try {
         physical, cameraCut: 'facade',
         display: { color: cut, opacity: 1, wallFill: { c: '#b52824', a: 1 } },
         architectureFinish: { scope: 'test', walls: segments.map((w, index) => ({
-          ...w, cm: 16 / (1000/240), ...(low && { height_cm: w.full / (1000/240) }), finish: {
+          ...w, cm: 2 * half / unitsPerCm, ...(low && { height_cm: w.full / unitsPerCm }), finish: {
             left: finish, right: finish, start: finish, end: finish,
-            ...(topColors && { top: { material: 'paint', color: topColors[index] } }),
+            ...(topColors?.[index] && { top: { material: 'paint', color: topColors[index] } }),
           },
         })), images: [], columns: [], openings: [] },
         lights: [], paper: '#b5bcc4', rooms: [], panels: [], furniture: [], visualScale: 1,
@@ -110,14 +113,19 @@ try {
       world.cut.pose(camera,false,true,time);
       const swap = ([x,y,z]) => i === 0 ? [x,y,z] : [z,y,x];
       const standingHeight = segments[i].full;
-      const cut = [-5,-3,5].flatMap(x => (low ? [30,60,78] : [30,70,115]).map(y => [x,y,half]));
-      const tops = [-5,-3,5].map(x => [x,standingHeight,half-1]);
+      const across = width ? [-.65,-.35,.65].map(fraction => fraction * half) : [-5,-3,5];
+      const cut = across.flatMap(x => (low ? [30,60,78] : [30,70,115]).map(y => [x,y,half]));
+      const tops = across.map(x => [x,standingHeight,half-1]);
       const sides = [13,26,52,66,81,105].flatMap(x => [25,60,110].map(y => [x,y,half]));
       const values = sample(camera, [...cut, ...tops, [94,standingHeight,0], ...sides].map(swap));
       return { low: [...world.cut.walls.values()].filter(w => w.low).map(w => w.id),
         cut: values.slice(0,9), top: values.slice(9,12), wallTop: values[12], side: values.slice(13) };
     };
     try {
+      if (width) {
+        await prepare('#93cee1', '#34658e', ['#f040a0']);
+        return frame(0,0);
+      }
       if (variant !== 'corner') {
         await prepare('#93cee1', '#34658e', ['#f040a0', '#64e851']);
         const paintedDay = frame(0,0);
@@ -147,7 +155,7 @@ try {
       const editedTop = frame(0,2400);
       return { initial, repeat, raised, raisedCorner, newCut, newSide, paintedTop, editedTop };
     } finally { world.dispose(); render.dispose(); }
-  }, { angle, variant });
+  }, { angle, variant, width });
   const difference = (a,b) => Math.max(...a.map((v,i) => Math.abs(v-b[i])));
   for (const angle of [0, Math.PI / 6]) {
     const frames = await run(angle);
@@ -182,6 +190,13 @@ try {
       assert.ok(difference(plainDay.top[0],plainNight.top[0]) > 25, 'unpainted low cap responds to night lighting');
       assert.ok(paintedNight.top.every(color => difference(authoredSide,color) > 25), 'authored step above the cut keeps its side finish');
     } else assert.deepEqual(plainDay.top,plainNight.top,'plain full-height section remains unlit');
+  }
+  for (const [angle,width] of [[0,20], [Math.atan2(3,4),10]]) {
+    const f = await run(angle, 'precision', width);
+    assert.deepEqual(f.low,['vertical']);
+    assert.ok(f.top.some(pixel => difference(pixel,[240,64,160]) <= 2), 'standing wall has a painted top near the cut');
+    assert.ok(f.cut.every((pixel,i) => difference(pixel,f.top[Math.floor(i/3)]) <= 2),
+      'unevenly rounded coordinates preserve the cap color across the full width: ' + JSON.stringify({ angle, width, ...f }));
   }
   await finish(browser, 'PASS vertical cut surfaces use the section color');
 } finally { await browser.close(); }

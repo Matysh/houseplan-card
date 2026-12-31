@@ -1,6 +1,7 @@
 import { difference, union, type Geom } from 'polyclip-ts';
 import { isoOpeningMasonryBands, type IsoOpeningBasis, type IsoOpeningSurface } from './iso-openings';
 import type { Plan3dVertex } from './plan-3d-mesh';
+import { ringBounds } from './plan-3d-local-polygons';
 import type { IsoOpeningRenderSurface } from './iso-scene-geometry';
 import type { PlanPoint } from './iso-projection';
 
@@ -10,8 +11,8 @@ type Band = Readonly<{ polygons: readonly Polygon[]; low: number; high: number }
 type Side = { a: PlanPoint; b: PlanPoint; low: number; high: number };
 const SIDE_TOLERANCE = 1e-6;
 export const WALL_CUT_TICKS = 100_000;
-// The two outlines can contain different vertices rounded to the same grid.
-const CUT_PLANE_TOLERANCE = 2 / WALL_CUT_TICKS;
+// Sample inside the masonry, past roundoff in both the shell and the finish.
+const CAP_SAMPLE_INSET = 100 / WALL_CUT_TICKS;
 const signedArea = (ring: readonly PlanPoint[]) => ring.reduce((area, [x, y], i) => {
   const [bx, by] = ring[(i + 1) % ring.length];
   return area + x * by - bx * y;
@@ -167,8 +168,7 @@ export function plan3dOpeningSurfaces(
 type SideRegion = [left: number, right: number, bottom: number, top: number];
 
 /** Split on the face plane, leaving one owner for every pixel of masonry. */
-function splitWallSide(face: Plan3dVertex[], masks: readonly Plan3dVertex[][], directed = false,
-  planeTolerance = SIDE_TOLERANCE) {
+function splitWallSide(face: Plan3dVertex[], masks: readonly Plan3dVertex[][], directed = false) {
   const [[ax, ay, low], [bx, by], [, , high]] = face;
   const length = Math.hypot(bx - ax, by - ay);
   if (length <= SIDE_TOLERANCE) return { covered: [], exposed: [face] };
@@ -181,7 +181,7 @@ function splitWallSide(face: Plan3dVertex[], masks: readonly Plan3dVertex[][], d
     const bottom = Math.min(a[2], b[2], c[2], d[2]), top = Math.max(a[2], b[2], c[2], d[2]);
     if (bottom >= high || top <= low) continue;
     if (directed && (b[0] - a[0]) * dx + (b[1] - a[1]) * dy <= 0) continue;
-    if ([a, b, c, d].some(([x, y]) => Math.abs((x - ax) * dy - (y - ay) * dx) > planeTolerance)) continue;
+    if ([a, b, c, d].some(([x, y]) => Math.abs((x - ax) * dy - (y - ay) * dx) > SIDE_TOLERANCE)) continue;
     const along = ([x, y]: Plan3dVertex) => (x - ax) * dx + (y - ay) * dy;
     const distances = [a, b, c, d].map(along);
     const left = Math.min(...distances), right = Math.max(...distances);
@@ -225,45 +225,85 @@ export function plan3dSplitCutWallSides(faces: readonly Plan3dVertex[][], intact
   return { sides, sections };
 }
 
-/** A jamb or an adjacent low wall can split a vertical section below its
- * cap. Each stretch inherits the nearest cap whose edge continues above it. */
+type Span = [start: number, end: number];
+
+/** Project a polygon onto a line, keeping holes through the even–odd rule. */
+function lineSpans(loops: readonly (readonly (readonly number[])[])[],
+  project: (point: readonly number[]) => { t: number; n: number }, includeBoundary = false): Span[] {
+  const crossings: number[] = [];
+  const spans: Span[] = [];
+  for (const ring of loops) {
+    if (ring.length < 3) continue;
+    let a = project(ring[ring.length - 1]);
+    for (const point of ring) {
+      const b = project(point);
+      if (includeBoundary && a.n === 0 && b.n === 0) spans.push([a.t, b.t]);
+      // Half-open vertex rule: touching a corner alone consumes no span.
+      else if ((a.n > 0) !== (b.n > 0)) crossings.push(a.t + (b.t - a.t) * a.n / (a.n - b.n));
+      a = b;
+    }
+  }
+  crossings.sort((a, b) => a - b);
+  for (let i = 1; i < crossings.length; i += 2) spans.push([crossings[i - 1], crossings[i]]);
+  return spans;
+}
+
+/** Find the nearest upper surface just inside each stretch of the cut.
+ * A jamb may split the side below that surface. Its own height is no limit
+ * on where to look for the cap, and rounded outer edges need not coincide. */
 export function plan3dMatchCutWallCaps<Paint>(sections: readonly Plan3dVertex[][],
   caps: ReadonlyMap<Paint, readonly WallFace[]>) {
-  const edges = new Map<number, Map<Paint, Plan3dVertex[][]>>();
+  const capsByHeight = new Map<number, { paint: Paint; face: WallFace; bounds: ReturnType<typeof ringBounds> }[]>();
   for (const [paint, faces] of caps) for (const face of faces) {
     const height = face[0][0][2];
-    let byPaint = edges.get(height);
-    if (!byPaint) edges.set(height, byPaint = new Map());
-    const masks = byPaint.get(paint) ?? [];
-    for (const ring of rings([face.map(loop => loop.map(([x, y]): PlanPoint => [x, y]))])) {
-      ring.forEach(([ax, ay], index) => {
-        const [bx, by] = ring[(index + 1) % ring.length];
-        masks.push([[ax, ay, 0], [bx, by, 0], [bx, by, height], [ax, ay, height]]);
-      });
-    }
-    byPaint.set(paint, masks);
+    const level = capsByHeight.get(height) ?? [];
+    level.push({ paint, face, bounds: ringBounds(face[0].map(([x, y]) => [x, y])) });
+    capsByHeight.set(height, level);
   }
-  const levels = [...edges].sort(([a], [b]) => a - b);
+  const levels = [...capsByHeight].sort(([a], [b]) => a - b);
   const matched = new Map<Paint, Plan3dVertex[][]>();
   const plain: Plan3dVertex[][] = [];
   for (const section of sections) {
-    let remaining = [section];
-    for (const [height, byPaint] of levels) {
+    const [[ax, ay, low], [bx, by], [, , high]] = section;
+    const length = Math.hypot(bx - ax, by - ay);
+    if (length <= SIDE_TOLERANCE) {
+      plain.push(section);
+      continue;
+    }
+    const dx = (bx - ax) / length, dy = (by - ay) / length;
+    const left = Math.min(ax, bx) - dy * CAP_SAMPLE_INSET, right = Math.max(ax, bx) - dy * CAP_SAMPLE_INSET;
+    const top = Math.min(ay, by) + dx * CAP_SAMPLE_INSET, bottom = Math.max(ay, by) + dx * CAP_SAMPLE_INSET;
+    const project = ([x, y]: readonly number[]) => ({
+      t: (x - ax) * dx + (y - ay) * dy,
+      // In an oriented wall ring, the masonry is on the left.
+      n: (y - ay) * dx - (x - ax) * dy - CAP_SAMPLE_INSET,
+    });
+    const at = (t: number, z: number): Plan3dVertex => t === 0 ? [ax, ay, z]
+      : t === length ? [bx, by, z] : [ax + t * dx, ay + t * dy, z];
+    const quad = (l: number, r: number) => [at(l, low), at(r, low), at(r, high), at(l, high)];
+    let remaining: Span[] = [[0, length]];
+    for (const [height, level] of levels) {
       if (!remaining.length) break;
-      if (height < section[2][2]) continue;
-      for (const [paint, masks] of byPaint) {
-        remaining = remaining.flatMap(face => {
-          const { covered, exposed } = splitWallSide(face, masks, true, CUT_PLANE_TOLERANCE);
-          if (covered.length) {
-            const faces = matched.get(paint) ?? [];
-            faces.push(...covered);
-            matched.set(paint, faces);
-          }
-          return exposed;
-        });
+      if (height < high) continue;
+      for (const { paint, face, bounds: [l,t,r,b] } of level) {
+        if (!remaining.length) break;
+        if (l > right || r < left || t > bottom || b < top) continue;
+        for (const [start, end] of lineSpans(face, project)) {
+          remaining = remaining.flatMap(([l, r]): Span[] => {
+            const from = Math.max(start, l), to = Math.min(end, r);
+            if (to - from <= SIDE_TOLERANCE) return [[l, r]];
+            const owned = matched.get(paint) ?? [];
+            owned.push(quad(from, to));
+            matched.set(paint, owned);
+            const rest: Span[] = [];
+            if (from - l > SIDE_TOLERANCE) rest.push([l, from]);
+            if (r - to > SIDE_TOLERANCE) rest.push([to, r]);
+            return rest;
+          });
+        }
       }
     }
-    plain.push(...remaining);
+    plain.push(...remaining.map(([l, r]) => quad(l, r)));
   }
   return { plain, matched };
 }
@@ -312,21 +352,12 @@ function floorEdge([x, y]: PlanPoint, [bx, by]: PlanPoint, wells: readonly WellB
   for (const { ring, left, right, top, bottom } of wells) {
     if (left > Math.max(x, bx) || right < Math.min(x, bx)
         || top > Math.max(y, by) || bottom < Math.min(y, by)) continue;
-    const crossings: number[] = [];
-    const projected = ring.map(([u, v]) => {
+    const spans = lineSpans([ring], ([u, v]) => {
       const across = (u - x) * dy - (v - y) * dx;
       return { t: (u - x) * dx + (v - y) * dy,
         n: Math.abs(across) <= WELL_CONTACT_ROUNDOFF ? 0 : across };
-    });
-    for (let i = 0; i < projected.length; i++) {
-      const a = projected[i], b = projected[(i + 1) % projected.length];
-      if (a.n === 0 && b.n === 0) cut(a.t, b.t);
-      // Half-open vertex rule: touching a corner alone consumes no ink.
-      else if ((a.n > 0) !== (b.n > 0))
-        crossings.push(a.t + (b.t - a.t) * a.n / (a.n - b.n));
-    }
-    crossings.sort((a, b) => a - b);
-    for (let i = 1; i < crossings.length; i += 2) cut(crossings[i - 1], crossings[i]);
+    }, true);
+    for (const [start, end] of spans) cut(start, end);
   }
   if (!cuts.length) return [x, 0, y, bx, 0, by];
   const ink: number[] = [];

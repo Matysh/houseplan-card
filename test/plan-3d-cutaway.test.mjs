@@ -69,6 +69,21 @@ test('#2130 only newly exposed portions of a vertical face use the section finis
   }, 'a coplanar surface facing the other way does not own the cut');
 });
 
+test('#2130 each stretch inherits the nearest cap, including beyond a hole', async () => {
+  const { plan3dMatchCutWallCaps } = await import('../test-build/plan-3d-wall-shell.js');
+  const section = [[0,0,15],[20,0,15],[20,0,90],[0,0,90]];
+  const ring = (a,b,near,far,height) => [[a,near,height],[b,near,height],[b,far,height],[a,far,height]];
+  const caps = new Map([
+    ['higher paint', [[ring(0,20,0,4,140)]]],
+    ['plain ledge', [[ring(0,14,0,4,100), ring(6,9,.0005,2,100)]]],
+  ]);
+  const { matched, plain } = plan3dMatchCutWallCaps([section], caps);
+  const widths = faces => faces.map(([a,b]) => [a[0],b[0]]);
+  assert.deepEqual(widths(matched.get('plain ledge')), [[0,6],[9,14]]);
+  assert.deepEqual(widths(matched.get('higher paint')), [[6,9],[14,20]]);
+  assert.deepEqual(plain,[]);
+});
+
 test('#1777 first pose, two facades and overhead',()=>{
   const cut=new ForegroundCut(source,[],'nearest');
   cut.pose(south,false,false,0);
