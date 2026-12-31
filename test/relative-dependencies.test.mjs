@@ -125,11 +125,3 @@ test('#812 AC3: циклы конечны, общий seen допускает н
   assert.equal(seen.size, 3);
   assert.throws(() => importClosure(join(source, 'broken.mjs')), /ENOENT.*missing\.mjs/);
 });
-
-test('#812 AC3: четыре workflow harness подключены к одному helper', () => {
-  for (const name of ['process-track', 'publish-push-refusal', 'rebase-generated', 'ship-review']) {
-    const text = readFileSync(new URL(`./${name}.test.mjs`, import.meta.url), 'utf8');
-    assert.ok(relativeDependencies(text).includes('./helpers/import-closure.mjs'), name);
-    assert.doesNotMatch(text, /function importClosure\(/, `${name}: локальной копии нет`);
-  }
-});

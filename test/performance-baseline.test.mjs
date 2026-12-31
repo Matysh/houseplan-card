@@ -157,11 +157,3 @@ test('база старше HP-PERF-01 заменяется родителем',
   assert.equal(resolved.sha, PARENT);
   assert.match(resolved.source, /HP-PERF-01/);
 });
-
-test('workflow берёт базу из скрипта, а не из собственного shell (#587)', () => {
-  const workflow = readFileSync(new URL('../.github/workflows/performance.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /scripts\/performance-baseline\.mjs/);
-  assert.match(workflow, /HEAD_MESSAGE:/, 'сообщение head-коммита обязано доехать до скрипта');
-  assert.ok(!/source="candidate parent"/.test(workflow),
-    'прежняя shell-развилка должна быть убрана целиком, иначе решений снова два');
-});

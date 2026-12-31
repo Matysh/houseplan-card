@@ -18,12 +18,13 @@ const bundle = await rollup({
   },
   plugins: [nodeResolve(), json()],
 });
+requirePinnedBrowser('smoke_solar_door_edge_1672');
 let browser;
 try {
   const { output } = await bundle.generate({ format: 'es', entryFileNames: '[name].js' });
   const modules = new Map(output.filter(entry => entry.type === 'chunk').map(entry => ['/' + entry.fileName, entry.code]));
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
-  if (requirePinnedBrowser('smoke_solar_door_edge_1672')) await enforcePinnedBrowser(browser, chromium);
+  await enforcePinnedBrowser(browser, chromium);
   const page = watchPage(await browser.newPage({ deviceScaleFactor: 2 }));
   await page.route('http://solar-door.test/**', async route => {
     const { pathname } = new URL(route.request().url());
