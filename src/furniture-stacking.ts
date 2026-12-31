@@ -153,10 +153,11 @@ export function raiseDecorOntoSupport<T extends DecorShape>(item: T, previous: D
   const source = previousItem && supportFor(previousItem, items, width, depth, dimensions, 0, 'placement');
   // A plan made before suspended furniture was excluded can still store its
   // top as the item's height. Recognize it only as a past placement.
-  const former = !source && previousItem?.elevation_cm != null
+  const former = previousItem?.elevation_cm != null
     && supportFor(previousItem, items, width, depth, dimensions, 0, 'former');
-  const support = supportFor(item, items, width, depth, dimensions, source || former ? 0 : size.elevation, 'placement');
+  const liftedByFormer = former && (!source || former.top > source.top + EPS);
+  const support = supportFor(item, items, width, depth, dimensions, source || liftedByFormer ? 0 : size.elevation, 'placement');
   if (!support || support.top === item.elevation_cm
-    || previous?.kind === item.kind && previous.elevation_cm != null && source?.id === support.id) return item;
+    || !liftedByFormer && previous?.kind === item.kind && previous.elevation_cm != null && source?.id === support.id) return item;
   return { ...item, elevation_cm: support.top };
 }
