@@ -389,7 +389,7 @@ const LIGHT_GLSL = `
     vec2 samplePoint = probe;
     if (wall) {
       float texel = 1.0 / max(length(N.xz / bounds.zw) * (uHpMaskSize - ${PAD * 2}.0), .0001);
-      #ifdef HP_ARCHITECTURAL_RECEIVER
+      #if defined(HP_ARCHITECTURAL_RECEIVER) || defined(HP_PBR_WALL_FINISH)
         // Sample beyond the filtered boundary of the plan mask. A grid-pitch
         // cap can leave this probe inside a partial texel on fine-scale
         // plans: solid walls then dim while the aperture's lintel stays lit.
@@ -1049,7 +1049,7 @@ export class Plan3dLightField {
   }
 
   /** Physical models and finishes share the BRDF and the plan's lights. */
-  physicalMaterial(source: MeshStandardMaterial, receiver: 'model' | 'finish'): MeshStandardMaterial {
+  physicalMaterial(source: MeshStandardMaterial, receiver: 'model' | 'finish' | 'wall-finish'): MeshStandardMaterial {
     const model = source.clone();
     model.envMap = this.studio?.texture ?? null;
     this.models.add(model);
@@ -1059,7 +1059,7 @@ export class Plan3dLightField {
     model.envMapIntensity = .95;
     model.vertexColors = true;
     model.toneMapped = false;
-    return this.bindLight(model, false, false, false);
+    return this.bindLight(model, receiver === 'wall-finish', false, false);
   }
 
   prepareModels(renderer: WebGLRenderer): void {
@@ -1133,9 +1133,11 @@ export class Plan3dLightField {
     shadeSides: boolean, floorPaint: boolean, glass: boolean, grain?: SurfaceGrain): T {
     const physical = 'isMeshStandardMaterial' in material;
     const modelReceiver = this.modelShadowReceivers.has(material);
+    const pbrWallFinish = physical && shadeSides;
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms);
-      const lighting = (this.extendedEmitters ? '#define HP_EXTENDED_EMITTERS\n' : '')
+      const lighting = (pbrWallFinish ? '#define HP_PBR_WALL_FINISH\n' : '')
+        + (this.extendedEmitters ? '#define HP_EXTENDED_EMITTERS\n' : '')
         + (this.windowOptics ? '#define HP_WINDOW_OPTICS\n' : '')
         + (modelReceiver && this.depthProgram && this.reducedShadows ? '#define HP_REDUCED_MODEL_POINT_SHADOWS\n' : '')
         + (this.depthProgram ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '') + LIGHT_GLSL;
@@ -1213,7 +1215,7 @@ export class Plan3dLightField {
           + (grain ? grainShader(grain) : '') + '\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
-      this.depthProgram ? 'depth' : 'direct', modelReceiver && this.depthProgram && this.reducedShadows ? 'reduced-point' : '',
+      pbrWallFinish ? 'wall-finish' : '', this.depthProgram ? 'depth' : 'direct', modelReceiver && this.depthProgram && this.reducedShadows ? 'reduced-point' : '',
       this.extendedEmitters ? 'extended' : 'point', this.windowOptics ? 'sky-rays' : '', grain ?? '',
       material.userData.hpSpiralDepth ? 'spiral' : '', material.userData.hpSpiralStep ? 'steps' : '',
       material.userData.hpSpiralFloor ? 'floor' : ''].join(':');

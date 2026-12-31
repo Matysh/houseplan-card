@@ -4,6 +4,7 @@ import { launch, reportPageErrors } from './serve.mjs';
 import { prepareGoldenScenario } from './golden/harness.mjs';
 import { GOLDEN_SCENARIOS } from './golden/matrix.mjs';
 import { fixtureWallKey } from './fixtures/wall-key.mjs';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 
 const root = resolve(process.argv[2] ?? '.');
 const output = resolve(process.argv[3] ?? 'artifacts/process-next/webgl-light-edge');
@@ -13,7 +14,7 @@ const base = GOLDEN_SCENARIOS.find(scene => scene.id === 'lighting-opaque-glow-t
 const { page, browser } = await launch(viewport, 1, ['--force-color-profile=srgb'],
   { reducedMotion: 'reduce', colorScheme: 'dark', locale: 'en-US' }, resolve(root, 'demo/srv'), root);
 try {
-  const samplePair = async (name, door, led = false, back = false, fineGrid = false) => {
+  const samplePair = async (name, door, led = false, back = false, { fineGrid = false, glossy = false } = {}) => {
     const planScale = 5;
     const images = [];
     for (const active of [false, true]) {
@@ -69,6 +70,13 @@ try {
         // distant ray remains distinguishable from shadow in 8-bit pixels.
         // Keep the doorway, both grids, probe positions and contrast checks.
         fixture.config.settings.fill_colors.glow_light.a = 1;
+        if (glossy) {
+          const finish = { material:'stone', variant:'marble', color:'#e8e5df', gloss:'gloss' };
+          const axisX = space.openings.find(opening => opening.id === 'light-door').x;
+          space.wall_segments = space.walls.map(({ key, a, b, cm }) => ({ id:key, a, b, cm,
+            ...(a[0] === axisX && b[0] === axisX && { finish:{ left:finish, right:finish } }) }));
+          fixture.config = currentGraphFixture(fixture.config);
+        }
         if (initial) return;
         fixture.config.settings.fill_colors.wall_fill = { c: '#272d37', a: 1 };
         space.wall_columns = [];
@@ -80,15 +88,20 @@ try {
           fixture.config.markers.push({ id: 'golden-light-three', binding: 'device:golden-light-three', space: space.id });
         }
       });
-    await page.waitForFunction(active => {
+    await page.waitForFunction(({active,glossy}) => {
       const card = window.__goldenCard;
       // An off LED can reserve depth samples without emitting any light.
       // Wait for illumination, not the length of the geometry reservation list.
       const lights = card._plan3dPresentation?.world.lights ?? [];
       const lit = lights.filter(source => source.intensity > 0);
-      return !!card._plan3dHost?.viewport.painted && (lit.length > 0) === active
+      const host = card._plan3dHost;
+      let marble = !glossy;
+      if (glossy) host?.world.scene.traverseVisible(({ material }) => {
+        if (material?.isMeshStandardMaterial && material.roughness === .26 && material.userData.finishMap) marble = true;
+      });
+      return marble && !!host?.viewport.painted && (lit.length > 0) === active
         && (!lit.some(source=>source.ribbon) || card._plan3dHost.world.light.ledShadows.uniforms.uHpShadowsReady.value);
-    }, active);
+    }, {active,glossy});
     const result = await page.evaluate(async ({back, planScale}) => {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const card = window.__goldenCard, h = card._plan3dHost, { canvas } = h;
@@ -143,7 +156,11 @@ try {
     return result;
   };
   const initial = await samplePair('lintel', null);
-  const fine = await samplePair('lintel-fine-grid', null, false, false, true);
+  const fine = await samplePair('lintel-fine-grid', null, false, false, {fineGrid:true});
+  const glossy = await samplePair('lintel-glossy', null, false, false, {fineGrid:true,glossy:true});
+  assert.ok(glossy.lintel[7] > 15, `light reaches the gloss-finished lintel: ${glossy.lintel}`);
+  assert.ok(Math.abs(glossy.lintel[3] - glossy.lintel[4]) <= 3 && Math.abs(glossy.lintel[10] - glossy.lintel[11]) <= 3,
+    `gloss-finished wall and lintel receive continuous light across the jambs: ${glossy.lintel}`);
   const open = await samplePair('open', 100), partial = await samplePair('partial', 50), closed = await samplePair('closed', 0);
   const led = await samplePair('led-front', 0, true), ledBack = await samplePair('led-back', 0, true, true);
   const { floor } = initial;

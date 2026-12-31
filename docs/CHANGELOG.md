@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep 3D lighting continuous across glossy walls above doorways. [#2143](https://github.com/Matysh/houseplan-card/issues/2143)
 - Keep the same foreground walls lowered in 3D while zooming or panning at the chosen camera angle. [#2141](https://github.com/Matysh/houseplan-card/issues/2141)
 - See the approved stable release highlights in What’s new on the Houseplan panel. The release owner can enable a one-time notice for Home Assistant administrators. [#1984](https://github.com/Matysh/houseplan-card/issues/1984)
 - External screen profiles can limit 3D shadows to five regular lamps while keeping every active lamp lit. [#1790](https://github.com/Matysh/houseplan-card/issues/1790)

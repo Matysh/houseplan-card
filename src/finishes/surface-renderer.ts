@@ -134,7 +134,7 @@ export class ArchitecturalFinishMaterials {
     if (physical) {
       const model = new MeshStandardMaterial({ ...options, roughness: finish.gloss === 'gloss' ? .26 : .56,
         metalness: finish.material === 'metal' ? .7 : 0 });
-      const lit = this.light.physicalMaterial(model, 'finish');
+      const lit = this.light.physicalMaterial(model, shadeSides ? 'wall-finish' : 'finish');
       model.dispose();
       lit.vertexColors = false;
       material = lit;
