@@ -49,6 +49,72 @@ test('#1833 double window: only the reveal occupies each jamb through small came
   }
 });
 
+test('#2132 the cut follows jambs without opening a hole in the standing wall', async () => {
+  const { Plan3dWorld } = await import('../test-build/plan-3d-world.js');
+  const { buildIsoOpeningBasis, projectIsoOpeningStructure } = await import('../test-build/iso-openings.js');
+  const { Group, MeshBasicMaterial, Raycaster, Vector3 } = await import('three');
+  const rect = (left, top, right, bottom) => [[left,top],[right,top],[right,bottom],[left,bottom]];
+  const standing = { id: 'standing', a: [0,0], b: [120,0], half: 8, full: 140 };
+  const host = { id: 'host', a: [0,0], b: [0,120], half: 8, full: 140 };
+  const next = { cm: 1, full: 140, rooms: [rect(0,0,120,120)], segments: [standing,host],
+    hosts: { opening: host.id }, parts: [
+      { owners: [standing.id], ring: rect(-8,-8,120,8) },
+      { owners: [host.id], ring: rect(-8,72,8,120) },
+    ] };
+  const detailProjection = { rotDeg: 30, tiltDeg: 50, xyScale: 1, zScale: 1, origin: [0,0], floorScaleY: .64 };
+  const overhead = view(0,600,0,true), facade = view(-370,285,240,true);
+  for (const type of ['door', 'window']) for (const opacity of [1, .55]) {
+    const basis = buildIsoOpeningBasis({
+      id: 'opening', sourceIndex: 0, type, x: 0, y: 40, angle: 90, length: 64, flipH: false, flipV: false,
+      topShift: 20, face: { ox: -8, oy: 0, cm: 16, side: 1 },
+      ...(type === 'window' ? { sill_height_cm: 40, height_cm: 64 } : { height_cm: 104 }),
+    }, next.full);
+    const jambs = projectIsoOpeningStructure(basis, detailProjection, true)
+      .filter(s => s.kind === 'jamb-reveal').map(surface => ({ ...surface, id: basis.id, type }));
+    assert.equal(jambs.length, 2);
+    const cut = new ForegroundCut(next, [basis], 'facade');
+    const joinedCut = new Group();
+    // Geometry and clipping are production paths. Lighting cannot affect ray intersection.
+    const world = Object.assign(Object.create(Plan3dWorld.prototype), {
+      joinedCut, wells: { outlines: [] }, light: { material: options => new MeshBasicMaterial(options) },
+    });
+    const top = { color: '#dddddd', opacity };
+    const side = { color: '#555555', opacity };
+    world.joinCut(cut,jambs,top,side,new Set());
+    const detail = cut.bindOpening(basis.id, world.openingMeshes(jambs,{},top,side));
+    const ray = new Raycaster();
+    const hits = (height, z, meshes) => {
+      ray.set(new Vector3(1.73,height,z+12),new Vector3(0,0,-1));
+      return ray.intersectObjects(meshes.filter(mesh => mesh.isMesh && mesh.visible))
+        .filter(({ point }) => Math.abs(point.z-z)<.001).length;
+    };
+    const check = () => {
+      const current = cut.walls.get(host.id).current;
+      for (const height of type === 'door' ? [10,34,58,87] : [46,58,87]) {
+        if (Math.abs(height-current)<.001) continue;
+        const hasReveal = height < current;
+        assert.equal(hits(height,8,detail), Number(hasReveal), type + ' reveal follows its host');
+        assert.equal(hits(height,8,joinedCut.children), Number(!hasReveal),
+          type + ' standing masonry fills exactly the part above the visible jamb, host height ' + current);
+        if (!hasReveal) assert.equal(hits(height,72,joinedCut.children),0, type + ' free jamb must not acquire a wall');
+      }
+    };
+    cut.pose(overhead,false,true,0);
+    check();
+    cut.pose(facade,false,false,300);
+    assert.deepEqual(lows(cut),[host.id]);
+    for (const time of [340,410,438]) { cut.tick(time); check(); }
+    const movingWall = joinedCut.children.find(mesh => mesh.isMesh);
+    cut.tick(476);
+    check();
+    assert.equal(joinedCut.children.find(mesh => mesh.isMesh),movingWall, 'stable height order reuses the mesh');
+    for (const time of [520,570]) { cut.tick(time); check(); }
+    assert.equal(cut.walls.get(host.id).current,15);
+    cut.pose(overhead,false,false,600);
+    for (const time of [650,720,785,870]) { cut.tick(time); check(); }
+  }
+});
+
 test('#2130 only newly exposed portions of a vertical face use the section finish', async () => {
   const { plan3dSplitCutWallSides } = await import('../test-build/plan-3d-wall-shell.js');
   const face = (a, b, low, high) => [[a,0,low],[b,0,low],[b,0,high],[a,0,high]];

@@ -28,7 +28,7 @@ import { RENDER_UNITS_PER_CM } from './physical-coordinates';
 import { workstationParts } from './iso-lab-workstation';
 import { sceneWallSectionHeight, type PlanPoint, type ViewRect } from './iso-projection';
 import type { IsoOpeningPanel, IsoOpeningSurface } from './iso-openings';
-import type { IsoRenderScene } from './iso-scene-geometry';
+import type { IsoOpeningRenderSurface, IsoRenderScene } from './iso-scene-geometry';
 import type { DecorFurniture, DecorModel3d, StockFurnitureModel } from './editors/decor/types';
 import { foregroundCutMode, type SpaceDisplay } from './logic';
 import { stairRail } from './stair-rail';
@@ -2078,16 +2078,17 @@ export class Plan3dWorld {
 
   // A junction is one solid throughout the motion. Change its topology only
   // when a moving cut crosses another cut, a sill, a lintel or a jamb.
-  private joinCut(cut:ForegroundCut, surfaces:readonly IsoOpeningSurface[],
+  private joinCut(cut:ForegroundCut, surfaces:readonly IsoOpeningRenderSurface[],
       top:Paint, side:Paint, lowHeights:ReadonlySet<number>) {
     const snap=(n:number)=>Math.round(n*WALL_CUT_TICKS)/WALL_CUT_TICKS;
     // Clip the wall and its finish on the same lattice. Even half a grid
     // step exceeds the coplanarity tolerance and leaves two depth writers.
     // Only the boolean input is rounded; actual opening meshes stay intact.
-    const clipSurfaces = surfaces.map(surface => surface.kind !== 'jamb-reveal' ? surface : {
-      ...surface, points: surface.points?.map(({point:[x,y],z}) => ({
-        point: [snap(x),snap(y)] as PlanPoint, z,
-      })),
+    const jambs = surfaces.flatMap(surface => {
+      if (surface.kind !== 'jamb-reveal' || surface.points?.length !== 4) return [];
+      const points = surface.points.map(({point:[x,y],z}) => ({ point: [snap(x),snap(y)] as PlanPoint, z }));
+      const levels = points.map(({ z }) => z);
+      return [{ surface: { ...surface, points }, bottom: Math.min(...levels), top: Math.max(...levels) }];
     });
     const bodies=cut.bands.filter(b=>b.ring.length>=3&&b.top>b.bottom).map(b=>({
       part:b, bottom:b.bottom, top:b.top,
@@ -2095,10 +2096,14 @@ export class Plan3dWorld {
     }));
     const intactHeights = bodies.map(b => Math.min(b.top, cut.partHeight(b.part, true)));
     const fixed=[...new Set([0,...lowHeights,...intactHeights,...bodies.flatMap(b=>[b.bottom,b.top]),
-      ...surfaces.flatMap(s=>s.kind==='jamb-reveal'?s.points?.map(p=>p.z)??[]:[])])];
+      ...jambs.flatMap(({ surface }) => surface.points.map(({ z }) => z))])];
     // Coincident cuts, including opposing motions at their midpoint, must
     // share one level at GPU precision. Retain the authored heights for jambs.
     const authored=new Map(fixed.map(h=>[Math.fround(h),h]));
+    const cutLevel = (height: number) => {
+      const rounded = Math.fround(height);
+      return authored.get(rounded) ?? rounded;
+    };
     const footprints=new Map<string,Polygon[]>(), caps=new Map<string,readonly Polygon[]>();
     const bandsAt = (heights: readonly number[]) => {
       // Each distinct floor plan slice needs one planar union. Several
@@ -2126,14 +2131,16 @@ export class Plan3dWorld {
       this.cutMoving=!done;
     };
     cut.onPose=done=>{
-      const heights=bodies.map(b=>{
-        const current=Math.min(b.top,cut.partHeight(b.part));
-        const level=Math.fround(current);
-        return authored.get(level)??level;
-      });
-      const levels=[...new Set([...fixed,...heights])].sort((a,b)=>a-b);
+      const heights = bodies.map(b => cutLevel(Math.min(b.top, cut.partHeight(b.part))));
+      // A jamb can mask masonry owned by a different, still-standing wall.
+      // Its visible height must track the opening's host even when no band
+      // ends at that height. Reuse the same vertical ranks during animation.
+      const jambHeights = jambs.map(({ surface, bottom, top }) =>
+        cutLevel(Math.max(bottom, Math.min(top, cut.openingCutHeight(surface.id)))));
+      const sampled = [...fixed,...heights,...jambHeights];
+      const levels=[...new Set(sampled)].sort((a,b)=>a-b);
       const index=new Map(levels.map((h,i)=>[h,i]));
-      const key=[...fixed,...heights].map(h=>index.get(h)).join(',');
+      const key=sampled.map(h=>index.get(h)).join(',');
       if(key===topology){
         for(const update of move)update(levels);
         settle(done);
@@ -2155,6 +2162,12 @@ export class Plan3dWorld {
           caps.set(id,polygons);
         }
         return {...band,polygons};
+      });
+      const clipSurfaces = jambs.flatMap(({ surface, bottom, top }, i) => {
+        const height = jambHeights[i];
+        if (height <= bottom) return [];
+        if (height >= top) return [surface];
+        return [{ ...surface, points: surface.points.map(({ point, z }) => ({ point, z: Math.min(z,height) })) }];
       });
       const objects=[
         ...this.wallMeshes([],shell,cut.source.full,clipSurfaces,top,{...side,front:side.opacity<1},lowHeights,exposed,undefined,shortened ? intactSides : undefined),

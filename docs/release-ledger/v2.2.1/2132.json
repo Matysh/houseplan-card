@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2132,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "The previous stable subtracted full-height jambs from the camera-cut masonry even after the host wall and its reveal had lowered.",
+  "summary": {
+    "ru": "В 3D у соседней стены больше не появляется отверстие, когда стена с дверью или окном у стыка опускается.",
+    "en": "Keep the neighbouring wall solid in 3D when a wall with a door or window next to the junction lowers."
+  }
+}

@@ -185,11 +185,16 @@ export class ForegroundCut {
     return meshes;
   }
 
+  openingCutHeight(id: string): number {
+    const wall = this.openings.get(id);
+    return wall && wall.current < wall.full ? wall.current : Infinity;
+  }
+
   bindOpening(id:string,meshes:Mesh[],callbacks=this.runs,leaf=false) {
     const w=this.openings.get(id);
     if(w)for(const mesh of meshes){
       const clip=clipFaces(mesh);
-      const step=()=>clip(leaf?this.leafHeight(w):w.current>=w.full?Infinity:w.current);
+      const step=()=>clip(leaf?this.leafHeight(w):this.openingCutHeight(id));
       callbacks.push(step);step();
     }
     return meshes;

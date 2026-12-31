@@ -508,8 +508,10 @@ The canonical wall footprint, physical junctions and opening hosts remain the
 only source of geometry. `iso-walls`, `iso-openings` and `iso-scene-*` derive
 cutaway surfaces without rewriting wall axes, widths or opening positions.
 For lowered walls, the boolean wall union and the jamb subtraction share
-the same plan-coordinate rounding. The visible reveal keeps its authored
-vertices; a second masonry face must never sit directly behind it.
+the same plan-coordinate rounding. The reveal's subtraction follows the
+visible height of its host wall throughout the camera transition. At a junction,
+any area of the standing wall above the shortened reveal stays filled. The
+visible reveal keeps its authored plan vertices.
 
 Windows have masonry below their sill; reveals start at the sill, the neutral
 white frame reaches the cut and handles face the room. Doors and passages

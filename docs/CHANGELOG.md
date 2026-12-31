@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep the neighbouring wall solid in 3D when a wall with a door or window next to the junction lowers. [#2132](https://github.com/Matysh/houseplan-card/issues/2132)
 - Furniture and imported 3D models use the same Width, Depth and Height labels in their properties. [#2131](https://github.com/Matysh/houseplan-card/issues/2131)
 - Update the browser checks that the full v2.3.0-beta.6 run found stale, run five software 3D checks without a neighbour, and give a mutation shard 4 h 40 min. [#2129](https://github.com/Matysh/houseplan-card/issues/2129)
 - Vertical cuts revealed by lowered walls in 3D use the section color. Existing wall faces keep their finishes. [#2130](https://github.com/Matysh/houseplan-card/issues/2130)
