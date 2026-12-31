@@ -141,6 +141,20 @@ test('#2138 a hanging fixture is never the support of a new or moved object', ()
   }
   const linked = { ...lamp, id: 'linked', light: { marker: 'light', active: true } };
   assert.equal(lift(model, [desk, linked], undefined, dimensions).elevation_cm, 96.125);
+  const former = { ...model, elevation_cm: 250 };
+  const lower = { ...desk, id: 'lower', x: .62, height_cm: 60, elevation_cm: 0 };
+  const moved = { ...former, x: .68 };
+  assert.equal(lift(moved, [lamp, lower], former, dimensions).elevation_cm, 60);
+  assert.equal(lift(moved, [lower], former, dimensions), moved);
+  const adjusted = { ...model, elevation_cm: 105 };
+  assert.equal(lift({ ...adjusted, x: .30 }, [desk, lamp], adjusted, dimensions).elevation_cm, 105);
+});
+
+test('#2138 a wall shelf still supports ordinary decor', () => {
+  const shelf = { ...desk, symbol: 'shelf_wall', height_cm: undefined, elevation_cm: undefined };
+  const stock = furnitureVerticalSize(shelf);
+  assert.ok(stock.elevation > 10);
+  assert.equal(lift(model, [shelf]).elevation_cm, Math.round((stock.elevation + stock.height) * 1000) / 1000);
 });
 
 test('#1769 an equipped desk supports objects at the tabletop, not at the monitor', () => {

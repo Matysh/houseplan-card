@@ -14,7 +14,11 @@ type RenderedSize = (shape: DecorFurniture) => Vertical | null;
 const SEATS = new Set(['armchair', 'armchair_office', 'bench_upholstered', 'pouf_round', 'chair', 'chair_bar',
   'sofa', 'sofa_corner_right', 'sofa_three_seat', 'winter_candy_bench']);
 const EPS = .001;
+// Feet and plinths can lift floor furniture slightly. Wall shelves are
+// deliberately mountable surfaces when placing ordinary decor.
 const HANGS_CM = 10;
+const WALL_SHELVES = new Set(['shelf_wall']);
+type SupportUse = 'placement' | 'lamp' | 'former';
 export const isSeat = (symbol: string): boolean => SEATS.has(canonicalFurnitureId(symbol));
 
 const isCandidate = (s: DecorShape): s is Candidate => s.kind === 'furniture' || s.kind === 'model3d';
@@ -98,7 +102,7 @@ function covers(item: Box, support: Box, cutout: boolean): boolean {
 
 type Support = { id: string; top: number };
 function supportFor(item: Candidate, items: readonly DecorShape[], width: number, depth: number,
-  dimensions: Dimensions, floor: number): Support | undefined {
+  dimensions: Dimensions, floor: number, use: SupportUse): Support | undefined {
   const footprint = frame(item, width, depth);
   if (!footprint) return;
   let best: Support | undefined;
@@ -110,10 +114,14 @@ function supportFor(item: Candidate, items: readonly DecorShape[], width: number
     const outline = frame(base, width, depth);
     if (!outline || !covers(footprint, outline, base.kind === 'furniture' && base.symbol === 'desk_corner')) continue;
     const size = sizeOf(base, dimensions);
-    if (!size || size.lightFixture || size.nominalElevation > HANGS_CM) continue;
+    if (!size) continue;
+    const shelf = base.kind === 'furniture' && WALL_SHELVES.has(canonicalFurnitureId(base.symbol));
+    const excluded = size.lightFixture || size.nominalElevation > HANGS_CM && (use === 'lamp' || !shelf);
+    if (use === 'former' ? !excluded : excluded) continue;
     const lift = cabinet && base.kind === 'furniture' && base.elevation_cm == null
       ? tvCabinetSurfaceCm() * FURNITURE_NOMINAL_CM_SCALE : 0;
     const top = Math.round(((size.surfaceTop ?? size.elevation + size.height) + lift) * 1000) / 1000;
+    if (use === 'former' && Math.abs(top - (item.elevation_cm ?? 0)) > EPS) continue;
     if (valid(top, 0) && top > floor + EPS && (!best || top > best.top)) best = { id: support.id, top };
   }
   return best;
@@ -122,7 +130,7 @@ function supportFor(item: Candidate, items: readonly DecorShape[], width: number
 /** #1778: the live support of a lamp with an automatic height. Recomputed on every read, never stored. */
 export function supportTopFor(item: DecorFurniture, items: readonly DecorShape[], width: number, depth: number,
   dimensions: Dimensions): Support | undefined {
-  return supportFor(item, items, width, depth, dimensions, 0);
+  return supportFor(item, items, width, depth, dimensions, 0, 'lamp');
 }
 
 /** One placement edit. No persistent support relation or movement on subsequent renders. */
@@ -141,9 +149,13 @@ export function raiseDecorOntoSupport<T extends DecorShape>(item: T, previous: D
   // A move directly between supports uses the destination height even when
   // it is lower. Picking up an already airborne item from empty space still
   // won't snap it down to a surface underneath its current elevation.
-  const source = previous && isCandidate(previous)
-    ? supportFor(previous, items, width, depth, dimensions, 0) : undefined;
-  const support = supportFor(item, items, width, depth, dimensions, source ? 0 : size.elevation);
+  const previousItem = previous && isCandidate(previous) ? previous : undefined;
+  const source = previousItem && supportFor(previousItem, items, width, depth, dimensions, 0, 'placement');
+  // A plan made before suspended furniture was excluded can still store its
+  // top as the item's height. Recognize it only as a past placement.
+  const former = !source && previousItem?.elevation_cm != null
+    && supportFor(previousItem, items, width, depth, dimensions, 0, 'former');
+  const support = supportFor(item, items, width, depth, dimensions, source || former ? 0 : size.elevation, 'placement');
   if (!support || support.top === item.elevation_cm
     || previous?.kind === item.kind && previous.elevation_cm != null && source?.id === support.id) return item;
   return { ...item, elevation_cm: support.top };
