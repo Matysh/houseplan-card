@@ -6,6 +6,7 @@
 - Preserve openings at wall ends and touching openings when converting historical plans to centimetres. Log the opening ID and reason if host validation rejects an upgrade. [#2137](https://github.com/Matysh/houseplan-card/issues/2137)
 - Keep the neighbouring wall solid in 3D when a wall with a door or window next to the junction lowers. [#2132](https://github.com/Matysh/houseplan-card/issues/2132)
 - Furniture and imported 3D models use the same Width, Depth and Height labels in their properties. [#2131](https://github.com/Matysh/houseplan-card/issues/2131)
+- Choose a device icon, LED strip or light model from the same settings in View and the Devices editor. [#2135](https://github.com/Matysh/houseplan-card/issues/2135)
 - Update the browser checks that the full v2.3.0-beta.6 run found stale, run five software 3D checks without a neighbour, and give a mutation shard 4 h 40 min. [#2129](https://github.com/Matysh/houseplan-card/issues/2129)
 - Vertical cuts revealed by lowered walls in 3D use the section color. Existing wall faces keep their finishes. [#2130](https://github.com/Matysh/houseplan-card/issues/2130)
 

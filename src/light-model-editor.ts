@@ -21,6 +21,7 @@ import { langOf } from './i18n';
 import { LED_LANGUAGE_RUNTIME, ledT, type LedI18nKey } from './i18n/led';
 import { leaveMarkerDialog } from './leave-marker-dialog';
 import { isoWallSectionHeightCm } from './iso-projection';
+import { markerSettingsTargetKey } from './view-action-context';
 import { adoptLamp, type LampSize, type LightItem } from './light-fixture';
 import { lightFormChange, lightFormCurrent, lightModelOf, pinDeviceMarker, restoreLightForm, showLightForm, type LightFormHistory } from './light-model-links';
 import type { LampInput, LightModelHost, LightModelView } from './light-model-runtime';
@@ -91,7 +92,7 @@ const GROUPS = [['light.at_ceiling', ['ceiling']], ['light.at_wall', ['wall']], 
 interface Drag { id: string; device: string; pointer: number; mode: 'move' | 'turn'; from: number[]; orig: DecorFurniture; next: DecorFurniture; moved: boolean; saving?: boolean }
 
 export class LightModelEditor implements LampInput {
-  private picker: { device: string; item?: string } | null = null;
+  private picker: { device: string; item?: string; current?: () => boolean } | null = null;
   private linking: string | null = null;
   /** An item that waits for "New device…": bound in the write of that dialog. */
   private pending: { item: string; spaceId: string; session: unknown } | null = null;
@@ -193,7 +194,7 @@ export class LightModelEditor implements LampInput {
     if (form === from) return;
     // The strip hides the lamp in its own write, so a cancelled drawing changes nothing.
     if (form === 'strip' && !strip) { this.host._ledSectionConvert(id); return; }
-    if (form === 'model' && !model) { this.picker = { device: id }; this.host.requestUpdate(); return; }
+    if (form === 'model' && !model) { this.openPicker(id); return; }
     if (from === 'strip' && form === 'icon') {
       const height = this.device(id)?.marker?.height_cm;
       if (height != null && height > markerHeightLimitCm(false, strip!.space as never)) { this.toast('led.icon_height_conflict'); return; }
@@ -229,11 +230,25 @@ export class LightModelEditor implements LampInput {
       : snapFurnitureToWall(x, y, depth, furnitureWallSurfacesFor(this.host as never), WALL_SNAP_REACH_CM * RENDER_UNITS_PER_CM, 0);
   }
 
+  private openPicker(id: string, item?: string): void {
+    const { host } = this, device = this.device(id);
+    if (!device || !host._canEdit) return;
+    const space = host._space, mode = host._mode, binding = markerSettingsTargetKey(device);
+    const context = host._configWriteContext, claim = context?.claim();
+    this.picker = { device: id, item, current: () => {
+      const current = this.device(id);
+      return host.isConnected && host._canEdit && host._space === space && host._mode === mode
+        && !!current && markerSettingsTargetKey(current) === binding
+        && (!context || context.current(claim!, planHostOf(host as never)));
+    } };
+    host.requestUpdate();
+  }
+
   private async choose(symbol: string): Promise<void> {
     const picker = this.picker, lamp = this.host._furnitureCatalog.item(symbol);
     this.picker = null;
     this.host.requestUpdate();
-    if (!picker || !lamp) return;
+    if (!picker || !lamp || picker.current && !picker.current()) return;
     if (picker.item) await this.replace(picker.device, picker.item, symbol, lamp);
     else await this.create(picker.device, symbol, lamp);
   }
@@ -412,7 +427,7 @@ export class LightModelEditor implements LampInput {
         <img src=${this.view.image(model.item)} alt="" />
         <div class="lm-text"><b>${this.nameOf(model.item)}</b><span>${this.heightText(model.item)}</span></div>
         <div class="lm-actions">
-          ${this.lamps.length ? this.button('change', 'mdi:swap-horizontal', this.t('light.change'), () => { this.picker = { device: id, item: model.item.id }; this.host.requestUpdate(); }) : nothing}
+          ${this.lamps.length ? this.button('change', 'mdi:swap-horizontal', this.t('light.change'), () => this.openPicker(id, model.item.id)) : nothing}
           ${this.button('locate', 'mdi:crosshairs-gps', this.t('light.locate'), () => this.locate(id))}
           ${this.button('unlink', 'mdi:link-variant-off', this.t('light.unlink'), () => this.unlink(id))}
         </div></div>` : nothing}
@@ -439,7 +454,7 @@ export class LightModelEditor implements LampInput {
     const marker = item.light?.marker;
     if (key === 'light-link') this.linking = item.id;
     else if (key === 'light-unlink' && marker) await this.unlink(marker);
-    else if (key === 'light-change' && marker) this.picker = { device: marker, item: item.id };
+    else if (key === 'light-change' && marker) this.openPicker(marker, item.id);
     else if (key === 'light-device') { const device = this.device(marker); if (device) this.rt._openMarkerDialog(device); }
     this.host.requestUpdate();
   }
@@ -450,7 +465,7 @@ export class LightModelEditor implements LampInput {
   private stop = (event: Event) => event.stopPropagation();
   private lampPicker(): TemplateResult | typeof nothing {
     const picker = this.picker;
-    if (!picker) return nothing;
+    if (!picker || picker.current && !picker.current()) return nothing;
     const { lamps } = this, current = picker.item ? this.owned(picker.device)?.item.symbol : '';
     return html`<hp-dialog form-shell settings-layout wide class="ui-dialog" data-kind="light-picker" .hass=${this.host.hass} flex-content icon="mdi:ceiling-light"
       .title=${this.t(picker.item ? 'light.change' : 'light.choose')} @wheel=${this.stop} @pointerdown=${this.stop} @pointermove=${this.stop} @pointerup=${this.stop}

@@ -988,6 +988,7 @@ export class HouseplanCard extends LitElement {
     mode: 'view' | 'plan' | 'devices' | 'decor',
     animate = true,
     adopt: boolean | 'resume' = false,
+    onEntered?: () => void,
   ): Promise<void> {
     if (!adopt) this._cancelPendingWarmMode();
     if (mode !== 'view' && (!this._canEdit || this._kiosk)) return;
@@ -1018,7 +1019,9 @@ export class HouseplanCard extends LitElement {
         this._editorRuntime!.finishWarmModeAdoption(request);
       } else {
         this._editorRuntime?.properties.observe();
-        this._setMode(mode, animate);
+        this._setMode(mode, animate, false, onEntered && { request, run: () => {
+          if (owner === this.planHost.authorityKey) onEntered();
+        } });
       }
     };
     // Warm adoption restores tools/drafts synchronously around the actual
@@ -8056,7 +8059,24 @@ export class HouseplanCard extends LitElement {
     });
   }
   public _ledSectionConvert(devId: string): void {
-    const entry = `tool${Date.now()}`, go = () => ledEditorFor(this as never, entry)?.open(devId);
+    const space = this._space, mode = this._mode, request = this._editorModeRequest;
+    const target = this._devices.find(device => device.id === devId && device.space === space);
+    if (!target || (mode !== 'view' && mode !== 'devices')) return;
+    const binding = markerSettingsTargetKey(target), authority = this._configWriteGuard();
+    const navigation = this._editorRuntime?.navigationIntent;
+    const current = () => this.isConnected && this._loadOk && authority() && this._space === space
+      && deviceEditorAllowed(this._canEdit, this._kiosk) && !this._otherDialogsBlocked
+      && this._devices.some(device => device.id === devId && markerSettingsTargetKey(device) === binding);
+    const entry = `tool${Date.now()}`;
+    const go = () => {
+      if (!current() || this._mode !== mode || this._editorModeRequest !== request
+        || this._editorRuntime?.navigationIntent !== navigation) return;
+      const open = () => {
+        if (current() && this._mode === 'devices') ledEditorFor(this as never, entry)?.open(devId);
+      };
+      if (mode === 'view') void this._requestMode('devices', true, false, open);
+      else open();
+    };
     if (ledEditorModule(entry, go)) go();
   }
 
@@ -11093,12 +11113,16 @@ export class HouseplanCard extends LitElement {
     this._saveNav();
   }
 
-  private _setMode(mode: 'view' | 'plan' | 'devices' | 'decor', animate = true, warm = false): void {
-    if (this._editorSessions.deferMode(() => this._setMode(mode, animate, warm))) return;
+  private _setMode(mode: 'view' | 'plan' | 'devices' | 'decor', animate = true, warm = false,
+    onEntered?: { request: number; run: () => void }): void {
+    if (onEntered && onEntered.request !== this._editorModeRequest) return;
+    if (this._editorSessions.deferMode(() => this._setMode(mode, animate, warm, onEntered))) return;
     if (!warm) this._cancelPendingWarmMode();
     if (mode !== 'view' && (!this._canEdit || this._kiosk)) return;
     if (mode !== 'view' && (!this._ensureFloorPreparation() || !this._loadOk)) {
-      this._floorPendingMode = { mode, animate, warm };
+      const pending = onEntered && { ...onEntered, request: this._editorModeRequest };
+      this._floorPendingMode = { mode, animate, warm,
+        resume: pending && (() => this._setMode(mode, animate, warm, pending)) };
       if (!warm) this._retryFloorPreparation();
       return;
     }
@@ -11119,6 +11143,7 @@ export class HouseplanCard extends LitElement {
     }
     this._editorRuntime.stairs.beforeModeChange(mode); this._editorRuntime._setMode(mode, animate);
     this._editorRuntime.stairs.afterModeChange(); this._stairsView.clearGesture();
+    if (this._mode === mode) onEntered?.run();
   }
 
   /** Prime the Draw thickness field to 15 cm once per Plan session. */
@@ -15622,7 +15647,7 @@ export class HouseplanCard extends LitElement {
               </div>` : nothing}
           ${this._editorRuntime ? this._renderEditorSecondary() : nothing}
           ${this._ledEditor?.chrome() ?? nothing}
-          ${this._mode === 'devices' || this._mode === 'decor' ? this._lightModels?.chrome() ?? nothing : nothing}
+          ${deviceEditorAllowed(this._canEdit, this._kiosk) && this._mode !== 'plan' ? this._lightModels?.chrome() ?? nothing : nothing}
           <div class="zoomwrap ${this._slide ? 'slide-' + this._slide : ''}"
             ?inert=${this._continuity.overlayBlocksInteraction}
             @click=${{ capture: true, handleEvent: (event: MouseEvent) => this._clickNativePlanMarker(event) }}

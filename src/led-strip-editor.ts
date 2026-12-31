@@ -298,6 +298,11 @@ export class LedStripEditor {
     if (!pending) this.host.requestUpdate();
   }
 
+  private cancelDrawing(): void {
+    this.chain = null;
+    this.close();
+  }
+
   /** Mode, space or editor change: drop session-only state (ТЗ §4 п.8). */
   reset(): void {
     if (this.tool) this.close();
@@ -865,7 +870,7 @@ export class LedStripEditor {
     return [
       { key: 'led-finish', label: this.t('led.finish'), invoke: () => void this.finish(),
         disabled: this.busy || (this.chain?.points.length ?? 0) < 2 },
-      { key: 'led-cancel', label: this.t('led.cancel'), invoke: () => this.close(), disabled: this.busy },
+      { key: 'led-cancel', label: this.t('led.cancel'), invoke: () => this.cancelDrawing(), disabled: this.busy },
     ];
   }
   contextActions(id: string) {
@@ -904,9 +909,7 @@ export class LedStripEditor {
         : `${this.t(touch ? 'led.start_touch' : 'led.start')}. ${this.t('led.hint')}`}</span>
         ${n ? html`<button data-hp="action" data-action="led-finish" class="btn" data-led-action="finish" @click=${() => void this.finish()}>
           <ha-icon icon="mdi:check"></ha-icon>${this.t('led.finish')}</button>` : nothing}
-        ${this.chain?.convert ? html`<button data-hp="action" data-action="led-cancel" class="btn ghost" data-led-action="cancel" @click=${() => {
-          this.chain = null; this.tool = false; this.host.requestUpdate();
-        }}>${this.t('led.cancel')}</button>` : nothing}`,
+        ${this.chain?.convert ? html`<button data-hp="action" data-action="led-cancel" class="btn ghost" data-led-action="cancel" @click=${() => this.cancelDrawing()}>${this.t('led.cancel')}</button>` : nothing}`,
     };
   }
 

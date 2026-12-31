@@ -15,7 +15,6 @@ interface LedCardPort {
   _editorRuntime: unknown;
   _ledEditor: LedStripEditor | null;
   _lightEditor(entry: string): import('./light-model-editor').LightModelEditor | null;
-  _mode: string;
   _serverCfg: ServerConfig | null;
   _alignDialog: { config: ServerConfig } | null;
   _devicePositionBusy: boolean;
@@ -43,14 +42,13 @@ export function ledButton(card: LedCardPort): TemplateResult {
 }
 
 /**
- * The device dialog's "Appearance on the plan" (ТЗ §5, #1778) — in the Devices
- * editor only. A strip's device also loads the LED tool outside Devices: its
- * save renames the link on a rebinding.
+ * Shared device appearance. An existing strip also loads the LED tool so that
+ * saving a rebinding can rename the link.
  */
 export function ledSection(card: LedCardPort, devId: string): TemplateResult | typeof nothing {
   if (card._serverCfg?.spaces.some((space: { led_strips?: Array<{ marker: string | null }> }) =>
     space.led_strips?.some((strip) => strip.marker === devId))) ledEditorFor(card, 'dialog');
-  return card._mode === 'devices' ? card._lightEditor('dialog')?.section(devId) ?? nothing : nothing;
+  return card._lightEditor('dialog')?.section(devId) ?? nothing;
 }
 
 const hasStrips = (config: ServerConfig | null | undefined) => !!config?.spaces.some(

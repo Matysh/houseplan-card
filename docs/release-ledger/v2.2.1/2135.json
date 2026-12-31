@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2135,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "The stable build hid device representation when opening settings from View.",
+  "summary": {
+    "ru": "В настройках устройства из просмотра доступны те же значок, LED-лента и модель светильника, что и в редакторе.",
+    "en": "Choose a device icon, LED strip or light model from the same settings in View and the Devices editor."
+  }
+}
