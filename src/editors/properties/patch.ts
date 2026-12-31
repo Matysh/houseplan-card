@@ -13,7 +13,7 @@ import { styleDecorSelection, type DecorGroupStylePatch } from '../decor/group-e
 import type { PropertiesSpace, PropertiesTarget } from './catalog';
 import { patchBackdropProperties, patchDecorProperties, patchStairProperties, type GeometryField } from './transforms';
 import { openingPropertiesCore, patchOpeningProperties, patchPartitionEndpoint } from './physical';
-import { openingHeightBounds, openingVerticalFields } from '../../opening-dialog-model';
+import { openingHeightBounds, openingDialogVerticalFields } from '../../opening-dialog-model';
 import { FURNITURE_ELEVATION_BOUNDS, FURNITURE_HEIGHT_BOUNDS, WALL_CUT_BOUNDS, sceneHeightContains } from '../scene-height-input';
 import type { OpeningDimension } from '../../opening-dimensions';
 import type { PartitionCfg, WallColumnCfg } from '../../types';
@@ -97,7 +97,7 @@ export function patchPropertiesTarget(
     const opening = target.value;
     let patch = opening;
     if (field === 'height_cm' || field === 'sill_height_cm') {
-      if (!openingVerticalFields(opening.type).includes(field)
+      if (!openingDialogVerticalFields(opening.type, opening.type === 'passage').includes(field)
         || (value !== undefined && !sceneHeightContains(value, openingHeightBounds(field)))) return false;
       patch = { ...opening };
       if (value === undefined) delete patch[field];

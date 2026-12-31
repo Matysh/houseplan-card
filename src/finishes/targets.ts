@@ -81,13 +81,19 @@ export function paintTarget(space: SpaceModel, openings: readonly OpeningCfg[], 
   const ownerAt = (opening: OpeningCfg, part: 'leaf_a' | 'leaf_b') => hosts(opening)?.[axisFacing(opening, part)];
   const side = selection.side ?? 'leaf_a';
   const owner = ownerAt(picked, side);
+  const openingType = picked.type === 'window' || picked.type === 'door' ? picked.type : undefined;
   const peers = openings.filter(peer => peer.id !== picked.id && peer.type === picked.type &&
-    (owner ? sides.some(other => hosts(peer)?.[other] === owner)
-      : peer.host?.kind === 'wall' && sides.some(other => hosts(peer)?.[other] === undefined)));
-  return { selection, groupLabel: peers.length ? 'matchingOpenings' : undefined, sections: parts.map(part => {
+    (!!openingType || (owner ? sides.some(other => hosts(peer)?.[other] === owner)
+      : peer.host?.kind === 'wall' && sides.some(other => hosts(peer)?.[other] === undefined))));
+  const extraLeaves: FinishAddress[] = openingType === 'window' && !leaf
+    ? peers.filter(hasLeaf).flatMap(peer => (['leaf_a', 'leaf_b'] as const).map(part =>
+      ({ kind: 'opening' as const, id: peer.id, part }))) : [];
+  return { selection, openingType, extraLeaves,
+    groupLabel: peers.length ? openingType === 'window' ? 'allWindows' : openingType === 'door' ? 'allDoors' : 'matchingOpenings' : undefined,
+    sections: parts.map(part => {
     const common = part !== 'leaf_a' && part !== 'leaf_b';
-    const group = common || part === side ? peers.filter(peer => common || hasLeaf(peer)).map(peer => ({ kind: 'opening', id: peer.id,
-      part: common ? part : ownerAt(peer, 'leaf_a') === owner ? 'leaf_a' : 'leaf_b',
+    const group = openingType || common || part === side ? peers.filter(peer => common || hasLeaf(peer)).map(peer => ({ kind: 'opening', id: peer.id,
+      part: openingType || common ? part : ownerAt(peer, 'leaf_a') === owner ? 'leaf_a' : 'leaf_b',
     }) as const) : undefined;
     const room = common ? undefined : ownerAt(picked, part);
     const roomName = common ? undefined : room ? space.rooms.find(candidate => candidate.id === room)?.name || undefined : null;

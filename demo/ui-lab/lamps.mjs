@@ -20,7 +20,7 @@ export function mountLampPanel(card, mock) {
     ${group('color', 'Цвет', [['warm', 'Тёплый'], ['cold', 'Холодный'], ['color', 'Цветной']])}
     ${group('time', 'Время суток', [['day', 'День'], ['night', 'Ночь']])}</div>`;
   document.body.append(root);
-  const editing = () => card._mode !== 'view';
+  const editing = () => card._mode !== 'view' || !!card._editorSessions?.session;
   const selected = () => state.lamp === 'all' ? keys : [state.lamp];
   const entity = key => `light.lab_lamp_${key}`;
   const patch = change => mock.patchStates(Object.fromEntries(selected().map(key => [entity(key), change(mock.hass.states[entity(key)], key)])));

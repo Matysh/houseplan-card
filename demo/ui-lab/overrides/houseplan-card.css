@@ -1,1 +1,3 @@
-/* Local experiments in the houseplan-card shadow root. Empty by default. */
+/* Keep the material name together beside long room names. */
+[data-hp="paint-panel"] .hp-paint-section-title { gap: 12px; padding-block: 6px; }
+[data-hp="paint-panel"] .hp-paint-section-value { flex: 0 0 auto; max-width: 46%; overflow-wrap: normal; }

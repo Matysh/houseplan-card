@@ -47,6 +47,14 @@ export const propertiesStyles = unsafeCSS(css`
   ha-card[data-hp-session-compact] > .hp-properties[data-compact] {
     position: relative; inset: auto; margin: 0; width: 100%; height: var(--hp-session-tray-height); max-height: none;
   }
+  .hp-paint-caption { color:var(--secondary-text-color); font-size:12px; margin-top:10px; }
+  .hp-paint-colors { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:7px 0 12px; color:var(--secondary-text-color); }
+  .hp-properties .hp-paint-colors > .hp-paint-color { width:28px; height:28px; min-width:0; min-height:0;
+    padding:0; border-radius:6px; border:1px solid var(--divider-color); background-size:cover; }
+  .hp-properties .hp-paint-colors > .hp-paint-sample { width:38px; }
+  .hp-properties .hp-paint-colors > .hp-paint-color:is(:hover,[aria-pressed=true]) { outline:2px solid var(--primary-color); outline-offset:1px; }
+  [data-hp='paint-panel'] .hp-prop-foot > label { display:flex; gap:8px; align-items:center; cursor:pointer; font-size:13px; line-height:1.35; }
+  [data-hp='paint-panel'] .hp-prop-foot > label input { flex:none; margin:0; }
   .hp-paint-materials { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
   .hp-properties .hp-paint-materials > .hp-paint-material { display:grid; grid-template-columns:minmax(0,1fr);
     grid-template-rows:34px minmax(22px,auto); min-width:0; min-height:64px; height:auto; gap:4px;

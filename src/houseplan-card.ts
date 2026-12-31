@@ -826,6 +826,7 @@ export class HouseplanCard extends LitElement {
     authority: () => this.planHost.authorityKey,
     pitch: () => this._gridPitch,
     switchPhase: () => this._floorSwitch?.phase,
+    retainingEditorStage: () => this._floorHolding && !!this._editorSessions.session,
     floorKey: () => this._floorPaintKey(),
     floorPainted: () => this._syncFloorSwitch(),
     structureScope: () => this._plan3dStructureScope(),
@@ -1385,7 +1386,7 @@ export class HouseplanCard extends LitElement {
       typography = this._modeHeaderTypography = { head, revision: this._modeSceneRevision,
         key: [style.fontFamily, style.fontSize, style.fontWeight, style.letterSpacing] };
     }
-    return JSON.stringify([mode, this._space, this._canEdit, this._norm, this._hasFixedFloor, this.panelHost,
+    return JSON.stringify([mode, this._editorSessions.id, this._space, this._canEdit, this._norm, this._hasFixedFloor, this.panelHost,
       langOf(this._presentation, this._config?.language), this._imperial, this.narrow, this._panelMenuHassKey,
       ...typography.key,
       this._panelHeaderSpaces.spaces.map(space => [space.id, space.title]),
@@ -14626,7 +14627,8 @@ export class HouseplanCard extends LitElement {
     const editorChromeMode = this._mode === 'view' ? this._editorChromeMode : this._mode;
     const warmHeaderHeight = (this._pendingNavMode || this._warmModeRequest)
       && warmCameraUnchanged(this._view, this._warmVp) && this._warmSlot?.ownHdrH;
-    const editorClose = html`<span class="editor-close-slot" aria-hidden=${this._mode === 'view' ? 'true' : nothing}>${this._mode !== 'view' ? html`<button
+    const hasEditor = this._mode !== 'view' || !!this._editorSessions.session;
+    const editorClose = html`<span class="editor-close-slot" aria-hidden=${hasEditor ? nothing : 'true'}>${hasEditor ? html`<button
           class="closex" data-hp-tooltip=${this._t('title.close_editor')} aria-label=${this._t('title.close_editor')} data-hp="editor-close" data-editor-navigation="view"
           @click=${(e: Event) => { e.stopPropagation(); this._setMode('view'); }}><ha-icon icon="mdi:close"></ha-icon></button>`
       : nothing}</span>`;
@@ -14635,7 +14637,7 @@ export class HouseplanCard extends LitElement {
           data-panel-flow=${this._panelHeaderChoice.phase}
           ?data-panel-phone=${this._panelHeaderChoice.phone}
           data-panel-mode=${this._mode} style=${warmHeaderHeight ? `min-height:${warmHeaderHeight}px` : nothing}>
-        <div class="head hpf-chrome-group" ?data-hp-properties-wide=${this._editorSessions.session ? this._editorSessions.wide : this._editorRuntime?.properties.wide} style=${modeVisual ? `height:${modeVisual.headerHeight}px;overflow:hidden` : nothing}>
+        <div class="head hpf-chrome-group" ?data-overlay-editor=${!!this._editorSessions.session} ?data-hp-properties-wide=${this._editorSessions.session ? this._editorSessions.wide : this._editorRuntime?.properties.wide} style=${modeVisual ? `height:${modeVisual.headerHeight}px;overflow:hidden` : nothing}>
           ${this._renderPanelMenu()}
           <button type="button" class="btn hpf-icon-action header-actions-trigger" data-hp="header-actions-trigger"
             aria-haspopup="menu" aria-expanded=${this._headerActionsMenu?.open ? 'true' : 'false'}
@@ -14665,9 +14667,9 @@ export class HouseplanCard extends LitElement {
                     <ha-icon class="panel-mode-compact" icon=${entry.icon}></ha-icon>
                     <ha-icon class="panel-mode-full" icon=${entry.icon} aria-hidden="true"></ha-icon>
                     <span class="panel-mode-full">${this._t(entry.shortLabel)}</span>
-                  </button>${active && entry.surface === 'mode' ? editorClose : nothing}`;
+                  </button>${active ? editorClose : nothing}`;
                 })}
-                ${this._mode === 'view' ? editorClose : nothing}
+                ${!hasEditor ? editorClose : nothing}
               </div>`
             : nothing}
           <span class="spacer"></span>
@@ -15990,6 +15992,7 @@ export class HouseplanCard extends LitElement {
 
         ${this._headerActionsMenu?.render() ?? nothing}
         ${properties ? properties.content : panel}
+        ${dialogPresence(session?.dialog?.())}
         ${dialogPresence(this._editorRuntime?.deviceCopy.render())}
         ${this._editorRuntime?.decorOrder.render()}
         ${this._editorRuntime?.roomMenu.render()}

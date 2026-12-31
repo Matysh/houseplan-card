@@ -43,7 +43,9 @@ export interface PaintSection {
 export interface PaintTarget {
   selection: SurfaceSelection;
   sections: readonly PaintSection[];
-  groupLabel?: 'facade' | 'wholeRoom' | 'matchingOpenings';
+  openingType?: 'door' | 'window';
+  extraLeaves?: readonly FinishAddress[];
+  groupLabel?: 'facade' | 'wholeRoom' | 'matchingOpenings' | 'allDoors' | 'allWindows';
   title?: string;
   roomName?: string | null;
 }
@@ -80,27 +82,40 @@ export class PaintEditor {
   private pulse = false;
   private readonly imageRatios = new Map<string, number>();
   private readonly alternates = new Map<string, SurfaceFinish>();
+  private readonly sharedAlternates = new Map<string, SurfaceFinish>();
   private group = false;
-  private section = 0;
+  private section: number | undefined = 0; // -1 is the common finish, undefined collapses all sections.
+  private common?: PaintSection;
+  private commonFinish?: { value?: SurfaceFinish };
+  private commonColor?: string;
+  private overrides = new Set<PaintSection>();
   private groupFlash = 0;
   private keepingConflict = false;
-  private pending?: () => void;
+  private pending?: { action: () => void; modal: boolean };
   private saving = false;
   private conflict = false;
   private error = '';
   private galleryPart?: PaintSection;
   private recent: string[] = [];
+  private recentMaterials: BuiltInMaterial[] = [];
+  private readonly samples = new Map<BuiltInMaterial, string>();
   private readonly previews = new Map<BuiltInMaterial, HTMLCanvasElement>();
   private preview = new Map<string, FinishChange>();
 
   constructor(private readonly host: PaintEditorPort) {
     try {
       const colors: unknown = JSON.parse(localStorage.getItem('houseplan.paint.recent-colors') || '[]');
-      if (Array.isArray(colors)) this.recent = colors.filter(color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)).slice(0, 8);
+      if (Array.isArray(colors)) this.recent = [...new Set(colors.filter(color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color))
+        .map(color => color.toLowerCase() as string))].slice(0, 8);
+      const used = JSON.parse(localStorage.getItem('houseplan.paint.recent-materials') || '[]');
+      if (Array.isArray(used)) this.recentMaterials = used.filter(key => typeof key === 'string'
+        && Object.prototype.hasOwnProperty.call(FINISH_MATERIALS, key)).slice(0, 6);
     } catch { /* Storage can be disabled or cleared by the browser. */ }
   }
 
   private rememberColor(color: string): void {
+    if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+    color = color.toLowerCase();
     this.recent = [color, ...this.recent.filter(saved => saved !== color)].slice(0, 8);
     try { localStorage.setItem('houseplan.paint.recent-colors', JSON.stringify(this.recent)); } catch {}
   }
@@ -117,13 +132,32 @@ export class PaintEditor {
     this.beforeLeave(() => {
       this.abandon();
       this.host[direction]();
-    });
+    }, false);
   }
 
   private edits(): FinishChange[] {
     const draft = this.draft;
     if (!draft) return [];
+    if (this.group && this.target?.openingType && this.commonColor) {
+      // Only explicit per-part overrides copy material settings to the other openings.
+      const edits = draft.edits(address => [...this.overrides].some(s => s.address === address)
+        ? this.related(address) : []);
+      const peers = this.target.sections.flatMap(s => this.overrides.has(s) ? [] : s.group ?? []);
+      for (const address of [...peers, ...this.target.extraLeaves ?? []]) {
+        const before = findFinish(draft.baseline, address);
+        const after = this.recolor(draft.get(address), this.commonColor);
+        if (!jsonValueEqual(before ?? null, after)) edits.push({ address, before, after });
+      }
+      return edits;
+    }
     const edits = draft.edits(address => this.related(address));
+    if (this.group && this.commonFinish) {
+      for (const address of this.target?.extraLeaves ?? []) {
+        const before = findFinish(draft.baseline, address);
+        const after = this.commonFinish.value;
+        if (!jsonValueEqual(before ?? null, after ?? null)) edits.push({ address, before, after });
+      }
+    }
     if (!this.group || this.target?.selection.kind !== 'wall') return edits;
     const section = this.target.sections[0];
     const after = draft.get(section.address);
@@ -153,10 +187,12 @@ export class PaintEditor {
   }
 
   private visualTarget(target: PaintTarget, selected: boolean): PaintVisualTarget {
-    const index = selected ? this.sectionPreview ?? this.section : 0;
+    const index = selected ? this.sectionPreview ?? this.section ?? -1 : 0;
     const current = target.sections[index];
     const detailed = selected && (this.detailed || this.sectionPreview !== undefined);
-    const addresses = current ? [current.address, ...current.same, ...(selected && this.group ? current.group ?? [] : [])] : [];
+    const addresses = (index === -1 ? target.sections : current ? [current] : [])
+      .flatMap(row => [row.address, ...row.same, ...(selected && this.group ? row.group ?? [] : [])]);
+    if (index === -1 && this.group) addresses.push(...target.extraLeaves ?? []);
     switch (target.selection.kind) {
       case 'opening': return { addresses,
         opening: { id: target.selection.id, part: detailed ? current?.label : undefined } };
@@ -173,6 +209,13 @@ export class PaintEditor {
     if (!target) return hover && { ...hover, pulse: false };
     return { ...this.visualTarget(target, true), pulse: this.pulse && !reduced,
       flash: this.group && !reduced ? this.groupFlash : undefined, hover };
+  }
+
+  private toggleSection(index: number): void {
+    this.section = this.section === index ? undefined : index;
+    this.detailed = this.section !== undefined && this.section >= 0;
+    this.pulse = false;
+    this.host.changed();
   }
 
   private previewSection(index?: number): void {
@@ -198,7 +241,13 @@ export class PaintEditor {
     this.draft = this.target && this.baseline && new SurfaceFinishDraft(this.baseline.space);
     this.group = false;
     this.detailed = false;
-    this.section = 0;
+    this.section = this.target?.openingType ? -1 : 0;
+    // A separate section keeps the shared material controls independent from the frame.
+    const frame = this.target?.openingType && this.target.sections.find(s => s.label === 'frame');
+    this.common = frame ? { ...frame } : undefined;
+    this.commonFinish = undefined;
+    this.commonColor = undefined;
+    this.overrides.clear();
     this.sectionPreview = undefined;
     this.pulse = pulse;
     this.imageRatios.clear();
@@ -207,6 +256,7 @@ export class PaintEditor {
     this.keepingConflict = false;
     this.galleryPart = undefined;
     this.alternates.clear();
+    this.sharedAlternates.clear();
     this.change();
   }
 
@@ -216,18 +266,32 @@ export class PaintEditor {
     this.beforeLeave(() => this.open(same ? undefined : selection));
   }
 
-  beforeLeave(action: () => void): void {
-    if (this.saving) return;
+  beforeLeave(action: () => void, modal = true): void {
+    if (this.saving || this.pending?.modal) return;
     if (this.dirty) {
-      this.pending = action;
+      this.pending = { action, modal };
       this.host.changed();
       return;
     }
     action();
   }
 
+  private stay(): void {
+    if (this.saving || !this.pending) return;
+    this.pending = undefined;
+    this.host.changed();
+  }
+
+  private discardAndContinue(): void {
+    if (this.saving || !this.pending) return;
+    const { action } = this.pending;
+    this.abandon();
+    action();
+  }
+
   escape(): void {
     if (this.saving) return;
+    if (this.pending?.modal) return this.stay();
     this.pending = undefined;
     this.open(this.dirty ? this.target?.selection : undefined, false);
   }
@@ -237,11 +301,45 @@ export class PaintEditor {
     this.open();
   }
 
+  private recolor(previous: SurfaceFinish | undefined, color: string): SurfaceFinish {
+    return previous && previous.material !== 'image' && resolveFinish(previous)
+      ? { ...previous, color } : defaultFinish('paint', color);
+  }
+
+  private sharedValue(): { value?: SurfaceFinish; mixed: boolean } {
+    const parts = this.target?.sections ?? [];
+    const first = parts.length ? this.draft?.get(parts[0].address) : undefined;
+    const mixed = parts.some(part => !jsonValueEqual(this.draft?.get(part.address) ?? null, first ?? null));
+    return { value: mixed ? undefined : first, mixed };
+  }
+
+  private currentFinish(section: PaintSection): SurfaceFinish | undefined {
+    return section === this.common ? this.sharedValue().value : this.draft?.get(section.address);
+  }
+
+  private paintAll(finish?: SurfaceFinish, colorOnly?: string): void {
+    if (!this.target?.openingType || !this.draft || !this.host.enabled() || this.host.failure()) return;
+    this.commonColor = colorOnly;
+    this.commonFinish = colorOnly ? undefined : { value: finish };
+    this.overrides.clear();
+    this.alternates.clear();
+    this.galleryPart = undefined;
+    for (const { address } of this.target.sections) {
+      if (colorOnly) this.draft.set(address, this.recolor(this.draft.get(address), colorOnly));
+      else this.draft.set(address, finish, true);
+    }
+    this.pulse = false;
+    if (!this.conflict) this.error = '';
+    this.change();
+  }
+
   private set(section: PaintSection, finish?: SurfaceFinish): void {
     if (!this.host.enabled() || this.host.failure()) return;
+    if (section === this.common) return this.paintAll(finish);
     const mixed = this.baseline && this.related(section.address).some(peer =>
       !jsonValueEqual(findFinish(this.baseline!.space, peer) ?? null, finish ?? null));
-    this.draft?.set(section.address, finish, !!mixed);
+    if (this.target?.openingType) this.overrides.add(section);
+    this.draft?.set(section.address, finish, !!mixed || !!this.target?.openingType);
     this.pulse = false;
     if (!this.conflict) this.error = '';
     this.change();
@@ -254,7 +352,7 @@ export class PaintEditor {
     this.host.changed();
     try {
       await this.host.save(baseline.scope, baseline.revision, edits);
-      const next = this.pending;
+      const next = this.pending?.action;
       this.pending = undefined;
       this.open();
       next?.();
@@ -283,16 +381,21 @@ export class PaintEditor {
   }
 
   private setMaterial(section: PaintSection, material?: FinishMaterial): void {
-    const current = this.draft?.get(section.address);
-    const key = addressKey(section.address);
-    if (current) this.alternates.set(JSON.stringify([key, current.material]), current);
+    const current = this.currentFinish(section);
+    const key = section === this.common ? 'common' : addressKey(section.address);
+    const cache = section === this.common ? this.sharedAlternates : this.alternates;
+    if (current) cache.set(JSON.stringify([key, current.material]), current);
     if (material === 'image') {
       this.galleryPart = section;
       this.host.changed();
       return;
     }
     this.galleryPart = undefined;
-    const former = material && this.alternates.get(JSON.stringify([key, material]));
+    if (material) {
+      this.recentMaterials = [material, ...this.recentMaterials.filter(key => key !== material)].slice(0, 6);
+      try { localStorage.setItem('houseplan.paint.recent-materials', JSON.stringify(this.recentMaterials)); } catch {}
+    }
+    const former = material && cache.get(JSON.stringify([key, material]));
     this.set(section, former || (material ? defaultFinish(material, current?.color) : undefined));
   }
 
@@ -303,16 +406,42 @@ export class PaintEditor {
     tile.className = 'hp-paint-swatch';
     tile.setAttribute('aria-hidden', 'true');
     this.previews.set(material, tile);
+    this.samples.set(material, 'url(' + tile.toDataURL() + ')');
     return tile;
   }
 
-  private color(label: string, value: string, update: (value: string) => void, remember = false): TemplateResult {
+  private commonSection(sections: readonly PaintSection[], text: Copy): TemplateResult {
+    const { mixed, value } = this.sharedValue();
+    const active = this.section === -1;
+    return html`<section class="hp-prop-group" data-hp="paint-common">
+      <button type="button" class="hp-prop-group-title hp-paint-section-title" aria-expanded=${active}
+        @pointerenter=${() => this.previewSection(-1)} @pointerleave=${() => this.previewSection()}
+        @focus=${() => this.previewSection(-1)} @blur=${() => this.previewSection()}
+        @click=${() => this.toggleSection(-1)}>
+        <span>${text.commonColor}</span>
+        ${mixed ? html`<span class="hp-paint-section-value">${text.mixed}</span>`
+          : value ? this.sectionValue(sections[0], text) : nothing}
+      </button>
+      ${active && this.common ? this.fields(this.common, text) : nothing}
+    </section>`;
+  }
+
+  private color(label: string, value: string, update: (value: string) => void,
+    palette: readonly string[] = FINISH_MATERIALS.paint.colors): TemplateResult {
+    const text = paintCopy(this.host.language());
+    const swatches = (colors: readonly string[]) => colors.map(color => html`<button type="button"
+      class="hp-prop-choice hp-paint-color" aria-label=${color} data-hp-tooltip=${color.toUpperCase()}
+      aria-pressed=${color.toLowerCase() === value.toLowerCase()} style=${styleMap({ backgroundColor: color })}
+      @click=${() => { this.rememberColor(color); update(color); }}></button>`);
     return html`<hp-color-opacity .label=${label} .color=${value} .opacity=${1} .showOpacity=${false}
       @hp-color-opacity-change=${(event: CustomEvent<{ color: string }>) => update(event.detail.color)}
       @hp-color-opacity-commit=${(event: CustomEvent<{ color: string }>) => {
-        if (remember) this.rememberColor(event.detail.color);
+        this.rememberColor(event.detail.color);
         this.host.changed();
-      }}></hp-color-opacity>`;
+      }}></hp-color-opacity>
+      <div class="hp-paint-colors" role="group" aria-label=${label}>${swatches(palette)}</div>
+      <div class="hp-paint-caption">${text.recentColors}</div>
+      <div class="hp-paint-colors" role="group" aria-label=${text.recentColors}>${this.recent.length ? swatches(this.recent) : '—'}</div>`;
   }
 
   private number(label: string, value: number, minimum: number, maximum: number, update: (value: number) => void,
@@ -336,7 +465,11 @@ export class PaintEditor {
   }
 
   private fields(section: PaintSection, text: Copy): TemplateResult {
-    const raw = this.draft?.get(section.address);
+    const shared = section === this.common;
+    const raw = this.currentFinish(section);
+    const inherited = !raw && !(shared && this.sharedValue().mixed);
+    const materialsHere = materialsFor(section.role).filter(material => !shared ||
+      this.target?.sections.every(s => materialsFor(s.role).includes(material)));
     if (section.colorOnly) return html`
       ${this.color(text.color, raw?.color ?? section.colorOnly.original, color => this.set(section, { material: 'paint', color }))}
       <button type="button" class="btn ghost" @click=${() => this.set(section)}>
@@ -349,7 +482,7 @@ export class PaintEditor {
     const update = (patch: Partial<SurfaceFinish>) => this.set(section, { ...(finish ?? defaultFinish('paint')), ...patch });
     const dimensions = finishCellDimensions(finish) ?? [60, 60];
     const imageTile = !!image && (image.fit ?? 'tile') === 'tile';
-    const axisKey = addressKey(section.address);
+    const axisKey = shared ? 'common' : addressKey(section.address);
     const ratio = imageTile ? this.imageRatios.get(axisKey) : undefined;
     const resizeCell = (axis: 0 | 1, value: number) => {
       const cm = value * count.factor;
@@ -367,7 +500,7 @@ export class PaintEditor {
     const layout = finish?.layout ?? 'grid';
     const choices = key && key !== 'image' ? FINISH_MATERIALS[key] : undefined;
     const customImage = (id: string) => {
-      const current = this.draft?.get(section.address);
+      const current = this.currentFinish(section);
       const source = current?.material === 'image' ? current : defaultFinish('image');
       this.galleryPart = undefined;
       if (current?.image?.asset_id !== id) this.imageRatios.delete(axisKey);
@@ -378,12 +511,12 @@ export class PaintEditor {
     };
     return html`
       <div class="hp-paint-materials">
-        <button type="button" class="hp-prop-choice hp-paint-material ${raw ? '' : 'active'}" aria-pressed=${!raw}
+        <button type="button" class="hp-prop-choice hp-paint-material ${inherited ? 'active' : ''}" aria-pressed=${inherited}
           @click=${() => this.setMaterial(section)}>
           <span class="hp-paint-swatch" aria-hidden="true"><ha-icon icon="mdi:layers-outline"></ha-icon></span>
           <span>${text.inherit}</span>
         </button>
-        ${materialsFor(section.role).map(material => html`
+        ${materialsHere.map(material => html`
           <button type="button" class="hp-prop-choice hp-paint-material ${key === material ? 'active' : ''}"
             aria-pressed=${key === material} data-hp-material=${material} @click=${() => this.setMaterial(section, material)}>
             ${material === 'image' ? html`<span class="hp-paint-swatch" aria-hidden="true"><ha-icon icon="mdi:image-outline"></ha-icon></span>`
@@ -411,11 +544,16 @@ export class PaintEditor {
         </div>` : nothing}
       ${raw && !finish ? html`<p role="status">${text.unknownMaterial}</p>` : nothing}
       ${!image || image.fit === 'contain' ? html`
-        ${this.color(image ? text.marginColor : text.color, finish?.color ?? '#e8e4de', color => update({ color }), true)}
-        ${[...new Set([...(choices?.colors ?? []), ...this.recent])].map(color => html`<button type="button" class="btn ghost" aria-label=${color}
-          style=${styleMap({ background: color, minWidth: '26px', minHeight: '26px' })}
-          @click=${() => { this.rememberColor(color); update({ color }); }}></button>`)}
+        ${this.color(image ? text.marginColor : text.color, finish?.color ?? (shared ? this.commonColor : undefined) ?? '#e8e4de',
+          color => shared && (!this.commonFinish || !raw) ? this.paintAll(undefined, color) : update({ color }), choices?.colors)}
       ` : nothing}
+      ${this.recentMaterials.length ? html`<div class="hp-paint-caption">${text.recentMaterials}</div>
+        <div class="hp-paint-colors" role="group" aria-label=${text.recentMaterials}>
+          ${this.recentMaterials.map(material => html`<button type="button" class="hp-prop-choice hp-paint-color hp-paint-sample"
+            aria-label=${text.materialNames[materials.indexOf(material)]} data-hp-tooltip=${text.materialNames[materials.indexOf(material)]}
+            aria-pressed=${key === material} style=${styleMap({ backgroundImage: this.samples.get(material) })}
+            @click=${() => this.setMaterial(section, material)}></button>`)}
+        </div>` : nothing}
       ${image && !this.host.images().some(item => item.id === image.asset_id) ? html`<p>${text.missing}</p>` : nothing}
       <div class="hp-prop-fields">
         ${choices && choices.variants.length > 1 ? this.select('paint-pattern', text.pattern,
@@ -510,6 +648,35 @@ export class PaintEditor {
     return peers.size ? openingGroupText(this.host.language(), peers.size, labels) : undefined;
   }
 
+  surfaceDialog(hass: unknown): TemplateResult | undefined {
+    const pending = this.pending;
+    if (!pending?.modal) return;
+    const text = paintCopy(this.host.language());
+    const stay = () => { if (this.pending === pending) this.stay(); };
+    return html`<hp-dialog class="ui-dialog danger-confirm-dialog discard-confirm-dialog" data-kind="confirm"
+      data-hp="paint-unsaved" form-shell settings-layout compact wide .alert=${true}
+      .hass=${hass} .title=${text.unsaved} .describedBy=${'paint-unsaved-description'}
+      icon="mdi:alert-outline" dismiss-on-scrim @hp-close=${stay}>
+      <div id="paint-unsaved-description" class="body danger-confirm-body">
+        <p>${text.leave}</p>
+      </div>
+      <div class="row dialog-action-footer danger-confirm-footer hpf-footer" slot="footer">
+        <span class="dialog-action-group dialog-action-danger">
+          <button type="button" class="btn danger" data-hp="paint-discard" ?disabled=${this.saving}
+            @click=${() => { if (this.pending === pending) this.discardAndContinue(); }}>${text.discard}</button>
+        </span>
+        <span class="dialog-action-group dialog-action-commit">
+          <button type="button" class="btn ghost" autofocus data-hp="dialog-cancel" ?disabled=${this.saving}
+            @click=${stay}>${text.stay}</button>
+          <button type="button" class="btn on" data-hp="dialog-confirm" ?disabled=${this.saving || this.conflict}
+            @click=${() => { if (this.pending === pending) void this.commit(); }}>
+            <ha-icon icon="mdi:check"></ha-icon>${text.save}
+          </button>
+        </span>
+      </div>
+    </hp-dialog>`;
+  }
+
   render(compact: boolean): TemplateResult {
     const text = paintCopy(this.host.language());
     const sections = this.target?.sections ?? [];
@@ -538,7 +705,8 @@ export class PaintEditor {
         ${inaccessible ? html`<p class="hp-prop-group" role="status">${this.host.enabled() ? text.unavailable + ' ' + this.host.failure() : text.incompatible}</p>`
           : !this.target ? html`<p class="hp-prop-group">${text.help}</p>${emptySketch('paint')}`
           : !sections.length ? html`<p class="hp-prop-group">${text.unpaintable}</p>`
-          : sections.map((section, index) => {
+          : html`${this.target.openingType ? this.commonSection(sections, text) : nothing}
+          ${sections.map((section, index) => {
             const label = this.sectionLabel(section, text);
             const active = !label || index === this.section;
             const mixed = this.baseline && section.same.some(address =>
@@ -547,12 +715,12 @@ export class PaintEditor {
               ${label ? html`<button type="button" class="hp-prop-group-title hp-paint-section-title" aria-expanded=${active}
                 @pointerenter=${() => this.previewSection(index)} @pointerleave=${() => this.previewSection()}
                 @focus=${() => this.previewSection(index)} @blur=${() => this.previewSection()}
-                @click=${() => { this.section = index; this.detailed = true; this.pulse = false; this.host.changed(); }}>
+                @click=${() => this.toggleSection(index)}>
                 <span>${label}</span>${this.sectionValue(section, text)}</button>` : nothing}
               ${mixed && active ? html`<p>${text.mixed}</p>` : nothing}
               ${active ? this.fields(section, text) : nothing}
             </section>`;
-          })}
+          })}`}
       </div>
       ${showFooter ? html`<footer class="hp-prop-foot">
         ${this.target?.groupLabel ? html`<label><input type="checkbox" .checked=${this.group}
@@ -566,14 +734,9 @@ export class PaintEditor {
             @click=${() => { this.keepingConflict = true; this.host.changed(); }}>${text.stay}</button>`}`
           : this.error ? html`<p role="alert">${text.error} ${this.error}</p>` : nothing}
         <button type="button" class="btn on" ?disabled=${!edits.length || this.saving || this.conflict} @click=${() => void this.commit()}>${text.save}</button>
-        ${this.pending ? html`<button type="button" class="btn ghost" @click=${() => {
-          const then = this.pending;
-          this.abandon();
-          then?.();
-        }}>${text.discard}</button><button type="button" class="btn ghost" @click=${() => {
-          this.pending = undefined;
-          this.host.changed();
-        }}>${text.stay}</button>`
+        ${this.pending ? html`<button type="button" class="btn ghost" ?disabled=${this.saving}
+          @click=${() => this.discardAndContinue()}>${text.discard}</button>
+          <button type="button" class="btn ghost" ?disabled=${this.saving} @click=${() => this.stay()}>${text.stay}</button>`
           : html`<button type="button" class="btn ghost" ?disabled=${this.saving} @click=${() => this.abandon()}>${text.cancel}</button>`}
       </footer>` : nothing}
     </aside>`;

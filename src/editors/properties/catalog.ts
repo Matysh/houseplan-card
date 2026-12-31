@@ -21,7 +21,7 @@ import { freePartitionEnds, propertiesContourRooms } from './physical';
 import type { OpeningDimension } from '../../opening-dimensions';
 import { ceilingLampElevation, furnitureVerticalSize } from '../../furniture-height';
 import { isTelevision, tvDiagonalChoices, tvHeightCm } from '../../tv-size';
-import { openingHeightDefault, openingVerticalFields } from '../../opening-dialog-model';
+import { openingHeightDefault, openingDialogVerticalFields } from '../../opening-dialog-model';
 import { isoDisplayWallHeight, isoWallSectionHeightCm } from '../../iso-projection';
 import { WALL_CUT_BOUNDS } from '../scene-height-input';
 
@@ -101,6 +101,7 @@ export interface PropertiesCatalogContext {
   openingRooms?: readonly string[];
   openingFeaturesApi?: number | null;
   sceneHeightsEditable?: boolean;
+  spanHeightEditable?: boolean;
   wallSegmentHeightEditable?: boolean;
   stairFallback?: StairVisualStyle;
   ratioLocked: boolean;
@@ -211,9 +212,10 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       geometry = [number('length', 'opening_width', opening.length * factor, 'cm', { min: 20, max: 600, step: 5 }), disabled('h', 'height'), angle(opening.angle, true), disabled('scale', 'scale', '%')];
       geometryHint = 'opening_hint';
       if (context.sceneHeightsEditable) {
-        for (const field of openingVerticalFields(opening.type)) {
+        const passage = opening.type === 'passage' && !!context.spanHeightEditable;
+        for (const field of openingDialogVerticalFields(opening.type, passage)) {
           const vertical: PropertiesField = {
-            key:field,label:field === 'height_cm' ? 'vertical_height' : 'sill_height',
+            allowToCeiling: passage, key:field,label:field === 'height_cm' ? 'vertical_height' : 'sill_height',
             value:opening[field] ?? null,unit:'cm',min:field === 'height_cm' ? 1 : 0,max:600,
             placeholder:openingHeightDefault(opening.type,field,space.settings),
           };

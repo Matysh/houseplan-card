@@ -697,6 +697,7 @@ export class PropertiesEditor {
       },
       openingReference: this.reference(target), openingSides: openingSides.labels, openingPlacementSides: placementSides, openingRooms: openingSides.rooms,
       openingFeaturesApi: host._haOpeningFeaturesApi, sceneHeightsEditable: host._haSceneHeightsApi === 1,
+      spanHeightEditable: host._haOpeningSpanHeightApi === 1,
       wallSegmentHeightEditable: host._haWallSegmentHeightApi === 1,
       ratioLocked: this.ratioLocked,
       stairFallback: { color: host._decorStyle.color, opacity: host._decorStyle.opacity, fillColor: host._decorStyle.color, fillOpacity: 0 },
@@ -809,6 +810,7 @@ export class PropertiesEditor {
     if (field.control === 'select' || field.control === 'choices') return field.options?.some(o => o.value === raw)
       ? { ok: true, value: raw } : { ok: false, error: { key: 'geometry_error' } };
     const imperial = field.unit === 'cm' && this.host._imperial;
+    if (field.allowToCeiling && raw === 'ceiling') return { ok: true, value: undefined };
     if (key === 'stair_cut') {
       if (!raw.trim()) return { ok:true,value:undefined };
       const value = strictNumber(raw);

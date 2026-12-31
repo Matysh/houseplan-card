@@ -1,0 +1,12 @@
+run,ms,event,config_revision,crop_width,crop_height,projection_m00,free_camera
+before,0,initial,2,6024.0339,4710.2818,4.6649,false
+before,101,present,2,1278.9116,1000,21.9731,false
+before,304,draw,3,1278.9116,1000,21.9731,false
+before,596,present,3,6024.0339,4710.2818,4.6649,false
+fixed,0,initial,2,6024.0339,4710.2818,4.6649,false
+fixed,132,sync,2,6024.0339,4710.2818,4.6649,false
+fixed,245,sync,3,6024.0339,4710.2818,4.6649,false
+fixed,416,adoptViewPlane,3,6024.0339,4710.2818,4.6649,false
+fixed_rotated,3644,sync,3,6024.0339,4710.2818,4.6649,true
+fixed_rotated,3726,sync,4,6024.0339,4710.2818,4.6649,true
+fixed_rotated,3822,adoptViewPlane,4,6024.0339,4710.2818,4.6649,true

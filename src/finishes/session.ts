@@ -116,6 +116,7 @@ class PaintSession implements EditorSession {
   beforeLeave(next: () => void): void { this.editor.beforeLeave(next); }
   reset(): void { this.editor.abandon(); }
   panel(compact: boolean) { return this.editor.render(compact); }
+  dialog() { return this.editor.surfaceDialog(this.host._presentation); }
   escape(): void { this.editor.escape(); }
   history(direction: 'undo' | 'redo'): void { this.editor.stepHistory(direction); }
   hover(target?: unknown): void { this.editor.hover(target as SurfaceSelection | undefined); }

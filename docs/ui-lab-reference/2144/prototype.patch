@@ -1,0 +1,950 @@
+diff --git a/demo/ui-lab/lamps.mjs b/demo/ui-lab/lamps.mjs
+index e923a83b8e830c261cc7b6a6902de6d7602caef7..02cedc4defd587d08465367e1dfd380415cd1b4f 100644
+--- a/demo/ui-lab/lamps.mjs
++++ b/demo/ui-lab/lamps.mjs
+@@ -20,7 +20,7 @@ export function mountLampPanel(card, mock) {
+     ${group('color', 'Цвет', [['warm', 'Тёплый'], ['cold', 'Холодный'], ['color', 'Цветной']])}
+     ${group('time', 'Время суток', [['day', 'День'], ['night', 'Ночь']])}</div>`;
+   document.body.append(root);
+-  const editing = () => card._mode !== 'view';
++  const editing = () => card._mode !== 'view' || !!card._editorSessions?.session;
+   const selected = () => state.lamp === 'all' ? keys : [state.lamp];
+   const entity = key => `light.lab_lamp_${key}`;
+   const patch = change => mock.patchStates(Object.fromEntries(selected().map(key => [entity(key), change(mock.hass.states[entity(key)], key)])));
+diff --git a/demo/ui-lab/mock-ha.mjs b/demo/ui-lab/mock-ha.mjs
+index a14aa34a4000233256d3e20b9dd0ecd22222576e..72e18f72e19cd4fcb8e9f330832658b20633a291 100644
+--- a/demo/ui-lab/mock-ha.mjs
++++ b/demo/ui-lab/mock-ha.mjs
+@@ -101,7 +101,7 @@ export async function createMockHa(notify) {
+       }
+       const result = store.handle(message, Object.values(runtime.entities));
+       if (result !== undefined) {
+-        if (type === 'houseplan/config/get') return { ...result, integration_version: provenance.productVersion, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1, wall_segment_height_api: 1, decor_assets_api: 1, model_assets_api: 1, light_models_api: 1, summary_panel_api: 1, external_screens_api: 3, wall_node_move_api: 1, radar_stage1_api: 1, zigbee_scan_api: 1, zigbee_maps_api: 1, virtual_lights: { rev: virtualRev, config_rev: store.configRev, off: [...virtualOff] } };
++        if (type === 'houseplan/config/get') return { ...result, integration_version: provenance.productVersion, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1, wall_segment_height_api: 1, surface_finish_api: 1, decor_assets_api: 1, model_assets_api: 1, light_models_api: 1, summary_panel_api: 1, external_screens_api: 3, wall_node_move_api: 1, radar_stage1_api: 1, zigbee_scan_api: 1, zigbee_maps_api: 1, virtual_lights: { rev: virtualRev, config_rev: store.configRev, off: [...virtualOff] } };
+         if (type !== 'houseplan/layout/get' && !await persist()) throw Error('Локальная сессия не сохранена');
+         return result;
+       }
+diff --git a/demo/ui-lab/overrides/houseplan-card.css b/demo/ui-lab/overrides/houseplan-card.css
+index 2c5703d031487575c4db6c0b06a07adf622e4d15..998f35318d1746f88a09a2587d0eb29247c32b8f 100644
+--- a/demo/ui-lab/overrides/houseplan-card.css
++++ b/demo/ui-lab/overrides/houseplan-card.css
+@@ -1 +1,3 @@
+-/* Local experiments in the houseplan-card shadow root. Empty by default. */
++/* Keep the material name together beside long room names. */
++[data-hp="paint-panel"] .hp-paint-section-title { gap: 12px; padding-block: 6px; }
++[data-hp="paint-panel"] .hp-paint-section-value { flex: 0 0 auto; max-width: 46%; overflow-wrap: normal; }
+diff --git a/src/card-plan-3d.ts b/src/card-plan-3d.ts
+index ec751c79b02a171c00e009d8254ba6fbf8eb9ff8..f6d33a6adbedeca6f7407d91504b5765dc1cdadc 100644
+--- a/src/card-plan-3d.ts
++++ b/src/card-plan-3d.ts
+@@ -56,6 +56,7 @@ interface CardPlan3dPort {
+   authority(): PlanHost['authorityKey'];
+   pitch(): number;
+   switchPhase(): 'leaving' | 'waiting' | 'entering' | undefined;
++  retainingEditorStage?(): boolean;
+   floorKey(): string;
+   floorPainted(): void;
+   structureScope(): string | undefined;
+@@ -515,6 +516,9 @@ export class CardPlan3d {
+ 
+   sync(): void {
+     if (this.holding || this.port.switchPhase() === 'leaving') return;
++    // The editor keeps its painted stage while a save rehydrates the same floor.
++    // A sync here would crop that scene to the temporary unprepared floor bounds.
++    if (this.port.retainingEditorStage?.()) return;
+     const { runtime, presentation } = this;
+     const authority = this.port.authority();
+     const root = this.port.root();
+diff --git a/src/editor-session.ts b/src/editor-session.ts
+index e2169c237152e15c5d79b97f87d1b53f3ab1a612..2f8d83955d3515487f8dd8f8126bef240bbc6927 100644
+--- a/src/editor-session.ts
++++ b/src/editor-session.ts
+@@ -42,6 +42,7 @@ export interface EditorSession {
+   opened?(): void;
+   /** The panel is one `.hp-properties` element; `data-compact` on it follows `compact`. */
+   panel(compact: boolean): TemplateResult;
++  dialog?(): TemplateResult | undefined;
+   escape(): void;
+   history(direction: 'undo' | 'redo'): void;
+   /** Target under the pointer, opaque to the card. */
+@@ -176,6 +177,7 @@ export class EditorSessions {
+     const h = this.host;
+     if (!h._canEdit || h._kiosk || !h._loadOk) return;
+     const open = this.active;
++    if (entry.id === 'paint' && open?.id === entry.id) return;
+     if (open) {
+       open.session.beforeLeave(() => {
+         this.exit();
+diff --git a/src/editors/properties/catalog.ts b/src/editors/properties/catalog.ts
+index e0d85b3fe1ed2b353cf7340a99989cf42d6eaf3e..a0f189a4cba45869f15030a262eed08021ef6b0e 100644
+--- a/src/editors/properties/catalog.ts
++++ b/src/editors/properties/catalog.ts
+@@ -21,7 +21,7 @@ import { freePartitionEnds, propertiesContourRooms } from './physical';
+ import type { OpeningDimension } from '../../opening-dimensions';
+ import { ceilingLampElevation, furnitureVerticalSize } from '../../furniture-height';
+ import { isTelevision, tvDiagonalChoices, tvHeightCm } from '../../tv-size';
+-import { openingHeightDefault, openingVerticalFields } from '../../opening-dialog-model';
++import { openingHeightDefault, openingDialogVerticalFields } from '../../opening-dialog-model';
+ import { isoDisplayWallHeight, isoWallSectionHeightCm } from '../../iso-projection';
+ import { WALL_CUT_BOUNDS } from '../scene-height-input';
+ 
+@@ -101,6 +101,7 @@ export interface PropertiesCatalogContext {
+   openingRooms?: readonly string[];
+   openingFeaturesApi?: number | null;
+   sceneHeightsEditable?: boolean;
++  spanHeightEditable?: boolean;
+   wallSegmentHeightEditable?: boolean;
+   stairFallback?: StairVisualStyle;
+   ratioLocked: boolean;
+@@ -211,9 +212,10 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
+       geometry = [number('length', 'opening_width', opening.length * factor, 'cm', { min: 20, max: 600, step: 5 }), disabled('h', 'height'), angle(opening.angle, true), disabled('scale', 'scale', '%')];
+       geometryHint = 'opening_hint';
+       if (context.sceneHeightsEditable) {
+-        for (const field of openingVerticalFields(opening.type)) {
++        const passage = opening.type === 'passage' && !!context.spanHeightEditable;
++        for (const field of openingDialogVerticalFields(opening.type, passage)) {
+           const vertical: PropertiesField = {
+-            key:field,label:field === 'height_cm' ? 'vertical_height' : 'sill_height',
++            allowToCeiling: passage, key:field,label:field === 'height_cm' ? 'vertical_height' : 'sill_height',
+             value:opening[field] ?? null,unit:'cm',min:field === 'height_cm' ? 1 : 0,max:600,
+             placeholder:openingHeightDefault(opening.type,field,space.settings),
+           };
+diff --git a/src/editors/properties/editor.ts b/src/editors/properties/editor.ts
+index c7d2406d48e6ec0ae75e2656ec9194948a6b7e7c..9d01dccaae4ebe7ab7d7e47a9673517acd09dc75 100644
+--- a/src/editors/properties/editor.ts
++++ b/src/editors/properties/editor.ts
+@@ -697,6 +697,7 @@ export class PropertiesEditor {
+       },
+       openingReference: this.reference(target), openingSides: openingSides.labels, openingPlacementSides: placementSides, openingRooms: openingSides.rooms,
+       openingFeaturesApi: host._haOpeningFeaturesApi, sceneHeightsEditable: host._haSceneHeightsApi === 1,
++      spanHeightEditable: host._haOpeningSpanHeightApi === 1,
+       wallSegmentHeightEditable: host._haWallSegmentHeightApi === 1,
+       ratioLocked: this.ratioLocked,
+       stairFallback: { color: host._decorStyle.color, opacity: host._decorStyle.opacity, fillColor: host._decorStyle.color, fillOpacity: 0 },
+@@ -809,6 +810,7 @@ export class PropertiesEditor {
+     if (field.control === 'select' || field.control === 'choices') return field.options?.some(o => o.value === raw)
+       ? { ok: true, value: raw } : { ok: false, error: { key: 'geometry_error' } };
+     const imperial = field.unit === 'cm' && this.host._imperial;
++    if (field.allowToCeiling && raw === 'ceiling') return { ok: true, value: undefined };
+     if (key === 'stair_cut') {
+       if (!raw.trim()) return { ok:true,value:undefined };
+       const value = strictNumber(raw);
+diff --git a/src/editors/properties/patch.ts b/src/editors/properties/patch.ts
+index 52ad364fa45fa65db00ea610c5c38b4586324509..c3bb168fc1557e7a7670133fb95d66ec4c7eefc0 100644
+--- a/src/editors/properties/patch.ts
++++ b/src/editors/properties/patch.ts
+@@ -13,7 +13,7 @@ import { styleDecorSelection, type DecorGroupStylePatch } from '../decor/group-e
+ import type { PropertiesSpace, PropertiesTarget } from './catalog';
+ import { patchBackdropProperties, patchDecorProperties, patchStairProperties, type GeometryField } from './transforms';
+ import { openingPropertiesCore, patchOpeningProperties, patchPartitionEndpoint } from './physical';
+-import { openingHeightBounds, openingVerticalFields } from '../../opening-dialog-model';
++import { openingHeightBounds, openingDialogVerticalFields } from '../../opening-dialog-model';
+ import { FURNITURE_ELEVATION_BOUNDS, FURNITURE_HEIGHT_BOUNDS, WALL_CUT_BOUNDS, sceneHeightContains } from '../scene-height-input';
+ import type { OpeningDimension } from '../../opening-dimensions';
+ import type { PartitionCfg, WallColumnCfg } from '../../types';
+@@ -97,7 +97,7 @@ export function patchPropertiesTarget(
+     const opening = target.value;
+     let patch = opening;
+     if (field === 'height_cm' || field === 'sill_height_cm') {
+-      if (!openingVerticalFields(opening.type).includes(field)
++      if (!openingDialogVerticalFields(opening.type, opening.type === 'passage').includes(field)
+         || (value !== undefined && !sceneHeightContains(value, openingHeightBounds(field)))) return false;
+       patch = { ...opening };
+       if (value === undefined) delete patch[field];
+diff --git a/src/editors/properties/strings.ts b/src/editors/properties/strings.ts
+index dc500561358847beca0249feaf6fcf331dc36df9..23cfbd8f81523d9635397ef2e524fb68b4908304 100644
+--- a/src/editors/properties/strings.ts
++++ b/src/editors/properties/strings.ts
+@@ -40,7 +40,7 @@ const en = {light_device:'Device', light_link:'Link to a device', light_unlink:'
+   stair_height_hint: 'Height from the floor to the top tread. Leave blank to use the wall cut height.',
+   opening_settings: 'Opening settings',
+   change_opening_side: 'Change opening direction',
+-  vertical_height:'Opening height · 3D', sill_height:'Bottom edge above floor · 3D', model_width:'Width', model_depth:'Depth', model_height:'Height', model_elevation:'Height above floor', model_3d:'3D',
++  to_ceiling:'To ceiling', vertical_height:'Opening height · 3D', sill_height:'Bottom edge above floor · 3D', model_width:'Width', model_depth:'Depth', model_height:'Height', model_elevation:'Height above floor', model_3d:'3D',
+   opening_features_unavailable: 'Update House Plan and reload before editing an extended opening.',
+   opening_sections_dont_fit: 'The current sections do not fit. Adjust their widths in the opening settings.',
+   wall_dimensions:'Dimensions', wall_dimension_unavailable:'Dimension unavailable',
+@@ -132,7 +132,7 @@ const ru: Record<Key, string> = {light_device:'Устройство', light_link
+   stair_height_hint: 'От пола до верхней ступени. Если поле пустое, используется высота среза стен.',
+   opening_settings: 'Настройки проёма',
+   change_opening_side: 'Изменить сторону открывания',
+-  vertical_height:'Высота проёма · 3D', sill_height:'Высота нижней грани · 3D', model_width:'Ширина', model_depth:'Глубина', model_height:'Высота', model_elevation:'Высота над полом', model_3d:'3D',
++  to_ceiling:'До потолка', vertical_height:'Высота проёма · 3D', sill_height:'Высота нижней грани · 3D', model_width:'Ширина', model_depth:'Глубина', model_height:'Высота', model_elevation:'Высота над полом', model_3d:'3D',
+   opening_features_unavailable: 'Обновите House Plan и перезагрузите страницу перед редактированием расширенного проёма.',
+   opening_sections_dont_fit: 'Секции не помещаются. Измените их ширину в настройках проёма.',
+   wall_dimensions:'Размеры', wall_dimension_unavailable:'Размер не определён',
+@@ -199,7 +199,7 @@ export type PropertiesString = Key;
+ /** Keys this table owns; the rest are read from the main catalog. */
+ export type PropertiesOwnKey = Exclude<Key, keyof typeof reused>;
+ const localized: Record<string, Partial<Record<Key,string>>> = {
+-  de: { model_width:'Breite', model_depth:'Tiefe', model_height:'Höhe', hinge:'Türanschlag wechseln', opening_side:'Öffnungsrichtung',
++  de: { to_ceiling:'Bis zur Decke', model_width:'Breite', model_depth:'Tiefe', model_height:'Höhe', hinge:'Türanschlag wechseln', opening_side:'Öffnungsrichtung',
+     tv_diagonal:'Bildschirmdiagonale', tv_current:'Aktuelle Größe ({value}″)', furniture_plan_color:'Farbe und Deckkraft',
+   furniture_plan: 'Plandarstellung', furniture_outline_width: 'Linienstärke',
+   furniture_outline_hint: 'Konturen erscheinen im PDF und bei Möbeln ohne Katalogbild.',
+@@ -213,7 +213,7 @@ const localized: Record<string, Partial<Record<Key,string>>> = {
+     wall_dimensions_hint:'Länge entlang der Achse. Die Maße beider Wandseiten werden im Plan angezeigt.',
+     wall_dimensions_axis_hint:'Länge entlang der Achse. Die Maße beider Wandseiten werden im Plan angezeigt. Für einige Abschnitte wird die Achsenlänge angezeigt.',
+     contour_context: 'A und B sind die Endpunkte der ausgewählten Wand. Verschieben Sie ihre Knoten im Plan: Verbundene Nachbarwände werden mitbewegt.', into_room: 'In den Raum „{name}“', outside: 'Nach außen' },
+-  fr: { model_width:'Largeur', model_depth:'Profondeur', model_height:'Hauteur', hinge:'Inverser les charnières', opening_side:'Sens d’ouverture',
++  fr: { to_ceiling:'Jusqu’au plafond', model_width:'Largeur', model_depth:'Profondeur', model_height:'Hauteur', hinge:'Inverser les charnières', opening_side:'Sens d’ouverture',
+     tv_diagonal:'Diagonale de l’écran', tv_current:'Taille actuelle ({value}″)', furniture_plan_color:'Couleur et opacité',
+   furniture_plan: 'Vue en plan', furniture_outline_width: 'Épaisseur du trait',
+   furniture_outline_hint: 'Le contour apparaît dans les PDF et sur les meubles sans image du catalogue.',
+diff --git a/src/editors/properties/styles.ts b/src/editors/properties/styles.ts
+index 840c99e8eed2d074e2c4a5ce1ab42b6c36f7d4da..a1094ceba201389366a81111ea67299d053911ec 100644
+--- a/src/editors/properties/styles.ts
++++ b/src/editors/properties/styles.ts
+@@ -47,6 +47,14 @@ export const propertiesStyles = unsafeCSS(css`
+   ha-card[data-hp-session-compact] > .hp-properties[data-compact] {
+     position: relative; inset: auto; margin: 0; width: 100%; height: var(--hp-session-tray-height); max-height: none;
+   }
++  .hp-paint-caption { color:var(--secondary-text-color); font-size:12px; margin-top:10px; }
++  .hp-paint-colors { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:7px 0 12px; color:var(--secondary-text-color); }
++  .hp-properties .hp-paint-colors > .hp-paint-color { width:28px; height:28px; min-width:0; min-height:0;
++    padding:0; border-radius:6px; border:1px solid var(--divider-color); background-size:cover; }
++  .hp-properties .hp-paint-colors > .hp-paint-sample { width:38px; }
++  .hp-properties .hp-paint-colors > .hp-paint-color:is(:hover,[aria-pressed=true]) { outline:2px solid var(--primary-color); outline-offset:1px; }
++  [data-hp='paint-panel'] .hp-prop-foot > label { display:flex; gap:8px; align-items:center; cursor:pointer; font-size:13px; line-height:1.35; }
++  [data-hp='paint-panel'] .hp-prop-foot > label input { flex:none; margin:0; }
+   .hp-paint-materials { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+   .hp-properties .hp-paint-materials > .hp-paint-material { display:grid; grid-template-columns:minmax(0,1fr);
+     grid-template-rows:34px minmax(22px,auto); min-width:0; min-height:64px; height:auto; gap:4px;
+diff --git a/src/editors/properties/surface.ts b/src/editors/properties/surface.ts
+index 376ded6a4d3122a5144b0cebd0922f73a150c8f3..cf079c69e4038c202b046cf05b98102ee31bad35 100644
+--- a/src/editors/properties/surface.ts
++++ b/src/editors/properties/surface.ts
+@@ -19,7 +19,7 @@ export interface PropertiesField {
+   key: string; label: PropertiesString;
+   value: number | string | boolean | { color: string; opacity: number; noFill?: boolean } | DecorGroupColorState | null;
+   mode?: 'readonly' | 'disabled'; unit?: 'cm' | '%' | '°' | '';
+-  min?: number; max?: number; step?: number; placeholder?: number;
++  min?: number; max?: number; step?: number; placeholder?: number; allowToCeiling?: boolean;
+   material?:{slot:SurfaceSlot;maps:SurfaceMaps};
+   control?: 'material' | 'color' | 'finish' | 'group-color' | 'select' | 'text' | 'toggle' | 'action' | 'choices';
+   wide?: boolean; action?: string; icon?: string;
+@@ -103,7 +103,8 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
+   };
+   const value = draft?.raw ?? (typeof field.value === 'number' ? port.number(field, field.value) : String(field.value ?? ''));
+   const hint = field.placeholder === undefined ? undefined : port.number(field, field.placeholder);
+-  const placeholder = port.language === 'ru' ? hint?.replace('.', ',') : hint;
++  const toCeiling = field.allowToCeiling && (draft ? draft.raw === 'ceiling' : field.value == null);
++  const placeholder = toCeiling ? '—' : port.language === 'ru' ? hint?.replace('.', ',') : hint;
+   let control: TemplateResult;
+   if (field.key === 'wall_scope' && field.options?.length) {
+     const rooms = field.options;
+@@ -187,17 +188,23 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
+       @keyup=${(e: Event) => port.textSelection(e.target as HTMLTextAreaElement)}
+       @click=${(e: Event) => port.textSelection(e.target as HTMLTextAreaElement)}></textarea>`;
+   else control = disabled || (field.value === null && field.placeholder === undefined) ? html`<div class="hp-prop-control" aria-disabled="true"><span>—</span><span class="hp-prop-unit hpf-unit-label">${field.unit === 'cm' ? t(port.imperial ? 'inch' : 'cm') : field.unit}</span></div>`
+-    : unitInput({ id, fieldId: `properties-${field.key}`, value,
++    : unitInput({ id, fieldId: `properties-${field.key}`, value: toCeiling ? '' : value,
+       placeholder, unit: field.unit === 'cm' ? t(port.imperial ? 'inch' : 'cm') : field.unit ?? '',
+       min: field.min === undefined ? undefined : field.min / (port.imperial && field.unit === 'cm' ? 2.54 : 1),
+       max: field.max === undefined ? undefined : field.max / (port.imperial && field.unit === 'cm' ? 2.54 : 1),
+       step: field.step === undefined ? 'any' : field.step / (port.imperial && field.unit === 'cm' ? 2.54 : 1), ariaLabel: label,
+-      readonly, invalid: !!draft?.error, disabled: pending, preserveBadInput: value === '#invalid',
++      readonly, invalid: !!draft?.error, disabled: pending || toCeiling, preserveBadInput: value === '#invalid',
+       onInput: (raw, input) => port.edit(field, input.validity.badInput ? '#invalid' : raw) });
+   return html`${field.section ? html`<div class="hp-prop-feature-label">${t(field.section)}</div>` : nothing}<div class="hp-prop-field ${field.mode ?? ''} ${field.control === 'text' || field.wide ? 'wide' : ''} ${field.control === 'group-color' ? 'hp-prop-group-color' : ''}" data-property=${field.key} ?data-edited=${!!draft && !draft.error}
+       @focusout=${blur} title=${field.reason ? t(field.reason) : nothing}>
+     ${field.control === 'text' || field.control === 'toggle' || field.control === 'action' ? nothing : html`<label for=${id}>${label}${readonly ? propertiesIcon('lock') : nothing}</label>`}
+     ${control}
++    ${field.allowToCeiling ? html`<label class="hp-wall-scope">
++      <input type="checkbox" data-hp="field" data-field="properties-to-ceiling" .checked=${!!toCeiling}
++        ?disabled=${disabled || readonly || pending}
++        @change=${(event: Event) => port.edit(field, (event.target as HTMLInputElement).checked ? 'ceiling'
++          : port.number(field, typeof field.value === 'number' ? field.value : field.placeholder!))} />${t('to_ceiling')}
++    </label>` : nothing}
+     ${field.control === 'text' ? html`<button data-hp="action" data-action="properties-insert-variable" type="button" class="hp-prop-variable" ?disabled=${disabled || readonly || pending} @pointerdown=${(e: Event) => e.preventDefault()}
+       @click=${() => port.insertVariable()}>${propertiesIcon('variable')}${t('insert_variable')}</button>` : nothing}
+     ${draft?.error ? html`<div class="hp-prop-error" role="alert">${t(draft.error.key as PropertiesString, draft.error.values)}</div>` : nothing}
+diff --git a/src/finishes/editor.ts b/src/finishes/editor.ts
+index cadf485cab26ca70796599df57fc73fee9aefe23..d16037a9d5bbc0d7a0eefed16ef28bbfb9e611f8 100644
+--- a/src/finishes/editor.ts
++++ b/src/finishes/editor.ts
+@@ -43,7 +43,9 @@ export interface PaintSection {
+ export interface PaintTarget {
+   selection: SurfaceSelection;
+   sections: readonly PaintSection[];
+-  groupLabel?: 'facade' | 'wholeRoom' | 'matchingOpenings';
++  openingType?: 'door' | 'window';
++  extraLeaves?: readonly FinishAddress[];
++  groupLabel?: 'facade' | 'wholeRoom' | 'matchingOpenings' | 'allDoors' | 'allWindows';
+   title?: string;
+   roomName?: string | null;
+ }
+@@ -80,27 +82,40 @@ export class PaintEditor {
+   private pulse = false;
+   private readonly imageRatios = new Map<string, number>();
+   private readonly alternates = new Map<string, SurfaceFinish>();
++  private readonly sharedAlternates = new Map<string, SurfaceFinish>();
+   private group = false;
+-  private section = 0;
++  private section: number | undefined = 0; // -1 is the common finish, undefined collapses all sections.
++  private common?: PaintSection;
++  private commonFinish?: { value?: SurfaceFinish };
++  private commonColor?: string;
++  private overrides = new Set<PaintSection>();
+   private groupFlash = 0;
+   private keepingConflict = false;
+-  private pending?: () => void;
++  private pending?: { action: () => void; modal: boolean };
+   private saving = false;
+   private conflict = false;
+   private error = '';
+   private galleryPart?: PaintSection;
+   private recent: string[] = [];
++  private recentMaterials: BuiltInMaterial[] = [];
++  private readonly samples = new Map<BuiltInMaterial, string>();
+   private readonly previews = new Map<BuiltInMaterial, HTMLCanvasElement>();
+   private preview = new Map<string, FinishChange>();
+ 
+   constructor(private readonly host: PaintEditorPort) {
+     try {
+       const colors: unknown = JSON.parse(localStorage.getItem('houseplan.paint.recent-colors') || '[]');
+-      if (Array.isArray(colors)) this.recent = colors.filter(color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)).slice(0, 8);
++      if (Array.isArray(colors)) this.recent = [...new Set(colors.filter(color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color))
++        .map(color => color.toLowerCase() as string))].slice(0, 8);
++      const used = JSON.parse(localStorage.getItem('houseplan.paint.recent-materials') || '[]');
++      if (Array.isArray(used)) this.recentMaterials = used.filter(key => typeof key === 'string'
++        && Object.prototype.hasOwnProperty.call(FINISH_MATERIALS, key)).slice(0, 6);
+     } catch { /* Storage can be disabled or cleared by the browser. */ }
+   }
+ 
+   private rememberColor(color: string): void {
++    if (!/^#[0-9a-f]{6}$/i.test(color)) return;
++    color = color.toLowerCase();
+     this.recent = [color, ...this.recent.filter(saved => saved !== color)].slice(0, 8);
+     try { localStorage.setItem('houseplan.paint.recent-colors', JSON.stringify(this.recent)); } catch {}
+   }
+@@ -117,13 +132,32 @@ export class PaintEditor {
+     this.beforeLeave(() => {
+       this.abandon();
+       this.host[direction]();
+-    });
++    }, false);
+   }
+ 
+   private edits(): FinishChange[] {
+     const draft = this.draft;
+     if (!draft) return [];
++    if (this.group && this.target?.openingType && this.commonColor) {
++      // Only explicit per-part overrides copy material settings to the other openings.
++      const edits = draft.edits(address => [...this.overrides].some(s => s.address === address)
++        ? this.related(address) : []);
++      const peers = this.target.sections.flatMap(s => this.overrides.has(s) ? [] : s.group ?? []);
++      for (const address of [...peers, ...this.target.extraLeaves ?? []]) {
++        const before = findFinish(draft.baseline, address);
++        const after = this.recolor(draft.get(address), this.commonColor);
++        if (!jsonValueEqual(before ?? null, after)) edits.push({ address, before, after });
++      }
++      return edits;
++    }
+     const edits = draft.edits(address => this.related(address));
++    if (this.group && this.commonFinish) {
++      for (const address of this.target?.extraLeaves ?? []) {
++        const before = findFinish(draft.baseline, address);
++        const after = this.commonFinish.value;
++        if (!jsonValueEqual(before ?? null, after ?? null)) edits.push({ address, before, after });
++      }
++    }
+     if (!this.group || this.target?.selection.kind !== 'wall') return edits;
+     const section = this.target.sections[0];
+     const after = draft.get(section.address);
+@@ -153,10 +187,12 @@ export class PaintEditor {
+   }
+ 
+   private visualTarget(target: PaintTarget, selected: boolean): PaintVisualTarget {
+-    const index = selected ? this.sectionPreview ?? this.section : 0;
++    const index = selected ? this.sectionPreview ?? this.section ?? -1 : 0;
+     const current = target.sections[index];
+     const detailed = selected && (this.detailed || this.sectionPreview !== undefined);
+-    const addresses = current ? [current.address, ...current.same, ...(selected && this.group ? current.group ?? [] : [])] : [];
++    const addresses = (index === -1 ? target.sections : current ? [current] : [])
++      .flatMap(row => [row.address, ...row.same, ...(selected && this.group ? row.group ?? [] : [])]);
++    if (index === -1 && this.group) addresses.push(...target.extraLeaves ?? []);
+     switch (target.selection.kind) {
+       case 'opening': return { addresses,
+         opening: { id: target.selection.id, part: detailed ? current?.label : undefined } };
+@@ -175,6 +211,13 @@ export class PaintEditor {
+       flash: this.group && !reduced ? this.groupFlash : undefined, hover };
+   }
+ 
++  private toggleSection(index: number): void {
++    this.section = this.section === index ? undefined : index;
++    this.detailed = this.section !== undefined && this.section >= 0;
++    this.pulse = false;
++    this.host.changed();
++  }
++
+   private previewSection(index?: number): void {
+     if (index === this.sectionPreview) return;
+     this.sectionPreview = index;
+@@ -198,7 +241,13 @@ export class PaintEditor {
+     this.draft = this.target && this.baseline && new SurfaceFinishDraft(this.baseline.space);
+     this.group = false;
+     this.detailed = false;
+-    this.section = 0;
++    this.section = this.target?.openingType ? -1 : 0;
++    // A separate section keeps the shared material controls independent from the frame.
++    const frame = this.target?.openingType && this.target.sections.find(s => s.label === 'frame');
++    this.common = frame ? { ...frame } : undefined;
++    this.commonFinish = undefined;
++    this.commonColor = undefined;
++    this.overrides.clear();
+     this.sectionPreview = undefined;
+     this.pulse = pulse;
+     this.imageRatios.clear();
+@@ -207,6 +256,7 @@ export class PaintEditor {
+     this.keepingConflict = false;
+     this.galleryPart = undefined;
+     this.alternates.clear();
++    this.sharedAlternates.clear();
+     this.change();
+   }
+ 
+@@ -216,18 +266,32 @@ export class PaintEditor {
+     this.beforeLeave(() => this.open(same ? undefined : selection));
+   }
+ 
+-  beforeLeave(action: () => void): void {
+-    if (this.saving) return;
++  beforeLeave(action: () => void, modal = true): void {
++    if (this.saving || this.pending?.modal) return;
+     if (this.dirty) {
+-      this.pending = action;
++      this.pending = { action, modal };
+       this.host.changed();
+       return;
+     }
+     action();
+   }
+ 
++  private stay(): void {
++    if (this.saving || !this.pending) return;
++    this.pending = undefined;
++    this.host.changed();
++  }
++
++  private discardAndContinue(): void {
++    if (this.saving || !this.pending) return;
++    const { action } = this.pending;
++    this.abandon();
++    action();
++  }
++
+   escape(): void {
+     if (this.saving) return;
++    if (this.pending?.modal) return this.stay();
+     this.pending = undefined;
+     this.open(this.dirty ? this.target?.selection : undefined, false);
+   }
+@@ -237,11 +301,45 @@ export class PaintEditor {
+     this.open();
+   }
+ 
++  private recolor(previous: SurfaceFinish | undefined, color: string): SurfaceFinish {
++    return previous && previous.material !== 'image' && resolveFinish(previous)
++      ? { ...previous, color } : defaultFinish('paint', color);
++  }
++
++  private sharedValue(): { value?: SurfaceFinish; mixed: boolean } {
++    const parts = this.target?.sections ?? [];
++    const first = parts.length ? this.draft?.get(parts[0].address) : undefined;
++    const mixed = parts.some(part => !jsonValueEqual(this.draft?.get(part.address) ?? null, first ?? null));
++    return { value: mixed ? undefined : first, mixed };
++  }
++
++  private currentFinish(section: PaintSection): SurfaceFinish | undefined {
++    return section === this.common ? this.sharedValue().value : this.draft?.get(section.address);
++  }
++
++  private paintAll(finish?: SurfaceFinish, colorOnly?: string): void {
++    if (!this.target?.openingType || !this.draft || !this.host.enabled() || this.host.failure()) return;
++    this.commonColor = colorOnly;
++    this.commonFinish = colorOnly ? undefined : { value: finish };
++    this.overrides.clear();
++    this.alternates.clear();
++    this.galleryPart = undefined;
++    for (const { address } of this.target.sections) {
++      if (colorOnly) this.draft.set(address, this.recolor(this.draft.get(address), colorOnly));
++      else this.draft.set(address, finish, true);
++    }
++    this.pulse = false;
++    if (!this.conflict) this.error = '';
++    this.change();
++  }
++
+   private set(section: PaintSection, finish?: SurfaceFinish): void {
+     if (!this.host.enabled() || this.host.failure()) return;
++    if (section === this.common) return this.paintAll(finish);
+     const mixed = this.baseline && this.related(section.address).some(peer =>
+       !jsonValueEqual(findFinish(this.baseline!.space, peer) ?? null, finish ?? null));
+-    this.draft?.set(section.address, finish, !!mixed);
++    if (this.target?.openingType) this.overrides.add(section);
++    this.draft?.set(section.address, finish, !!mixed || !!this.target?.openingType);
+     this.pulse = false;
+     if (!this.conflict) this.error = '';
+     this.change();
+@@ -254,7 +352,7 @@ export class PaintEditor {
+     this.host.changed();
+     try {
+       await this.host.save(baseline.scope, baseline.revision, edits);
+-      const next = this.pending;
++      const next = this.pending?.action;
+       this.pending = undefined;
+       this.open();
+       next?.();
+@@ -283,16 +381,21 @@ export class PaintEditor {
+   }
+ 
+   private setMaterial(section: PaintSection, material?: FinishMaterial): void {
+-    const current = this.draft?.get(section.address);
+-    const key = addressKey(section.address);
+-    if (current) this.alternates.set(JSON.stringify([key, current.material]), current);
++    const current = this.currentFinish(section);
++    const key = section === this.common ? 'common' : addressKey(section.address);
++    const cache = section === this.common ? this.sharedAlternates : this.alternates;
++    if (current) cache.set(JSON.stringify([key, current.material]), current);
+     if (material === 'image') {
+       this.galleryPart = section;
+       this.host.changed();
+       return;
+     }
+     this.galleryPart = undefined;
+-    const former = material && this.alternates.get(JSON.stringify([key, material]));
++    if (material) {
++      this.recentMaterials = [material, ...this.recentMaterials.filter(key => key !== material)].slice(0, 6);
++      try { localStorage.setItem('houseplan.paint.recent-materials', JSON.stringify(this.recentMaterials)); } catch {}
++    }
++    const former = material && cache.get(JSON.stringify([key, material]));
+     this.set(section, former || (material ? defaultFinish(material, current?.color) : undefined));
+   }
+ 
+@@ -303,16 +406,42 @@ export class PaintEditor {
+     tile.className = 'hp-paint-swatch';
+     tile.setAttribute('aria-hidden', 'true');
+     this.previews.set(material, tile);
++    this.samples.set(material, 'url(' + tile.toDataURL() + ')');
+     return tile;
+   }
+ 
+-  private color(label: string, value: string, update: (value: string) => void, remember = false): TemplateResult {
++  private commonSection(sections: readonly PaintSection[], text: Copy): TemplateResult {
++    const { mixed, value } = this.sharedValue();
++    const active = this.section === -1;
++    return html`<section class="hp-prop-group" data-hp="paint-common">
++      <button type="button" class="hp-prop-group-title hp-paint-section-title" aria-expanded=${active}
++        @pointerenter=${() => this.previewSection(-1)} @pointerleave=${() => this.previewSection()}
++        @focus=${() => this.previewSection(-1)} @blur=${() => this.previewSection()}
++        @click=${() => this.toggleSection(-1)}>
++        <span>${text.commonColor}</span>
++        ${mixed ? html`<span class="hp-paint-section-value">${text.mixed}</span>`
++          : value ? this.sectionValue(sections[0], text) : nothing}
++      </button>
++      ${active && this.common ? this.fields(this.common, text) : nothing}
++    </section>`;
++  }
++
++  private color(label: string, value: string, update: (value: string) => void,
++    palette: readonly string[] = FINISH_MATERIALS.paint.colors): TemplateResult {
++    const text = paintCopy(this.host.language());
++    const swatches = (colors: readonly string[]) => colors.map(color => html`<button type="button"
++      class="hp-prop-choice hp-paint-color" aria-label=${color} data-hp-tooltip=${color.toUpperCase()}
++      aria-pressed=${color.toLowerCase() === value.toLowerCase()} style=${styleMap({ backgroundColor: color })}
++      @click=${() => { this.rememberColor(color); update(color); }}></button>`);
+     return html`<hp-color-opacity .label=${label} .color=${value} .opacity=${1} .showOpacity=${false}
+       @hp-color-opacity-change=${(event: CustomEvent<{ color: string }>) => update(event.detail.color)}
+       @hp-color-opacity-commit=${(event: CustomEvent<{ color: string }>) => {
+-        if (remember) this.rememberColor(event.detail.color);
++        this.rememberColor(event.detail.color);
+         this.host.changed();
+-      }}></hp-color-opacity>`;
++      }}></hp-color-opacity>
++      <div class="hp-paint-colors" role="group" aria-label=${label}>${swatches(palette)}</div>
++      <div class="hp-paint-caption">${text.recentColors}</div>
++      <div class="hp-paint-colors" role="group" aria-label=${text.recentColors}>${this.recent.length ? swatches(this.recent) : '—'}</div>`;
+   }
+ 
+   private number(label: string, value: number, minimum: number, maximum: number, update: (value: number) => void,
+@@ -336,7 +465,11 @@ export class PaintEditor {
+   }
+ 
+   private fields(section: PaintSection, text: Copy): TemplateResult {
+-    const raw = this.draft?.get(section.address);
++    const shared = section === this.common;
++    const raw = this.currentFinish(section);
++    const inherited = !raw && !(shared && this.sharedValue().mixed);
++    const materialsHere = materialsFor(section.role).filter(material => !shared ||
++      this.target?.sections.every(s => materialsFor(s.role).includes(material)));
+     if (section.colorOnly) return html`
+       ${this.color(text.color, raw?.color ?? section.colorOnly.original, color => this.set(section, { material: 'paint', color }))}
+       <button type="button" class="btn ghost" @click=${() => this.set(section)}>
+@@ -349,7 +482,7 @@ export class PaintEditor {
+     const update = (patch: Partial<SurfaceFinish>) => this.set(section, { ...(finish ?? defaultFinish('paint')), ...patch });
+     const dimensions = finishCellDimensions(finish) ?? [60, 60];
+     const imageTile = !!image && (image.fit ?? 'tile') === 'tile';
+-    const axisKey = addressKey(section.address);
++    const axisKey = shared ? 'common' : addressKey(section.address);
+     const ratio = imageTile ? this.imageRatios.get(axisKey) : undefined;
+     const resizeCell = (axis: 0 | 1, value: number) => {
+       const cm = value * count.factor;
+@@ -367,7 +500,7 @@ export class PaintEditor {
+     const layout = finish?.layout ?? 'grid';
+     const choices = key && key !== 'image' ? FINISH_MATERIALS[key] : undefined;
+     const customImage = (id: string) => {
+-      const current = this.draft?.get(section.address);
++      const current = this.currentFinish(section);
+       const source = current?.material === 'image' ? current : defaultFinish('image');
+       this.galleryPart = undefined;
+       if (current?.image?.asset_id !== id) this.imageRatios.delete(axisKey);
+@@ -378,12 +511,12 @@ export class PaintEditor {
+     };
+     return html`
+       <div class="hp-paint-materials">
+-        <button type="button" class="hp-prop-choice hp-paint-material ${raw ? '' : 'active'}" aria-pressed=${!raw}
++        <button type="button" class="hp-prop-choice hp-paint-material ${inherited ? 'active' : ''}" aria-pressed=${inherited}
+           @click=${() => this.setMaterial(section)}>
+           <span class="hp-paint-swatch" aria-hidden="true"><ha-icon icon="mdi:layers-outline"></ha-icon></span>
+           <span>${text.inherit}</span>
+         </button>
+-        ${materialsFor(section.role).map(material => html`
++        ${materialsHere.map(material => html`
+           <button type="button" class="hp-prop-choice hp-paint-material ${key === material ? 'active' : ''}"
+             aria-pressed=${key === material} data-hp-material=${material} @click=${() => this.setMaterial(section, material)}>
+             ${material === 'image' ? html`<span class="hp-paint-swatch" aria-hidden="true"><ha-icon icon="mdi:image-outline"></ha-icon></span>`
+@@ -411,11 +544,16 @@ export class PaintEditor {
+         </div>` : nothing}
+       ${raw && !finish ? html`<p role="status">${text.unknownMaterial}</p>` : nothing}
+       ${!image || image.fit === 'contain' ? html`
+-        ${this.color(image ? text.marginColor : text.color, finish?.color ?? '#e8e4de', color => update({ color }), true)}
+-        ${[...new Set([...(choices?.colors ?? []), ...this.recent])].map(color => html`<button type="button" class="btn ghost" aria-label=${color}
+-          style=${styleMap({ background: color, minWidth: '26px', minHeight: '26px' })}
+-          @click=${() => { this.rememberColor(color); update({ color }); }}></button>`)}
++        ${this.color(image ? text.marginColor : text.color, finish?.color ?? (shared ? this.commonColor : undefined) ?? '#e8e4de',
++          color => shared && (!this.commonFinish || !raw) ? this.paintAll(undefined, color) : update({ color }), choices?.colors)}
+       ` : nothing}
++      ${this.recentMaterials.length ? html`<div class="hp-paint-caption">${text.recentMaterials}</div>
++        <div class="hp-paint-colors" role="group" aria-label=${text.recentMaterials}>
++          ${this.recentMaterials.map(material => html`<button type="button" class="hp-prop-choice hp-paint-color hp-paint-sample"
++            aria-label=${text.materialNames[materials.indexOf(material)]} data-hp-tooltip=${text.materialNames[materials.indexOf(material)]}
++            aria-pressed=${key === material} style=${styleMap({ backgroundImage: this.samples.get(material) })}
++            @click=${() => this.setMaterial(section, material)}></button>`)}
++        </div>` : nothing}
+       ${image && !this.host.images().some(item => item.id === image.asset_id) ? html`<p>${text.missing}</p>` : nothing}
+       <div class="hp-prop-fields">
+         ${choices && choices.variants.length > 1 ? this.select('paint-pattern', text.pattern,
+@@ -510,6 +648,35 @@ export class PaintEditor {
+     return peers.size ? openingGroupText(this.host.language(), peers.size, labels) : undefined;
+   }
+ 
++  surfaceDialog(hass: unknown): TemplateResult | undefined {
++    const pending = this.pending;
++    if (!pending?.modal) return;
++    const text = paintCopy(this.host.language());
++    const stay = () => { if (this.pending === pending) this.stay(); };
++    return html`<hp-dialog class="ui-dialog danger-confirm-dialog discard-confirm-dialog" data-kind="confirm"
++      data-hp="paint-unsaved" form-shell settings-layout compact wide .alert=${true}
++      .hass=${hass} .title=${text.unsaved} .describedBy=${'paint-unsaved-description'}
++      icon="mdi:alert-outline" dismiss-on-scrim @hp-close=${stay}>
++      <div id="paint-unsaved-description" class="body danger-confirm-body">
++        <p>${text.leave}</p>
++      </div>
++      <div class="row dialog-action-footer danger-confirm-footer hpf-footer" slot="footer">
++        <span class="dialog-action-group dialog-action-danger">
++          <button type="button" class="btn danger" data-hp="paint-discard" ?disabled=${this.saving}
++            @click=${() => { if (this.pending === pending) this.discardAndContinue(); }}>${text.discard}</button>
++        </span>
++        <span class="dialog-action-group dialog-action-commit">
++          <button type="button" class="btn ghost" autofocus data-hp="dialog-cancel" ?disabled=${this.saving}
++            @click=${stay}>${text.stay}</button>
++          <button type="button" class="btn on" data-hp="dialog-confirm" ?disabled=${this.saving || this.conflict}
++            @click=${() => { if (this.pending === pending) void this.commit(); }}>
++            <ha-icon icon="mdi:check"></ha-icon>${text.save}
++          </button>
++        </span>
++      </div>
++    </hp-dialog>`;
++  }
++
+   render(compact: boolean): TemplateResult {
+     const text = paintCopy(this.host.language());
+     const sections = this.target?.sections ?? [];
+@@ -538,7 +705,8 @@ export class PaintEditor {
+         ${inaccessible ? html`<p class="hp-prop-group" role="status">${this.host.enabled() ? text.unavailable + ' ' + this.host.failure() : text.incompatible}</p>`
+           : !this.target ? html`<p class="hp-prop-group">${text.help}</p>${emptySketch('paint')}`
+           : !sections.length ? html`<p class="hp-prop-group">${text.unpaintable}</p>`
+-          : sections.map((section, index) => {
++          : html`${this.target.openingType ? this.commonSection(sections, text) : nothing}
++          ${sections.map((section, index) => {
+             const label = this.sectionLabel(section, text);
+             const active = !label || index === this.section;
+             const mixed = this.baseline && section.same.some(address =>
+@@ -547,12 +715,12 @@ export class PaintEditor {
+               ${label ? html`<button type="button" class="hp-prop-group-title hp-paint-section-title" aria-expanded=${active}
+                 @pointerenter=${() => this.previewSection(index)} @pointerleave=${() => this.previewSection()}
+                 @focus=${() => this.previewSection(index)} @blur=${() => this.previewSection()}
+-                @click=${() => { this.section = index; this.detailed = true; this.pulse = false; this.host.changed(); }}>
++                @click=${() => this.toggleSection(index)}>
+                 <span>${label}</span>${this.sectionValue(section, text)}</button>` : nothing}
+               ${mixed && active ? html`<p>${text.mixed}</p>` : nothing}
+               ${active ? this.fields(section, text) : nothing}
+             </section>`;
+-          })}
++          })}`}
+       </div>
+       ${showFooter ? html`<footer class="hp-prop-foot">
+         ${this.target?.groupLabel ? html`<label><input type="checkbox" .checked=${this.group}
+@@ -566,14 +734,9 @@ export class PaintEditor {
+             @click=${() => { this.keepingConflict = true; this.host.changed(); }}>${text.stay}</button>`}`
+           : this.error ? html`<p role="alert">${text.error} ${this.error}</p>` : nothing}
+         <button type="button" class="btn on" ?disabled=${!edits.length || this.saving || this.conflict} @click=${() => void this.commit()}>${text.save}</button>
+-        ${this.pending ? html`<button type="button" class="btn ghost" @click=${() => {
+-          const then = this.pending;
+-          this.abandon();
+-          then?.();
+-        }}>${text.discard}</button><button type="button" class="btn ghost" @click=${() => {
+-          this.pending = undefined;
+-          this.host.changed();
+-        }}>${text.stay}</button>`
++        ${this.pending ? html`<button type="button" class="btn ghost" ?disabled=${this.saving}
++          @click=${() => this.discardAndContinue()}>${text.discard}</button>
++          <button type="button" class="btn ghost" ?disabled=${this.saving} @click=${() => this.stay()}>${text.stay}</button>`
+           : html`<button type="button" class="btn ghost" ?disabled=${this.saving} @click=${() => this.abandon()}>${text.cancel}</button>`}
+       </footer>` : nothing}
+     </aside>`;
+diff --git a/src/finishes/session.ts b/src/finishes/session.ts
+index be0af65752194e0edf5186d5615f5beca76c07d0..6da0ed50d93651bf31b51cce3da15b39f0972378 100644
+--- a/src/finishes/session.ts
++++ b/src/finishes/session.ts
+@@ -116,6 +116,7 @@ class PaintSession implements EditorSession {
+   beforeLeave(next: () => void): void { this.editor.beforeLeave(next); }
+   reset(): void { this.editor.abandon(); }
+   panel(compact: boolean) { return this.editor.render(compact); }
++  dialog() { return this.editor.surfaceDialog(this.host._presentation); }
+   escape(): void { this.editor.escape(); }
+   history(direction: 'undo' | 'redo'): void { this.editor.stepHistory(direction); }
+   hover(target?: unknown): void { this.editor.hover(target as SurfaceSelection | undefined); }
+diff --git a/src/finishes/strings.ts b/src/finishes/strings.ts
+index 2f1f4290e017a9136f5a1e42bd665a185a74ab03..6ba14d24f646d922101dda914cbe88e29813075d 100644
+--- a/src/finishes/strings.ts
++++ b/src/finishes/strings.ts
+@@ -1,4 +1,7 @@
+ const en = {
++  unsaved: 'Unsaved changes',
++  commonColor: 'Overall color', allWindows: 'Apply to all windows in this space', allDoors: 'Apply to all doors in this space',
++  recentColors: 'Recently used colors', recentMaterials: 'Recent materials',
+   title: 'Paint', help: 'Select a surface or object on the plan.', unavailable: '3D is unavailable.',
+   incompatible: 'Update the Houseplan integration to edit finishes.', inherit: 'Use space settings',
+   color: 'Color', pattern: 'Pattern', gloss: 'Sheen', matte: 'Matte', satin: 'Satin', shiny: 'Gloss',
+@@ -18,6 +21,9 @@ const en = {
+ } as const;
+ export type Copy = { [K in keyof typeof en]: K extends 'materialNames' ? readonly string[] : string };
+ const ru: Copy = {
++  unsaved: 'Несохранённые изменения',
++  commonColor: 'Общий цвет', allWindows: 'Применить ко всем окнам в этом пространстве', allDoors: 'Применить ко всем дверям в этом пространстве',
++  recentColors: 'Недавно использованные цвета', recentMaterials: 'Недавние материалы',
+   title: 'Покраска', help: 'Выберите поверхность или предмет на плане.', unavailable: '3D недоступно.',
+   incompatible: 'Обновите интеграцию Houseplan, чтобы редактировать отделку.', inherit: 'Как в настройках пространства',
+   color: 'Цвет', pattern: 'Рисунок', gloss: 'Блеск', matte: 'Матовый', satin: 'Полуматовый', shiny: 'Глянцевый',
+@@ -26,7 +32,7 @@ const ru: Copy = {
+   grid: 'Ровная', half: 'Со смещением', image: 'Изображение', fit: 'Размещение', tile: 'Замостить',
+   cover: 'Заполнить', contain: 'Вписать', stretch: 'Растянуть', missing: 'Изображение недоступно',
+   unsupportedImage: 'Изображение превышает лимит галереи', upload: 'Загрузить изображение',
+-  leave: 'Сохранить правки этой поверхности?', discard: 'Не сохранять', stay: 'Остаться', close: 'Закрыть редактор',
++  leave: 'Сохранить изменения текущей поверхности?', discard: 'Сбросить', stay: 'Остаться', close: 'Закрыть редактор',
+   save: 'Сохранить', cancel: 'Отмена', error: 'Не удалось сохранить отделку.', conflict: 'План изменился в другом сеансе.',
+   reload: 'Отбросить черновик и загрузить план', unpaintable: 'У этой модели нельзя поменять цвет.',
+   floor: 'Пол', wall: 'Стена', column: 'Колонна', opening: 'Проём', object: 'Предмет', frame: 'Рама или коробка',
+@@ -38,6 +44,9 @@ const ru: Copy = {
+ };
+ 
+ const de: Copy = {
++  unsaved: 'Ungespeicherte Änderungen',
++  commonColor: 'Gesamtfarbe', allWindows: 'Auf alle Fenster in diesem Bereich anwenden', allDoors: 'Auf alle Türen in diesem Bereich anwenden',
++  recentColors: 'Zuletzt verwendete Farben', recentMaterials: 'Zuletzt verwendete Materialien',
+   title: 'Oberflächen', help: 'Wählen Sie eine Fläche oder einen Gegenstand auf dem Plan.', unavailable: 'Die 3D-Ansicht ist nicht verfügbar.',
+   incompatible: 'Aktualisieren Sie die Houseplan-Integration, um Oberflächen zu bearbeiten.', inherit: 'Raumeinstellungen übernehmen',
+   color: 'Farbe', pattern: 'Muster', gloss: 'Glanz', matte: 'Matt', satin: 'Seidenmatt', shiny: 'Glänzend',
+@@ -56,6 +65,9 @@ const de: Copy = {
+   materialNames: ['Farbe', 'Putz', 'Tapete', 'Fliesen', 'Holz', 'Ziegel', 'Stein', 'Beton', 'Metall', 'Teppich', 'Eigenes Bild'],
+ };
+ const fr: Copy = {
++  unsaved: 'Modifications non enregistrées',
++  commonColor: 'Couleur générale', allWindows: 'Appliquer à toutes les fenêtres de cet espace', allDoors: 'Appliquer à toutes les portes de cet espace',
++  recentColors: 'Couleurs récentes', recentMaterials: 'Matériaux récents',
+   title: 'Finitions', help: 'Sélectionnez une surface ou un objet sur le plan.', unavailable: 'La vue 3D est indisponible.',
+   incompatible: 'Mettez à jour l’intégration Houseplan pour modifier les finitions.', inherit: 'Utiliser les réglages de l’espace',
+   color: 'Couleur', pattern: 'Motif', gloss: 'Brillance', matte: 'Mat', satin: 'Satiné', shiny: 'Brillant',
+@@ -74,6 +86,9 @@ const fr: Copy = {
+   materialNames: ['Peinture', 'Enduit', 'Papier peint', 'Carrelage', 'Bois', 'Brique', 'Pierre', 'Béton', 'Métal', 'Moquette', 'Image personnalisée'],
+ };
+ const es: Copy = {
++  unsaved: 'Cambios sin guardar',
++  commonColor: 'Color general', allWindows: 'Aplicar a todas las ventanas de este espacio', allDoors: 'Aplicar a todas las puertas de este espacio',
++  recentColors: 'Colores recientes', recentMaterials: 'Materiales recientes',
+   title: 'Acabados', help: 'Selecciona una superficie o un objeto en el plano.', unavailable: 'La vista 3D no está disponible.',
+   incompatible: 'Actualiza la integración Houseplan para editar los acabados.', inherit: 'Usar los ajustes del espacio',
+   color: 'Color', pattern: 'Diseño', gloss: 'Brillo', matte: 'Mate', satin: 'Satinado', shiny: 'Brillante',
+@@ -92,6 +107,9 @@ const es: Copy = {
+   materialNames: ['Pintura', 'Yeso', 'Papel pintado', 'Baldosa', 'Madera', 'Ladrillo', 'Piedra', 'Hormigón', 'Metal', 'Moqueta', 'Imagen propia'],
+ };
+ const nl: Copy = {
++  unsaved: 'Niet-opgeslagen wijzigingen',
++  commonColor: 'Algemene kleur', allWindows: 'Toepassen op alle ramen in deze ruimte', allDoors: 'Toepassen op alle deuren in deze ruimte',
++  recentColors: 'Recente kleuren', recentMaterials: 'Recente materialen',
+   title: 'Afwerking', help: 'Selecteer een oppervlak of voorwerp op de plattegrond.', unavailable: 'De 3D-weergave is niet beschikbaar.',
+   incompatible: 'Werk de Houseplan-integratie bij om afwerkingen te bewerken.', inherit: 'Ruimte-instellingen gebruiken',
+   color: 'Kleur', pattern: 'Patroon', gloss: 'Glans', matte: 'Mat', satin: 'Zijdeglans', shiny: 'Glanzend',
+@@ -110,6 +128,9 @@ const nl: Copy = {
+   materialNames: ['Verf', 'Pleister', 'Behang', 'Tegels', 'Hout', 'Baksteen', 'Steen', 'Beton', 'Metaal', 'Tapijt', 'Eigen afbeelding'],
+ };
+ const tr: Copy = {
++  unsaved: 'Kaydedilmemiş değişiklikler',
++  commonColor: 'Genel renk', allWindows: 'Bu alandaki tüm pencerelere uygula', allDoors: 'Bu alandaki tüm kapılara uygula',
++  recentColors: 'Son kullanılan renkler', recentMaterials: 'Son kullanılan malzemeler',
+   title: 'Boya', help: 'Planda bir yüzey veya nesne seçin.', unavailable: '3B görünüm kullanılamıyor.',
+   incompatible: 'Yüzeyleri düzenlemek için Houseplan entegrasyonunu güncelleyin.', inherit: 'Mekân ayarlarını kullan',
+   color: 'Renk', pattern: 'Desen', gloss: 'Parlaklık', matte: 'Mat', satin: 'Saten', shiny: 'Parlak',
+diff --git a/src/finishes/targets.ts b/src/finishes/targets.ts
+index eefb4be2855eb4814c36fc0eabbb00c6521ea4fe..861e95166da417aca0d763b01865294d99df7353 100644
+--- a/src/finishes/targets.ts
++++ b/src/finishes/targets.ts
+@@ -81,13 +81,19 @@ export function paintTarget(space: SpaceModel, openings: readonly OpeningCfg[],
+   const ownerAt = (opening: OpeningCfg, part: 'leaf_a' | 'leaf_b') => hosts(opening)?.[axisFacing(opening, part)];
+   const side = selection.side ?? 'leaf_a';
+   const owner = ownerAt(picked, side);
++  const openingType = picked.type === 'window' || picked.type === 'door' ? picked.type : undefined;
+   const peers = openings.filter(peer => peer.id !== picked.id && peer.type === picked.type &&
+-    (owner ? sides.some(other => hosts(peer)?.[other] === owner)
+-      : peer.host?.kind === 'wall' && sides.some(other => hosts(peer)?.[other] === undefined)));
+-  return { selection, groupLabel: peers.length ? 'matchingOpenings' : undefined, sections: parts.map(part => {
++    (!!openingType || (owner ? sides.some(other => hosts(peer)?.[other] === owner)
++      : peer.host?.kind === 'wall' && sides.some(other => hosts(peer)?.[other] === undefined))));
++  const extraLeaves: FinishAddress[] = openingType === 'window' && !leaf
++    ? peers.filter(hasLeaf).flatMap(peer => (['leaf_a', 'leaf_b'] as const).map(part =>
++      ({ kind: 'opening' as const, id: peer.id, part }))) : [];
++  return { selection, openingType, extraLeaves,
++    groupLabel: peers.length ? openingType === 'window' ? 'allWindows' : openingType === 'door' ? 'allDoors' : 'matchingOpenings' : undefined,
++    sections: parts.map(part => {
+     const common = part !== 'leaf_a' && part !== 'leaf_b';
+-    const group = common || part === side ? peers.filter(peer => common || hasLeaf(peer)).map(peer => ({ kind: 'opening', id: peer.id,
+-      part: common ? part : ownerAt(peer, 'leaf_a') === owner ? 'leaf_a' : 'leaf_b',
++    const group = openingType || common || part === side ? peers.filter(peer => common || hasLeaf(peer)).map(peer => ({ kind: 'opening', id: peer.id,
++      part: openingType || common ? part : ownerAt(peer, 'leaf_a') === owner ? 'leaf_a' : 'leaf_b',
+     }) as const) : undefined;
+     const room = common ? undefined : ownerAt(picked, part);
+     const roomName = common ? undefined : room ? space.rooms.find(candidate => candidate.id === room)?.name || undefined : null;
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index b6b4f4a771cb34e6631e7ec6850c69090a84d330..e3f017a8009921f08a54b5d55ce4cd0c1ba2d194 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -826,6 +826,7 @@ export class HouseplanCard extends LitElement {
+     authority: () => this.planHost.authorityKey,
+     pitch: () => this._gridPitch,
+     switchPhase: () => this._floorSwitch?.phase,
++    retainingEditorStage: () => this._floorHolding && !!this._editorSessions.session,
+     floorKey: () => this._floorPaintKey(),
+     floorPainted: () => this._syncFloorSwitch(),
+     structureScope: () => this._plan3dStructureScope(),
+@@ -1385,7 +1386,7 @@ export class HouseplanCard extends LitElement {
+       typography = this._modeHeaderTypography = { head, revision: this._modeSceneRevision,
+         key: [style.fontFamily, style.fontSize, style.fontWeight, style.letterSpacing] };
+     }
+-    return JSON.stringify([mode, this._space, this._canEdit, this._norm, this._hasFixedFloor, this.panelHost,
++    return JSON.stringify([mode, this._editorSessions.id, this._space, this._canEdit, this._norm, this._hasFixedFloor, this.panelHost,
+       langOf(this._presentation, this._config?.language), this._imperial, this.narrow, this._panelMenuHassKey,
+       ...typography.key,
+       this._panelHeaderSpaces.spaces.map(space => [space.id, space.title]),
+@@ -14626,7 +14627,8 @@ export class HouseplanCard extends LitElement {
+     const editorChromeMode = this._mode === 'view' ? this._editorChromeMode : this._mode;
+     const warmHeaderHeight = (this._pendingNavMode || this._warmModeRequest)
+       && warmCameraUnchanged(this._view, this._warmVp) && this._warmSlot?.ownHdrH;
+-    const editorClose = html`<span class="editor-close-slot" aria-hidden=${this._mode === 'view' ? 'true' : nothing}>${this._mode !== 'view' ? html`<button
++    const hasEditor = this._mode !== 'view' || !!this._editorSessions.session;
++    const editorClose = html`<span class="editor-close-slot" aria-hidden=${hasEditor ? nothing : 'true'}>${hasEditor ? html`<button
+           class="closex" data-hp-tooltip=${this._t('title.close_editor')} aria-label=${this._t('title.close_editor')} data-hp="editor-close" data-editor-navigation="view"
+           @click=${(e: Event) => { e.stopPropagation(); this._setMode('view'); }}><ha-icon icon="mdi:close"></ha-icon></button>`
+       : nothing}</span>`;
+@@ -14635,7 +14637,7 @@ export class HouseplanCard extends LitElement {
+           data-panel-flow=${this._panelHeaderChoice.phase}
+           ?data-panel-phone=${this._panelHeaderChoice.phone}
+           data-panel-mode=${this._mode} style=${warmHeaderHeight ? `min-height:${warmHeaderHeight}px` : nothing}>
+-        <div class="head hpf-chrome-group" ?data-hp-properties-wide=${this._editorSessions.session ? this._editorSessions.wide : this._editorRuntime?.properties.wide} style=${modeVisual ? `height:${modeVisual.headerHeight}px;overflow:hidden` : nothing}>
++        <div class="head hpf-chrome-group" ?data-overlay-editor=${!!this._editorSessions.session} ?data-hp-properties-wide=${this._editorSessions.session ? this._editorSessions.wide : this._editorRuntime?.properties.wide} style=${modeVisual ? `height:${modeVisual.headerHeight}px;overflow:hidden` : nothing}>
+           ${this._renderPanelMenu()}
+           <button type="button" class="btn hpf-icon-action header-actions-trigger" data-hp="header-actions-trigger"
+             aria-haspopup="menu" aria-expanded=${this._headerActionsMenu?.open ? 'true' : 'false'}
+@@ -14665,9 +14667,9 @@ export class HouseplanCard extends LitElement {
+                     <ha-icon class="panel-mode-compact" icon=${entry.icon}></ha-icon>
+                     <ha-icon class="panel-mode-full" icon=${entry.icon} aria-hidden="true"></ha-icon>
+                     <span class="panel-mode-full">${this._t(entry.shortLabel)}</span>
+-                  </button>${active && entry.surface === 'mode' ? editorClose : nothing}`;
++                  </button>${active ? editorClose : nothing}`;
+                 })}
+-                ${this._mode === 'view' ? editorClose : nothing}
++                ${!hasEditor ? editorClose : nothing}
+               </div>`
+             : nothing}
+           <span class="spacer"></span>
+@@ -15990,6 +15992,7 @@ export class HouseplanCard extends LitElement {
+ 
+         ${this._headerActionsMenu?.render() ?? nothing}
+         ${properties ? properties.content : panel}
++        ${dialogPresence(session?.dialog?.())}
+         ${dialogPresence(this._editorRuntime?.deviceCopy.render())}
+         ${this._editorRuntime?.decorOrder.render()}
+         ${this._editorRuntime?.roomMenu.render()}
+diff --git a/src/i18n/properties/properties-es.ts b/src/i18n/properties/properties-es.ts
+index e80baec805a70bba06bac95823eb6ef3646ff099..fbc8b23be7bb37ce94a45857d3a295f754421b1f 100644
+--- a/src/i18n/properties/properties-es.ts
++++ b/src/i18n/properties/properties-es.ts
+@@ -30,7 +30,7 @@ export const dictionary: PropertiesDictionary = {
+   stair_depth: 'Profundidad de la escalera · 3D', stair_depth_hint: 'Distancia por debajo del suelo. Déjalo vacío para usar la altura de corte de las paredes.',
+   stair_height_hint: 'Altura del suelo al último peldaño. Déjalo vacío para usar la altura de corte de las paredes.',
+   change_opening_side: 'Cambiar sentido de apertura',
+-  vertical_height: 'Altura de la abertura · 3D', sill_height: 'Borde inferior sobre el suelo · 3D', model_width: 'Ancho', model_depth: 'Profundidad', model_height: 'Altura',
++  to_ceiling: 'Hasta el techo', vertical_height: 'Altura de la abertura · 3D', sill_height: 'Borde inferior sobre el suelo · 3D', model_width: 'Ancho', model_depth: 'Profundidad', model_height: 'Altura',
+   model_elevation: 'Altura sobre el suelo', model_3d: '3D',
+   wall_dimensions: 'Medidas', wall_dimension_unavailable: 'Medida no disponible',
+   wall_dimensions_axis_fallback: 'Algunos tramos muestran su longitud por el eje.',
+diff --git a/src/i18n/properties/properties-nl.ts b/src/i18n/properties/properties-nl.ts
+index 6b3417b291c4d01de38e699eff0279f0aaced2cc..cb1a72eb0f7d9ad83aa9d37f03a9b18c83e0a570 100644
+--- a/src/i18n/properties/properties-nl.ts
++++ b/src/i18n/properties/properties-nl.ts
+@@ -30,7 +30,7 @@ export const dictionary: PropertiesDictionary = {
+   stair_depth: 'Trapdiepte · 3D', stair_depth_hint: 'Afstand onder de vloer. Laat leeg om de snijhoogte van de muren te gebruiken.',
+   stair_height_hint: 'Hoogte van de vloer tot de bovenste trede. Laat leeg om de snijhoogte van de muren te gebruiken.',
+   change_opening_side: 'Openingsrichting wijzigen',
+-  vertical_height: 'Hoogte opening · 3D', sill_height: 'Onderrand boven vloer · 3D', model_width: 'Breedte', model_depth: 'Diepte', model_height: 'Hoogte',
++  to_ceiling: 'Tot het plafond', vertical_height: 'Hoogte opening · 3D', sill_height: 'Onderrand boven vloer · 3D', model_width: 'Breedte', model_depth: 'Diepte', model_height: 'Hoogte',
+   model_elevation: 'Hoogte boven vloer', model_3d: '3D',
+   wall_dimensions: 'Maten', wall_dimension_unavailable: 'Maat niet beschikbaar',
+   wall_dimensions_axis_fallback: 'Voor sommige delen wordt de aslengte getoond.',
+diff --git a/src/i18n/properties/properties-tr.ts b/src/i18n/properties/properties-tr.ts
+index baaaedeeb1b5f0b9e49de6f2c44d413c5ce4b5fe..27ea4527b7a89da16b4b2651edd74d4fa59d3748 100644
+--- a/src/i18n/properties/properties-tr.ts
++++ b/src/i18n/properties/properties-tr.ts
+@@ -30,7 +30,7 @@ export const dictionary: PropertiesDictionary = {
+   stair_depth: 'Merdiven derinliği · 3D', stair_depth_hint: 'Zeminin altındaki mesafe. Duvar kesim yüksekliğini kullanmak için boş bırakın.',
+   stair_height_hint: 'Zeminden en üst basamağa yükseklik. Duvar kesim yüksekliğini kullanmak için boş bırakın.',
+   change_opening_side: 'Açılma yönünü değiştir',
+-  vertical_height: 'Açıklık yüksekliği · 3D', sill_height: 'Alt kenarın yüksekliği · 3D', model_width: 'Genişlik', model_depth: 'Derinlik', model_height: 'Yükseklik',
++  to_ceiling: 'Tavana kadar', vertical_height: 'Açıklık yüksekliği · 3D', sill_height: 'Alt kenarın yüksekliği · 3D', model_width: 'Genişlik', model_depth: 'Derinlik', model_height: 'Yükseklik',
+   model_elevation: 'Zeminden yükseklik', model_3d: '3D',
+   wall_dimensions: 'Ölçüler', wall_dimension_unavailable: 'Ölçü belirlenemedi',
+   wall_dimensions_axis_fallback: 'Bazı bölümlerde eksen uzunluğu gösteriliyor.',
+diff --git a/src/panel-header-flow.ts b/src/panel-header-flow.ts
+index 4f10fcf5e1c20170d76f40d4456a6869ddd520b5..c5b22c9f93f7bb43651ff532ae9ecc78230639db 100644
+--- a/src/panel-header-flow.ts
++++ b/src/panel-header-flow.ts
+@@ -179,7 +179,7 @@ export function measurePanelHeader(
+     tab.classList.toggle('active', tab.dataset.mode === mode);
+   const close=copy.querySelector('.editor-close-slot'),modes=copy.querySelector('.modes');
+   if (close && modes) {
+-    if (mode === 'view') {
++    if (mode === 'view' && !head.hasAttribute('data-overlay-editor')) {
+       close.setAttribute('aria-hidden', 'true');
+       close.replaceChildren();
+     } else {

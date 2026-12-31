@@ -179,7 +179,7 @@ export function measurePanelHeader(
     tab.classList.toggle('active', tab.dataset.mode === mode);
   const close=copy.querySelector('.editor-close-slot'),modes=copy.querySelector('.modes');
   if (close && modes) {
-    if (mode === 'view') {
+    if (mode === 'view' && !head.hasAttribute('data-overlay-editor')) {
       close.setAttribute('aria-hidden', 'true');
       close.replaceChildren();
     } else {

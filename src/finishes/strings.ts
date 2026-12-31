@@ -1,4 +1,7 @@
 const en = {
+  unsaved: 'Unsaved changes',
+  commonColor: 'Overall color', allWindows: 'Apply to all windows in this space', allDoors: 'Apply to all doors in this space',
+  recentColors: 'Recently used colors', recentMaterials: 'Recent materials',
   title: 'Paint', help: 'Select a surface or object on the plan.', unavailable: '3D is unavailable.',
   incompatible: 'Update the Houseplan integration to edit finishes.', inherit: 'Use space settings',
   color: 'Color', pattern: 'Pattern', gloss: 'Sheen', matte: 'Matte', satin: 'Satin', shiny: 'Gloss',
@@ -18,6 +21,9 @@ const en = {
 } as const;
 export type Copy = { [K in keyof typeof en]: K extends 'materialNames' ? readonly string[] : string };
 const ru: Copy = {
+  unsaved: 'Несохранённые изменения',
+  commonColor: 'Общий цвет', allWindows: 'Применить ко всем окнам в этом пространстве', allDoors: 'Применить ко всем дверям в этом пространстве',
+  recentColors: 'Недавно использованные цвета', recentMaterials: 'Недавние материалы',
   title: 'Покраска', help: 'Выберите поверхность или предмет на плане.', unavailable: '3D недоступно.',
   incompatible: 'Обновите интеграцию Houseplan, чтобы редактировать отделку.', inherit: 'Как в настройках пространства',
   color: 'Цвет', pattern: 'Рисунок', gloss: 'Блеск', matte: 'Матовый', satin: 'Полуматовый', shiny: 'Глянцевый',
@@ -26,7 +32,7 @@ const ru: Copy = {
   grid: 'Ровная', half: 'Со смещением', image: 'Изображение', fit: 'Размещение', tile: 'Замостить',
   cover: 'Заполнить', contain: 'Вписать', stretch: 'Растянуть', missing: 'Изображение недоступно',
   unsupportedImage: 'Изображение превышает лимит галереи', upload: 'Загрузить изображение',
-  leave: 'Сохранить правки этой поверхности?', discard: 'Не сохранять', stay: 'Остаться', close: 'Закрыть редактор',
+  leave: 'Сохранить изменения текущей поверхности?', discard: 'Сбросить', stay: 'Остаться', close: 'Закрыть редактор',
   save: 'Сохранить', cancel: 'Отмена', error: 'Не удалось сохранить отделку.', conflict: 'План изменился в другом сеансе.',
   reload: 'Отбросить черновик и загрузить план', unpaintable: 'У этой модели нельзя поменять цвет.',
   floor: 'Пол', wall: 'Стена', column: 'Колонна', opening: 'Проём', object: 'Предмет', frame: 'Рама или коробка',
@@ -38,6 +44,9 @@ const ru: Copy = {
 };
 
 const de: Copy = {
+  unsaved: 'Ungespeicherte Änderungen',
+  commonColor: 'Gesamtfarbe', allWindows: 'Auf alle Fenster in diesem Bereich anwenden', allDoors: 'Auf alle Türen in diesem Bereich anwenden',
+  recentColors: 'Zuletzt verwendete Farben', recentMaterials: 'Zuletzt verwendete Materialien',
   title: 'Oberflächen', help: 'Wählen Sie eine Fläche oder einen Gegenstand auf dem Plan.', unavailable: 'Die 3D-Ansicht ist nicht verfügbar.',
   incompatible: 'Aktualisieren Sie die Houseplan-Integration, um Oberflächen zu bearbeiten.', inherit: 'Raumeinstellungen übernehmen',
   color: 'Farbe', pattern: 'Muster', gloss: 'Glanz', matte: 'Matt', satin: 'Seidenmatt', shiny: 'Glänzend',
@@ -56,6 +65,9 @@ const de: Copy = {
   materialNames: ['Farbe', 'Putz', 'Tapete', 'Fliesen', 'Holz', 'Ziegel', 'Stein', 'Beton', 'Metall', 'Teppich', 'Eigenes Bild'],
 };
 const fr: Copy = {
+  unsaved: 'Modifications non enregistrées',
+  commonColor: 'Couleur générale', allWindows: 'Appliquer à toutes les fenêtres de cet espace', allDoors: 'Appliquer à toutes les portes de cet espace',
+  recentColors: 'Couleurs récentes', recentMaterials: 'Matériaux récents',
   title: 'Finitions', help: 'Sélectionnez une surface ou un objet sur le plan.', unavailable: 'La vue 3D est indisponible.',
   incompatible: 'Mettez à jour l’intégration Houseplan pour modifier les finitions.', inherit: 'Utiliser les réglages de l’espace',
   color: 'Couleur', pattern: 'Motif', gloss: 'Brillance', matte: 'Mat', satin: 'Satiné', shiny: 'Brillant',
@@ -74,6 +86,9 @@ const fr: Copy = {
   materialNames: ['Peinture', 'Enduit', 'Papier peint', 'Carrelage', 'Bois', 'Brique', 'Pierre', 'Béton', 'Métal', 'Moquette', 'Image personnalisée'],
 };
 const es: Copy = {
+  unsaved: 'Cambios sin guardar',
+  commonColor: 'Color general', allWindows: 'Aplicar a todas las ventanas de este espacio', allDoors: 'Aplicar a todas las puertas de este espacio',
+  recentColors: 'Colores recientes', recentMaterials: 'Materiales recientes',
   title: 'Acabados', help: 'Selecciona una superficie o un objeto en el plano.', unavailable: 'La vista 3D no está disponible.',
   incompatible: 'Actualiza la integración Houseplan para editar los acabados.', inherit: 'Usar los ajustes del espacio',
   color: 'Color', pattern: 'Diseño', gloss: 'Brillo', matte: 'Mate', satin: 'Satinado', shiny: 'Brillante',
@@ -92,6 +107,9 @@ const es: Copy = {
   materialNames: ['Pintura', 'Yeso', 'Papel pintado', 'Baldosa', 'Madera', 'Ladrillo', 'Piedra', 'Hormigón', 'Metal', 'Moqueta', 'Imagen propia'],
 };
 const nl: Copy = {
+  unsaved: 'Niet-opgeslagen wijzigingen',
+  commonColor: 'Algemene kleur', allWindows: 'Toepassen op alle ramen in deze ruimte', allDoors: 'Toepassen op alle deuren in deze ruimte',
+  recentColors: 'Recente kleuren', recentMaterials: 'Recente materialen',
   title: 'Afwerking', help: 'Selecteer een oppervlak of voorwerp op de plattegrond.', unavailable: 'De 3D-weergave is niet beschikbaar.',
   incompatible: 'Werk de Houseplan-integratie bij om afwerkingen te bewerken.', inherit: 'Ruimte-instellingen gebruiken',
   color: 'Kleur', pattern: 'Patroon', gloss: 'Glans', matte: 'Mat', satin: 'Zijdeglans', shiny: 'Glanzend',
@@ -110,6 +128,9 @@ const nl: Copy = {
   materialNames: ['Verf', 'Pleister', 'Behang', 'Tegels', 'Hout', 'Baksteen', 'Steen', 'Beton', 'Metaal', 'Tapijt', 'Eigen afbeelding'],
 };
 const tr: Copy = {
+  unsaved: 'Kaydedilmemiş değişiklikler',
+  commonColor: 'Genel renk', allWindows: 'Bu alandaki tüm pencerelere uygula', allDoors: 'Bu alandaki tüm kapılara uygula',
+  recentColors: 'Son kullanılan renkler', recentMaterials: 'Son kullanılan malzemeler',
   title: 'Boya', help: 'Planda bir yüzey veya nesne seçin.', unavailable: '3B görünüm kullanılamıyor.',
   incompatible: 'Yüzeyleri düzenlemek için Houseplan entegrasyonunu güncelleyin.', inherit: 'Mekân ayarlarını kullan',
   color: 'Renk', pattern: 'Desen', gloss: 'Parlaklık', matte: 'Mat', satin: 'Saten', shiny: 'Parlak',
