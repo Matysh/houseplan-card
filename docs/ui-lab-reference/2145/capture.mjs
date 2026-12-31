@@ -31,7 +31,7 @@ async function inspect(label){
 try{
  for(const [scene,expected] of [['brick',5],['wallpaper',4],['1',8]]){
   seen.clear();
-  await page.goto('http://127.0.0.1:8891/?materials='+scene);
+  await page.goto('http://127.0.0.1:8891/?textures=1k&materials='+scene);
   await page.locator('ha-card[data-hp-state="ready"]').first().waitFor();
   const view3d=page.locator('[data-hp=view-3d]');
   if(await view3d.getAttribute('aria-pressed')!=='true')await view3d.click();

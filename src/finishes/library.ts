@@ -5,6 +5,8 @@ import { reliefs } from './relief';
 // UI Lab only. Use ?textures=procedural for an A/B comparison with the same plan.
 const scans = typeof document !== 'undefined' && !!document.getElementById('lab-launcher')
   && new URLSearchParams(location.search).get('textures') !== 'procedural';
+// The original scans remain available for side-by-side comparisons.
+const scanSide = scans && new URLSearchParams(location.search).get('textures') === '1k' ? 1024 : 512;
 
 interface Sample {
   file: string;
@@ -41,14 +43,14 @@ export function sampleFor(f: SurfaceFinish) {
   return name && Object.hasOwnProperty.call(library,name) ? library[name] : undefined;
 }
 export function textureSize(f: SurfaceFinish) {
-  return sampleFor(f)?.cm ? 1024 : 512;
+  return sampleFor(f)?.cm ? scanSide : 512;
 }
 
 // Decoding is shared across swatches, floors and walls. Only active 3D surfaces request data maps.
 const decoded=new Map<string,Promise<HTMLImageElement>>();
 function channel(id:string,n:number) {
   const part=(/^[A-Z]/.test(id) ? ['Color','NormalGL','Roughness','Displacement'] : ['Diffuse','nor_gl','Rough','Displacement','AO'])[n];
-  const url='/pbr/'+id+'-'+part+'.jpg';
+  const url=scanSide===512 ? '/pbr512/'+id+'-'+part+'.webp' : '/pbr/'+id+'-'+part+'.jpg';
   let job=decoded.get(url);
   if(!job) {
     const image=new Image();
@@ -91,11 +93,11 @@ export function applySample(ctx: CanvasRenderingContext2D, finish:SurfaceFinish,
   if(jacquard)channels.push(3);
   const task=Promise.all(channels.map(n=>channel(sample.file,n))).then(images=>{
     if(brick){
-      layBrick(ctx,finish,sample.file,images.map(image=>read(image,1024,false)),detail);
+      layBrick(ctx,finish,sample.file,images.map(image=>read(image,scanSide,false)),detail);
       scanIds.set(canvas,sample.file);
       return;
     }
-    const size=ceramic ? (preview?256:1024) : side;
+    const size=ceramic ? (preview?256:scanSide) : side;
     const maps=images.map(image=>read(image,size,rotate));
     const [base,normals,rough]=maps;
     const motif=jacquard?maps[maps.length-1]:undefined;

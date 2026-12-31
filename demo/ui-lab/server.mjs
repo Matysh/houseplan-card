@@ -122,8 +122,14 @@ export function createLabServer(options = {}) {
       else if (path === '/provenance.json') reply = jsonReply(provenance);
       else if (path === '/ha-modules.json') reply = jsonReply(runtime.manifest.modules);
       else if (path === '/ha-runtime.json') reply = jsonReply(publicRuntime);
+      else if (/^\/compare-512\/(?:index\.html|compare\.mjs|(?:1|brick|wallpaper)-(?:1k|512)(?:-zoom)?\.png)$/.test(path)) {
+        reply = fileReply(resolve(config.labRoot,'compare-512'),basename(path));
+      }
       else if (/^\/pbr\/[a-zA-Z0-9_]+-(?:Color|NormalGL|Roughness|Diffuse|nor_gl|Rough|Displacement|AO)\.jpg$/.test(path)) {
         reply = fileReply(resolve(config.labRoot,'pbr'),path.slice(5));
+      }
+      else if (/^\/pbr512\/[a-zA-Z0-9_]+-(?:Color|NormalGL|Roughness|Diffuse|nor_gl|Rough|Displacement|AO)\.webp$/.test(path)) {
+        reply = fileReply(resolve(config.labRoot,'pbr512'),path.slice(8));
       }
       else if (path === '/fixture.json') reply = { body: fixtureBytes, type: mime['.json'] };
       else if (path === '/theme-local.css') reply = config.theme ? fileReply(dirname(config.theme), basename(config.theme)) : emptyCss();

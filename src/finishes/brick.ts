@@ -28,7 +28,10 @@ export function layBrick(ctx:CanvasRenderingContext2D, finish:SurfaceFinish, id:
   const roughness=finish.variant==='facing'?.18:finish.variant==='aged'?1.25:finish.variant==='handmade'?1:.72;
   const shadeRange=finish.variant==='facing'?8:finish.variant==='aged'?28:16;
   const mean=[0,0,0];
-  const at=(x:number,y:number)=>4*((Math.floor(y)&1023)*1024+(Math.floor(x)&1023));
+  // Face coordinates refer to the 1K master, including boxes crossing the repeat.
+  const side=Math.sqrt(base.length/4), scale=side/1024;
+  const index=(v:number)=>Math.floor(v*scale)&(side-1);
+  const at=(x:number,y:number)=>4*(index(y)*side+index(x));
   for (const [x,y,a,b] of boxes) {
     for(let i=1;i<=5;i++) for(let j=1;j<=3;j++){
       const p=at(x+a*i/6,y+b*j/4);

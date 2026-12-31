@@ -60,15 +60,21 @@ index 998f353..5f97f3d 100644
  [data-hp="paint-panel"] .hp-paint-section-value { flex: 0 0 auto; max-width: 46%; overflow-wrap: normal; }
 +[data-hp="paint-panel"] > .hp-prop-scroll > .hp-prop-group:first-child { padding-block-start: 8px; }
 diff --git a/demo/ui-lab/server.mjs b/demo/ui-lab/server.mjs
-index ca02266..541713e 100644
+index ca02266..5a24ad5 100644
 --- a/demo/ui-lab/server.mjs
 +++ b/demo/ui-lab/server.mjs
-@@ -122,6 +122,9 @@ export function createLabServer(options = {}) {
+@@ -122,6 +122,15 @@ export function createLabServer(options = {}) {
        else if (path === '/provenance.json') reply = jsonReply(provenance);
        else if (path === '/ha-modules.json') reply = jsonReply(runtime.manifest.modules);
        else if (path === '/ha-runtime.json') reply = jsonReply(publicRuntime);
++      else if (/^\/compare-512\/(?:index\.html|compare\.mjs|(?:1|brick|wallpaper)-(?:1k|512)(?:-zoom)?\.png)$/.test(path)) {
++        reply = fileReply(resolve(config.labRoot,'compare-512'),basename(path));
++      }
 +      else if (/^\/pbr\/[a-zA-Z0-9_]+-(?:Color|NormalGL|Roughness|Diffuse|nor_gl|Rough|Displacement|AO)\.jpg$/.test(path)) {
 +        reply = fileReply(resolve(config.labRoot,'pbr'),path.slice(5));
++      }
++      else if (/^\/pbr512\/[a-zA-Z0-9_]+-(?:Color|NormalGL|Roughness|Diffuse|nor_gl|Rough|Displacement|AO)\.webp$/.test(path)) {
++        reply = fileReply(resolve(config.labRoot,'pbr512'),path.slice(8));
 +      }
        else if (path === '/fixture.json') reply = { body: fixtureBytes, type: mime['.json'] };
        else if (path === '/theme-local.css') reply = config.theme ? fileReply(dirname(config.theme), basename(config.theme)) : emptyCss();
@@ -83,10 +89,10 @@ index 0000000..85b6f0e
 \ No newline at end of file
 diff --git a/src/finishes/brick.ts b/src/finishes/brick.ts
 new file mode 100644
-index 0000000..ef19a4a
+index 0000000..60c0b50
 --- /dev/null
 +++ b/src/finishes/brick.ts
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,95 @@
 +import type { SurfaceFinish } from '../surface-finish';
 +import type { Relief } from './relief';
 +import faces from './brick-faces.json';
@@ -117,7 +123,10 @@ index 0000000..ef19a4a
 +  const roughness=finish.variant==='facing'?.18:finish.variant==='aged'?1.25:finish.variant==='handmade'?1:.72;
 +  const shadeRange=finish.variant==='facing'?8:finish.variant==='aged'?28:16;
 +  const mean=[0,0,0];
-+  const at=(x:number,y:number)=>4*((Math.floor(y)&1023)*1024+(Math.floor(x)&1023));
++  // Face coordinates refer to the 1K master, including boxes crossing the repeat.
++  const side=Math.sqrt(base.length/4), scale=side/1024;
++  const index=(v:number)=>Math.floor(v*scale)&(side-1);
++  const at=(x:number,y:number)=>4*(index(y)*side+index(x));
 +  for (const [x,y,a,b] of boxes) {
 +    for(let i=1;i<=5;i++) for(let j=1;j<=3;j++){
 +      const p=at(x+a*i/6,y+b*j/4);
@@ -332,10 +341,10 @@ index d64f9a5..f9fe0c3 100644
      mesh.renderOrder = -2.5;
 diff --git a/src/finishes/library.ts b/src/finishes/library.ts
 new file mode 100644
-index 0000000..c0bcd8c
+index 0000000..bf0c0da
 --- /dev/null
 +++ b/src/finishes/library.ts
-@@ -0,0 +1,161 @@
+@@ -0,0 +1,163 @@
 +import { layBrick } from './brick';
 +import type { SurfaceFinish } from '../surface-finish';
 +import { reliefs } from './relief';
@@ -343,6 +352,8 @@ index 0000000..c0bcd8c
 +// UI Lab only. Use ?textures=procedural for an A/B comparison with the same plan.
 +const scans = typeof document !== 'undefined' && !!document.getElementById('lab-launcher')
 +  && new URLSearchParams(location.search).get('textures') !== 'procedural';
++// The original scans remain available for side-by-side comparisons.
++const scanSide = scans && new URLSearchParams(location.search).get('textures') === '1k' ? 1024 : 512;
 +
 +interface Sample {
 +  file: string;
@@ -379,14 +390,14 @@ index 0000000..c0bcd8c
 +  return name && Object.hasOwnProperty.call(library,name) ? library[name] : undefined;
 +}
 +export function textureSize(f: SurfaceFinish) {
-+  return sampleFor(f)?.cm ? 1024 : 512;
++  return sampleFor(f)?.cm ? scanSide : 512;
 +}
 +
 +// Decoding is shared across swatches, floors and walls. Only active 3D surfaces request data maps.
 +const decoded=new Map<string,Promise<HTMLImageElement>>();
 +function channel(id:string,n:number) {
 +  const part=(/^[A-Z]/.test(id) ? ['Color','NormalGL','Roughness','Displacement'] : ['Diffuse','nor_gl','Rough','Displacement','AO'])[n];
-+  const url='/pbr/'+id+'-'+part+'.jpg';
++  const url=scanSide===512 ? '/pbr512/'+id+'-'+part+'.webp' : '/pbr/'+id+'-'+part+'.jpg';
 +  let job=decoded.get(url);
 +  if(!job) {
 +    const image=new Image();
@@ -429,11 +440,11 @@ index 0000000..c0bcd8c
 +  if(jacquard)channels.push(3);
 +  const task=Promise.all(channels.map(n=>channel(sample.file,n))).then(images=>{
 +    if(brick){
-+      layBrick(ctx,finish,sample.file,images.map(image=>read(image,1024,false)),detail);
++      layBrick(ctx,finish,sample.file,images.map(image=>read(image,scanSide,false)),detail);
 +      scanIds.set(canvas,sample.file);
 +      return;
 +    }
-+    const size=ceramic ? (preview?256:1024) : side;
++    const size=ceramic ? (preview?256:scanSide) : side;
 +    const maps=images.map(image=>read(image,size,rotate));
 +    const [base,normals,rough]=maps;
 +    const motif=jacquard?maps[maps.length-1]:undefined;
