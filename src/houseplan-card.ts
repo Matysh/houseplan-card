@@ -11307,6 +11307,7 @@ export class HouseplanCard extends LitElement {
     onEntered?: { request: number; run: () => void }): void {
     if (onEntered && onEntered.request !== this._editorModeRequest) return;
     if (this._editorSessions.deferMode(() => this._setMode(mode, animate, warm, onEntered))) return;
+    if (!warm && !onEntered) this._retirePendingWarmObjectAddress(this._space);
     if (!warm) this._cancelPendingWarmMode();
     if (mode !== 'view' && (!this._canEdit || this._kiosk)) return;
     if (mode !== 'view' && (!this._ensureFloorPreparation() || !this._loadOk)) {

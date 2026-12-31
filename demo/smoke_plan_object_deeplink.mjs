@@ -85,17 +85,27 @@ try {
     } catch (error) { throw new Error(JSON.stringify(await warmState()), { cause: error }); }
   };
   const camera = () => page.evaluate(() => JSON.stringify([window.__card._zoom, window.__card._view]));
-  const remount = (delayEditor = false) => page.evaluate(async delayEditor => {
+  const remount = (delay = null) => page.evaluate(async delay => {
     const current = window.__card, parent = current.parentNode;
     const next = document.createElement('houseplan-card');
     next.panelHost = true;
     next.setConfig(current._config);
-    if (delayEditor) {
+    if (delay === 'editor') {
       const pending = new Promise(resolve => { window.releaseObjectEditor = resolve; });
       const install = next._ensureEditorRuntime.bind(next);
       next._ensureEditorRuntime = async (...args) => {
         await pending; // Delay the real lazy-runtime boundary without replacing it.
         return install(...args);
+      };
+    }
+    if (delay === 'floor') {
+      let ready = false;
+      const prepare = next._ensureFloorPreparation.bind(next);
+      next._ensureFloorPreparation = (...args) => ready && prepare(...args);
+      window.releaseObjectFloor = () => {
+        ready = true;
+        next._retryFloorPreparation();
+        next.requestUpdate();
       };
     }
     const hass = current.hass;
@@ -104,7 +114,7 @@ try {
     parent.append(next);
     await new Promise(resolve => setTimeout(resolve, 20));
     next.hass = hass;
-  }, delayEditor);
+  }, delay);
   await waitForStableCard();
   const centered = await camera();
   await page.evaluate(async () => {
@@ -169,7 +179,7 @@ try {
   }
 
   await waitForStableCard();
-  await remount(true);
+  await remount('editor');
   await page.waitForFunction(() => {
     const current = window.__card;
     return current._loadOk && current._space === 'up' && current._warmModeRequest
@@ -182,6 +192,23 @@ try {
   });
   assert.equal(new URL(page.url()).hash, '#space=down');
   assert.deepEqual((await selection()).slice(0, 2), ['down', 'view']);
+
+  await coldOpen({ ...up, type: 'opening', object: 'saved-window' });
+  await id.waitFor();
+  await waitForStableCard();
+  await remount('floor');
+  await page.waitForFunction(() => {
+    const current = window.__card;
+    return current._loadOk && current._space === 'up' && current._floorPendingMode?.warm
+      && !current._objectInitialHashRead;
+  });
+  await card.locator('[data-hp="mode-tab"][data-mode="devices"]').click();
+  await page.evaluate(() => window.releaseObjectFloor());
+  await page.waitForFunction(() => ['plan', 'devices'].includes(window.__card._mode)
+    && !window.__card._floorPendingMode);
+  assert.equal((await selection())[1], 'devices');
+  assert.equal(new URL(page.url()).hash, '#space=up');
+  assert.deepEqual((await selection()).slice(0, 2), ['up', 'devices']);
 
   await coldOpen({ ...up, type: 'opening', object: 'removed-window' });
   await card.getByText('Object not found.', { exact: true }).waitFor();
