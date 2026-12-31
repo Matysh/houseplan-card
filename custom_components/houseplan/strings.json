@@ -154,6 +154,18 @@
       "title": "Unsupported saved plan format",
       "description": "This saved plan has no graph in the format introduced by House Plan v1.84.0. The original files were kept. Temporarily install House Plan v2.2.0 and reload the integration to convert the plan. Then update House Plan again."
     },
+    "plan_upgrade_opening_fit": {
+      "title": "Plan upgrade blocked",
+      "description": "The opening does not fit its host wall. Before migration. Floor: {space}. Opening ID: {id}. Host ID: {host}. Room: {room}."
+    },
+    "plan_upgrade_opening_overlap": {
+      "title": "Plan upgrade blocked",
+      "description": "The opening overlaps another opening. Before migration. Floor: {space}. Opening ID: {id}. Host ID: {host}. Room: {room}."
+    },
+    "plan_upgrade_opening_host_fault": {
+      "title": "Plan upgrade blocked",
+      "description": "The host wall could not be verified. Before migration. Floor: {space}. Opening ID: {id}. Host ID: {host}. Room: {room}."
+    },
     "plan_upgrade_source_invalid": {
       "title": "The saved plan could not be upgraded",
       "description": "House Plan could not safely convert the saved plan to the current format, so the plan is not shown. The original data was kept and cannot be edited until this is resolved.\n\nWhat to do: save a Home Assistant backup, restore a working copy of `houseplan.config` and `houseplan.layout` in `.storage` with Home Assistant stopped, then start it again. This notice disappears after a successful start."

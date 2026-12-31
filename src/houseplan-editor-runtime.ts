@@ -10347,7 +10347,7 @@ private _renderBackupGeometryError(detail: PlanGeometryDiagnostic | undefined, c
       ? { space: detail.space, kind: detail.type, id: detail.id } : undefined;
     const mayShow = ref && close && this.host._canEdit && !this.host._kiosk && !this.host._hasFixedFloor
       && planObjectMatches(this.host._serverCfg?.spaces ?? [], ref.id, ref).length === 1;
-    const type = t(detail.type === 'wall' ? 'object.wall' : detail.type === 'partition' ? 'object.partition' : 'object.opening');
+    const type = t(detail.type === 'wall' ? 'object.wall' : detail.type === 'partition' ? 'markup.partition' : 'markup.opening');
     const space = detail.space_title || detail.space;
     return html`<div data-kind="geometry-object-error" style="overflow-wrap:anywhere">
       <p>${t(detail.reason === 'fit' ? 'object.fit' : detail.reason === 'overlap' ? 'object.overlap' : 'object.host_fault')}</p>
@@ -10355,7 +10355,7 @@ private _renderBackupGeometryError(detail: PlanGeometryDiagnostic | undefined, c
       ${space || detail.room ? html`<p>${[space, detail.room].filter(Boolean).join(' · ')}</p>` : nothing}
       <p>${type} · ${t('object.id')} <code>${detail.id}</code></p>
       ${detail.host ? html`<p>${t('object.host')} <code>${detail.host}</code></p>` : nothing}
-      ${mayShow ? html`<button type="button" class="btn ghost" @click=${() => { close(); this.host._openPlanObject(ref); }}>
+      ${mayShow ? html`<button type="button" class="btn ghost" data-hp="action" data-action="plan-object-show" @click=${() => { close(); this.host._openPlanObject(ref); }}>
         ${t('object.show')}</button>` : nothing}
     </div>`;
   }

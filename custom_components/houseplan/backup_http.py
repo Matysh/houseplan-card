@@ -34,7 +34,7 @@ class HouseplanArchivePreviewView(HomeAssistantView):
 
     async def post(self, request: web.Request) -> web.Response:
         hass, user = request.app[KEY_HASS], request.get("hass_user")
-        if not archive_admin(hass, user):
+        if user is None or not archive_admin(hass, user):
             return web.json_response({"error": "unauthorized"}, status=403)
         runtime = get_data(hass)
         if runtime is None:
@@ -44,7 +44,7 @@ class HouseplanArchivePreviewView(HomeAssistantView):
             async with asyncio.timeout(IMPORT_PREVIEW_TTL_S):
                 result = await service.upload(str(user.id), request.content, request.content_length,
                     operation_id=request.headers.get("X-Houseplan-Operation", ""))
-            if not archive_admin(hass, user):
+            if user is None or not archive_admin(hass, user):
                 candidate = runtime.import_previews.get(result["token"], {})
                 session = service.candidate_session(candidate, str(user.id))
                 await service.release(session)
@@ -69,7 +69,7 @@ class HouseplanArchiveDownloadView(HomeAssistantView):
 
     async def post(self, request: web.Request, token: str) -> web.StreamResponse:
         hass, user = request.app[KEY_HASS], request.get("hass_user")
-        if not archive_admin(hass, user):
+        if user is None or not archive_admin(hass, user):
             return web.json_response({"error": "unauthorized"}, status=403)
         runtime = get_data(hass)
         if runtime is None:
@@ -91,7 +91,7 @@ class HouseplanArchiveDownloadView(HomeAssistantView):
                 raise ImportFailure("content_confirmation_required")
             source = await service.run(session, partial(service.export_stream, session))
             service.get(token, str(user.id), "export")
-            if not archive_admin(hass, user):
+            if user is None or not archive_admin(hass, user):
                 return web.json_response({"error": "unauthorized"}, status=403)
             response = web.StreamResponse(headers={
                 "Content-Type": "application/zip", "X-Content-Type-Options": "nosniff",

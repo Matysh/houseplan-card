@@ -10,8 +10,6 @@
   "object.ambiguous": "Several objects match this address.",
   "object.finish_edit": "Finish or cancel the current edit, then open the object again.",
   "object.wall": "Wall",
-  "object.partition": "Partition",
-  "object.opening": "Opening",
   "object.show": "Show on plan",
   "object.source": "Source file",
   "object.host": "Host ID",

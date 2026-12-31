@@ -4748,13 +4748,13 @@ export class HouseplanCard extends LitElement {
         this.requestUpdate();
       }}>
         <label for="plan-object-query">${this._t('object.id')}</label>
-        <input id="plan-object-query" class="hpf-input" type="text" spellcheck="false" autofocus
+        <input id="plan-object-query" data-hp="field" data-field="plan-object-query" class="hpf-input" type="text" spellcheck="false" autofocus
           .value=${search.input} @input=${(event: Event) => { search.input = (event.target as HTMLInputElement).value; }}>
         <button type="submit" class="btn">${this._t('object.search')}</button>
         ${search.query && !matches.length ? html`<p role="status">${this._t('object.not_found')}</p>` : nothing}
         ${matches.length ? html`<ul>${matches.map(match => html`<li><button type="button" class="btn ghost"
           @click=${() => { close(); this._openPlanObject(match); }}>
-          ${match.title}${match.room ? html` · ${match.room}` : nothing} · ${this._t(match.kind === 'wall' ? 'object.wall' : match.kind === 'partition' ? 'object.partition' : 'object.opening')} · ${match.id}
+          ${match.title}${match.room ? html` · ${match.room}` : nothing} · ${this._t(match.kind === 'wall' ? 'object.wall' : match.kind === 'partition' ? 'markup.partition' : 'markup.opening')} · ${match.id}
         </button></li>`)}</ul>` : nothing}
       </form>
     </hp-dialog>`;

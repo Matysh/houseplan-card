@@ -10,8 +10,6 @@
   "object.ambiguous": "Этому адресу соответствует несколько объектов.",
   "object.finish_edit": "Завершите или отмените текущее редактирование, затем откройте объект снова.",
   "object.wall": "Стена",
-  "object.partition": "Перегородка",
-  "object.opening": "Проём",
   "object.show": "Показать на плане",
   "object.source": "Исходный файл",
   "object.host": "ID стены",

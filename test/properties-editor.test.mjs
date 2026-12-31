@@ -16,7 +16,7 @@ function harness(kind='rect') {
   const state={writes:[],records:[],toasts:[],prepareError:false,hold:null,saveError:null,nudgeRetirements:0};
   const adoption=createConfigAdoption(), context=new ConfigWriteContext();
   adoption.adoptResponses({config:structuredClone(config),rev:1},undefined,()=>{},()=>{});
-  const host={_regSignature:'ready',_maybeRebuildDevices(){assert.equal(this._regSignature,'');this._regSignature='ready';},
+  const host={_clearPlanObjectAddress:()=>{},_regSignature:'ready',_maybeRebuildDevices(){assert.equal(this._regSignature,'');this._regSignature='ready';},
     hass:{connection:{},user:{id:'owner'},callWS:async()=>({}),states:{}},
     isConnected:true,_canEdit:true,_kiosk:false,_norm:true,_loadOk:true,_mode:kind==='device'?'devices':'decor',_space:'floor',
     get _serverCfg(){return adoption.config;},set _serverCfg(value){adoption.stageLocalConfig(value);},

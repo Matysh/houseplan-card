@@ -29,7 +29,7 @@ def report_plan_upgrade(
     # A commit rejected before writing judged the plan itself, not the disk.
     reason = "source_invalid" if failure == "write_rejected" else failure
     key = f"plan_upgrade_{reason}"
-    placeholders: dict[str, str | int | float | None] | None = None
+    placeholders: dict[str, str] | None = None
     if diagnostic is not None and reason == "source_invalid" and diagnostic.kind == "opening":
         key = f"plan_upgrade_opening_{diagnostic.reason}"
         placeholders = {

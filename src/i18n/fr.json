@@ -10,8 +10,6 @@
   "object.ambiguous": "Plusieurs objets correspondent à cette adresse.",
   "object.finish_edit": "Terminez ou annulez la modification en cours, puis rouvrez l’objet.",
   "object.wall": "Mur",
-  "object.partition": "Cloison",
-  "object.opening": "Ouverture",
   "object.show": "Afficher sur le plan",
   "object.source": "Fichier source",
   "object.host": "ID du mur",

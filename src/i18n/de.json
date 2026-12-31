@@ -10,8 +10,6 @@
   "object.ambiguous": "Mehrere Objekte entsprechen dieser Adresse.",
   "object.finish_edit": "Schließe die laufende Bearbeitung ab oder brich sie ab und öffne das Objekt erneut.",
   "object.wall": "Wand",
-  "object.partition": "Trennwand",
-  "object.opening": "Öffnung",
   "object.show": "Im Plan anzeigen",
   "object.source": "Quelldatei",
   "object.host": "Wand-ID",

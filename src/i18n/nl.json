@@ -10,8 +10,6 @@
   "object.ambiguous": "Meerdere objecten komen overeen met dit adres.",
   "object.finish_edit": "Voltooi of annuleer de huidige bewerking en open het object opnieuw.",
   "object.wall": "Muur",
-  "object.partition": "Scheidingswand",
-  "object.opening": "Opening",
   "object.show": "Op de plattegrond tonen",
   "object.source": "Bronbestand",
   "object.host": "Muur-ID",

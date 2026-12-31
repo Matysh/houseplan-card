@@ -10,8 +10,6 @@
   "object.ambiguous": "Bu adres birden fazla nesneyle eşleşiyor.",
   "object.finish_edit": "Mevcut düzenlemeyi tamamlayın veya iptal edin, ardından nesneyi yeniden açın.",
   "object.wall": "Duvar",
-  "object.partition": "Bölme duvar",
-  "object.opening": "Açıklık",
   "object.show": "Planda göster",
   "object.source": "Kaynak dosya",
   "object.host": "Duvar kimliği",

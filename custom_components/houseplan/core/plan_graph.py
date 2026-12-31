@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy as copy
 import math as math
+from collections.abc import Callable, Set
 from dataclasses import dataclass as dataclass
 from fractions import Fraction as Fraction
 from typing import Any as Any
@@ -30,7 +31,7 @@ MAX_NODES = 2 * MAX_EDGES
 _GRAPH_KEYS = {"version", "nodes", "edges", "rooms", "dependencies"}
 
 
-def _record(value: Any, required: set[str], optional: set[str] = frozenset()) -> dict:
+def _record(value: Any, required: set[str], optional: Set[str] = frozenset()) -> dict:
     if not isinstance(value, dict) or not required <= value.keys() or value.keys() - required - optional:
         raise GraphError("invalid_graph_record")
     return value
@@ -103,16 +104,18 @@ def _validate_graph(graph: Any, context: dict | None = None) -> GraphIndex:
     for field, maximum in (("nodes", MAX_NODES), ("edges", MAX_EDGES), ("rooms", 400), ("dependencies", MAX_NODES)):
         if not isinstance(graph[field], list) or len(graph[field]) > maximum:
             raise GraphError("graph_count_limit", code="plan_graph_resource_limit")
-    nodes, points = {}, {}
+    nodes: dict[str, dict] = {}
+    points: dict[str, ExactPoint] = {}
     for node in graph["nodes"]:
         _record(node, {"id", "p"})
-        key = _id(node["id"])
-        if key in nodes:
+        node_id = _id(node["id"])
+        if node_id in nodes:
             raise GraphError("duplicate_node")
-        nodes[key], points[key] = node, decode_point(node["p"])
+        nodes[node_id], points[node_id] = node, decode_point(node["p"])
     if list(nodes) != sorted(nodes):
         raise GraphError("noncanonical_node_order")
-    edges, incident = {}, {node: [] for node in nodes}
+    edges: dict[tuple[str, str], dict] = {}
+    incident: dict[str, list[tuple[str, str]]] = {node: [] for node in nodes}
     kind_counts = {"wall": 0, "partition": 0}
     for edge in graph["edges"]:
         _record(edge, {"id", "from", "to", "kind", "cm"}, {"props"})
@@ -184,17 +187,18 @@ def _validate_graph(graph: Any, context: dict | None = None) -> GraphIndex:
     # Only strict interior/interior crossings require a shared graph node.
     # Coincident detached endpoints/Ts deliberately keep independent IDs.
     from .plan_graph_spatial import SegmentTree
-    segments = [{"a": points[e["from"]], "b": points[e["to"]], "key": key} for key, e in edges.items()]
-    tree = SegmentTree(segments) if segments else None
-    for segment in segments:
-        a, b = segment["a"], segment["b"]
-        lo, hi = ExactPoint(min(a.x, b.x), min(a.y, b.y)), ExactPoint(max(a.x, b.x), max(a.y, b.y))
-        for other in tree.query(lo, hi):
-            if other["key"] <= segment["key"]:
-                continue
-            hit = intersection(a, b, other["a"], other["b"])
-            if hit and 0 < hit[1] < 1 and 0 < hit[2] < 1:
-                raise GraphError("unsplit_proper_crossing")
+    segments: list[dict[str, Any]] = [{"a": points[e["from"]], "b": points[e["to"]], "key": key} for key, e in edges.items()]
+    if segments:
+        tree = SegmentTree(segments)
+        for segment in segments:
+            a, b = segment["a"], segment["b"]
+            lo, hi = ExactPoint(min(a.x, b.x), min(a.y, b.y)), ExactPoint(max(a.x, b.x), max(a.y, b.y))
+            for other in tree.query(lo, hi):
+                if other["key"] <= segment["key"]:
+                    continue
+                hit = intersection(a, b, other["a"], other["b"])
+                if hit and 0 < hit[1] < 1 and 0 < hit[2] < 1:
+                    raise GraphError("unsplit_proper_crossing")
     dependencies = {}
     for dependency in graph["dependencies"]:
         _record(dependency, {"node", "kind", "refs", "parameters"})
@@ -239,7 +243,7 @@ def project_graph_opening(opening: dict, index: GraphIndex) -> dict:
     return out
 
 
-def project_graph_space(base_space: dict, graph: dict, context: dict | None = None) -> dict:
+def project_graph_space(base_space: dict, graph: dict | None, context: dict | None = None) -> dict:
     from .wall_segment_model import _wall_key
 
     index = validate_graph(graph, {**(context or {}), "room_ids": {room["id"] for room in base_space.get("rooms", [])}})
@@ -352,7 +356,7 @@ def apply_graph_patch(before: dict, patch: dict, context: dict | None = None) ->
     validate_graph(before, context)
     _record(patch, {"nodes", "edges", "rooms", "dependencies"})
     out = copy.deepcopy(before)
-    keys = {"nodes": lambda row: _id(row.get("id")), "edges": edge_key,
+    keys: dict[str, Callable[[dict], Any]] = {"nodes": lambda row: _id(row.get("id")), "edges": edge_key,
             "rooms": lambda row: _id(row.get("room")), "dependencies": lambda row: _id(row.get("node"))}
     touched = {}
     for name, key in keys.items():
@@ -371,7 +375,8 @@ def apply_graph_patch(before: dict, patch: dict, context: dict | None = None) ->
         for item in delta["set"]:
             existing[key(item)] = copy.deepcopy(item)
         out[name] = [existing[item] for item in sorted(existing)]
-        touched[name] = sorted(set(removing) | set(setting))
+        touched[name] = sorted(set(removing) | {item for item in setting if item is not None},
+                               key=lambda item: (item,) if isinstance(item, str) else item)
     try:
         out = propagate_dependencies(out)
     except (KeyError, TypeError, IndexError) as err:

@@ -10,8 +10,6 @@
   "object.ambiguous": "Varios objetos coinciden con esta dirección.",
   "object.finish_edit": "Termina o cancela la edición actual y vuelve a abrir el objeto.",
   "object.wall": "Pared",
-  "object.partition": "Tabique",
-  "object.opening": "Abertura",
   "object.show": "Mostrar en el plano",
   "object.source": "Archivo de origen",
   "object.host": "ID de la pared",

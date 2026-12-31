@@ -1144,7 +1144,7 @@ export class PropertiesEditor {
     const objectOwner = propertiesIdentityKey(owner);
     const objectFooter = ref ? html`<div class="hp-prop-group">
       <label class="hp-prop-hint" for="hp-plan-object-id">${this.host._t('object.id')}</label>
-      <input id="hp-plan-object-id" class="hpf-input" readonly .value=${ref.id}>
+      <input id="hp-plan-object-id" data-hp="field" data-field="plan-object-id" class="hpf-input" readonly .value=${ref.id}>
       <button type="button" class="btn ghost" data-hp="action" data-action="plan-object-copy-link"
         @click=${async () => {
           if (!current()) return;
@@ -1164,7 +1164,7 @@ export class PropertiesEditor {
           }
         }}>${this.host._t('object.copy')}</button>
       ${this.objectLinkFallback?.owner === objectOwner ? html`
-        <input aria-label=${this.host._t('object.copy')} class="hpf-input" readonly
+        <input data-hp="field" data-field="plan-object-link" aria-label=${this.host._t('object.copy')} class="hpf-input" readonly
           .value=${this.objectLinkFallback.url} @focus=${(event: Event) => (event.target as HTMLInputElement).select()}>
       ` : nothing}
     </div>` : nothing;
