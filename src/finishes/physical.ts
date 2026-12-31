@@ -1,6 +1,6 @@
 import { pendingScans, scanIds } from './library';
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshPhysicalMaterial, MeshStandardMaterial,
-  RepeatWrapping, type MeshStandardMaterialParameters, type Texture } from 'three';
+  RepeatWrapping, type Material, type MeshStandardMaterialParameters, type Texture } from 'three';
 import type { Plan3dLightField } from '../plan-3d-light-field';
 import type { SurfaceFinish } from '../surface-finish';
 import { canSetGloss } from './catalog';
@@ -46,21 +46,28 @@ export function reflects(finish:SurfaceFinish) {
   return canSetGloss(finish) && (finish.gloss==='gloss'||finish.gloss==='satin');
 }
 
+function trackFinish<T extends Material>(light: Plan3dLightField, material: T): T {
+  light.reflections.mark();
+  material.addEventListener('dispose', () => light.reflections.mark());
+  return material;
+}
+
 export function physicalFinish(light:Plan3dLightField, finish:SurfaceFinish, options:MeshStandardMaterialParameters, probe?: RoomProbe, shadeSides = false, floorPaint = false) {
   const gloss=canSetGloss(finish) ? finish.gloss : 'matte';
   const roughness=gloss==='gloss' ? .135 : gloss==='satin' ? .46 : .97;
   const metal=finish.material==='metal';
   const glaze=gloss==='gloss' && ['tile','stone','wood'].includes(finish.material);
   const detail = layers(light, options.map);
-  if (!detail && gloss === 'matte' && !metal) return light.material(options, shadeSides, floorPaint);
+  if (!detail && gloss === 'matte' && !metal) {
+    return trackFinish(light, light.material(options, shadeSides, floorPaint));
+  }
   const params = { ...options, ...detail, roughness, metalness: metal ? .79 : 0 };
   const source=glaze ? new MeshPhysicalMaterial({...params,clearcoat:.65, clearcoatRoughness:.11,
     clearcoatNormalMap:params.normalMap??null}) : new MeshStandardMaterial(params);
   const material=light.physicalMaterial(source, shadeSides ? 'wall-finish' : 'finish');
   source.dispose();
   if(probe) linkProbe(material,probe);
-  light.reflections.mark();
-  material.addEventListener("dispose",()=>light.reflections.mark());
+  trackFinish(light, material);
   material.vertexColors=false;
   material.userData.hpFinish=finish.material;
   const compile=material.onBeforeCompile;

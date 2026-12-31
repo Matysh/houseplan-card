@@ -72,13 +72,15 @@ export class StockInstances {
     }
   }
 
-  prepare(camera: Camera): void {
+  prepare(camera?: Camera): void {
     if (!this.batches.length) return;
-    this.frustum.setFromProjectionMatrix(this.projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    // A room capture uses six cameras. Include every source for that pass,
+    // then the normal preparation applies the viewport's frustum again.
+    if (camera) this.frustum.setFromProjectionMatrix(this.projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const {mesh, sources, slots} of this.batches) {
       let count = 0, changed = false;
       for (const source of sources) {
-        if (!this.frustum.intersectsObject(source)) continue;
+        if (camera && !this.frustum.intersectsObject(source)) continue;
         if (slots[count] !== source) {
           slots[count] = source;
           mesh.setMatrixAt(count, source.matrixWorld);

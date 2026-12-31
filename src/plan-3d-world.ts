@@ -652,7 +652,7 @@ export class Plan3dWorld {
     upright: FinishFaceParts;
   };
   private finishImageReady: readonly Promise<void>[] = [];
-  private floorFinishLoading = false;
+  private floorFinishReady?: Promise<void>;
   private floorFinishRooms: readonly Plan3dRoom[] = [];
   private floorFinishDisposed = false;
   private readonly exposedFloor = new Group();
@@ -661,7 +661,8 @@ export class Plan3dWorld {
   private stairRimMasonry: readonly Polygon[] = [];
   private floorKey: readonly unknown[] = [];
   private wells = new StairWells();
-  private readonly roomMeshes = new Map<string, { geometry: unknown; mesh: Mesh<BufferGeometry, MeshBasicMaterial> }>();
+  private readonly roomMeshes = new Map<string, { geometry: unknown; color: string; opacity: number;
+    mesh: Mesh<BufferGeometry, MeshBasicMaterial> }>();
   private readonly backdrop = new Group();
   private readonly floorInk = new Group();
   private readonly wallBase = new Group();
@@ -704,6 +705,7 @@ export class Plan3dWorld {
   // from the resting walls (the BSP partition is view-independent).
   private cutMoving = false;
   private snapshot = false;
+  private gatesMoving = false;
   get hasModels(): boolean { return this.labModels.group.children.length !== 0; }
   private modelGlass: Mesh<BufferGeometry, MeshBasicMaterial | MeshStandardMaterial>[] = [];
   private structureKey: readonly unknown[] = [];
@@ -765,9 +767,11 @@ export class Plan3dWorld {
         }
       }
       this.labModels.prepareAmbient(_renderer);
-      if (!this.snapshot && !this.paintPick && !this.furnitureLoading && !this.cutMoving) this.light.reflections.render(_renderer,this.scene,
-        [this.architecturalFinishes?.outline.group,this.markers.group,this.markerGlass,this.roomHover,this.contacts,
-          this.labModels.fixturePicks,this.ground,this.architecture],this.changed);
+      if (!this.snapshot && !this.paintPick && !this.furnitureLoading && !this.cutMoving && !this.gatesMoving) {
+        this.light.reflections.render(_renderer, this.scene,
+          [this.architecturalFinishes?.outline.group, this.markers.group, this.markerGlass, this.roomHover, this.contacts,
+            this.labModels.fixturePicks, this.ground, this.architecture], this.changed, () => this.labModels.instances.prepare());
+      }
       this.prepareColorScene(camera);
     };
   }
@@ -970,6 +974,10 @@ export class Plan3dWorld {
       mesh.geometry.dispose();
       (mesh.material as MeshBasicMaterial).dispose();
     }
+  }
+
+  setLightingTransition(active: boolean): void {
+    this.light.reflections.setLightingTransition(active);
   }
 
   presentLights(lights: readonly Plan3dLight[], sky?: import('./plan-3d-sky').SkyRGB): void {
@@ -1633,9 +1641,8 @@ export class Plan3dWorld {
       this.floorFinishes.update(inputs);
       return;
     }
-    if (!inputs.length || this.floorFinishLoading) return;
-    this.floorFinishLoading = true;
-    void import('./finishes/floor-renderer').then(({ RoomFinishLayer }) => {
+    if (!inputs.length || this.floorFinishReady) return;
+    this.floorFinishReady = import('./finishes/floor-renderer').then(({ RoomFinishLayer }) => {
       if (this.floorFinishDisposed) return;
       this.floorFinishes = new RoomFinishLayer(this.document, this.light, CANONICAL_VIEW_BASIS.sceneUnitsPerCm,
         geometry => planFaceMesh(polygons(geometry).map(polygon => horizontal(polygon, 0))), () => {
@@ -1647,20 +1654,25 @@ export class Plan3dWorld {
       this.updateRooms(this.floorFinishRooms);
       this.changed?.();
     }, () => {
-      this.floorFinishLoading = false;
+      this.floorFinishReady = undefined;
     });
   }
 
   private updateRooms(rooms: readonly Plan3dRoom[]): void {
+    let changed = false;
     const live = new Set<string>();
     for (const { id, geometry, color, opacity: stateOpacity, custom } of rooms) {
       const opacity = custom && this.floorFinishes?.covered.has(id) ? 0 : stateOpacity;
       const previous = this.roomMeshes.get(id);
       live.add(id);
+      changed ||= !previous || previous.color !== color || previous.opacity !== opacity;
       if (previous && previous.geometry === geometry) {
-        previous.mesh.material.color.set(color);
-        previous.mesh.material.opacity = opacity;
-        previous.mesh.material.visible = opacity > 0;
+        const material = previous.mesh.material;
+        material.color.set(color);
+        material.opacity = opacity;
+        material.visible = opacity > 0;
+        previous.color = color;
+        previous.opacity = opacity;
         continue;
       }
       if (previous) this.disposeRoom(previous.mesh);
@@ -1670,14 +1682,16 @@ export class Plan3dWorld {
       const mesh = new Mesh(planFaceMesh(faces), material);
       mesh.renderOrder = -2;
       mesh.userData.plan3dPick = { occludes: false };
-      this.roomMeshes.set(id, { geometry, mesh });
+      this.roomMeshes.set(id, { geometry, color, opacity, mesh });
       this.rooms.add(mesh);
     }
     for (const [id, { mesh }] of this.roomMeshes) {
       if (live.has(id)) continue;
       this.roomMeshes.delete(id);
       this.disposeRoom(mesh);
+      changed = true;
     }
+    if (changed) this.light.reflections.mark();
   }
 
   private disposeRoom(mesh: Mesh<BufferGeometry, MeshBasicMaterial>): void {
@@ -2003,8 +2017,9 @@ export class Plan3dWorld {
   }
 
   async ready(): Promise<boolean> {
-    await this.architectureFinishReady;
+    await Promise.all([this.architectureFinishReady, this.floorFinishReady]);
     await Promise.all(this.finishImageReady);
+    await Promise.all([this.floorFinishes?.ready(), this.architecturalFinishes?.materials.ready()]);
     const [, floor] = await Promise.all([this.backdropReady, this.floorInkWork?.ready]);
     return !this.backdropFailed && !this.furnitureLoading && floor !== false;
   }
@@ -2044,6 +2059,7 @@ export class Plan3dWorld {
       gate.group.removeFromParent();
       this.liftingGates.delete(id);
       this.gateSteps.delete(id);
+      this.light.reflections.mark();
     }
     this.drawGateLifts(time);
   }
@@ -2061,10 +2077,15 @@ export class Plan3dWorld {
       if(this.cut){ const steps:(()=>void)[]=[]; this.cut.bindOpening(id,meshes,steps,true); this.gateSteps.set(id,steps); }
       this.replace(gate.group,meshes);
     }
+    this.gatesMoving = active;
     if (changed) {
       this.gateLifts.updateWorldMatrix(true, true);
-      // Rebuild the shadow atlas when the motion settles, once per operation.
-      if (!active) { this.shadowGateMeshes();this.updateShadowGeometry(); }
+      // Let both caches capture the final geometry once the operation settles.
+      if (!active) {
+        this.shadowGateMeshes();
+        this.updateShadowGeometry();
+        this.light.reflections.mark();
+      }
     }
     return active;
   }
@@ -2243,7 +2264,7 @@ export class Plan3dWorld {
     const sectionHeight = physical.wallHeight ?? sceneWallSectionHeight(basis);
     if (!this.paintPick && input.paintPick) this.light.reflections.invalidate();
     this.paintPick = input.paintPick === true;
-    if (!this.paintPick && !this.snapshot) this.light.reflections.configure(input.rooms, physical.floor, sectionHeight);
+    if (!this.snapshot) this.light.reflections.configure(input.rooms, physical.floor, sectionHeight);
     this.updateArchitectureFinishes(input, sectionHeight);
     this.roofWindows.present(input.roofWindows ?? [], sectionHeight, display.color);
     const paper = contrastColors?.paper ?? input.paper;

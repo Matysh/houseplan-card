@@ -514,7 +514,9 @@ export class Plan3dHost {
           && presentation.animateLights !== false
           && !this.canvas.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const cameraCut = presentation.world.display.lowerWalls3d;
-        this.world.present({ ...presentation.world, cameraCut, lights: this.light.frame(now).sources,
+        const lighting = this.light.frame(now);
+        this.world.setLightingTransition(lighting.active);
+        this.world.present({ ...presentation.world, cameraCut, lights: lighting.sources,
           sky: this.light.skyAt(now) }, now, animateGates);
         this.world.presentRoomHover(presentation.world.roomHover, presentation.world.visualScale, presentation.sectionHeight);
       }
@@ -849,6 +851,7 @@ export class Plan3dHost {
 
   private updateLights(now = this.now()): boolean {
     const state = this.light.frame(now);
+    this.world.setLightingTransition(state.active);
     this.world.presentLights(state.sources, this.light.skyAt(now));
     if(this.world.cut?.active)this.lastExactPick=undefined;
     const movingWalls=this.world.tickCut(now);

@@ -104,6 +104,7 @@ export class RoomReflections {
   }
   private revision=0;
   private dirty=false;
+  private lightingTransition = false;
   capturing=false;
   configure(rooms: readonly ReflectionRoom[], floor:unknown, height:number){
     const shapes=rooms.length?rooms:[{id:'floor',geometry:floor}];
@@ -157,10 +158,14 @@ export class RoomReflections {
     this.sceneKey = key;
     this.mark();
   }
+  setLightingTransition(active: boolean): void {
+    this.lightingTransition = active;
+  }
   mark(){this.revision++;this.dirty=true;}
   invalidate(){this.rooms.forEach(r=>r.release());this.mark();}
-  render(renderer:WebGLRenderer,scene:Scene,omit:(Object3D|undefined)[],repaint?:()=>void){
-    if(!this.dirty||this.capturing)return;
+  render(renderer: WebGLRenderer, scene: Scene, omit: (Object3D | undefined)[],
+    repaint?: () => void, prepareCapture?: () => void): void {
+    if (!this.dirty || this.capturing || this.lightingTransition) return;
     this.dirty=false;
     const active=new Set<RoomProbe>();
     scene.traverseVisible(obj=>{
@@ -178,6 +183,7 @@ export class RoomReflections {
     const auto = renderer.autoClear, clip = renderer.clippingPlanes, xr = renderer.xr.enabled;
     this.capturing=true;
     try{
+      prepareCapture?.();
       // One probe per frame. Unbind every sampled cube to avoid feedback during capture.
       for(const r of active){r.map.value=null;r.enabled.value=0;}
       for(const object of hidden)object.visible=false;

@@ -1,4 +1,4 @@
-import { textureSize } from './library';
+import { pendingScans, textureSize } from './library';
 import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Mesh,  RepeatWrapping, SRGBColorSpace,
   type BufferGeometry, type Material, type MeshBasicMaterialParameters, type Texture } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -12,7 +12,7 @@ import { finishTileUv, fittedImageRect, imageBudgetScale } from './projection';
 import { drawFinishTile } from './texture';
 import type { FinishProjection } from './wall-faces';
 
-type DecodedImage = { source: FinishImageSource; image?: HTMLImageElement };
+type DecodedImage = { source: FinishImageSource; image?: HTMLImageElement; ready?: Promise<void> };
 
 export class ArchitecturalFinishMaterials {
   private readonly tessellations = new WeakMap<FinishProjection['faces'], BufferGeometry>();
@@ -36,16 +36,21 @@ export class ArchitecturalFinishMaterials {
     }));
     this.imageScale = imageBudgetScale(estimates, 12_000_000);
     for (const source of sources) {
-      if (this.images.get(source.id)?.source.url === source.url) continue;
+      const previous = this.images.get(source.id);
+      if (previous?.source.url === source.url) {
+        if (previous.ready) pending.push(previous.ready);
+        continue;
+      }
       const decoded: DecodedImage = { source };
       this.images.set(source.id, decoded);
       const image = this.document.createElement('img');
       image.src = source.url;
-      pending.push(image.decode().then(() => {
+      decoded.ready = image.decode().then(() => {
         if (this.images.get(source.id) !== decoded) return;
         decoded.image = image;
         this.changed();
-      }, () => {}));
+      }, () => {});
+      pending.push(decoded.ready);
     }
     return pending;
   }
@@ -180,6 +185,10 @@ export class ArchitecturalFinishMaterials {
       texture.dispose();
       this.textures.delete(key);
     }
+  }
+
+  async ready(): Promise<void> {
+    await Promise.all([...this.textures.values()].map(texture => pendingScans.get(texture.image)));
   }
 
   dispose(): void {

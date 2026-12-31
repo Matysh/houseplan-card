@@ -565,7 +565,7 @@ export class PaintEditor {
         </div>` : nothing}
       ${image && !this.host.images().some(item => item.id === image.asset_id) ? html`<p>${text.missing}</p>` : nothing}
       <div class="hp-prop-fields">
-        ${choices && choices.variants.length > 1 ? this.select('paint-pattern', key==='brick' && this.host.language()==='ru' ? 'Фактура' : text.pattern,
+        ${choices && choices.variants.length > 1 ? this.select('paint-pattern', key === 'brick' ? text.texture : text.pattern,
           (finish?.variant as (typeof choices.variants)[number]) ?? choices.variants[0], choices.variants,
           item => variantName(this.host.language(), item), variant => {
             if (key === 'tile') {

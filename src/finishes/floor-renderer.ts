@@ -1,4 +1,4 @@
-import { textureSize } from './library';
+import { pendingScans, textureSize } from './library';
 import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Group, Mesh,
   RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Material } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -38,7 +38,7 @@ export class RoomFinishLayer {
   private readonly batches: Mesh<BufferGeometry, Material>[] = [];
   private reshape = false;
   private readonly textures = new Map<string, CanvasTexture>();
-  private readonly images = new Map<string, { url: string; decoded?: HTMLImageElement }>();
+  private readonly images = new Map<string, { url: string; decoded?: HTMLImageElement; ready?: Promise<void> }>();
   private inputs: readonly RoomFinishInput[] = [];
   private scale = 1;
 
@@ -63,10 +63,10 @@ export class RoomFinishLayer {
       const current = this.images.get(id);
       if (current?.decoded || current?.url === source.url) continue;
       const image = this.document.createElement('img');
-      const pending: { url: string; decoded?: HTMLImageElement } = { url: source.url };
+      const pending: { url: string; decoded?: HTMLImageElement; ready?: Promise<void> } = { url: source.url };
       this.images.set(id, pending);
       image.src = source.url;
-      void image.decode().then(() => {
+      pending.ready = image.decode().then(() => {
         if (this.images.get(id) !== pending) return;
         pending.decoded = image;
         this.paint();
@@ -210,6 +210,11 @@ export class RoomFinishLayer {
     this.reshape = true;
     floor.mesh.geometry.dispose();
     floor.mesh.material.dispose();
+  }
+
+  async ready(): Promise<void> {
+    await Promise.all([...this.images.values()].map(({ ready }) => ready));
+    await Promise.all([...this.textures.values()].map(texture => pendingScans.get(texture.image)));
   }
 
   dispose(): void {

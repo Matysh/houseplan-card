@@ -1,6 +1,6 @@
 import type { SurfaceFinish } from '../surface-finish';
 import type { Relief } from './relief';
-import faces from './brick-faces.json';
+import faces from './brick-faces.json' with { type: 'json' };
 
 import { brickCm, brickColumns as columns, brickRows as rows } from './samples';
 

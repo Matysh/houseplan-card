@@ -311,3 +311,138 @@ test('#2145 room probes omit overlays, stay cached during camera motion, and rel
   assert.equal(room.map.value, null);
   assert.equal(faces, 24);
 });
+
+test('#2145 cube refresh waits for the final light frame and captures all active rooms', async () => {
+  const { RoomReflections, linkProbe } = await import('../test-build/finishes/room-probes.js');
+  const { Plan3dLightMotion } = await import('../test-build/plan-3d-light-motion.js');
+  const { Mesh, MeshStandardMaterial, PlaneGeometry, Scene, WebGLCoordinateSystem } = await import('three');
+  const reflections = new RoomReflections();
+  const light = new Plan3dLightMotion();
+  const geometry = x => [[[[x, 0], [x+80, 0], [x+80, 80], [x, 80]]]];
+  reflections.configure([{ id:'a', geometry:geometry(0) },{ id:'b', geometry:geometry(80) }], [], 80);
+  const scene = new Scene(), captured = [];
+  for (const id of ['a','b']) {
+    const mesh = new Mesh(new PlaneGeometry(), new MeshStandardMaterial());
+    linkProbe(mesh.material, reflections.floor(id));
+    scene.add(mesh);
+  }
+  let target = null;
+  let prepared = 0, queued = 0, intensity = 0;
+  const renderer = {
+    coordinateSystem:WebGLCoordinateSystem, xr:{ enabled:false }, clippingPlanes:[], autoClear:false,
+    getRenderTarget: () => target, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0,
+    setRenderTarget(texture) { target = texture; },
+    render(_scene, camera) { captured.push([Math.round(camera.getWorldPosition(camera.position.clone()).x), intensity]); },
+  };
+  const emit = (strength, color = '#ffffff') => [{ id:'light', points:[[0,0]], height:40, radius:90, intensity:strength, color }];
+  light.set(emit(0), 'room', 0, false);
+  light.set(emit(1), 'room', 0, true, [.8, .9, 1]);
+  const paint = when => {
+    const frame = light.frame(when);
+    intensity = frame.sources[0].intensity;
+    reflections.setLightingTransition(frame.active);
+    reflections.sky(light.skyAt(when));
+    reflections.mark();
+  };
+  const draw = () => reflections.render(renderer, scene, [], () => queued++, () => prepared++);
+  for (let time = 0; time < 1350; time += 12) { paint(time); draw(); }
+  assert.equal(captured.length, 0, 'every intermediate frame uses cached reflections');
+  paint(1350);
+  draw();
+  draw();
+  draw();
+  assert.equal(prepared, 2);
+  await Promise.resolve();
+  assert.equal(queued, 1);
+  assert.deepEqual(captured, [...Array(6).fill([40, 1]), ...Array(6).fill([120, 1])]);
+  assert.ok(reflections.floor('a').map.value && reflections.floor('b').map.value);
+});
+
+test('#2145 a cube capture restores instances outside the viewport frustum', async () => {
+  const { StockInstances } = await import('../test-build/plan-3d-stock-instances.js');
+  const { Group, Matrix4, Mesh, MeshStandardMaterial, OrthographicCamera, BoxGeometry } = await import('three');
+  const geometry = new BoxGeometry();
+  const paint = new MeshStandardMaterial();
+  const near = new Mesh(geometry, paint), beyond = new Mesh(geometry, paint);
+  // Put the culled source first so preparing the viewport replaces slot zero.
+  beyond.position.set(30, 0, 0);
+  near.updateMatrixWorld(true);
+  beyond.updateMatrixWorld(true);
+  const output = new Group();
+  const instances = new StockInstances();
+  instances.build([[{part:beyond,original:paint}], [{part:near,original:paint}]], new Map(), output);
+  const [batch] = output.children;
+  const camera = new OrthographicCamera(-2, 2, 2, -2, .1, 100);
+  camera.position.z = 10;
+  camera.updateMatrixWorld(true);
+  const matrix = new Matrix4();
+  instances.prepare(camera);
+  assert.equal(batch.count, 1);
+  batch.getMatrixAt(0,matrix);
+  assert.equal(matrix.elements[12], 0);
+  instances.prepare();
+  assert.equal(batch.count, 2);
+  batch.getMatrixAt(0,matrix);
+  assert.equal(matrix.elements[12], 30);
+  batch.getMatrixAt(1,matrix);
+  assert.equal(matrix.elements[12], 0);
+  instances.prepare(camera);
+  assert.equal(batch.count, 1);
+  instances.clear();
+  geometry.dispose();
+  paint.dispose();
+});
+
+test('#2145 late matte floor images invalidate reflections and their removal invalidates again', async () => {
+  const { RoomFinishLayer } = await import('../test-build/finishes/floor-renderer.js');
+  const { MeshBasicMaterial, PlaneGeometry } = await import('three');
+  let ready, marks = 0, imagePaints = 0;
+  const document = { createElement(name) {
+    if (name === 'img') return { naturalWidth:64, naturalHeight:64, decode:() => new Promise(resolve => { ready = resolve; }) };
+    return { getContext:()=>({fillRect(){},drawImage(){}}) };
+  } };
+  const light = { material:options=>new MeshBasicMaterial(options), reflections:{mark(){marks++;}} };
+  const layer = new RoomFinishLayer(document, light, 1, () => new PlaneGeometry().rotateX(-Math.PI / 2), () => imagePaints++);
+  layer.update([{ id:'room', geometry:{}, finish:{ material:'image', gloss:'matte', image:{asset_id:'photo',fit:'cover'} },
+    image:{id:'photo',url:'/photo',width:64,height:64} }]);
+  assert.equal(marks, 0);
+  assert.equal(layer.covered.size, 0);
+  const waiting = layer.ready();
+  ready();
+  await waiting;
+  assert.ok(layer.covered.has('room'));
+  assert.equal(marks, 1);
+  assert.equal(imagePaints, 1);
+  layer.dispose();
+  assert.equal(marks, 2);
+});
+
+test('#2145 room recoloring and a settled gate invalidate each capture once', async () => {
+  const { Plan3dWorld } = await import('../test-build/plan-3d-world.js');
+  const { Group, MeshBasicMaterial } = await import('three');
+  let marks = 0, shadowUpdates = 0;
+  const world = Object.assign(Object.create(Plan3dWorld.prototype),{
+    light:{reflections:{mark(){marks++;}},material:options=>new MeshBasicMaterial(options)},
+    rooms:new Group(), roomMeshes:new Map(), gateLifts:new Group(), liftingGates:new Map(), gateSteps:new Map(),
+    openingMeshes:()=>[], replace(){}, shadowGateMeshes(){}, updateShadowGeometry(){shadowUpdates++;},
+  });
+  const geometry = [[[[0,0],[100,0],[100,100],[0,100]]]];
+  world.updateRooms([{id:'room', geometry, color:'#e3ae80', opacity:1}]);
+  world.updateRooms([{id:'room', geometry:structuredClone(geometry), color:'#e3ae80', opacity:1}]);
+  assert.equal(marks, 1);
+  world.updateRooms([{id:'room', geometry, color:'#aafe93', opacity:.5}]);
+  assert.equal(marks, 2);
+  world.liftingGates.set('gate',{from:0, start:0, lift:{amount:1, surfacesAt:()=>[]}, group:new Group()});
+  for (const time of [0,80,160,240,319]) {
+    assert.equal(world.drawGateLifts(time), true);
+    assert.equal(world.gatesMoving, true);
+    assert.equal(marks, 2);
+  }
+  assert.equal(world.drawGateLifts(320), false);
+  assert.equal(world.gatesMoving, false);
+  assert.equal(marks, 3);
+  assert.equal(shadowUpdates, 1);
+  assert.equal(world.drawGateLifts(400), false);
+  assert.equal(marks, 3);
+  world.updateRooms([]);
+});

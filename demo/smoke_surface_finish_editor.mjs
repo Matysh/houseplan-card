@@ -365,7 +365,14 @@ const grouped = await startIsoPaintScene({
     floor.openings.filter(opening => opening.type === 'window').at(-1).opening_features = {
       version: 2, side: 'negative', leaves: [{ id: 'door', hinge: 'start', door: true }, { id: 'fixed', hinge: 'fixed' }],
     };
-    fixture.config.spaces.push({ ...structuredClone(floor), id: 'paint-neighbor' });
+    const neighbor = { ...structuredClone(floor), id: 'paint-neighbor' };
+    const previousRoomId = neighbor.rooms[0].id;
+    const floorId = previousRoomId + '-reflective';
+    neighbor.rooms[0].id = floorId;
+    neighbor.rooms[0].finish = { floor: { material: 'wood', variant: 'board', gloss: 'satin' } };
+    const graphRoom = neighbor.plan_graph.rooms.find(room => room.room === previousRoomId);
+    if (graphRoom) graphRoom.room = floorId;
+    fixture.config.spaces.push(neighbor);
     floor.openings.find(opening => opening.type === 'door').finish = Object.fromEntries(
       ['leaf_a', 'leaf_b', 'frame', 'reveal'].map(part => [part, finishToCopy]));
   },
@@ -586,6 +593,28 @@ try {
   await popup.locator('[data-hp="paint-discard"]').click();
   await panel.waitFor({ state: 'detached' });
   assert.equal(await writeCount(), before + 5, 'discard continues without a write');
+  await page.locator('houseplan-card [data-mode="paint"]').click();
+  await panel.waitFor();
+  await page.evaluate(() => window.__isoPaint._pickSpace('paint-neighbor'));
+  await page.waitForFunction(() => {
+    const card = window.__isoPaint, world = card._plan3dHost?.world;
+    return card._space === 'paint-neighbor' && world?.paintPick &&
+      [...(world.floorFinishes?.covered ?? [])].some(id => id.endsWith('-reflective'));
+  });
+  assert.equal(await page.evaluate(() => {
+    const world = window.__isoPaint._plan3dHost.world;
+    const id = [...world.floorFinishes.covered].find(id => id.endsWith('-reflective'));
+    return world.light.reflections.floor(id)?.map.value;
+  }), null, 'the second floor already owns a CPU probe but Paint does not capture it');
+  await closeTool.click();
+  await panel.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => {
+    const card = window.__isoPaint, world = card._plan3dHost?.world;
+    const id = [...(world?.floorFinishes?.covered ?? [])].find(id => id.endsWith('-reflective'));
+    return card._space === 'paint-neighbor' && !!id && !world.paintPick &&
+      !!world.light.reflections.floor(id)?.map.value;
+  });
+  assert.equal(await writeCount(), before + 5, 'switching floors and closing Paint requires no write');
   if (await reportPageErrors()) throw new Error('Uncaught browser exception during group and detail scenario');
   console.log('OK: wall and opening groups, part overrides, color history, both close buttons, retained camera, retries and discard');
 } finally { await grouped.browser.close(); }
