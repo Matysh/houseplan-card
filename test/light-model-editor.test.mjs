@@ -26,10 +26,11 @@ function setup({ decor = [], strips = [], markers = [], devices = [device('d')],
   const model = { id: 's', vb: [0, 0, 1000, 1000], rooms: [], partitions: [], wall_columns: [], wall_segments: [], stairs: [] };
   const host = {
     isConnected: true, renderRoot: {}, hass: { states: { 'light.d': {}, 'light.e': {} }, language: 'en' }, _config: { language: 'en' }, _imperial: false,
-    _serverCfg: { spaces: [{ id: 's', decor, led_strips: strips }, { id: 'other', decor: [], led_strips: [] }], markers, settings: {} },
+    _serverCfg: { spaces: [{ id: 's', decor, led_strips: strips, settings: { wall_section_height_cm: 270 } }, { id: 'other', decor: [], led_strips: [] }], markers, settings: {} },
     _space: 's', _mode: 'devices', _selId: null, _devices: devices, _renderDevices: devices, _layout: layout, _suppressClick: false, _showAll: false,
     _renderProjection: 'flat', _decorH: 1000, _lampUnit: 1, _markerDialog: null, _zoom: 1, _cfgEpoch: 0, _regSignature: 'x', _haLightModelsApi: api,
     get _decorList() { return this._serverCfg.spaces[0].decor; }, get _curSpaceCfg() { return this._serverCfg.spaces[0]; },
+    get _lampSectionHeightCm() { return this._curSpaceCfg.settings.wall_section_height_cm; },
     _lampAssets: () => ({ has: () => true, revision: 1 }), _spaceModel: () => ({ ...model, led_strips: host._serverCfg.spaces[0].led_strips }), _display: url => url ?? '',
     _furnitureCatalog: { revision: 'r', models: () => new Map(), preview: () => 'p.svg', variant: item => LAMPS[item.symbol], item: symbol => LAMPS[symbol],
       symbols: () => Object.entries(LAMPS), renderedVerticalSize: item => ({ height: item.height_cm ?? LAMPS[item.symbol].height, elevation: item.elevation_cm ?? LAMPS[item.symbol].elevation }) },
@@ -157,7 +158,7 @@ test('AC6 #1778 the dialog of a new device opens with the height its lamp keeps'
   const sofa = lamp({ id: 'sofa', symbol: 'catalog:table', x: .3, y: .3, w: .3, h: .3 });
   LAMPS['catalog:table'] = { ...entry(160, 90, 75, 0), category: 'table' };
   assert.deepEqual(opens(lamp({ symbol: 'catalog:sconce', elevation_cm: 120 })), [120, 152], 'its own height, with the automatic one beside it');
-  assert.deepEqual(opens(lamp()), [undefined, 190]);
+  assert.deepEqual(opens(lamp()), [undefined, 240]);
   assert.deepEqual(opens(lamp({ symbol: 'catalog:desk', elevation_cm: 75 }), sofa), [undefined, 75], 'the height of the support is not its own');
   delete LAMPS['catalog:table'];
   assert.equal(setup().lights.automaticSize(undefined)?.elevation, undefined, 'an ordinary new device');
@@ -165,7 +166,7 @@ test('AC6 #1778 the dialog of a new device opens with the height its lamp keeps'
 
 test('3.12 #1778 an empty height field means the height of the lamp itself', () => {
   const lampOn = extra => setup({ decor: [lamp({ light: { marker: 'd', active: true }, elevation_auto: true, elevation_cm: 20, ...extra })] }).lights.automaticSize('d')?.elevation;
-  assert.equal(lampOn(), 190); assert.equal(lampOn({ symbol: 'catalog:desk' }), 0);
+  assert.equal(lampOn(), 240); assert.equal(lampOn({ symbol: 'catalog:desk' }), 0);
   assert.equal(lampOn({ light: { marker: 'd', active: false } }), undefined, 'the icon keeps the hint of an icon');
 });
 
