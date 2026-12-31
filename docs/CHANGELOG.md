@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.3.0-beta.6 — 2026-12-31
+
 - Find Turkish furniture names and categories using any dotted or dotless form of I. [#2122](https://github.com/Matysh/houseplan-card/issues/2122)
 - Choose an external screen profile in a kiosk dashboard card (`screen_profile`) and lock zoom and pan in the profile, so an accidental gesture on a wall display no longer moves the plan. [#2123](https://github.com/Matysh/houseplan-card/issues/2123)
 
