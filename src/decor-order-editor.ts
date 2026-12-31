@@ -36,13 +36,13 @@ export class DecorOrderEditor {
   }
   private target(id: string): Target {
     return { id, space: this.host._space, context: this.host._configWriteContext.claim(),
-      navigation: this.runtime.navigationIntent, revision: this.host._cfgRev };
+      navigation: this.runtime.navigationIntent, revision: this.host._adoption.adoptionEpoch };
   }
   private current(target: Target, revision = false): boolean {
     return this.allowed && !this.gesturing && target.space === this.host._space
       && target.navigation === this.runtime.navigationIntent
       && this.host._configWriteContext.current(target.context, planHostOf(this.host))
-      && (!revision || target.revision === this.host._cfgRev)
+      && (!revision || target.revision === this.host._adoption.adoptionEpoch)
       && this.host._decorList.some(shape => shape.id === target.id);
   }
   /** Field completion may be asynchronous; retain the original writer/space. */

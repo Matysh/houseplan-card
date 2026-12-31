@@ -57,13 +57,13 @@ export class EditorInteraction {
   }
   private snapshot(surface?: Element): Scope {
     const h = this.host;
-    return { mode: h._mode, space: h._space, revision: h._cfgRev, layout: h._layoutRev,
+    return { mode: h._mode, space: h._space, revision: h._adoption.adoptionEpoch, layout: h._layoutRev,
       navigation: this.runtime.navigationIntent, current: h._configWriteGuard(), surface };
   }
   private valid(scope: Scope, revision = true): boolean {
     const h = this.host;
     return this.enabled && h._mode === scope.mode && h._space === scope.space
-      && (!revision || h._cfgRev === scope.revision && h._layoutRev === scope.layout)
+      && (!revision || h._adoption.adoptionEpoch === scope.revision && h._layoutRev === scope.layout)
       && this.runtime.navigationIntent === scope.navigation && scope.current()
       && (scope.surface ? scope.surface.isConnected : !h._editorSecondaryDialogBlocked);
   }

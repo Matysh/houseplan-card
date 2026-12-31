@@ -150,6 +150,25 @@ try {
     }
   }
   await page.evaluate(async()=>{await window.__hpTest.setMode('plan');await window.__hpTest.setTool('select');});
+  // The reply to our own Save may arrive while the menu is open; it brings no foreign data.
+  await page.evaluate(()=>{
+    const c=window.__card,rev=c._cfgRev;let release;
+    const gate=new Promise(resolve=>{release=resolve;});
+    c._coordinateWriteBarrier=()=>gate; // holds only the dispatch of this one Save
+    c._serverCfg.settings={...c._serverCfg.settings,own_save_probe:true};
+    const saved=c._saveConfigNow();
+    window.__finishOwnSave=async()=>{
+      release();await saved;delete c._coordinateWriteBarrier;await c.updateComplete;
+      return c._cfgRev===rev+1;
+    };
+  });
+  await open();
+  if(!await page.evaluate(()=>window.__finishOwnSave())) throw Error('own Save was not acknowledged');
+  out.ownSaveReplyKeepsMenu = await menu().count()===1;
+  const afterOwnSave = await action('delete').elementHandle({timeout:1500}).catch(()=>null);
+  await afterOwnSave?.evaluate(node=>node.click()); await settle();
+  out.ownSaveReplyKeepsCommand = await page.evaluate(()=>!!window.__card._roomDeleteDialog);
+  await page.evaluate(async()=>{const c=window.__card;c._roomDeleteDialog=null;c.requestUpdate();await c.updateComplete;}); await settle();
   await open();
   const staleRevision = await action('delete').elementHandle();
   await page.evaluate(async cfg=>window.__hpTest.setServerConfig(cfg),fixture);

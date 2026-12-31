@@ -750,7 +750,7 @@ const MUTANT_DEFINITIONS = [
     guard: 'node demo/smoke_decor_order.mjs',
     because: '#1035 AC3: a retained menu button must not copy after an external config revision; the ordinary detached-button interaction checks the saved array/history, not source text. Nightly execution only.',
     patches: [{ file: 'src/decor-order-editor.ts',
-      find: '&& (!revision || target.revision === this.host._cfgRev)',
+      find: '&& (!revision || target.revision === this.host._adoption.adoptionEpoch)',
       replace: '&& true',
     }],
   },

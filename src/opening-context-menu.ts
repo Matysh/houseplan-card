@@ -24,7 +24,7 @@ export class OpeningContextMenu {
   }
   private current(target: Target): boolean {
     const h = this.host;
-    return this.allowed && h._space === target.space && h._cfgRev === target.revision && h._cfgEpoch === target.epoch
+    return this.allowed && h._space === target.space && h._adoption.adoptionEpoch === target.revision && h._cfgEpoch === target.epoch
       && this.runtime.navigationIntent === target.navigation && h._configWriteContext.current(target.authority, planHostOf(h))
       && h._openingsR.some(o => o.id === target.id);
   }
@@ -40,7 +40,7 @@ export class OpeningContextMenu {
     if (!this.allowed) return false;
     const h = this.host;
     const target: Menu = { id, space: h._space, authority: h._configWriteContext.claim(),
-      revision: h._cfgRev, epoch: h._cfgEpoch, navigation: this.runtime.navigationIntent,
+      revision: h._adoption.adoptionEpoch, epoch: h._cfgEpoch, navigation: this.runtime.navigationIntent,
       x: event.clientX, y: event.clientY, extra };
     if (!this.current(target)) return false;
     const show = () => {
@@ -82,7 +82,7 @@ export class OpeningContextMenu {
   actions(id: string, menu?: Menu): EditorMenuItem[] {
     const h = this.host;
     const owner = menu ?? { id, space: h._space, authority: h._configWriteContext.claim(),
-      revision: h._cfgRev, epoch: h._cfgEpoch, navigation: this.runtime.navigationIntent };
+      revision: h._adoption.adoptionEpoch, epoch: h._cfgEpoch, navigation: this.runtime.navigationIntent };
     const actions = openingOrientationActions(h._openingsR.find(o => o.id === id), h._haOpeningFeaturesApi);
     return [
       { key: 'settings', action: 'opening-settings', label: this.runtime.properties.t('opening_settings'), invoke: () => this.command(owner) },

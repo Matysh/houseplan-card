@@ -29,11 +29,11 @@ export class RoomContextMenu {
   private target(id: string): Target {
     const h = this.host;
     return { id, space: h._space, context: h._configWriteContext.claim(), navigation: this.runtime.navigationIntent,
-      revision: h._cfgRev, epoch: h._cfgEpoch };
+      revision: h._adoption.adoptionEpoch, epoch: h._cfgEpoch };
   }
   private current(target: Target, navigation = true): boolean {
     const h = this.host;
-    return this.allowed && !this.gesturing && target.space === h._space && target.revision === h._cfgRev
+    return this.allowed && !this.gesturing && target.space === h._space && target.revision === h._adoption.adoptionEpoch
       && target.epoch === h._cfgEpoch && (!navigation || target.navigation === this.runtime.navigationIntent)
       && h._configWriteContext.current(target.context, planHostOf(h))
       && !!h._spaceModel()?.rooms.some(room => room.id === target.id);

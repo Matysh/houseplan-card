@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2128,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "An editor context-menu command was silently dropped when the reply to the user's own save arrived while the menu was open.",
+  "summary": {
+    "ru": "Пункт контекстного меню в редакторе больше не пропадает впустую, если открыть меню сразу после изменения плана.",
+    "en": "An editor context-menu command is no longer lost when you open the menu right after changing the plan."
+  }
+}

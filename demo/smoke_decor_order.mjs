@@ -253,6 +253,18 @@ try {
   check('order.english_menu',(await menu.locator('button').allTextContents()).map(s=>s.trim()),['Properties','Bring to front','Send to back','Create a copy','Delete']);
   await page.keyboard.press('Escape');
 
+  // The reply to our own Save brings no foreign data and must not retire the open menu.
+  await open('blue',.8,.8);
+  await page.evaluate(async()=>{
+    const c=window.__card,rev=c._cfgRev;
+    c._serverCfg.settings={...c._serverCfg.settings,own_save_probe:true};
+    await c._saveConfigNow();
+    if(c._cfgRev!==rev+1) throw Error('own Save was not acknowledged');
+    await c.updateComplete;
+  });
+  check('order.own_save_reply_keeps_menu',await menu.count(),1);
+  await page.keyboard.press('Escape');
+
   // External configuration updates and leaving the editor revoke open menus.
   await open('blue',.8,.8);
   let stale=await menu.locator('[data-action="decor-copy"]').elementHandle();

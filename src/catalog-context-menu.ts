@@ -30,7 +30,7 @@ export class CatalogContextMenu {
     const dialog = this.host._deviceInbox;
     if (!dialog || dialog.busy || !this.host._canEdit || this.host._kiosk) return;
     if (!source && this.isOpen(row.key)) { this.close(); return; }
-    const authority = this.host._configWriteContext.claim(), revision = this.host._cfgRev, navigation = this.runtime.navigationIntent;
+    const authority = this.host._configWriteContext.claim(), revision = this.host._adoption.adoptionEpoch, navigation = this.runtime.navigationIntent;
     const item = (key: string, label: string | TemplateResult, invoke: () => void, disabled = false, title?: string): EditorMenuItem =>
       ({ key, label, invoke, disabled, title, action: `device-catalog-${key}`, value: row.key });
     const items: EditorMenuItem[] = primary ? [item('primary', primary.textContent?.trim() || row.name,
@@ -43,7 +43,7 @@ export class CatalogContextMenu {
     if (this.host._bindingHasHaPage(row.binding)) items.push(item('open-ha', this.host._t('btn.open_in_ha'), () => this.host._openBindingInHa(row.binding)));
     const token = {}, current = () => this.owner?.model.token === token && this.owner.active
       && this.host.isConnected && this.host._deviceInbox === dialog && !dialog.busy && this.host._canEdit && !this.host._kiosk
-      && this.host._cfgRev === revision && this.runtime.navigationIntent === navigation && target.isConnected
+      && this.host._adoption.adoptionEpoch === revision && this.runtime.navigationIntent === navigation && target.isConnected
       && this.host._configWriteContext.current(authority, planHostOf(this.host));
     this.owner = { key: row.key, active: true, model: { token, hp: 'catalog-context-menu', items,
       targetId: row.key, anchor: source ? menuPoint(event.clientX, event.clientY) : () => target.getBoundingClientRect(), localTo: local, gap: 4, minWidth: 180, returnFocus: target,
