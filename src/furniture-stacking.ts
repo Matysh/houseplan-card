@@ -5,7 +5,7 @@ import { furnitureParts, tvCabinetSurfaceCm } from './iso-lab-furniture';
 import { tvCabinet, tvOnCabinet } from './tv-mount';
 
 type Vertical = { height: number; elevation: number };
-type StackSize = Vertical & { nominalElevation: number; surfaceTop?: number };
+type StackSize = Vertical & { nominalElevation: number; surfaceTop?: number; lightFixture?: boolean };
 type Candidate = Extract<DecorShape, { kind: 'model3d' | 'furniture' }>;
 type Point = readonly [number, number];
 type Box = { x: number; y: number; w: number; h: number; cos: number; sin: number; u: number; v: number };
@@ -14,6 +14,7 @@ type RenderedSize = (shape: DecorFurniture) => Vertical | null;
 const SEATS = new Set(['armchair', 'armchair_office', 'bench_upholstered', 'pouf_round', 'chair', 'chair_bar',
   'sofa', 'sofa_corner_right', 'sofa_three_seat', 'winter_candy_bench']);
 const EPS = .001;
+const HANGS_CM = 10;
 export const isSeat = (symbol: string): boolean => SEATS.has(canonicalFurnitureId(symbol));
 
 const isCandidate = (s: DecorShape): s is Candidate => s.kind === 'furniture' || s.kind === 'model3d';
@@ -21,12 +22,13 @@ const valid = (value: number, min: number) => Number.isFinite(value) && value >=
 const isCompositeComputer = (symbol: string) => canonicalFurnitureId(symbol) === 'computer';
 
 /** Project the base tabletop through the actual equipped model's vertical scale. */
-export function furnitureStackSize(shape: DecorFurniture, rendered: RenderedSize): StackSize | null {
+export function furnitureStackSize(shape: DecorFurniture, rendered: RenderedSize, catalogLight = false): StackSize | null {
   const actual = rendered(shape);
   const natural = rendered({ ...shape, height_cm: undefined, elevation_cm: undefined });
   if (!actual || !natural) return null;
   const symbol = canonicalFurnitureId(shape.symbol);
   const result: StackSize = { ...actual, nominalElevation: natural.elevation };
+  if (shape.light || catalogLight) result.lightFixture = true;
   if (symbol === 'desk' || symbol === 'desk_corner') {
     const bare = rendered({ ...shape, workstation: undefined, height_cm: undefined, elevation_cm: undefined });
     if (!bare || !valid(natural.height, .1)) return null;
@@ -108,7 +110,7 @@ function supportFor(item: Candidate, items: readonly DecorShape[], width: number
     const outline = frame(base, width, depth);
     if (!outline || !covers(footprint, outline, base.kind === 'furniture' && base.symbol === 'desk_corner')) continue;
     const size = sizeOf(base, dimensions);
-    if (!size) continue;
+    if (!size || size.lightFixture || size.nominalElevation > HANGS_CM) continue;
     const lift = cabinet && base.kind === 'furniture' && base.elevation_cm == null
       ? tvCabinetSurfaceCm() * FURNITURE_NOMINAL_CM_SCALE : 0;
     const top = Math.round(((size.surfaceTop ?? size.elevation + size.height) + lift) * 1000) / 1000;

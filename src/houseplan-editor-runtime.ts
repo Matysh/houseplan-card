@@ -5084,14 +5084,14 @@ private _raiseDecorAtPlacement<T extends DecorShape>(shape: T, previous?: DecorS
     const host = this.host;
     if (!host._canEdit || host._mode !== 'decor' || shape.kind === 'furniture' && host._haSceneHeightsApi !== 1)
       return shape;
+    const catalog = host._furnitureCatalog;
     return raiseDecorOntoSupport(shape, previous, host._decorList, NORM_W, host._decorH, candidate =>
       furnitureStackSize(candidate, furniture => {
-        const catalog = host._furnitureCatalog;
         if (catalog?.awaitingInitialRead) return null;
         const variant = catalog?.variant(furniture);
         if (!variant && !FURNITURE_VOLUME_RUNTIME.parts(furniture.symbol)) return null;
         return catalog?.renderedVerticalSize(furniture, variant) ?? furnitureVerticalSize(furniture);
-      }));
+      }, !!catalog?.variant(candidate)?.light));
   }
 
 public _furnPlace(raw: number[], free = false, pointerType = 'mouse'): void {

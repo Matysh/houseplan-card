@@ -65,16 +65,13 @@ export interface LampSize { height: number; elevation: number; from: 'user' | 'c
 const SEAT_CATEGORIES = new Set(['chair', 'armchair', 'sofa', 'bench']);
 /** Its `surface_cm` is the bench, but a lamp stands on the table between the benches. */
 const TABLES_WITH_SEATS = new Set(['yard_picnic']);
-/** Feet and plinths of floor furniture are lower than this; what hangs starts above it. */
-const HANGS_CM = 10;
 
 /** What a lamp without its own height stands on: never something that hangs, and never another lamp. */
 function supportUnder(shape: DecorFurniture, items: readonly DecorShape[], catalog: LightCatalog, width: number, depth: number) {
   return supportTopFor(shape, items, width, depth, candidate => {
     const entry = catalog.variant(candidate);
-    if (entry?.light || candidate.light) return null;
-    const size = furnitureStackSize(candidate, item => catalog.renderedVerticalSize(item));
-    if (!size || size.nominalElevation > HANGS_CM) return null;
+    const size = furnitureStackSize(candidate, item => catalog.renderedVerticalSize(item), !!entry?.light);
+    if (!size || size.lightFixture) return null;
     if (TABLES_WITH_SEATS.has(canonicalFurnitureId(candidate.symbol))) return size;
     // Garden seats have their own menu sections: the cushion height marks a seat in any category.
     if (!entry?.surface_cm && !isSeat(candidate.symbol) && !SEAT_CATEGORIES.has(entry?.category ?? '')) return size;

@@ -128,6 +128,21 @@ test('#1769 seats and suspended furniture cannot be lifted above adjacent furnit
   }
 });
 
+test('#2138 a hanging fixture is never the support of a new or moved object', () => {
+  const hanging = { ...desk, id: 'cabinet', symbol: 'kitchen_wall', height_cm: 40, elevation_cm: 180 };
+  const lamp = { ...desk, id: 'pendant', height_cm: 50, elevation_cm: 200 };
+  const dimensions = shape => furnitureStackSize(shape, furnitureVerticalSize, shape.id === lamp.id);
+  for (const shape of [desktop, model]) {
+    assert.equal(lift(shape, [hanging, lamp], undefined, dimensions), shape);
+    assert.equal(lift(shape, [hanging, lamp, desk], undefined, dimensions).elevation_cm, 96.125);
+    const secondDesk = { ...desk, id: 'second', x: .62, height_cm: 60, elevation_cm: 0 };
+    const placed = lift(shape, [desk], undefined, dimensions);
+    assert.equal(lift({ ...placed, x: .68 }, [desk, secondDesk, lamp], placed, dimensions).elevation_cm, 60);
+  }
+  const linked = { ...lamp, id: 'linked', light: { marker: 'light', active: true } };
+  assert.equal(lift(model, [desk, linked], undefined, dimensions).elevation_cm, 96.125);
+});
+
 test('#1769 an equipped desk supports objects at the tabletop, not at the monitor', () => {
   for (const symbol of ['desk', 'desk_corner']) {
     const shape = {...desk, symbol, workstation: 'mounted', height_cm: undefined, elevation_cm: undefined, angle:0 };

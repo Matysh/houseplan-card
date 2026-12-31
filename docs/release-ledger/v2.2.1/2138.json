@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2138,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "The previous stable could use an elevated wall cabinet or similar hanging furniture as the support for a newly placed object.",
+  "summary": {
+    "en": "Objects placed under hanging furniture or a light fixture stay on the floor or the furniture that supports them.",
+    "ru": "Предметы под люстрой или подвесной мебелью остаются на полу или на подходящей опоре."
+  }
+}
