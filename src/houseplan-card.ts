@@ -5305,8 +5305,9 @@ export class HouseplanCard extends LitElement {
         : e.key === 'ArrowUp' ? [0, -this._snapPitch]
           : e.key === 'ArrowDown' ? [0, this._snapPitch] : null;
     const arrow = screenArrow ? this._planScreenDelta(screenArrow[0], screenArrow[1]) : null;
-    this._modeEditor?.key({ event: e, inField, inTray: inEditorSecondary, undo, redo, arrow });
-    if (!inField) this._dismissReleaseNoticeOnEscape(e);
+    const fallbackEscape = !inField && e.key === 'Escape' ? () => this._dismissReleaseNoticeOnEscape(e) : undefined;
+    if (this._modeEditor) this._modeEditor.key({ event: e, inField, inTray: inEditorSecondary, undo, redo, arrow, fallbackEscape });
+    else fallbackEscape?.();
   }
 
   private _undoPoint(): void { this._editorRuntimeOrThrow().modes.plan.undoPoint(); }

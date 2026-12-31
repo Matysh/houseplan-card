@@ -51,7 +51,7 @@ export class DevicesModeEditor implements ModeEditor, MarkerInput {
     return !!this.host._ledEditor?.tool && this.host._ledEditor.key(event, false);
   }
 
-  key({ event, inField, undo, redo, arrow }: EditorKeyPress): void {
+  key({ event, inField, undo, redo, arrow, fallbackEscape }: EditorKeyPress): void {
     if (arrow && this.runtime.keyboardNudge.handle(event, arrow[0], arrow[1])) { event.preventDefault(); return; }
     if ((undo || redo) && inField) return;
     if (this.host._ledEditor?.key(event, undo)) { event.preventDefault(); return; }
@@ -62,9 +62,9 @@ export class DevicesModeEditor implements ModeEditor, MarkerInput {
       return;
     }
     if (event.key !== 'Escape') return;
-    event.preventDefault();
     if (this.host._deviceDrag) this.host._cancelDeviceDrag();
-    else this.host._setMode('view');
+    else if (!fallbackEscape?.()) this.host._setMode('view');
+    event.preventDefault();
   }
 
   /** A press on a marker belongs to the marker, not to the stage. */

@@ -49,7 +49,7 @@ export class DecorModeEditor implements ModeEditor {
     return true;
   }
 
-  key({ event: e, inField, inTray, undo, redo, arrow }: EditorKeyPress): void {
+  key({ event: e, inField, inTray, undo, redo, arrow, fallbackEscape }: EditorKeyPress): void {
     const host = this.host;
     const mod = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
@@ -85,7 +85,6 @@ export class DecorModeEditor implements ModeEditor {
       return;
     }
     if (e.key !== 'Escape') return;
-    e.preventDefault();
     if (this.runtime.backdropGesture.calibration) this.runtime.backdropGesture.cancelDistance();
     else if (host._decorDraft) host._decorDraft = null;
     else if (this.transforming) this.runtime._cancelDecorGesture();
@@ -97,7 +96,8 @@ export class DecorModeEditor implements ModeEditor {
       host._decorTool = 'select';
     } else if (host._decorSel) host._decorSel = null;
     else if (host._decorTool !== 'select') host._decorTool = 'select';
-    else host._setMode('view');
+    else if (!fallbackEscape?.()) host._setMode('view');
+    e.preventDefault();
   }
 
   private get transforming(): boolean {

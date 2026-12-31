@@ -156,6 +156,23 @@ try {
   await expect(forPaint.locator('.release-notice')).toHaveCount(0);
   assert.equal(await forPaint.evaluate(c => c._editorSessions.id), 'paint');
 
+  for (const mode of ['devices', 'decor']) {
+    const editor = await mount({ auto: false });
+    await clickHeaderAction(editor, 'mode-' + mode);
+    await page.waitForFunction(value => window.__card._mode === value && !window.__card._modeTransitionBusy, mode);
+    await editor.evaluate(c => {
+      c._editorRuntime.properties.clear();
+      if (c._mode === 'decor') c._decorTool = 'select';
+      c.requestUpdate();
+    });
+    await showFromAbout(editor);
+    await page.keyboard.press('Escape');
+    await expect(editor.locator('.release-notice')).toHaveCount(0);
+    assert.equal(await editor.evaluate(c => c._mode), mode);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => editor.evaluate(c => c._mode)).toBe('view');
+  }
+
   const forPlan = await mount({ auto: false });
   const points = [[0, 0], [4, 0], [4, 4], [0, 4]];
   const planFixture = currentGraphFixture({ spaces: ['notice-room', 'notice-second'].map((id, floor) => ({
@@ -191,6 +208,9 @@ try {
   await expect(forPlan.locator('.release-notice')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(forPlan.locator('.release-notice')).toHaveCount(0);
+  assert.equal(await forPlan.evaluate(c => c._mode), 'plan');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => forPlan.evaluate(c => c._mode)).toBe('view');
 
   const delayed = await mount({ holdClaim: true });
   await page.waitForFunction(() => typeof window.__noticeReleaseClaim === 'function');

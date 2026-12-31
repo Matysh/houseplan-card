@@ -5,6 +5,8 @@ import type { DevItem } from '../../types';
 /** One key press with the questions every editor asks about it. */
 export interface EditorKeyPress {
   readonly event: KeyboardEvent;
+  /** Give a nonmodal surface Escape after cancelling any active editor action. */
+  readonly fallbackEscape?: () => boolean;
   /** Focus is in a text field: native editing keys stay with the field. */
   readonly inField: boolean;
   /** Focus is in the tool tray or the Properties panel. */

@@ -88,7 +88,7 @@ export class PlanModeEditor implements ModeEditor {
     return !!(this.runtime.stairs.dragging || this.runtime.stairs.live) && this.runtime.stairs.escape();
   }
 
-  key({ event: e, inField, inTray, undo, redo, arrow }: EditorKeyPress): void {
+  key({ event: e, inField, inTray, undo, redo, arrow, fallbackEscape }: EditorKeyPress): void {
     if (arrow && this.runtime.keyboardNudge.handle(e, arrow[0], arrow[1])) { e.preventDefault(); return; }
     if ((undo || redo) && inField) return; // keep native text-field history
     if ((e.key === 'Delete' || e.key === 'Backspace')
@@ -207,6 +207,7 @@ export class PlanModeEditor implements ModeEditor {
       this.host._tool = 'draw';
       return;
     }
+    if (fallbackEscape?.()) return;
     e.preventDefault();
     this.host._setMode('view');
   }

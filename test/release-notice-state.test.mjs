@@ -76,3 +76,23 @@ test('manual reading consumes a pending display, and leaving the page retires th
   assert.equal(calls.filter(operation => operation === 'get').length, 2);
   assert.equal(controller.visible, null);
 });
+
+test('a failed read retries once the same authority reconnects', async () => {
+  const { ctx, request, calls, controller, receiveClaim } = fixture();
+  let failures = 0;
+  ctx.request = async () => { failures++; throw Error('connection lost'); };
+  controller.sync();
+  await settle();
+  controller.sync();
+  assert.equal(failures, 1, 'rendering does not retry the failed call');
+  ctx.request = undefined;
+  controller.sync();
+  ctx.request = request;
+  controller.sync();
+  await settle();
+  assert.deepEqual(calls, ['get', 'claim']);
+  assert.ok(controller.available);
+  receiveClaim();
+  await settle();
+  assert.deepEqual(controller.visible, notice);
+});
