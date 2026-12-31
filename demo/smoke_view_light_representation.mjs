@@ -119,10 +119,17 @@ try {
   await tool.waitFor({ state: 'detached' });
   assert.deepEqual(await config(), model);
 
-  await mode('view');
-  await open(lampHandle());
+  await card.locator('[data-tool="device-inbox"]').click();
+  const catalog = card.locator('hp-dialog[data-kind="device-inbox"]');
+  const row = catalog.locator('[data-hp="device-catalog-row"]').filter({ has: page.getByText('Lamp a', { exact: true }) });
+  await row.locator('[data-action="device-catalog-edit"]').click();
+  await dialog.waitFor();
+  await settingsSection(dialog, 'appearance');
+  await representation.waitFor();
+  assert.equal((await read()).current, 'model');
   await show('strip');
   await draw();
+  await catalog.waitFor({ state: 'detached' });
   await card.locator('[data-led-action="finish"]').click();
   await waitWrite('strip');
   const strip = await config();

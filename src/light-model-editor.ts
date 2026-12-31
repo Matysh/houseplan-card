@@ -63,6 +63,7 @@ export interface LightEditorHost extends LightModelHost {
   _saveConfigDebounced: DeferredConfigWrite;
   _furnitureCatalog: LightModelHost['_furnitureCatalog'] & { symbols(): [string, CatalogLamp][]; item(symbol: string): CatalogLamp | undefined };
   _editorRuntime: {
+    navigationIntent?: number;
     properties?: { selectDevice(device: DevItem): boolean };
     deviceCopy?: { open(event: MouseEvent, device: DevItem): void };
     _visualCommand<T>(command: () => Promise<T>): Promise<T>;
@@ -235,10 +236,11 @@ export class LightModelEditor implements LampInput {
     if (!device || !host._canEdit) return;
     const space = host._space, mode = host._mode, binding = markerSettingsTargetKey(device);
     const context = host._configWriteContext, claim = context?.claim();
+    const runtime = host._editorRuntime, navigation = runtime?.navigationIntent;
     this.picker = { device: id, item, current: () => {
       const current = this.device(id);
       return host.isConnected && host._canEdit && host._space === space && host._mode === mode
-        && !!current && markerSettingsTargetKey(current) === binding
+        && host._editorRuntime === runtime && runtime?.navigationIntent === navigation && !!current && markerSettingsTargetKey(current) === binding
         && (!context || context.current(claim!, planHostOf(host as never)));
     } };
     host.requestUpdate();
@@ -409,6 +411,7 @@ export class LightModelEditor implements LampInput {
     const form = this.form(id), model = this.owned(id), strip = this.strip(id), lights = isLightDevice(this.host.hass, this.device(id));
     const reason = !this.supported ? this.t('light.update_integration') : this.lamps.length ? '' : this.t('light.update_catalog');
     const offered = lights || !!model;
+    const stripOnAnotherSpace = !strip && this.device(id)?.space !== this.host._space;
     const hidden = (kind: string, icon: string, name: string, unlink: () => unknown, remove: () => unknown) => html`<div class="lm-hidden" data-light-hidden=${kind}>
       <ha-icon icon=${icon}></ha-icon><span>${name}<small>${this.t('light.kept')}</small></span>
       ${this.button(`${kind}-unlink`, 'mdi:link-variant-off', this.t('light.unlink'), unlink)}
@@ -418,10 +421,12 @@ export class LightModelEditor implements LampInput {
         .ariaLabel=${this.t('led.type_note')}></hp-help>` : nothing}</span>
       ${segmented<Form>({ name: 'light-form', value: form, ariaLabel: this.t('light.view'), disabled: this.busy,
         options: [{ value: 'icon', label: this.t('light.icon'), icon: 'mdi:lightbulb-outline' },
-          { value: 'strip', label: this.t('led.tool'), icon: 'mdi:led-strip-variant' },
+          { value: 'strip', label: this.t('led.tool'), icon: 'mdi:led-strip-variant',
+            disabled: stripOnAnotherSpace, describedBy: stripOnAnotherSpace ? 'light-form-strip-reason' : undefined },
           ...(offered ? [{ value: 'model' as const, label: this.t('light.model'), icon: 'mdi:ceiling-light',
             disabled: !model && !!reason, describedBy: !model && reason ? 'light-form-reason' : undefined }] : [])],
         onChange: next => void this.leave(() => this.show(id, next)) })}
+      ${stripOnAnotherSpace ? html`<div id="light-form-strip-reason" class="hpf-hint">${this.t('led.draw_device_space')}</div>` : nothing}
       ${offered && !model && reason ? html`<div id="light-form-reason" class="hpf-hint">${reason}</div>` : nothing}
       ${form === 'model' && model ? html`<div class="lm-card">
         <img src=${this.view.image(model.item)} alt="" />

@@ -2,6 +2,7 @@
   "led.node_height": "Knooppunt {n} · Hoogte",
   "led.node_height_hint": "Hoogte van de onderkant van de strip boven de vloer. Laat leeg om de hoogte van het apparaat te gebruiken.",
   "led.node_height_error": "Voer een hoogte in binnen het getoonde bereik.",
+  "led.draw_device_space": "Open de ruimte van dit apparaat om de ledstrip te tekenen.",
   "led.icon_height_conflict": "Verlaag de hoogte in de apparaatinstellingen voordat je deze ledstrip in een icoon verandert.",
   "led.tool": "Ledstrip",
   "led.hint": "Teken de strip punt voor punt langs muurvlakken of over de vloer; hij klikt vast op het raster en op muurvlakken. Kies na het voltooien het apparaat dat de strip toont.",

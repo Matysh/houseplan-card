@@ -2,6 +2,7 @@
   "led.node_height": "Düğüm {n} · Yükseklik",
   "led.node_height_hint": "Şeridin alt kenarının zeminden yüksekliği. Cihazın yüksekliğini kullanmak için boş bırakın.",
   "led.node_height_error": "Gösterilen aralıkta bir yükseklik girin.",
+  "led.draw_device_space": "LED şeridini çizmek için bu cihazın bulunduğu alanı açın.",
   "led.icon_height_conflict": "Bu LED şeridi simgeye çevirmeden önce cihaz ayarlarında yüksekliği azaltın.",
   "led.tool": "LED şerit",
   "led.hint": "Şeridi duvar yüzleri boyunca veya zemin üzerinde nokta nokta çizin; ızgaraya ve duvar yüzlerine yaslanır. Bitirince gösterdiği cihazı seçin.",

@@ -8063,16 +8063,21 @@ export class HouseplanCard extends LitElement {
     const target = this._devices.find(device => device.id === devId && device.space === space);
     if (!target || (mode !== 'view' && mode !== 'devices')) return;
     const binding = markerSettingsTargetKey(target), authority = this._configWriteGuard();
-    const navigation = this._editorRuntime?.navigationIntent;
+    const navigation = this._editorRuntime?.navigationIntent, inbox = this._deviceInbox;
     const current = () => this.isConnected && this._loadOk && authority() && this._space === space
-      && deviceEditorAllowed(this._canEdit, this._kiosk) && !this._otherDialogsBlocked
+      && deviceEditorAllowed(this._canEdit, this._kiosk) && this._deviceInbox === inbox && !this._blockingDialogOpen(!!inbox)
       && this._devices.some(device => device.id === devId && markerSettingsTargetKey(device) === binding);
     const entry = `tool${Date.now()}`;
     const go = () => {
       if (!current() || this._mode !== mode || this._editorModeRequest !== request
         || this._editorRuntime?.navigationIntent !== navigation) return;
       const open = () => {
-        if (current() && this._mode === 'devices') ledEditorFor(this as never, entry)?.open(devId);
+        if (!current() || this._mode !== 'devices') return;
+        const editor = ledEditorFor(this as never, entry);
+        if (!editor) return;
+        // Closing device settings restores the catalog. Drawing needs the canvas.
+        if (inbox) this._deviceInbox = null;
+        editor.open(devId);
       };
       if (mode === 'view') void this._requestMode('devices', true, false, open);
       else open();
@@ -11122,7 +11127,7 @@ export class HouseplanCard extends LitElement {
     if (mode !== 'view' && (!this._ensureFloorPreparation() || !this._loadOk)) {
       const pending = onEntered && { ...onEntered, request: this._editorModeRequest };
       this._floorPendingMode = { mode, animate, warm,
-        resume: pending && (() => this._setMode(mode, animate, warm, pending)) };
+        ...(pending && { resume: () => this._setMode(mode, animate, warm, pending) }) };
       if (!warm) this._retryFloorPreparation();
       return;
     }
@@ -12261,12 +12266,13 @@ export class HouseplanCard extends LitElement {
   private get _editorSecondaryDialogBlocked(): boolean {
     return this._warmMarker.active || this._otherDialogsBlocked;
   }
-  private get _otherDialogsBlocked(): boolean {
+  private get _otherDialogsBlocked(): boolean { return this._blockingDialogOpen(); }
+  private _blockingDialogOpen(ignoreInbox = false): boolean {
     return !!(this._dangerConfirm || this._tapConfirm || this._vacCalConfirm
       || this._roomDialog || this._mergeDialog
       || this._openingDialog || this._physicalDialog || this._openingInfo
       || this._decorTextDialog || this._decorShapeDialog || this._backdropDialog
-      || this._decorEraseConfirm || this._spaceDialog || this._markerDialog || this._deviceInbox
+      || this._decorEraseConfirm || this._spaceDialog || this._markerDialog || !ignoreInbox && this._deviceInbox
       || this._infoCard || this._rulesDialog || this._settingsDialog || this._supportDialog
       || this._alignDialog || this._importDialog || this._kioskDialog || this._summary?.blocksOtherDialogs()
       || this._backupExportDialog || this._backupImportDialog

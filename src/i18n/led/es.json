@@ -2,6 +2,7 @@
   "led.node_height": "Nodo {n} · Altura",
   "led.node_height_hint": "Altura de la parte inferior de la tira sobre el suelo. Déjalo vacío para usar la altura del dispositivo.",
   "led.node_height_error": "Introduce una altura dentro del rango indicado.",
+  "led.draw_device_space": "Abre el espacio donde está este dispositivo para dibujar su tira LED.",
   "led.icon_height_conflict": "Reduce la altura en los ajustes del dispositivo antes de convertir esta tira LED en un icono.",
   "led.tool": "Tira LED",
   "led.hint": "Dibuja la tira punto por punto por las caras de las paredes o por el suelo; se ajusta a la cuadrícula y a las paredes. Al terminar, elige el dispositivo que representa.",
