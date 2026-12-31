@@ -13,7 +13,8 @@ export function validateReleaseNoticeOptions(approval, notes) {
   if (!Array.isArray(shortcuts)) throw Error('whatsNewActions must be an array');
   const counts = ['ru', 'en'].map(lang => {
     const paragraphs = notes[lang].split(/\n[^\S\n]*\n/).slice(1).map(block => block.trim()).filter(Boolean);
-    if (/^\[[^\]\n]+\]\(https:\/\/github\.com\/Matysh\/houseplan-card\/(?:issues\?q=|milestone\/\d+)/i.test(paragraphs.at(-1)))
+    const footer = /^\[[^\]\n]+\]\((https:\/\/[^\s)]+)\)$/.exec(paragraphs.at(-1) ?? '');
+    if (footer && /^https:\/\/github\.com\/Matysh\/houseplan-card\/(?:issues\?q=|milestone\/\d+)/i.test(footer[1]))
       paragraphs.pop();
     return paragraphs.length;
   });

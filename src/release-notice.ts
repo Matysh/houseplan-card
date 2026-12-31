@@ -145,7 +145,7 @@ export function renderReleaseNotice(
         <header class="release-notice-heading">
           <ha-icon icon="mdi:information-outline" aria-hidden="true"></ha-icon>
           <div><h2 id="release-notice-title">${t('release_notice.title')}</h2><p>Houseplan ${notice.version}</p></div>
-          <button type="button" class="btn ghost release-notice-close" aria-label=${t('release_notice.close')}
+          <button type="button" class="btn ghost release-notice-close" data-hp="action" data-action="release-notice-close" aria-label=${t('release_notice.close')}
             @click=${close}><ha-icon icon="mdi:close"></ha-icon></button>
         </header>
         <div class="release-notice-content" tabindex="0" aria-labelledby="release-notice-title">
@@ -155,7 +155,7 @@ export function renderReleaseNotice(
               !!row && typeof row === 'object' && 'paragraph' in row && row.paragraph === index + 1
               && 'action' in row && noticeActions.some(action => action === row.action));
             const label = binding ? actionLabel(binding.action) : null;
-            const button = binding && label ? html`<button type="button" class="btn ghost release-notice-action"
+            const button = binding && label ? html`<button type="button" class="btn ghost release-notice-action" data-hp="action" data-action="release-notice-shortcut" data-destination=${binding.action}
               @click=${() => run(binding.action)}>${label} →</button>` : nothing;
             return item && /\p{Extended_Pictographic}/u.test(item[1]) ? html`<div class="release-notice-item">
               <span aria-hidden="true">${item[1]}</span><div><strong>${item[2]}</strong><p>${inline(item[3])}</p>${button}</div>
@@ -164,7 +164,7 @@ export function renderReleaseNotice(
         </div>
         <footer class="release-notice-footer">
           <a href=${listUrl} target="_blank" rel="noopener noreferrer">${last && listUrl === last[2] ? last[1] : t('release_notice.full_list')} ↗</a>
-          <button type="button" class="btn on" @click=${close}>${t('release_notice.dismiss')}</button>
+          <button type="button" class="btn on" data-hp="action" data-action="release-notice-dismiss" @click=${close}>${t('release_notice.dismiss')}</button>
         </footer>
       </ha-card>
     </aside>

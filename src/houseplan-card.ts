@@ -16135,7 +16135,7 @@ export class HouseplanCard extends LitElement {
               @hp-close=${() => { this._catalogAboutOpen = false; }}>
             <div class="body">
               <div>${this._t('gs.about_version', { v: displayVersion(CARD_VERSION) })}</div>
-              ${this._releaseNoticeAvailable ? html`<button type="button" class="btn ghost" @click=${this._openReleaseNotice}>
+              ${this._releaseNoticeAvailable ? html`<button type="button" class="btn ghost" data-hp="action" data-action="release-notice-open" @click=${this._openReleaseNotice}>
                 ${this._t('release_notice.title')}</button>` : nothing}
               ${renderFurnitureCatalogAbout(this._furnitureCatalog, (key, vars) => this._t(key, vars),
                 this.planHost.environment.permissions.admin)}

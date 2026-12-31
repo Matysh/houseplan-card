@@ -9895,7 +9895,7 @@ public _renderSupportDialog(): TemplateResult {
           <section class="supportsection" aria-labelledby="support-about-heading">
             <h3 class="hpf-heading" id="support-about-heading">${st('support.about_group')}</h3>
             <div class="aboutver">${this.host._t('gs.about_version', { v: displayVersion(CARD_VERSION) })}${runningBuild ? html` · dev <a class="aboutlink" href="https://github.com/Matysh/houseplan-card/commit/${runningBuild.source}" target="_blank" rel="noopener noreferrer">${runningBuild.source.slice(0, 8)}</a>` : nothing}</div>
-            ${this.host._releaseNoticeAvailable ? html`<button type="button" class="btn ghost" @click=${this.host._openReleaseNotice}>
+            ${this.host._releaseNoticeAvailable ? html`<button type="button" class="btn ghost" data-hp="action" data-action="release-notice-open" @click=${this.host._openReleaseNotice}>
               ${this.host._t('release_notice.title')}</button>` : nothing}
             ${renderFurnitureCatalogAbout(this.host._furnitureCatalog, (key, vars) => this.host._t(key, vars),
               this.host.planHost.environment.permissions.admin)}

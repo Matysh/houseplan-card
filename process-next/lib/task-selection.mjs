@@ -98,7 +98,7 @@ const ADDRESS = [
     [/^custom_components\/houseplan\/(?:services\.yaml|strings\.json|translations\/[^/]+\.json)$/,
         ['tests_backend/test_agent_floor.py'], ['tests_backend/test_ha_config_flow.py']],
     [/^custom_components\/houseplan\/websocket_api\.py$/, ['tests_backend/test_ha_websocket.py']],
-    [/^(?:src\/release-notice\.ts|custom_components\/houseplan\/release_notice\.py)$/,
+    [/^(?:src\/release-notice\.ts|custom_components\/houseplan\/release_notice\.(?:py|json))$/,
         ['tests_backend/test_ha_release_notice.py','demo/smoke_release_notice.mjs'],
         ['process-next/test/stable-notes.test.mjs']],
     [/^custom_components\/houseplan\/core\/furniture_workstation\.py$/, ['tests_backend/test_furniture_workstation.py','test/furniture-workstation.test.mjs'], ['test/furniture-volume-generator.test.mjs']],
