@@ -494,8 +494,10 @@ try {
     .filter(opening => opening.type === 'window' && opening.finish?.frame?.material === 'paint').map(opening => opening.id));
   assert.deepEqual(new Set(allWindowsWritten), new Set(openings.window));
   await panel.locator('.hp-prop-tools button').first().click();
-  await page.waitForFunction(() => window.__isoPaint._serverCfg.spaces[0].openings
-    .every(opening => opening.type !== 'window' || !opening.finish));
+  await page.waitForFunction(count => window.__paintConfigWrites.length >= count, before + 4);
+  await page.evaluate(() => window.__isoPaint._writeChain);
+  assert.equal(await page.evaluate(() => window.__paintConfigWrites.at(-1).config.spaces[0].openings
+    .every(opening => opening.type !== 'window' || !opening.finish)), true);
   assert.equal(await writeCount(), before + 4, 'one save and one undo for the entire bulk change');
   await pick(door.id);
   await material('plaster').click();
