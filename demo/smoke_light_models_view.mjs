@@ -124,12 +124,12 @@ await set('on');
 
 // The actual scene submits both models to the painter at the authored cut.
 const ceiling = async (cm, height, explicit) => {
-  await evaluate(async ({ cm, height, explicit, records }) => {
+  await evaluate(async ({ cm, records }) => {
     await __hpTest.setServerConfig(cfg => {
       cfg.spaces[0].settings.wall_section_height_cm = cm;
       cfg.spaces[0].decor = records;
     });
-  }, { cm, height, explicit, records: [
+  }, { cm, records: [
     lamp({ ...link, height_cm: height, elevation_cm: explicit }),
     furniture('flush', 'test_flush', 620, 330, 45, 45),
   ] });
@@ -143,7 +143,7 @@ const ceiling = async (cm, height, explicit) => {
     const unit = __card._lampUnit, h = __card._plan3dHost, fixture = __card._fixture('a');
     const models = h.presentation.world.modelShapes;
     const top = id => { const m = models.find(model => model.id === id); return m.height_cm + m.elevation_cm; };
-    return [top('l'), top('flush'), Math.round(fixture.emission.source[1] / unit), Math.round(h.presentation.physical.wallHeight / unit)];
+    return [top('l'), top('flush'), Math.round(fixture.emission.source[1] / unit), Math.round(h.presentation.world.physical.wallHeight / unit)];
   });
 };
 check('#2134 pendant and standalone flush mount meet the wall cut', await ceiling(270, 40), [270, 270, 230, 270]);

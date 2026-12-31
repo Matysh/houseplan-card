@@ -153,18 +153,18 @@ test('3.3 #1778 a new device made from an item is bound in the write of its dial
 
 test('AC6 #1778 the dialog of a new device opens with the height its lamp keeps', () => {
   const opens = (item, ...rest) => { const { lights, host } = setup({ decor: [...rest, item], devices: [] }); lights.newDevice(item.id);
-    return [host._markerDialog.originalHeightCm, lights.automaticHeight(undefined)]; };
+    return [host._markerDialog.originalHeightCm, lights.automaticSize(undefined)?.elevation]; };
   const sofa = lamp({ id: 'sofa', symbol: 'catalog:table', x: .3, y: .3, w: .3, h: .3 });
   LAMPS['catalog:table'] = { ...entry(160, 90, 75, 0), category: 'table' };
   assert.deepEqual(opens(lamp({ symbol: 'catalog:sconce', elevation_cm: 120 })), [120, 152], 'its own height, with the automatic one beside it');
   assert.deepEqual(opens(lamp()), [undefined, 190]);
   assert.deepEqual(opens(lamp({ symbol: 'catalog:desk', elevation_cm: 75 }), sofa), [undefined, 75], 'the height of the support is not its own');
   delete LAMPS['catalog:table'];
-  assert.equal(setup().lights.automaticHeight(undefined), undefined, 'an ordinary new device');
+  assert.equal(setup().lights.automaticSize(undefined)?.elevation, undefined, 'an ordinary new device');
 });
 
 test('3.12 #1778 an empty height field means the height of the lamp itself', () => {
-  const lampOn = extra => setup({ decor: [lamp({ light: { marker: 'd', active: true }, elevation_auto: true, elevation_cm: 20, ...extra })] }).lights.automaticHeight('d');
+  const lampOn = extra => setup({ decor: [lamp({ light: { marker: 'd', active: true }, elevation_auto: true, elevation_cm: 20, ...extra })] }).lights.automaticSize('d')?.elevation;
   assert.equal(lampOn(), 190); assert.equal(lampOn({ symbol: 'catalog:desk' }), 0);
   assert.equal(lampOn({ light: { marker: 'd', active: false } }), undefined, 'the icon keeps the hint of an icon');
 });

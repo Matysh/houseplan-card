@@ -2,9 +2,9 @@
   "schema": 1,
   "issue": 2134,
   "baseStable": "v2.2.1",
-  "category": "stable-fix",
-  "userAffected": true,
-  "rationale": "The stable build used the fixed catalog mounting height for ceiling lamps even after changing the space height.",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "Refine automatic ceiling placement for catalog light models in the same 2.3.0 cycle that adds the lamp mount metadata and device links.",
   "summary": {
     "ru": "В 3D потолочные светильники с пустой высотой над полом крепятся на уровне высоты стен пространства.",
     "en": "Ceiling light models with an empty floor height hang from the space’s configured wall height in 3D."

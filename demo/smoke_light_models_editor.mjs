@@ -29,7 +29,7 @@ const dialog = async id => {
 const choose = async form => { await dialog('a'); await page.click(`label:has([data-field="light-form"][data-value="${form}"])`); await settled(); };
 
 await choose('model');
-check('the first choice of a model opens the picker', await page.locator('hp-dialog[data-kind="light-picker"] [data-field="light-model"]').count(), 3);
+check('the first choice of a model opens the picker', await page.locator('hp-dialog[data-kind="light-picker"] [data-field="light-model"]').count(), 4);
 const cancelled = await plan();
 await page.keyboard.press('Escape'); await page.waitForTimeout(200);
 check('AC3: a cancelled picker changes nothing', (await plan()).writes === cancelled.writes && (await plan()).form === 'icon');
