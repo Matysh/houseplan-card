@@ -49,6 +49,26 @@ test('#1833 double window: only the reveal occupies each jamb through small came
   }
 });
 
+test('#2130 only newly exposed portions of a vertical face use the section finish', async () => {
+  const { plan3dSplitCutWallSides } = await import('../test-build/plan-3d-wall-shell.js');
+  const face = (a, b, low, high) => [[a,0,low],[b,0,low],[b,0,high],[a,0,high]];
+  // A pre-existing end offsets half a wall width. Above its authored height
+  // the existing side continues across the entire run.
+  const current = [face(0,20,15,140)];
+  const intact = [face(8,20,0,90), face(0,20,90,140)];
+  const { sides, sections } = plan3dSplitCutWallSides(current, intact);
+  const hits = (faces, x, height) => faces.filter(([a, , c]) =>
+    a[0] < x && x < c[0] && a[2] < height && height < c[2]).length;
+  for (const x of [4,14]) for (const height of [40,110]) {
+    const isCut = x < 8 && height < 90;
+    assert.equal(hits(sections,x,height), Number(isCut));
+    assert.equal(hits(sides,x,height), Number(!isCut));
+  }
+  assert.deepEqual(plan3dSplitCutWallSides(current, [face(20,0,15,140)]), {
+    sides: [], sections: current,
+  }, 'a coplanar surface facing the other way does not own the cut');
+});
+
 test('#1777 first pose, two facades and overhead',()=>{
   const cut=new ForegroundCut(source,[],'nearest');
   cut.pose(south,false,false,0);

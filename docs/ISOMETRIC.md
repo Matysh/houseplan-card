@@ -744,6 +744,11 @@ the apex gives each half its own wall's top finish. Without an apex the
 diagonal ends at the closing tip of the shell or at the middle of its chord.
 An unpainted owner keeps its area unpainted.
 
+At a camera-induced height step, a vertical face exposed by removing
+masonry uses the plain section color. The shell compares that face with
+the intact wall at the same height so ordinary sides, true ends and
+opening reveals retain their finishes (#2130).
+
 The shell raises the shared part of a joint to its tallest wall. A wall's
 finish ends at its own height; above it, the taller wall owns the whole
 raised part, both its top and its sides, also inside the lower wall's

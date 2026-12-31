@@ -153,8 +153,11 @@ export class ForegroundCut {
     }
   }
 
-  partHeight({owners}:Ownership) {
-    const height=(id:string)=>this.walls.get(id)?.current??this.source.full;
+  partHeight({owners}:Ownership, intact = false) {
+    const height = (id: string) => {
+      const wall = this.walls.get(id);
+      return (intact ? wall?.full : wall?.current) ?? this.source.full;
+    };
     if(!owners.length)return this.source.full;
     let top=height(owners[0]);
     for(let i=1;i<owners.length;i++)top=Math.max(top,height(owners[i]));

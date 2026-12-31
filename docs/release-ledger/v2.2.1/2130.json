@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2130,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "Camera cutaway already sent its vertical section faces through side materials in v2.2.1.",
+  "summary": {
+    "ru": "При опускании стен в 3D вертикальные торцы окрашиваются в цвет верхнего среза.",
+    "en": "When walls lower in 3D, the exposed vertical ends match the top cut color."
+  }
+}

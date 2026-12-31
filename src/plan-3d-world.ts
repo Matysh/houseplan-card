@@ -37,7 +37,7 @@ import type { grainTexture, SurfaceGrain } from './plan-3d-surface-grain';
 import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
 import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
 import { Plan3dLocalPolygons, ringBounds } from './plan-3d-local-polygons';
-import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallInk, plan3dWallShell } from './plan-3d-wall-shell';
+import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallInk, plan3dWallShell, plan3dWallSideFaces, plan3dSplitCutWallSides } from './plan-3d-wall-shell';
 import { Plan3dTransparency } from './plan-3d-transparency';
 import { installFurnitureBatchPaint, Plan3dFurnitureBatches } from './plan-3d-furniture-batches';
 import { Plan3dMarkerLayer, type MarkerRaster, type Plan3dMarker } from './plan-3d-markers';
@@ -1191,7 +1191,8 @@ export class Plan3dWorld {
 
   private wallMeshes(walls: readonly Polygon[], shell: ReturnType<typeof plan3dWallShell>, height: number,
     surfaces: readonly IsoOpeningSurface[], top: Paint, side: Paint, lowWallHeights: ReadonlySet<number>,
-    caps?: ReturnType<typeof plan3dWallCaps>, authority?: { physical: IsoRenderScene['physical']; hidden: boolean }): Mesh[] {
+    caps?: ReturnType<typeof plan3dWallCaps>, authority?: { physical: IsoRenderScene['physical']; hidden: boolean },
+    intactSides?: ReturnType<typeof plan3dWallSideFaces>): Mesh[] {
     // Do not split plain opaque walls into separate cap and side batches.
     // A gate has no joined masonry but still needs the shared jamb clipping.
     const masonry = this.architecturalFinishes?.masonry;
@@ -1229,7 +1230,9 @@ export class Plan3dWorld {
     };
     let prepared = authority && this.preparedMasonry?.physical === authority.physical &&
       this.preparedMasonry.hidden === authority.hidden && this.preparedMasonry.coating === masonry ? this.preparedMasonry : undefined;
-    const upright = prepared ? [] : plan3dCladWallSides(shell.bands, surfaces).map(face => [face]);
+    const wallFaces = prepared ? [] : plan3dCladWallSides(shell.bands, surfaces);
+    const cutSides = intactSides && plan3dSplitCutWallSides(wallFaces, intactSides);
+    const upright = (cutSides?.sides ?? wallFaces).map(face => [face]);
     if (authority && masonry && !prepared) {
       prepared = this.preparedMasonry = { ...authority, coating: masonry,
         cap: masonry.splitCaps(sectionCaps), low: masonry.splitCaps(lowCaps), upright: masonry.splitSides(upright) };
@@ -1237,6 +1240,7 @@ export class Plan3dWorld {
     clad(sectionCaps, top, prepared?.cap ?? masonry?.splitCaps(sectionCaps));
     clad(lowCaps, side.lit ? { ...top, lit: true, shadeSides: true } : top, prepared?.low ?? masonry?.splitCaps(lowCaps));
     clad(upright, side, prepared?.upright ?? masonry?.splitSides(upright));
+    if (cutSides) append(cutSides.sections.map(face => [face]), { ...top, front: side.front });
     if (coated.length) meshes.push(...(caps ? coated : this.architecturalFinishes!.materials.batch(coated)));
     return meshes;
   }
@@ -2063,12 +2067,33 @@ export class Plan3dWorld {
       part:b, bottom:b.bottom, top:b.top,
       ring:b.ring.map(([x,y]):[number,number]=>[snap(x),snap(y)])
     }));
-    const fixed=[...new Set([0,...lowHeights,...bodies.flatMap(b=>[b.bottom,b.top]),
+    const intactHeights = bodies.map(b => Math.min(b.top, cut.partHeight(b.part, true)));
+    const fixed=[...new Set([0,...lowHeights,...intactHeights,...bodies.flatMap(b=>[b.bottom,b.top]),
       ...surfaces.flatMap(s=>s.kind==='jamb-reveal'?s.points?.map(p=>p.z)??[]:[])])];
     // Coincident cuts, including opposing motions at their midpoint, must
     // share one level at GPU precision. Retain the authored heights for jambs.
     const authored=new Map(fixed.map(h=>[Math.fround(h),h]));
     const footprints=new Map<string,Polygon[]>(), caps=new Map<string,readonly Polygon[]>();
+    const bandsAt = (heights: readonly number[]) => {
+      // Each distinct floor plan slice needs one planar union. Several
+      // slices usually survive a change of height order unchanged.
+      const limits=[...new Set([0,...bodies.flatMap((b,i)=>heights[i]>b.bottom+1e-6?[b.bottom,heights[i]]:[])])].sort((a,b)=>a-b);
+      return limits.slice(1).map((high,i)=>{
+        const low=limits[i];
+        const ids=bodies.flatMap((b,j)=>b.bottom<=low&&heights[j]>=high?[j]:[]);
+        const id=ids.join(',');
+        let polygons=footprints.get(id);
+        if(!polygons){
+          const rings=ids.map(j=>[bodies[j].ring]);
+          try{ polygons=rings.length?union(rings):[]; }
+          catch{ polygons=rings; } // Preserve usable pieces of a malformed import.
+          if(footprints.size>=64)footprints.clear();
+          footprints.set(id,polygons);
+        }
+        return {id,low,high,polygons};
+      });
+    };
+    let intactSides: ReturnType<typeof plan3dWallSideFaces> | undefined;
     let topology='', move:((levels:number[])=>void)[]=[];
     const settle=(done:boolean)=>{
       if(done||!this.cutMoving)this.transparencyDirty=true;
@@ -2089,23 +2114,9 @@ export class Plan3dWorld {
         return;
       }
 
-      // Each distinct floor plan slice needs one planar union. Several
-      // slices usually survive a change of height order unchanged.
-      const limits=[...new Set([0,...bodies.flatMap((b,i)=>heights[i]>b.bottom+1e-6?[b.bottom,heights[i]]:[])])].sort((a,b)=>a-b);
-      const bands=limits.slice(1).map((high,i)=>{
-        const low=limits[i];
-        const ids=bodies.flatMap((b,j)=>b.bottom<=low&&heights[j]>=high?[j]:[]);
-        const id=ids.join(',');
-        let polygons=footprints.get(id);
-        if(!polygons){
-          const rings=ids.map(j=>[bodies[j].ring]);
-          try{ polygons=rings.length?union(rings):[]; }
-          catch{ polygons=rings; } // Preserve usable pieces of a malformed import.
-          if(footprints.size>=64)footprints.clear();
-          footprints.set(id,polygons);
-        }
-        return {id,low,high,polygons};
-      });
+      const bands = bandsAt(heights);
+      const shortened = heights.some((height, i) => height < intactHeights[i]);
+      if (shortened) intactSides ??= plan3dWallSideFaces(bandsAt(intactHeights));
       const shell={bands,joined:true,varied:true};
       const exposed=bands.map((band,i)=>{
         const next=bands[i+1];
@@ -2120,7 +2131,7 @@ export class Plan3dWorld {
         return {...band,polygons};
       });
       const objects=[
-        ...this.wallMeshes([],shell,cut.source.full,clipSurfaces,top,{...side,front:side.opacity<1},lowHeights,exposed),
+        ...this.wallMeshes([],shell,cut.source.full,clipSurfaces,top,{...side,front:side.opacity<1},lowHeights,exposed,undefined,shortened ? intactSides : undefined),
         ...wallInk(shell,top,side,this.wells,exposed)
       ];
       this.replace(this.joinedCut,objects);

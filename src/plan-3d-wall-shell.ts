@@ -160,47 +160,64 @@ export function plan3dOpeningSurfaces(
   });
 }
 
-/** Cladding owns the area it covers on a masonry side. Split that side in
- * (distance along the edge, height), keeping both non-overlapping remainders.
- * This is a geometry rule, not a camera-dependent depth bias. */
+type SideRegion = [left: number, right: number, bottom: number, top: number];
+
+/** Split on the face plane, leaving one owner for every pixel of masonry. */
+function splitWallSide(face: Plan3dVertex[], masks: readonly Plan3dVertex[][], directed = false) {
+  const [[ax, ay, low], [bx, by], [, , high]] = face;
+  const length = Math.hypot(bx - ax, by - ay);
+  if (length <= SIDE_TOLERANCE) return { covered: [], exposed: [face] };
+  const dx = (bx - ax) / length, dy = (by - ay) / length;
+  const between = (min: number, max: number, value: number) => Math.max(min, Math.min(max, value));
+  const nonempty = ([l, r, b, t]: SideRegion) => r - l > SIDE_TOLERANCE && t - b > SIDE_TOLERANCE;
+  let pieces: SideRegion[] = [[0, length, low, high]];
+  const covered: SideRegion[] = [];
+  for (const [a, b, c, d] of masks) {
+    const bottom = Math.min(a[2], b[2], c[2], d[2]), top = Math.max(a[2], b[2], c[2], d[2]);
+    if (bottom >= high || top <= low) continue;
+    if (directed && (b[0] - a[0]) * dx + (b[1] - a[1]) * dy <= 0) continue;
+    if ([a, b, c, d].some(([x, y]) => Math.abs((x - ax) * dy - (y - ay) * dx) > SIDE_TOLERANCE)) continue;
+    const along = ([x, y]: Plan3dVertex) => (x - ax) * dx + (y - ay) * dy;
+    const distances = [a, b, c, d].map(along);
+    const left = Math.min(...distances), right = Math.max(...distances);
+    pieces = pieces.flatMap(piece => {
+      const [l, r, b, t] = piece;
+      const x0 = between(l, r, left), x1 = between(l, r, right);
+      const z0 = between(b, t, bottom), z1 = between(b, t, top);
+      if (!nonempty([x0, x1, z0, z1])) return [piece];
+      covered.push([x0, x1, z0, z1]);
+      return ([[l, x0, b, t], [x1, r, b, t], [x0, x1, b, z0], [x0, x1, z1, t]] satisfies SideRegion[]).filter(nonempty);
+    });
+    if (!pieces.length) break;
+  }
+  if (!covered.length) return { covered: [], exposed: [face] };
+  const at = (d: number, z: number): Plan3dVertex => d === 0 ? [ax, ay, z]
+    : d === length ? [bx, by, z] : [ax + d * dx, ay + d * dy, z];
+  const quad = ([l, r, b, t]: SideRegion) => [at(l, b), at(r, b), at(r, t), at(l, t)];
+  return { covered: covered.map(quad), exposed: pieces.map(quad) };
+}
+
+/** Opening reveals own their coplanar area on the masonry side. */
 export function plan3dCladWallSides(
   bands: readonly Band[], surfaces: readonly IsoOpeningSurface[],
 ): Plan3dVertex[][] {
   const jambs = surfaces.flatMap(surface => surface.kind === 'jamb-reveal' && surface.points?.length === 4
-    ? [surface.points] : []);
+    ? [surface.points.map(({ point: [x,y], z }): Plan3dVertex => [x,y,z])] : []);
   const faces = plan3dWallSideFaces(bands);
-  if (!jambs.length) return faces;
-  const gap = SIDE_TOLERANCE; // plan/height units; absorb construction roundoff only
-  const between = (low: number, high: number, value: number) => Math.max(low, Math.min(high, value));
-  type Region = [left: number, right: number, bottom: number, top: number];
-  return faces.flatMap(face => {
-    const [[ax, ay, low], [bx, by], [, , high]] = face;
-    const length = Math.hypot(bx - ax, by - ay);
-    if (length <= gap) return [face];
-    const dx = (bx - ax) / length, dy = (by - ay) / length;
-    let pieces: Region[] = [[0, length, low, high]];
-    let clipped = false;
-    for (const points of jambs) {
-      if (!points.every(({ point: [x, y] }) => Math.abs((x - ax) * dy - (y - ay) * dx) <= gap)) continue;
-      const along = points.map(({ point: [x, y] }) => (x - ax) * dx + (y - ay) * dy);
-      const heights = points.map(({ z }) => z);
-      const l = Math.min(...along), r = Math.max(...along), b = Math.min(...heights), t = Math.max(...heights);
-      pieces = pieces.flatMap(piece => {
-        const [start, end, bottom, top] = piece;
-        const x0 = between(start, end, l), x1 = between(start, end, r);
-        const z0 = between(bottom, top, b), z1 = between(bottom, top, t);
-        if (x1 - x0 <= gap || z1 - z0 <= gap) return [piece];
-        clipped = true;
-        const remains: Region[] = [[start, x0, bottom, top], [x1, end, bottom, top],
-          [x0, x1, bottom, z0], [x0, x1, z1, top]];
-        return remains.filter(([a, c, f, g]) => c - a > gap && g - f > gap);
-      });
-    }
-    if (!clipped) return [face];
-    const at = (d: number, z: number): Plan3dVertex => d === 0 ? [ax, ay, z]
-      : d === length ? [bx, by, z] : [ax + d * dx, ay + d * dy, z];
-    return pieces.map(([l, r, b, t]) => [at(l, b), at(r, b), at(r, t), at(l, t)]);
-  });
+  return jambs.length ? faces.flatMap(face => splitWallSide(face, jambs).exposed) : faces;
+}
+
+/** A standing face is ordinary only where the intact shell exposed the same
+ * outward face. A camera cut can reveal part of a quad at an authored step or
+ * beside a jamb, so classify the overlap in distance and height. */
+export function plan3dSplitCutWallSides(faces: readonly Plan3dVertex[][], intact: readonly Plan3dVertex[][]) {
+  const sides: Plan3dVertex[][] = [], sections: Plan3dVertex[][] = [];
+  for (const face of faces) {
+    const { covered, exposed } = splitWallSide(face, intact, true);
+    sides.push(...covered);
+    sections.push(...exposed);
+  }
+  return { sides, sections };
 }
 
 /** The higher slab owns any area still covered at the height step. */
