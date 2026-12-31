@@ -14,7 +14,6 @@
   "object.opening": "Abertura",
   "object.show": "Mostrar en el plano",
   "object.source": "Archivo de origen",
-  "object.before_migration": "Antes de la migración",
   "object.host": "ID de la pared",
   "object.fit": "La abertura no cabe en su pared.",
   "object.overlap": "La abertura se superpone con otra.",

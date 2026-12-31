@@ -348,7 +348,7 @@ async def dispatch_plan_command(hass, connection, message: dict[str, Any]) -> No
             "houseplan/export/create": "plan",
             "houseplan/import/revalidate": "source_file",
             "houseplan/import/apply": "source_file",
-        }.get(message.get("type"))
+        }.get(str(message.get("type", "")))
         details = geometry_error_payload(error, origin) if origin and may_write(hass, getattr(connection, "user", None)) else {}
         if details:
             connection.send_message({"id": message["id"], "type": "result", "success": False,

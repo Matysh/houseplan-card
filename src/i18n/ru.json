@@ -14,7 +14,6 @@
   "object.opening": "Проём",
   "object.show": "Показать на плане",
   "object.source": "Исходный файл",
-  "object.before_migration": "Данные до миграции",
   "object.host": "ID стены",
   "object.fit": "Проём не помещается на своей стене.",
   "object.overlap": "Проём накладывается на другой проём.",

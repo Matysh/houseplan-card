@@ -29,7 +29,7 @@ def report_plan_upgrade(
     # A commit rejected before writing judged the plan itself, not the disk.
     reason = "source_invalid" if failure == "write_rejected" else failure
     key = f"plan_upgrade_{reason}"
-    placeholders = None
+    placeholders: dict[str, str | int | float | None] | None = None
     if diagnostic is not None and reason == "source_invalid" and diagnostic.kind == "opening":
         key = f"plan_upgrade_opening_{diagnostic.reason}"
         placeholders = {
@@ -39,7 +39,7 @@ def report_plan_upgrade(
     ir.async_create_issue(
         hass, DOMAIN, PLAN_UPGRADE_ISSUE, is_fixable=False,
         severity=ir.IssueSeverity.ERROR, translation_key=key,
-        **({"translation_placeholders": placeholders} if placeholders is not None else {}),
+        translation_placeholders=placeholders,
     )
 
 

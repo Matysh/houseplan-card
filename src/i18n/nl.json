@@ -14,7 +14,6 @@
   "object.opening": "Opening",
   "object.show": "Op de plattegrond tonen",
   "object.source": "Bronbestand",
-  "object.before_migration": "Vóór migratie",
   "object.host": "Muur-ID",
   "object.fit": "De opening past niet in de muur.",
   "object.overlap": "De opening overlapt een andere opening.",

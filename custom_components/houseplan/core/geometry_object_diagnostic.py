@@ -42,7 +42,8 @@ class GeometryObjectDiagnostic:
         source = _identifier(matches[0]) if len(matches) == 1 else None
         if source is None:
             return None
-        raw = next((row for row in original.get(collection, []) if row.get("id") == source), {})
+        raw: dict = next((row for row in original.get(collection, [])
+                          if isinstance(row, dict) and _identifier(row.get("id")) == source), {})
         return object_diagnostic(self.reason, self.kind, raw, original)
 
 

@@ -14,7 +14,6 @@
   "object.opening": "Opening",
   "object.show": "Show on plan",
   "object.source": "Source file",
-  "object.before_migration": "Before migration",
   "object.host": "Host ID",
   "object.fit": "Opening does not fit its host wall.",
   "object.overlap": "Opening overlaps another opening.",
