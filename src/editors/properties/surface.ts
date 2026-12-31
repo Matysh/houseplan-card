@@ -19,7 +19,7 @@ export interface PropertiesField {
   key: string; label: PropertiesString;
   value: number | string | boolean | { color: string; opacity: number; noFill?: boolean } | DecorGroupColorState | null;
   mode?: 'readonly' | 'disabled'; unit?: 'cm' | '%' | '°' | '';
-  min?: number; max?: number; step?: number; placeholder?: number;
+  min?: number; max?: number; step?: number; placeholder?: number; allowToCeiling?: boolean;
   material?:{slot:SurfaceSlot;maps:SurfaceMaps};
   control?: 'material' | 'color' | 'finish' | 'group-color' | 'select' | 'text' | 'toggle' | 'action' | 'choices';
   wide?: boolean; action?: string; icon?: string;
@@ -103,7 +103,8 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
   };
   const value = draft?.raw ?? (typeof field.value === 'number' ? port.number(field, field.value) : String(field.value ?? ''));
   const hint = field.placeholder === undefined ? undefined : port.number(field, field.placeholder);
-  const placeholder = port.language === 'ru' ? hint?.replace('.', ',') : hint;
+  const toCeiling = field.allowToCeiling && (draft ? draft.raw === 'ceiling' : field.value == null);
+  const placeholder = toCeiling ? '—' : port.language === 'ru' ? hint?.replace('.', ',') : hint;
   let control: TemplateResult;
   if (field.key === 'wall_scope' && field.options?.length) {
     const rooms = field.options;
@@ -187,17 +188,23 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
       @keyup=${(e: Event) => port.textSelection(e.target as HTMLTextAreaElement)}
       @click=${(e: Event) => port.textSelection(e.target as HTMLTextAreaElement)}></textarea>`;
   else control = disabled || (field.value === null && field.placeholder === undefined) ? html`<div class="hp-prop-control" aria-disabled="true"><span>—</span><span class="hp-prop-unit hpf-unit-label">${field.unit === 'cm' ? t(port.imperial ? 'inch' : 'cm') : field.unit}</span></div>`
-    : unitInput({ id, fieldId: `properties-${field.key}`, value,
+    : unitInput({ id, fieldId: `properties-${field.key}`, value: toCeiling ? '' : value,
       placeholder, unit: field.unit === 'cm' ? t(port.imperial ? 'inch' : 'cm') : field.unit ?? '',
       min: field.min === undefined ? undefined : field.min / (port.imperial && field.unit === 'cm' ? 2.54 : 1),
       max: field.max === undefined ? undefined : field.max / (port.imperial && field.unit === 'cm' ? 2.54 : 1),
       step: field.step === undefined ? 'any' : field.step / (port.imperial && field.unit === 'cm' ? 2.54 : 1), ariaLabel: label,
-      readonly, invalid: !!draft?.error, disabled: pending, preserveBadInput: value === '#invalid',
+      readonly, invalid: !!draft?.error, disabled: pending || toCeiling, preserveBadInput: value === '#invalid',
       onInput: (raw, input) => port.edit(field, input.validity.badInput ? '#invalid' : raw) });
   return html`${field.section ? html`<div class="hp-prop-feature-label">${t(field.section)}</div>` : nothing}<div class="hp-prop-field ${field.mode ?? ''} ${field.control === 'text' || field.wide ? 'wide' : ''} ${field.control === 'group-color' ? 'hp-prop-group-color' : ''}" data-property=${field.key} ?data-edited=${!!draft && !draft.error}
       @focusout=${blur} title=${field.reason ? t(field.reason) : nothing}>
     ${field.control === 'text' || field.control === 'toggle' || field.control === 'action' ? nothing : html`<label for=${id}>${label}${readonly ? propertiesIcon('lock') : nothing}</label>`}
     ${control}
+    ${field.allowToCeiling ? html`<label class="hp-wall-scope">
+      <input type="checkbox" data-hp="field" data-field="properties-to-ceiling" .checked=${!!toCeiling}
+        ?disabled=${disabled || readonly || pending}
+        @change=${(event: Event) => port.edit(field, (event.target as HTMLInputElement).checked ? 'ceiling'
+          : port.number(field, typeof field.value === 'number' ? field.value : field.placeholder!))} />${t('to_ceiling')}
+    </label>` : nothing}
     ${field.control === 'text' ? html`<button data-hp="action" data-action="properties-insert-variable" type="button" class="hp-prop-variable" ?disabled=${disabled || readonly || pending} @pointerdown=${(e: Event) => e.preventDefault()}
       @click=${() => port.insertVariable()}>${propertiesIcon('variable')}${t('insert_variable')}</button>` : nothing}
     ${draft?.error ? html`<div class="hp-prop-error" role="alert">${t(draft.error.key as PropertiesString, draft.error.values)}</div>` : nothing}

@@ -12,7 +12,7 @@ const capture = async (page, name) => {
   await mkdir(directory, { recursive: true });
   await page.screenshot({ path: join(directory, name + '.png') });
 };
-const visibleSurface = (page, kind) => page.evaluate(kind => {
+const visibleSurface = (page, kind, ids) => page.evaluate(({ kind, ids }) => {
     const card = window.__isoPaint;
     const host = card._plan3dHost;
     const bounds = host.canvas.getBoundingClientRect();
@@ -21,10 +21,11 @@ const visibleSurface = (page, kind) => page.evaluate(kind => {
       const hit = host.paintPick(x, y);
       return hit && card._editorSessions.session.hit({ clientX: x, clientY: y });
     };
-    for (let y = Math.ceil(bounds.y) + 35; y < bounds.bottom - 35; y += 12) {
-      for (let x = Math.ceil(bounds.x) + 35; x < bounds.right - 35; x += 12) {
+    const step = kind === 'opening' ? 8 : 12;
+    for (let y = Math.ceil(bounds.y) + 35; y < bounds.bottom - 35; y += step) {
+      for (let x = Math.ceil(bounds.x) + 35; x < bounds.right - 35; x += step) {
         const selection = pick(x, y);
-        if (selection?.kind !== kind) continue;
+        if (selection?.kind !== kind || (ids && !ids.includes(selection.id))) continue;
         if (kind === 'floor' && [[-5, 0], [5, 0], [0, -5], [0, 5]].some(([dx, dy]) =>
           pick(x + dx, y + dy)?.id !== selection.id)) continue;
         if (kind === 'wall' && !card._editorSessions.session.editor.host.selectTarget(selection).sections[0]?.group?.length) continue;
@@ -33,7 +34,64 @@ const visibleSurface = (page, kind) => page.evaluate(kind => {
       }
     }
     throw new Error('No visible ' + kind + ' is eligible for painting');
-  }, kind);
+  }, { kind, ids });
+async function saveAcrossPaintedFrames(page, popup, nextOpening) {
+  await settleIsoPaint(page);
+  await page.evaluate(() => {
+    const card = window.__isoPaint;
+    const viewport = card._plan3dHost.viewport;
+    const ensure = card._ensureFloorPreparation.bind(card);
+    const revision = card._cfgRev;
+    const frames = [];
+    let held = false, release = false;
+    // Force the usual same-floor preparation gap to span several browser frames.
+    card._ensureFloorPreparation = () => {
+      if (card._cfgRev <= revision) return ensure();
+      if (!held) {
+        held = true;
+        let remainingFrames = 5;
+        const wait = () => {
+          if (--remainingFrames) requestAnimationFrame(wait);
+          else { release = true; card.requestUpdate(); }
+        };
+        requestAnimationFrame(wait);
+      }
+      return release && ensure();
+    };
+    const cameraState = (current = viewport.painted?.camera) => {
+      return current && [...current.projectionMatrix.elements, ...current.matrixWorldInverse.elements];
+    };
+    const baseline = cameraState();
+    const painted = [];
+    const onPaint = viewport.onPaint;
+    viewport.onPaint = frame => { painted.push(cameraState(frame.camera)); onPaint(frame); };
+    let live = true;
+    const sample = () => {
+      if (!live) return;
+      frames.push({ holding: card._floorHolding, camera: cameraState() });
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+    window.__finishPaintCamera = () => {
+      live = false;
+      card._ensureFloorPreparation = ensure;
+      viewport.onPaint = onPaint;
+      return { baseline, frames, painted, final: cameraState() };
+    };
+  });
+  await popup.getByRole('button', { name: 'Save', exact: true }).click();
+  await popup.waitFor({ state: 'detached' });
+  await page.waitForFunction(id => window.__isoPaint._editorSessions.session?.editor.target?.selection.id === id, nextOpening);
+  await settleIsoPaint(page);
+  const { baseline, frames, painted, final } = await page.evaluate(() => window.__finishPaintCamera());
+  const retained = frames.filter(frame => frame.holding).length;
+  assert.ok(retained >= 2, 'observed multiple retained frames during the save');
+  for (const [index, camera] of [...frames.map(frame => frame.camera), ...painted, final].entries()) {
+    assert.ok(camera?.every((value, i) => Math.abs(value - baseline[i]) < 1e-5), 'paint save changed camera at frame ' + index);
+  }
+  console.log(`OK: camera stable across ${frames.length} display ticks and ${painted.length} paints, ${retained} retained ticks`);
+}
+
 const assetId = 'c'.repeat(64);
 const assetUrl = '/api/houseplan/content/assets/_/' + assetId + '.png';
 const { page, browser } = await startIsoPaintScene({
@@ -223,6 +281,17 @@ try {
       throw new Error('Mobile paint save did not settle: ' + JSON.stringify(diagnosis), { cause: error });
     });
   await panel.locator('[data-empty]').waitFor();
+  await settleIsoPaint(mobile.page);
+  await mobile.page.evaluate(() => {
+    const card = window.__isoPaint;
+    const opening = card._openingsR.find(item => item.type === 'door');
+    card._editorSessions.session.pick({ kind: 'opening', id: opening.id });
+  });
+  const common = panel.locator('[data-hp="paint-common"] .hp-paint-section-title');
+  await common.tap();
+  assert.equal(await panel.locator('.hp-paint-section-title[aria-expanded="true"]').count(), 0);
+  await panel.locator('.hp-paint-section-title').nth(1).tap();
+  assert.equal(await panel.locator('.hp-paint-section-title[aria-expanded="true"]').count(), 1);
   await panel.getByRole('button', { name: 'Close editor' }).tap();
   await mobile.page.waitForFunction(() => window.__isoPaint._renderProjection === 'flat' && !window.__isoPaint._editorSessions.session);
   assert.equal(await mobile.page.evaluate(() => window.__paintConfigWrites.length), 1);
@@ -242,8 +311,13 @@ const grouped = await startIsoPaintScene({
       return { ...edge, props: { ...edge.props, finish: { left: finish, right: finish } } };
     });
     fixture.config.spaces[0] = projectGraphSpace(space, { ...space.plan_graph, edges }).space;
-    fixture.config.spaces[0].stairs = [{ id: 'paint-test', kind: 'straight',
+    const floor = fixture.config.spaces[0];
+    floor.stairs = [{ id: 'paint-test', kind: 'straight',
       x: .145, y: .157, length: .115, width: .075, height_cm: 250, angle: 90, railing: 'left', direction: 'forward' }];
+    floor.openings.filter(opening => opening.type === 'window').at(-1).opening_features = {
+      version: 2, side: 'negative', leaves: [{ id: 'door', hinge: 'start', door: true }, { id: 'fixed', hinge: 'fixed' }],
+    };
+    fixture.config.spaces.push({ ...structuredClone(floor), id: 'paint-neighbor' });
   },
 });
 try {
@@ -302,6 +376,134 @@ try {
   });
   assert.ok(furniture.full.length > 0, 'the fixture has visible fallback geometry for the sofa');
   assert.deepEqual(furniture.part, furniture.full, 'selecting a part keeps the fallback furniture outlined');
+  const openings = await page.evaluate(() => {
+    const card = window.__isoPaint;
+    return Object.fromEntries(['door', 'window', 'gate'].map(type => [
+      type, card._openingsR.filter(opening => opening.type === type).map(opening => opening.id),
+    ]));
+  });
+  assert.ok(openings.door.length > 1 && openings.window.length > 1 && openings.gate.length);
+  const pick = id => page.evaluate(id => window.__isoPaint._editorSessions.session.pick({ kind: 'opening', id }), id);
+  const material = name => panel.locator('[data-hp-material="' + name + '"]');
+  const headings = panel.locator('.hp-paint-section-title');
+  const common = panel.locator('[data-hp="paint-common"]');
+  const doorGroup = panel.getByRole('checkbox', { name: 'Apply to all doors in this space' });
+  const windowGroup = panel.getByRole('checkbox', { name: 'Apply to all windows in this space' });
+  const closeTool = page.locator('[data-mode="paint"] + .editor-close-slot [data-hp="editor-close"]');
+  const popup = page.locator('houseplan-card hp-dialog[data-paint-unsaved]');
+  const selected = () => page.evaluate(() => window.__isoPaint._editorSessions.session?.editor.target?.selection.id);
+  const edits = () => page.evaluate(() => window.__isoPaint._editorSessions.session.editor.edits());
+  const writeCount = () => page.evaluate(() => window.__paintConfigWrites.length);
+
+  const door = await visibleSurface(page, 'opening', openings.door);
+  await page.mouse.click(door.x, door.y);
+  await material('wood').waitFor();
+  assert.equal(await panel.locator('[data-hp-material="image"]').count(), 0, 'common choice requires compatibility with every part');
+  await material('wood').click();
+  const color = common.getByRole('group', { name: 'Color', exact: true }).getByRole('button').first();
+  const chosenColor = await color.getAttribute('aria-label');
+  await color.click();
+  await color.click();
+  assert.equal(await common.getByRole('group', { name: 'Recently used colors' }).getByRole('button').count(), 1);
+  assert.equal(await common.getByRole('group', { name: 'Recently used colors' }).getByRole('button').first().getAttribute('aria-label'), chosenColor);
+  assert.equal(await (await edits()).length, 4);
+  await headings.nth(1).click();
+  await material('metal').click();
+  await headings.nth(1).click();
+  assert.equal(await panel.locator('.hp-paint-section-title[aria-expanded="true"]').count(), 0);
+  assert.equal(await common.getByText('Mixed finishes', { exact: true }).count(), 1);
+  assert.equal((await edits()).filter(edit => edit.after.material === 'metal').length, 1);
+  await headings.first().click();
+  const commonColor = common.getByRole('group', { name: 'Color', exact: true }).getByRole('button').last();
+  const sharedColor = await commonColor.getAttribute('aria-label');
+  await commonColor.click();
+  await doorGroup.check();
+  const allDoors = await edits();
+  assert.deepEqual(new Set(allDoors.map(edit => edit.address.id)), new Set(openings.door));
+  assert.equal(allDoors.length, 4 * openings.door.length);
+  assert.equal(allDoors.filter(edit => edit.after.material === 'metal').length, openings.door.length);
+  assert.equal(allDoors.filter(edit => edit.after.material === 'wood').length, 3 * openings.door.length);
+  assert.ok(allDoors.every(edit => edit.after.color === sharedColor), 'common color preserves selected materials across the whole draft');
+  await doorGroup.uncheck();
+  assert.equal((await edits()).length, 4);
+  await doorGroup.check();
+  await page.locator('houseplan-card [data-mode="paint"]').click();
+  assert.equal(await selected(), door.id);
+  assert.deepEqual(await edits(), allDoors);
+  const before = await writeCount();
+  await closeTool.click();
+  await popup.getByRole('button', { name: 'Keep editing', exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await popup.waitFor({ state: 'detached' });
+  assert.equal(await selected(), door.id);
+  await pick(openings.window[0]);
+  await popup.getByRole('button', { name: 'Keep editing', exact: true }).waitFor();
+  await popup.getByRole('button', { name: 'Keep editing', exact: true }).click();
+  await popup.waitFor({ state: 'detached' });
+  assert.deepEqual(await edits(), allDoors);
+  await pick(openings.window[0]);
+  await popup.getByRole('button', { name: 'Keep editing', exact: true }).waitFor();
+  await page.evaluate(() => { window.__paintConfigFailure = 'Simulated write failure'; });
+  await popup.getByRole('button', { name: 'Save', exact: true }).click();
+  await popup.getByRole('alert').getByText(/Simulated write failure/).waitFor();
+  assert.equal(await writeCount(), before + 1);
+  assert.equal(await selected(), door.id);
+  assert.deepEqual(await edits(), allDoors);
+  await page.evaluate(() => { window.__paintConfigFailure = undefined; });
+  await saveAcrossPaintedFrames(page, popup, openings.window[0]);
+  assert.equal(await selected(), openings.window[0]);
+  assert.equal(await writeCount(), before + 2);
+  const doorsStored = await page.evaluate(() => window.__isoPaint._serverCfg.spaces.map(space =>
+    space.openings.map(({ id, type, finish }) => ({ id, type, finish }))));
+  assert.equal(doorsStored[0].filter(row => row.finish && row.type === 'door').length, openings.door.length);
+  assert.ok(doorsStored[0].every(row => row.type === 'door' || !row.finish));
+  assert.ok(doorsStored[1].every(row => !row.finish), 'bulk finish does not cross into another space');
+
+  await material('paint').click();
+  await windowGroup.check();
+  const windows = await edits();
+  assert.deepEqual(new Set(windows.map(edit => edit.address.id)), new Set(openings.window));
+  const composite = windows.filter(edit => edit.address.id === openings.window.at(-1));
+  assert.deepEqual(new Set(composite.map(edit => edit.address.part)), new Set(['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b']));
+  const moved = await page.evaluate(() => {
+    const host = window.__isoPaint._plan3dHost;
+    const seed = host.viewport.painted.camera;
+    const direction = seed.getWorldDirection(seed.position.clone());
+    const yaw = Math.atan2(-direction.x, -direction.z);
+    const orbited = host.navigate('orbit', 115, -32);
+    host.releaseOrbit(performance.now());
+    const orbit = host.freeCameraPose;
+    const zoomed = host.navigate('dolly', -180);
+    const zoom = host.freeCameraPose;
+    host.settleGesture();
+    const distance = (a, b) => Math.hypot(...a.map((value, i) => value - b[i]));
+    return orbited && zoomed && !!orbit && !!zoom
+      && distance(orbit.position, zoom.position) > 1
+      && Math.abs(Math.sin(orbit.yaw - yaw)) > .01;
+  });
+  assert.equal(moved, true, 'the second save starts from a turned and zoomed free camera');
+  await page.waitForFunction(() => {
+    const host = window.__isoPaint._plan3dHost;
+    return host.freeCamera && !host.zooming && !host.viewport.painted?.motion;
+  });
+  await settleIsoPaint(page);
+  await pick(door.id);
+  await popup.getByRole('button', { name: 'Keep editing', exact: true }).waitFor();
+  await saveAcrossPaintedFrames(page, popup, door.id);
+  const allWindowsWritten = await page.evaluate(() => window.__paintConfigWrites.at(-1).config.spaces[0].openings
+    .filter(opening => opening.type === 'window' && opening.finish?.frame?.material === 'paint').map(opening => opening.id));
+  assert.deepEqual(new Set(allWindowsWritten), new Set(openings.window));
+  await panel.locator('.hp-prop-tools button').first().click();
+  await page.waitForFunction(() => window.__isoPaint._serverCfg.spaces[0].openings
+    .every(opening => opening.type !== 'window' || !opening.finish));
+  assert.equal(await writeCount(), before + 4, 'one save and one undo for the entire bulk change');
+  await pick(door.id);
+  await material('plaster').click();
+  await panel.getByRole('button', { name: 'Close editor' }).click();
+  await popup.getByRole('button', { name: 'Keep editing', exact: true }).waitFor();
+  await popup.locator('[data-hp="paint-discard"]').click();
+  await panel.waitFor({ state: 'detached' });
+  assert.equal(await writeCount(), before + 4, 'discard continues without a write');
   if (await reportPageErrors()) throw new Error('Uncaught browser exception during group and detail scenario');
-  console.log('OK: saved wall finish group; one write; stair parts highlighted; fallback furniture outlined');
+  console.log('OK: wall and opening groups, part overrides, color history, both close buttons, retained camera, retries and discard');
 } finally { await grouped.browser.close(); }

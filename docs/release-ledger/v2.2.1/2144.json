@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2144,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Adds geometry controls and a whole-opening paint workflow directly to the plan and surface editors.",
+  "summary": {
+    "en": "Set open-passage height in Plan and paint doors or windows as a whole, by part, or across the space.",
+    "ru": "Задавайте высоту прохода в редакторе плана и оформляйте двери и окна целиком, по частям или во всём пространстве."
+  }
+}

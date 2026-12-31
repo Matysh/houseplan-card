@@ -175,11 +175,12 @@ export function measurePanelHeader(
   }
   // Prefill can run from View before the target tab has ever been selected.
   // Measure its active typography, not the currently selected source tab.
+  const activeMode = mode === 'view' ? head.dataset.overlayEditor ?? mode : mode;
   for (const tab of copy.querySelectorAll<HTMLElement>('.modetab[data-mode]'))
-    tab.classList.toggle('active', tab.dataset.mode === mode);
+    tab.classList.toggle('active', tab.dataset.mode === activeMode);
   const close=copy.querySelector('.editor-close-slot'),modes=copy.querySelector('.modes');
   if (close && modes) {
-    if (mode === 'view') {
+    if (activeMode === 'view') {
       close.setAttribute('aria-hidden', 'true');
       close.replaceChildren();
     } else {
@@ -193,7 +194,7 @@ export function measurePanelHeader(
         close.appendChild(button);
       }
     }
-    const target = modes.querySelector('[data-mode="' + mode + '"]');
+    const target = [...modes.querySelectorAll<HTMLElement>('[data-mode]')].find(tab => tab.dataset.mode === activeMode);
     if (target) target.after(close);
     else modes.appendChild(close);
   }

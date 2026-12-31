@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Set an open passage’s 3D height in Plan. Apply an overall finish to doors and windows or change individual parts in Paint, reuse recent swatches, and save without a camera jump. [#2144](https://github.com/Matysh/houseplan-card/issues/2144)
 - Keep 3D lighting continuous across glossy walls above doorways. [#2143](https://github.com/Matysh/houseplan-card/issues/2143)
 - Keep the same foreground walls lowered in 3D while zooming or panning at the chosen camera angle. [#2141](https://github.com/Matysh/houseplan-card/issues/2141)
 - See the approved stable release highlights in What’s new on the Houseplan panel. The release owner can enable a one-time notice for Home Assistant administrators. [#1984](https://github.com/Matysh/houseplan-card/issues/1984)

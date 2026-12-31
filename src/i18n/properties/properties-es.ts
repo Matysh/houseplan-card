@@ -30,7 +30,7 @@ export const dictionary: PropertiesDictionary = {
   stair_depth: 'Profundidad de la escalera · 3D', stair_depth_hint: 'Distancia por debajo del suelo. Déjalo vacío para usar la altura de corte de las paredes.',
   stair_height_hint: 'Altura del suelo al último peldaño. Déjalo vacío para usar la altura de corte de las paredes.',
   change_opening_side: 'Cambiar sentido de apertura',
-  vertical_height: 'Altura de la abertura · 3D', sill_height: 'Borde inferior sobre el suelo · 3D', model_width: 'Ancho', model_depth: 'Profundidad', model_height: 'Altura',
+  to_ceiling: 'Hasta el techo', vertical_height: 'Altura de la abertura · 3D', sill_height: 'Borde inferior sobre el suelo · 3D', model_width: 'Ancho', model_depth: 'Profundidad', model_height: 'Altura',
   model_elevation: 'Altura sobre el suelo', model_3d: '3D',
   wall_dimensions: 'Medidas', wall_dimension_unavailable: 'Medida no disponible',
   wall_dimensions_axis_fallback: 'Algunos tramos muestran su longitud por el eje.',

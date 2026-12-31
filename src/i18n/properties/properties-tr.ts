@@ -30,7 +30,7 @@ export const dictionary: PropertiesDictionary = {
   stair_depth: 'Merdiven derinliği · 3D', stair_depth_hint: 'Zeminin altındaki mesafe. Duvar kesim yüksekliğini kullanmak için boş bırakın.',
   stair_height_hint: 'Zeminden en üst basamağa yükseklik. Duvar kesim yüksekliğini kullanmak için boş bırakın.',
   change_opening_side: 'Açılma yönünü değiştir',
-  vertical_height: 'Açıklık yüksekliği · 3D', sill_height: 'Alt kenarın yüksekliği · 3D', model_width: 'Genişlik', model_depth: 'Derinlik', model_height: 'Yükseklik',
+  to_ceiling: 'Tavana kadar', vertical_height: 'Açıklık yüksekliği · 3D', sill_height: 'Alt kenarın yüksekliği · 3D', model_width: 'Genişlik', model_depth: 'Derinlik', model_height: 'Yükseklik',
   model_elevation: 'Zeminden yükseklik', model_3d: '3D',
   wall_dimensions: 'Ölçüler', wall_dimension_unavailable: 'Ölçü belirlenemedi',
   wall_dimensions_axis_fallback: 'Bazı bölümlerde eksen uzunluğu gösteriliyor.',

@@ -47,6 +47,14 @@ export const propertiesStyles = unsafeCSS(css`
   ha-card[data-hp-session-compact] > .hp-properties[data-compact] {
     position: relative; inset: auto; margin: 0; width: 100%; height: var(--hp-session-tray-height); max-height: none;
   }
+  .hp-paint-caption { color:var(--secondary-text-color); font-size:12px; margin-top:10px; }
+  .hp-paint-colors { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:7px 0 12px; color:var(--secondary-text-color); }
+  .hp-properties .hp-paint-colors > .hp-paint-color { width:28px; height:28px; min-width:0; min-height:0;
+    padding:0; border-radius:6px; border:1px solid var(--divider-color); background-size:cover; }
+  .hp-properties .hp-paint-colors > .hp-paint-sample { width:38px; }
+  .hp-properties .hp-paint-colors > .hp-paint-color:is(:hover,[aria-pressed=true]) { outline:2px solid var(--primary-color); outline-offset:1px; }
+  [data-hp='paint-panel'] .hp-prop-foot > label { display:flex; gap:8px; align-items:center; cursor:pointer; font-size:13px; line-height:1.35; }
+  [data-hp='paint-panel'] .hp-prop-foot > label input { flex:none; margin:0; }
   .hp-paint-materials { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
   .hp-properties .hp-paint-materials > .hp-paint-material { display:grid; grid-template-columns:minmax(0,1fr);
     grid-template-rows:34px minmax(22px,auto); min-width:0; min-height:64px; height:auto; gap:4px;
@@ -54,8 +62,9 @@ export const propertiesStyles = unsafeCSS(css`
   .hp-paint-swatch { display:grid; place-items:center; width:100%; min-width:0; border-radius:4px;
     background-size:cover; background-position:center; background-color:var(--secondary-background-color); }
   canvas.hp-paint-swatch { display:block; height:34px; object-fit:cover; }
-  .hp-paint-section-title { width:100%; justify-content:space-between; }
-  .hp-paint-section-value { display:inline-flex; align-items:center; gap:5px; font-size:12px; text-align:end; }
+  .hp-paint-section-title { width:100%; justify-content:space-between; gap:12px; padding-block:6px; }
+  .hp-paint-section-title > :first-child { min-width:0; overflow-wrap:anywhere; }
+  .hp-paint-section-value { display:inline-flex; align-items:center; gap:5px; flex:0 0 auto; max-width:46%; overflow-wrap:normal; font-size:12px; text-align:end; }
   .hp-paint-section-chip { inline-size:14px; block-size:14px; flex:none; border-radius:3px; border:1px solid var(--divider-color); }
   [data-hp='paint-panel'] hp-settings-select { display:block; min-width:0; }
   [data-hp='paint-panel'] .hp-prop-tools { flex:none; }

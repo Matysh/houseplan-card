@@ -54,6 +54,7 @@ export async function startIsoPaintScene({width=1480,height=1080,referenceRoot,b
             message.paths.map(path=>[path, window.__isoPaintAssetUrls?.[path] ?? path]))};
           if(fixture.editableFinishes && message.type==='houseplan/config/set') {
             window.__paintConfigWrites.push(structuredClone(message));
+            if (window.__paintConfigFailure) throw new Error(window.__paintConfigFailure);
             if (message.expected_rev !== revision || window.__paintConfigConflict)
               throw Object.assign(new Error('conflict'), { code: 'conflict' });
             config=structuredClone(message.config);

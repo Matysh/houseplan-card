@@ -1,10 +1,11 @@
 import { planLengthFromCm, planLengthToCm } from './physical-coordinates';
 /** Detached opening dialog; nested Done never writes the parent configuration. */
-import type { OpeningCfg, OpeningFeatures, OpeningHost, OpeningLeaf, WindowOpeningFeatures } from './types';
+import type { OpeningCfg, OpeningFeatures, OpeningHost, OpeningLeaf, PartitionCfg, WallSegmentEntry, WindowOpeningFeatures } from './types';
 import { materializeWindowFeatures, usesWindowSections, windowOpeningFeatures } from './opening-features';
 import { isSectionWidth, windowLeafLayout } from './window-leaf-layout';
 import { COORDINATE_FACTOR } from './coordinate-precision';
 import { spaceOpeningHeightDefault } from './opening-height-defaults';
+import { isoWallSectionHeightCm } from './iso-projection';
 import { OPENING_HEIGHT_BOUNDS, OPENING_SILL_BOUNDS, sceneHeightDraftInvalid, type SceneHeightDraftInput } from './editors/scene-height-input';
 
 export type OpeningVerticalField = 'height_cm' | 'sill_height_cm';
@@ -21,6 +22,12 @@ export function openingDialogVerticalFields(
 
 export const openingHeightBounds = (field: OpeningVerticalField) => field === 'sill_height_cm' ? OPENING_SILL_BOUNDS : OPENING_HEIGHT_BOUNDS;
 export const openingHeightDefault = spaceOpeningHeightDefault;
+
+export function openingSpanDefaultHeight(host: OpeningHost | undefined,
+  space: { settings?: Record<string, unknown>; partitions?: readonly PartitionCfg[]; wall_segments?: readonly WallSegmentEntry[] } | undefined): number {
+  const carrier = host?.kind === 'partition' ? space?.partitions : space?.wall_segments;
+  return carrier?.find(wall => wall.id === host?.id)?.height_cm ?? isoWallSectionHeightCm(space);
+}
 
 export interface OpeningDialogDraft {
   id?: string;

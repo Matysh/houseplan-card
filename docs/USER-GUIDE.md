@@ -921,7 +921,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 | Width and position | Every opening; positive host thickness and physical jamb limits still apply. |
 | Contact / inversion / manual position | Doors and gates, and individual window leaves. A valid bound sensor takes priority over manual position. |
 | Mechanism and direction | Door/gate swing or sliding panel; windows use their common side and each leaf’s hinges. No irrelevant mirror command is needed. |
-| Opening stops below the ceiling | Gates and open passages reach the wall cut in 3D by default. Enable this setting to set their height from the floor. The wall cut limits how much is visible. |
+| Opening stops below the ceiling | Gates and open passages reach the wall cut in 3D by default. Enable this setting to set their height from the floor. The wall cut limits how much is visible. For open passages, the **Geometry** panel also has **Opening height · 3D** and **To ceiling**. |
 | Shades | Per window leaf: optional source and manual setting, independent from its glass leaf. |
 | Lock | Door/gate only; an open passage has neither contact nor lock. |
 
@@ -2020,11 +2020,13 @@ cycle: 30
 
 ### Paint 3D surfaces
 
-&emsp;&emsp;Open **Paint** next to **Background**. Select a room floor, wall face, column, window, door or piece of furniture directly on the 3D plan. Windows and doors have separate controls for their visible parts. On catalog furniture and stairs, select the part whose color you want to change.
+&emsp;&emsp;Open **Paint** next to **Background**. Select a room floor, wall face, column, window, door or piece of furniture directly on the 3D plan. For a door or window, start with **Overall color**. Apply a material to the whole opening or open a section to change just that part. To repeat the finish, enable **Apply to all doors in this space** or **Apply to all windows in this space**. The preview shows the scope before you save. On catalog furniture and stairs, select the part whose color you want to change.
 
 &emsp;&emsp;Pick a material to start with its color, pattern and sheen. Enter physical dimensions for tile, brick and repeating images. If you have an image in the Background gallery, you can reuse it. Choose how an image fits a flat surface, or **Tile** to repeat it. **Use space settings** brings a surface back to its default appearance.
 
 &emsp;&emsp;The preview uses even daylight. Moving the camera leaves the selection and draft in place. Press **Save** to keep your changes or **Cancel** to see the last saved appearance. If another client saved the plan first, you can keep your draft open or discard it and load the newer plan.
+
+&emsp;&emsp;Use **Recently used colors** and **Recent materials** to reuse a swatch in this browser. If you select another surface or close Paint with a draft open, choose **Save**, **Discard changes**, or **Keep editing**. Paint keeps the current 3D camera while it saves and prepares the same floor.
 
 ![The finish preview and material settings in Paint.](images/paint-1779/desktop-floor.png)
 

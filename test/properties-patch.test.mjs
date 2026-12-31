@@ -63,3 +63,17 @@ test('#1348 the door light switch preserves state, geometry and sibling openings
   for(const type of ['window','gate','passage']) assert.equal(patchPropertiesTarget(space,
     {kind:'opening',value:{...door,type}},'light_transparent',true,context),false);
 });
+
+test('#2144 the existing opening writer stores a fixed passage height or restores to-ceiling', () => {
+  const passage = { id: 'p', type: 'passage', x: .3, y: .4, angle: 90, length: .1,
+    host: { kind: 'wall', id: 'w', t: .4 } };
+  const sibling = { ...passage, id: 'd', type: 'door', height_cm: 201 };
+  const floor = { id: 's', title: 'S', openings: [passage, sibling] };
+  const change = (field, value) => patchPropertiesTarget(floor, { kind: 'opening', value: floor.openings[0] }, field, value, context);
+  assert.equal(change('height_cm', 207), true);
+  assert.deepEqual(floor.openings, [{ ...passage, height_cm: 207 }, sibling]);
+  assert.equal(change('height_cm', 601), false);
+  assert.equal(change('sill_height_cm', 10), false);
+  assert.equal(change('height_cm', undefined), true);
+  assert.deepEqual(floor.openings, [passage, sibling]);
+});

@@ -186,3 +186,19 @@ test('#1038 group kind matrix retains disabled individual fields and exposes onl
   assert.equal(resolvePropertiesTarget({...identity,objectIds:['first','missing']},local,[],[]),null);
   assert.equal(resolvePropertiesTarget({...identity,objectIds:['first','first']},local,[],[]),null);
 });
+
+test('#2144 opening-height controls are gated and use the supporting wall height by default', () => {
+  const opening = { kind: 'opening', value: { ...space.openings[0], type: 'passage' } };
+  const supported = { ...context, sceneHeightsEditable: true, spanHeightEditable: true,
+    space: { ...space, settings: { wall_section_height_cm: 285 },
+      partitions: [{ ...space.partitions[0], height_cm: 223 }] } };
+  const field = c => fields(propertiesCatalog(opening, c)).height_cm;
+  assert.equal(field(supported).placeholder, 223);
+  assert.equal(field(supported).allowToCeiling, true);
+  assert.equal(field(supported).value, null);
+  const updated = { ...opening, value: { ...opening.value, height_cm: 207 } };
+  assert.equal(fields(propertiesCatalog(updated, supported)).height_cm.value, 207);
+  assert.equal(field({ ...supported, space: { ...supported.space, partitions: [] } }).placeholder, 285);
+  assert.equal(field({ ...supported, sceneHeightsEditable: false }), undefined);
+  assert.equal(field({ ...supported, spanHeightEditable: false }), undefined);
+});

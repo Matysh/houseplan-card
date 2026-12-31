@@ -53,9 +53,8 @@ import { resolveOpeningVisual, openingWindowHandleSides, motionOpeningFeatures, 
 import { openingWidthDraftInvalid, openingLeafDraftInvalid, acceptOpeningLeafDraft, openingDraftObject, draftWindowFeatures, type OpeningDialogDraft } from './opening-dialog-model';
 import {
   hasOpeningSpanHeight, openingDialogVerticalFields, openingHeightBounds, openingHeightDefault, openingHeightDraftInvalid,
-  openingDialogLengthCm, openingDialogNormalizedLength, openingWidthFieldValue,
+  openingDialogLengthCm, openingDialogNormalizedLength, openingSpanDefaultHeight, openingWidthFieldValue,
 } from './opening-dialog-model';
-import { isoWallSectionHeightCm } from './iso-projection';
 import { sceneHeightInput, sceneHeightText, furnitureHeightDraftInvalid } from './editors/scene-height-input';
 import { openingFeatureFields, type OpeningFeatureFieldOptions } from './editors/opening-features-fields';
 import { transportOpeningOrientations } from './opening-orientation';
@@ -11507,10 +11506,7 @@ public _renderOpeningDialog(): TemplateResult {
     const fixedSpanHeight = spanHeight && d.fixedSpanHeight === true;
     const verticalFields = openingDialogVerticalFields(d.type, this.host._haOpeningSpanHeightApi === 1);
     const spaceSettings = this.host._serverCfg?.spaces?.find(space => space.id === this.host._space)?.settings;
-    const openingCarrier: readonly PartitionCfg[] | undefined = d.host?.kind === 'partition' ? this.host._curSpaceCfg?.partitions
-      : this.host._curSpaceCfg?.wall_segments;
-    const wallHeightCm = openingCarrier?.find(wall => wall.id === d.host?.id)?.height_cm
-      ?? isoWallSectionHeightCm(this.host._curSpaceCfg);
+    const wallHeightCm = openingSpanDefaultHeight(d.host, this.host._curSpaceCfg);
     const partitions = this.host._spaceModel()?.partitions || [];
     const previous = d.id
       ? this.host._curSpaceCfg?.openings?.find((item: OpeningCfg) => item.id === d.id)

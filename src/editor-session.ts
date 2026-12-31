@@ -42,6 +42,7 @@ export interface EditorSession {
   opened?(): void;
   /** The panel is one `.hp-properties` element; `data-compact` on it follows `compact`. */
   panel(compact: boolean): TemplateResult;
+  dialog?(): TemplateResult | undefined;
   escape(): void;
   ownsEscape?(): boolean;
   history(direction: 'undo' | 'redo'): void;
@@ -177,6 +178,7 @@ export class EditorSessions {
     const h = this.host;
     if (!h._canEdit || h._kiosk || !h._loadOk) return;
     const open = this.active;
+    if (entry.id === 'paint' && open?.id === entry.id) return;
     if (open) {
       open.session.beforeLeave(() => {
         this.exit();

@@ -30,7 +30,7 @@ export const dictionary: PropertiesDictionary = {
   stair_depth: 'Trapdiepte · 3D', stair_depth_hint: 'Afstand onder de vloer. Laat leeg om de snijhoogte van de muren te gebruiken.',
   stair_height_hint: 'Hoogte van de vloer tot de bovenste trede. Laat leeg om de snijhoogte van de muren te gebruiken.',
   change_opening_side: 'Openingsrichting wijzigen',
-  vertical_height: 'Hoogte opening · 3D', sill_height: 'Onderrand boven vloer · 3D', model_width: 'Breedte', model_depth: 'Diepte', model_height: 'Hoogte',
+  to_ceiling: 'Tot het plafond', vertical_height: 'Hoogte opening · 3D', sill_height: 'Onderrand boven vloer · 3D', model_width: 'Breedte', model_depth: 'Diepte', model_height: 'Hoogte',
   model_elevation: 'Hoogte boven vloer', model_3d: '3D',
   wall_dimensions: 'Maten', wall_dimension_unavailable: 'Maat niet beschikbaar',
   wall_dimensions_axis_fallback: 'Voor sommige delen wordt de aslengte getoond.',

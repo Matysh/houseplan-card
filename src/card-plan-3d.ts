@@ -56,6 +56,7 @@ interface CardPlan3dPort {
   authority(): PlanHost['authorityKey'];
   pitch(): number;
   switchPhase(): 'leaving' | 'waiting' | 'entering' | undefined;
+  retainingEditorStage?(): boolean;
   floorKey(): string;
   floorPainted(): void;
   structureScope(): string | undefined;
@@ -515,6 +516,9 @@ export class CardPlan3d {
 
   sync(): void {
     if (this.holding || this.port.switchPhase() === 'leaving') return;
+    // The editor keeps its painted stage while a save rehydrates the same floor.
+    // A sync here would crop that scene to the temporary unprepared floor bounds.
+    if (this.port.retainingEditorStage?.()) return;
     const { runtime, presentation } = this;
     const authority = this.port.authority();
     const root = this.port.root();
