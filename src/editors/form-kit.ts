@@ -11,6 +11,7 @@
  * референса; расхождение с ним — находка, а не вкус.
  */
 import { html, nothing, noChange, type TemplateResult } from 'lit';
+import { live } from 'lit/directives/live.js';
 
 import { colorTileInk } from './color-tile-ink';
 import { sourcePickerOverlay } from './source-picker-overlay';
@@ -240,7 +241,7 @@ export function segmented<T extends string>({
   return html`<div class="hpf-seg" role="radiogroup" aria-label=${ariaLabel ?? nothing}
       aria-disabled=${disabled ? 'true' : nothing}>
     ${options.map((option) => html`<label>
-      <input data-hp="field" data-field=${name} data-value=${option.value} type="radio" name=${name} value=${option.value} .checked=${option.value === value}
+      <input data-hp="field" data-field=${name} data-value=${option.value} type="radio" name=${name} value=${option.value} .checked=${live(option.value === value)}
         ?disabled=${disabled || !!option.disabled} aria-describedby=${option.describedBy ?? nothing}
         @change=${() => onChange(option.value)} />
       ${option.sample ? html`<span class="hpf-line ${option.sample === 'dashed' ? 'hpf-line-dashed' : ''}" aria-hidden="true"></span>` : nothing}

@@ -2142,7 +2142,7 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 
 ### LED strip (#780)
 
-&emsp;&emsp;An LED strip is drawn on the plan as a polyline and can stand in for any device instead of its round icon. Everything happens in the **Devices editor** — there is no need to switch to the Plan editor.
+&emsp;&emsp;An LED strip is drawn on the plan as a polyline and can stand in for any device instead of its round icon. Draw new strips in the **Devices editor**. You can also change the representation of an existing device from View.
 
 | Action | Result |
 |---|---|
@@ -2152,7 +2152,7 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 | A click on the first point (at least three vertices) | Closes the strip |
 | After finishing | The device picker opens: lights first, devices bound to another strip are disabled with an explanation, **New device…** creates one and binds it in the same write, **Later** keeps an unbound strip (grey dashes, visible in the Devices editor only) |
 | A click on a strip | Selects it and shows its vertices; they can be dragged, and walls stop them even on a fast drag. The tray offers **Device settings**, **Bind / Change device**, **Unbind**, **Show as icon**, **Delete strip**. `Esc` or a clean click on free space drops the selection |
-| In the device dialog | **Appearance on the plan → LED strip** draws a shape for the same marker (or brings a saved one back at once); **Icon** returns the ordinary icon, the shape is kept hidden and comes back without redrawing. The usual unsaved-changes question comes first |
+| In the device dialog | In View, right-click the device and open **Device settings**. **Appearance on the plan → LED strip** opens the Devices editor to draw a new strip for the same device, or restores a saved strip immediately. **Icon** hides the strip so you can restore it later. The usual unsaved-changes question comes first. |
 
 &emsp;&emsp;The strip uses the existing Home Assistant device, its light settings and tap actions. The badge sits halfway along the strip. When the device is on, the core uses the selected colour even with Glow off. With Glow on, the strip adds a band of light in 2D and lights nearby surfaces along its length in 3D. The radius defaults to 30 cm and can be overridden in device settings. An off strip has a white inner fill with 30% transparency and an opaque outline.
 

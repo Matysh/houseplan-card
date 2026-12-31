@@ -19,7 +19,6 @@ import { furnitureWallSurfacesFor } from './furniture-wall-surface';
 import { planHostOf } from './ha-plan-host';
 import { langOf } from './i18n';
 import { LED_LANGUAGE_RUNTIME, ledT, type LedI18nKey } from './i18n/led';
-import { leaveMarkerDialog } from './leave-marker-dialog';
 import { isoWallSectionHeightCm } from './iso-projection';
 import { markerSettingsTargetKey } from './view-action-context';
 import { adoptLamp, type LampSize, type LightItem } from './light-fixture';
@@ -70,6 +69,7 @@ export interface LightEditorHost extends LightModelHost {
     _svgPoint(event: MouseEvent): number[];
     _prepareConfigCandidate(config: ServerConfig): ServerConfig;
     _saveConfigNow(attempt?: OptimisticAttempt<ServerConfig> | null): Promise<void>;
+    _requestMarkerDialogClose(): Promise<boolean>;
     _openMarkerDialog(device?: DevItem, currentTarget?: () => DevItem | null, initial?: { originalHeightCm?: number }): void;
   } | null;
   _livePos(device: DevItem): { x: number; y: number };
@@ -402,7 +402,7 @@ export class LightModelEditor implements LampInput {
   }
   /** Unsaved changes go through the question of the dialog; staying there cancels the action. */
   private async leave(run: () => unknown): Promise<void> {
-    if (await leaveMarkerDialog(this.host)) await run();
+    if (!this.host._markerDialog || await this.rt._requestMarkerDialogClose()) await run();
     else this.host.requestUpdate();
   }
   section(id: string): TemplateResult {

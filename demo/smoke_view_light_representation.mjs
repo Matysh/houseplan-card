@@ -86,6 +86,7 @@ try {
   await page.keyboard.press('Escape');
   await card.locator('hp-dialog[data-kind="confirm"]').waitFor({ state: 'detached' });
   assert.equal(await dialog.locator('#marker-angle').inputValue(), '45');
+  assert.equal(await formInput('icon').locator('input').isChecked(), true);
   assert.equal(await picker.count(), 0);
   assert.deepEqual(await config(), initial);
   await page.keyboard.press('Escape');
