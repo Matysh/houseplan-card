@@ -39,7 +39,7 @@ import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
 import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
 import { Plan3dLocalPolygons, ringBounds } from './plan-3d-local-polygons';
 import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallInk, plan3dWallShell, plan3dWallSideFaces, plan3dSplitCutWallSides,
-  plan3dTintCutWallSides, WALL_CUT_TICKS } from './plan-3d-wall-shell';
+  plan3dMatchCutWallCaps, WALL_CUT_TICKS } from './plan-3d-wall-shell';
 import { Plan3dTransparency } from './plan-3d-transparency';
 import { installFurnitureBatchPaint, Plan3dFurnitureBatches } from './plan-3d-furniture-batches';
 import { Plan3dMarkerLayer, type MarkerRaster, type Plan3dMarker } from './plan-3d-markers';
@@ -1222,26 +1222,34 @@ export class Plan3dWorld {
       this.preparedMasonry.hidden === authority.hidden && this.preparedMasonry.coating === masonry ? this.preparedMasonry : undefined;
     const wallFaces = prepared ? [] : plan3dCladWallSides(shell.bands, surfaces);
     const cutSides = intactSides && plan3dSplitCutWallSides(wallFaces, intactSides);
-    const tintedCaps = new Map<string, Face[]>();
+    const section = { ...top, front: side.front };
+    const capFaces = cutSides?.sections.length && (masonry || lowCaps.length)
+      ? new Map<Paint, Face[]>() : undefined;
+    const finishPaints = capFaces && new Map<string, Paint>();
+    const record = (paint: Paint, faces: Face[]) => {
+      if (!capFaces || !faces.length) return;
+      const owned = capFaces.get(paint) ?? [];
+      owned.push(...faces);
+      capFaces.set(paint, owned);
+    };
     const clad = (faces: Face[], paint: Paint, cutFaces?: FinishFaceParts, cap = false) => {
-      if (!cutFaces) {
-        append(faces, paint);
-        return;
-      }
-      append(cutFaces.plain, paint);
-      for (const projection of cutFaces.painted) {
+      const plain = cutFaces?.plain ?? faces;
+      append(plain, paint);
+      if (cap) record(paint, plain);
+      for (const projection of cutFaces?.painted ?? []) {
         const mesh = this.paintedMesh(projection, paint);
         if (!mesh) {
           append(projection.faces, paint);
+          if (cap) record(paint, projection.faces);
           continue;
         }
         coated.push(mesh);
-        if (!cap || !cutSides?.sections.length) continue;
+        if (!cap || !finishPaints) continue;
         const color = resolveFinish(projection.finish)?.color;
         if (!color) continue;
-        const faces = tintedCaps.get(color) ?? [];
-        faces.push(...projection.faces);
-        tintedCaps.set(color, faces);
+        const finish = finishPaints.get(color) ?? { ...section, color, lit: true };
+        finishPaints.set(color, finish);
+        record(finish, projection.faces);
       }
     };
     const upright = (cutSides?.sides ?? wallFaces).map(face => [face]);
@@ -1253,10 +1261,11 @@ export class Plan3dWorld {
     clad(lowCaps, side.lit ? { ...top, lit: true, shadeSides: true } : top, prepared?.low ?? masonry?.splitCaps(lowCaps), true);
     clad(upright, side, prepared?.upright ?? masonry?.splitSides(upright));
     if (cutSides?.sections.length) {
-      const section = { ...top, front: side.front };
-      const { plain, tinted } = plan3dTintCutWallSides(cutSides.sections, tintedCaps);
-      append(plain.map(face => [face]), section);
-      for (const [color, faces] of tinted) append(faces.map(face => [face]), { ...section, color });
+      const match = capFaces && plan3dMatchCutWallCaps(cutSides.sections, capFaces);
+      append((match?.plain ?? cutSides.sections).map(face => [face]), section);
+      if (match) for (const [paint, faces] of match.matched) {
+        append(faces.map(face => [face]), { ...section, color: paint.color, lit: paint.lit });
+      }
     }
     if (coated.length) meshes.push(...(caps ? coated : this.architecturalFinishes!.materials.batch(coated)));
     return meshes;

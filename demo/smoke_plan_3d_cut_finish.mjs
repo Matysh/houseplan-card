@@ -25,7 +25,7 @@ try {
     return route.fulfill(body ? { contentType: 'text/javascript', body } : { status: 404 });
   });
   await page.goto('http://cutaway-finish.test/');
-  const run = angle => page.evaluate(async (angle) => {
+  const run = (angle, variant = 'corner') => page.evaluate(async ({ angle, variant }) => {
     const T = await import('/engine.js');
     const { Plan3dWorld } = await import('/world.js');
     const h = 140, half = 8, size = 400;
@@ -36,26 +36,47 @@ try {
     const cos = Math.cos(angle), sin = Math.sin(angle);
     const rotate = ([x,z]) => [x * cos - z * sin, x * sin + z * cos];
     const room = rect(0,0,120,120).map(rotate);
+    const low = variant === 'low';
+    const door = variant === 'door';
+    const head = 100;
+    const night = [.108,.161,.26];
     const segments = [
-      { id: 'horizontal', a: [0,0], b: [120,0], half, full: h },
-      { id: 'vertical', a: [0,0], b: [0,120], half, full: h },
+      { id: 'horizontal', a: [0,0], b: [120,0], half, full: low ? 120 : h },
+      { id: 'vertical', a: [0,0], b: [0,120], half, full: low ? 90 : h },
     ].map(w => ({ ...w, a: rotate(w.a), b: rotate(w.b) }));
     const parts = [
-      { owners: ['horizontal'], ring: rect(half,-half,120,half) },
+      ...(door ? [
+        { owners: ['horizontal'], ring: rect(half,-half,46,half) },
+        { owners: ['horizontal'], ring: rect(74,-half,120,half) },
+      ] : [{ owners: ['horizontal'], ring: rect(half,-half,120,half) }]),
       { owners: ['vertical'], ring: rect(-half,half,half,120) },
       { owners: segments.map(w => w.id), ring: rect(-half,-half,half,half) },
     ].map(part => ({ ...part, ring: part.ring.map(rotate) }));
-    const physical = { walls: [[[
+    const opening = {
+      id: 'door', type: 'door', wallHeight: h, apertureTop: head, windowProfile: null,
+      axis: { center: rotate([60,0]), tangent: rotate([1,0]), start: rotate([46,0]), end: rotate([74,0]) },
+      face: { depth: half * 2, selectedStart: rotate([46,-half]), selectedEnd: rotate([74,-half]),
+        oppositeStart: rotate([46,half]), oppositeEnd: rotate([74,half]) },
+      reveals: [], leaves: [],
+    };
+    const outline = [[[
       [-half,-half],[120,-half],[120,half],[half,half],[half,120],[-half,120],[-half,-half],
-    ].map(rotate)]], floor: [[room]], openings: [], openingSurfaces: [], wallHeight: h,
-    cutaway: { cm: 1, full: h, hosts: {}, rooms: [room], segments, parts } };
+    ].map(rotate)]];
+    const physical = { walls: outline, floor: [[room]], openings: door ? [opening] : [],
+      openingSurfaces: [], wallHeight: h,
+      cutaway: { cm: 1, full: h, hosts: door ? { door: 'horizontal' } : {}, rooms: [room], segments, parts },
+      ...(low && { wallHeightFootprints: [
+        { height: 90, geometry: outline },
+        { height: 120, geometry: [[rect(-half,-half,120,half).map(rotate)]] },
+      ] }),
+    };
     const prepare = async (cut, finishColor, topColors) => {
       const finish = { material: 'wood', variant: 'board', color: finishColor };
       world.present({
         physical, cameraCut: 'facade',
         display: { color: cut, opacity: 1, wallFill: { c: '#b52824', a: 1 } },
         architectureFinish: { scope: 'test', walls: segments.map((w, index) => ({
-          ...w, cm: 16 / (1000/240), finish: {
+          ...w, cm: 16 / (1000/240), ...(low && { height_cm: w.full / (1000/240) }), finish: {
             left: finish, right: finish, start: finish, end: finish,
             ...(topColors && { top: { material: 'paint', color: topColors[index] } }),
           },
@@ -88,14 +109,28 @@ try {
       const camera = views[i];
       world.cut.pose(camera,false,true,time);
       const swap = ([x,y,z]) => i === 0 ? [x,y,z] : [z,y,x];
-      const cut = [-5,-3,5].flatMap(x => [30,70,115].map(y => [x,y,half]));
-      const tops = [-5,-3,5].map(x => [x,h,half-1]);
+      const standingHeight = segments[i].full;
+      const cut = [-5,-3,5].flatMap(x => (low ? [30,60,78] : [30,70,115]).map(y => [x,y,half]));
+      const tops = [-5,-3,5].map(x => [x,standingHeight,half-1]);
       const sides = [13,26,52,66,81,105].flatMap(x => [25,60,110].map(y => [x,y,half]));
-      const values = sample(camera, [...cut, ...tops, [65,h,0], ...sides].map(swap));
+      const values = sample(camera, [...cut, ...tops, [94,standingHeight,0], ...sides].map(swap));
       return { low: [...world.cut.walls.values()].filter(w => w.low).map(w => w.id),
         cut: values.slice(0,9), top: values.slice(9,12), wallTop: values[12], side: values.slice(13) };
     };
     try {
+      if (variant !== 'corner') {
+        await prepare('#93cee1', '#34658e', ['#f040a0', '#64e851']);
+        const paintedDay = frame(0,0);
+        world.presentLights([],night);
+        const paintedNight = frame(0,300);
+        const authoredSide = low && sample(views[0], [[0,107,half]])[0];
+        await prepare('#93cee1', '#34658e');
+        const plainDay = frame(0,600);
+        world.presentLights([],night);
+        const plainNight = frame(0,900);
+        return { paintedDay, paintedNight, authoredSide, plainDay, plainNight,
+          bands: world.cut.bands.map(({ bottom, top }) => [bottom,top]) };
+      }
       await prepare('#c8c0b2', '#58301f');
       const initial = [frame(0,0), frame(1,300)];
       world.cut.pose(overhead,false,true,600);
@@ -112,7 +147,7 @@ try {
       const editedTop = frame(0,2400);
       return { initial, repeat, raised, raisedCorner, newCut, newSide, paintedTop, editedTop };
     } finally { world.dispose(); render.dispose(); }
-  }, angle);
+  }, { angle, variant });
   const difference = (a,b) => Math.max(...a.map((v,i) => Math.abs(v-b[i])));
   for (const angle of [0, Math.PI / 6]) {
     const frames = await run(angle);
@@ -133,6 +168,20 @@ try {
     assert.ok(paintedTop.every((f,i) => difference(f.cut[0],initial[i].cut[0]) > 25), 'paint replaces the default cut color in both views');
     assert.ok(paintedTop[0].cut.some((pixel,i) => difference(pixel,editedTop.cut[i]) > 30), 'editing the finish updates its part of the cut');
     assert.deepEqual(paintedTop[0].side,editedTop.side,'top finish change leaves the ordinary side unchanged');
+  }
+  for (const variant of ['door', 'low']) {
+    const { paintedDay, paintedNight, authoredSide, plainDay, plainNight, bands } = await run(0, variant);
+    if (variant === 'door') assert.ok(bands.some(([bottom,top]) => bottom === 100 && top === 140), 'standing wall has a door lintel');
+    for (const f of [paintedDay, paintedNight, plainDay, plainNight]) {
+      assert.deepEqual(f.low, ['vertical']);
+      assert.ok(f.cut.every((pixel,i) => difference(pixel,f.top[Math.floor(i/3)]) <= 2),
+        'the complete end inherits its cap across height and light changes: ' + JSON.stringify({ variant, ...f }));
+    }
+    assert.ok(difference(paintedDay.top[0],paintedNight.top[0]) > 25, 'painted cap responds to night lighting');
+    if (variant === 'low') {
+      assert.ok(difference(plainDay.top[0],plainNight.top[0]) > 25, 'unpainted low cap responds to night lighting');
+      assert.ok(paintedNight.top.every(color => difference(authoredSide,color) > 25), 'authored step above the cut keeps its side finish');
+    } else assert.deepEqual(plainDay.top,plainNight.top,'plain full-height section remains unlit');
   }
   await finish(browser, 'PASS vertical cut surfaces use the section color');
 } finally { await browser.close(); }

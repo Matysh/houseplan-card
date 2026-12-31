@@ -225,42 +225,47 @@ export function plan3dSplitCutWallSides(faces: readonly Plan3dVertex[][], intact
   return { sides, sections };
 }
 
-/** Extend each painted cap's boundary straight down over the section below it.
- * The horizontal mesh has already resolved ownership, including corner joins. */
-export function plan3dTintCutWallSides(sections: readonly Plan3dVertex[][],
-  caps: ReadonlyMap<string, readonly WallFace[]>) {
-  const edges = new Map<number, Map<string, Plan3dVertex[][]>>();
-  for (const [color, faces] of caps) for (const face of faces) {
+/** A jamb or an adjacent low wall can split a vertical section below its
+ * cap. Each stretch inherits the nearest cap whose edge continues above it. */
+export function plan3dMatchCutWallCaps<Paint>(sections: readonly Plan3dVertex[][],
+  caps: ReadonlyMap<Paint, readonly WallFace[]>) {
+  const edges = new Map<number, Map<Paint, Plan3dVertex[][]>>();
+  for (const [paint, faces] of caps) for (const face of faces) {
     const height = face[0][0][2];
-    let colors = edges.get(height);
-    if (!colors) edges.set(height, colors = new Map());
-    const masks = colors.get(color) ?? [];
+    let byPaint = edges.get(height);
+    if (!byPaint) edges.set(height, byPaint = new Map());
+    const masks = byPaint.get(paint) ?? [];
     for (const ring of rings([face.map(loop => loop.map(([x, y]): PlanPoint => [x, y]))])) {
       ring.forEach(([ax, ay], index) => {
         const [bx, by] = ring[(index + 1) % ring.length];
         masks.push([[ax, ay, 0], [bx, by, 0], [bx, by, height], [ax, ay, height]]);
       });
     }
-    colors.set(color, masks);
+    byPaint.set(paint, masks);
   }
-  const tinted = new Map<string, Plan3dVertex[][]>();
+  const levels = [...edges].sort(([a], [b]) => a - b);
+  const matched = new Map<Paint, Plan3dVertex[][]>();
   const plain: Plan3dVertex[][] = [];
   for (const section of sections) {
     let remaining = [section];
-    for (const [color, masks] of edges.get(section[2][2]) ?? []) {
-      remaining = remaining.flatMap(face => {
-        const { covered, exposed } = splitWallSide(face, masks, true, CUT_PLANE_TOLERANCE);
-        if (covered.length) {
-          const faces = tinted.get(color) ?? [];
-          faces.push(...covered);
-          tinted.set(color, faces);
-        }
-        return exposed;
-      });
+    for (const [height, byPaint] of levels) {
+      if (!remaining.length) break;
+      if (height < section[2][2]) continue;
+      for (const [paint, masks] of byPaint) {
+        remaining = remaining.flatMap(face => {
+          const { covered, exposed } = splitWallSide(face, masks, true, CUT_PLANE_TOLERANCE);
+          if (covered.length) {
+            const faces = matched.get(paint) ?? [];
+            faces.push(...covered);
+            matched.set(paint, faces);
+          }
+          return exposed;
+        });
+      }
     }
     plain.push(...remaining);
   }
-  return { plain, tinted };
+  return { plain, matched };
 }
 
 /** The higher slab owns any area still covered at the height step. */
