@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 1984,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Adds an in-product stable announcement and shortcuts to the features it describes.",
+  "summary": {
+    "ru": "Открывайте «Что нового» из «О программе» на странице Houseplan и переходите к настройкам прямо из анонса.",
+    "en": "Read What’s new from About on the Houseplan page and open the settings described in the announcement."
+  }
+}

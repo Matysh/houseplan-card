@@ -8,7 +8,13 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers.translation import async_get_translations
 
-from .const import CONF_ADMIN_ONLY, CONF_AGENT_FLOOR, DOMAIN
+from .const import (
+    CONF_ADMIN_ONLY,
+    CONF_AGENT_FLOOR,
+    DOMAIN,
+    INSTALL_VERSION_KEY,
+    VERSION,
+)
 from .previous_data import ArchiveError, archive_previous_data, inspect_previous_data
 
 _LOGGER = logging.getLogger(__name__)
@@ -53,7 +59,7 @@ class HouseplanConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     return self.async_abort(reason="archive_failed")
             return self.async_create_entry(
                 title="House Plan",
-                data={},
+                data={INSTALL_VERSION_KEY: VERSION},
                 options=user_input,
                 description="panel_ready",
             )

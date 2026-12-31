@@ -4,6 +4,7 @@ import { USER_STABLE_PATHS, userStableSection } from '../../scripts/user-stable-
 import { stableHeading } from '../../scripts/release-narrative.mjs';
 import { buildCandidateMembership, userChangesQuery } from './release-data.mjs';
 import { digest } from './storage.mjs';
+import { validateReleaseNoticeOptions } from './release-notice.mjs';
 
 /** User notes of one stable: the text the owner approved and the proof of it.
  * Every channel copies this revision; the changelog sections are its copies. */
@@ -71,6 +72,7 @@ export function stableNotesStatus({ notes, tag, baseStable, changes }) {
     return { status: 'stale', reason: `Approved against ${approval.baseStable}, the previous stable is ${baseStable}. ${ASK}`, uncovered: changes };
   if (approval.ruSha256 !== digest(notes.ru) || approval.enSha256 !== digest(notes.en))
     return { status: 'stale', reason: `The text differs from the approved revision. ${ASK}`, uncovered: [] };
+  validateReleaseNoticeOptions(approval, notes);
   // New commits of an already covered task can change what the notes describe.
   const seen = new Map(approval.issues.map(row => [row.issue, new Set([row, ...row.later ?? []].flatMap(item => item.commits))]));
   const uncovered = changes.filter(({ issue, commits }) => commits.some(commit => !seen.get(issue)?.has(commit)));
@@ -88,7 +90,7 @@ export async function requireApprovedStableNotes({ read, tag, baseStable, change
   const notes = await readStableNotes({ read, tag });
   assertApproved(stableNotesStatus({ notes, tag, baseStable, changes }));
   const { ruSha256, enSha256, approved } = notes.approval;
-  return { ...notes, record: { ruSha256, enSha256, ...approved } };
+  return { ...notes, record: { ruSha256, enSha256, ...approved, showWhatsNew: notes.approval.showWhatsNew ?? null } };
 }
 
 /** The published history must carry the approved revision word for word. */
@@ -109,11 +111,15 @@ export async function manageStableNotes({ root, git, tag, baseStable, request = 
     if (!statuses.has(status) || status !== 'included' && !filled(reason)) throw Error(`#${issue} needs a status and, unless included, a reason`);
     return { issue, status, ...(reason ? { reason } : {}), commits: known.get(issue).commits };
   });
+  if (!request.approved && (request.showWhatsNew !== undefined || request.whatsNewActions !== undefined))
+    throw Error('Save the What’s new decision together with the owner’s approval');
   if (request.approved && request.reviewed) throw Error('Save an approval or review later changes, not both at once');
   if (request.approved) {
     const issues = rows(request.issues ?? [], new Set(['included', 'omitted']));
     notes.approval = { schema: 1, tag, baseStable, ruSha256: digest(notes.ru), enSha256: digest(notes.en),
-      approved: { by: request.approved.by, at: request.approved.at, source: request.approved.source }, issues };
+      approved: { by: request.approved.by, at: request.approved.at, source: request.approved.source }, issues,
+      ...(request.showWhatsNew === undefined ? {} : { showWhatsNew: request.showWhatsNew }),
+      ...(request.whatsNewActions === undefined ? {} : { whatsNewActions: request.whatsNewActions }) };
     // Every change is either in the text or deliberately left out before the approval is stored.
     assertApproved(stableNotesStatus({ notes, tag, baseStable, changes }));
   } else if (request.reviewed) {
@@ -132,6 +138,7 @@ export async function manageStableNotes({ root, git, tag, baseStable, request = 
   const saved = write && !!(request.approved || request.reviewed);
   if (saved) writeFileSync(join(root, path), JSON.stringify(notes.approval, null, 2) + '\n');
   return { tag, baseStable, ...stableNotesStatus({ notes, tag, baseStable, changes }), saved, ru: notes.ru,
+    showWhatsNew: notes.approval?.showWhatsNew ?? null, whatsNewActions: notes.approval?.whatsNewActions ?? [],
     omitted: (notes.approval?.issues ?? []).filter(row => row.status !== 'included').map(({ issue, status, reason }) => ({ issue, status, reason })),
     withoutEntry };
 }

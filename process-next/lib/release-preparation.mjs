@@ -1,3 +1,4 @@
+import { releaseNoticeFile, releaseNoticePath } from './release-notice.mjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { composeUserStableNotes, userStableSection } from '../../scripts/user-stable-changelog.mjs';
@@ -126,6 +127,7 @@ export async function prepareReleaseData({ git, candidateSha, baseSha = null, ki
     if (version !== String(tag).replace(/^v/, '')) throw Error('Release tag differs from the prepared candidate version');
     const read = path => git.git(['show', `${candidateSha}:${path}`]);
     Object.assign(result, { version }, await readAuthoredReleaseTexts({ kind, tag, read }));
+    let notice = releaseNoticeFile(tag, null);
     if (kind !== 'beta') {
       // The candidate may have grown after the approval: check it again before publication.
       const { baseStable } = userStableSection(result.userChangelog.ru, { tag, language: 'ru' });
@@ -136,6 +138,12 @@ export async function prepareReleaseData({ git, candidateSha, baseSha = null, ki
       const notes = await requireApprovedStableNotes({ read, tag, baseStable, changes });
       assertApprovedSections({ notes, userChangelog: result.userChangelog, tag, baseStable });
       result.notesApproval = notes.record;
+      notice = releaseNoticeFile(tag, notes);
+    }
+    // Older candidates were produced before the installed notice existed.
+    if (await git.git(['ls-tree', '-r', '--name-only', candidateSha, 'custom_components/houseplan/release_notice.py'])) {
+      if ((await read(releaseNoticePath)).trim() !== notice.trim())
+        throw Error('Installed What’s new notice differs from the prepared release notes');
     }
   }
   return result;

@@ -19,6 +19,7 @@ import { execFileSync } from 'node:child_process';
 import { acceptGolden } from './catalog/golden-accept.mjs';
 import { evidenceGalleries, releaseEvidence, renderEvidence, renderGalleries } from './lib/evidence.mjs';
 import { prepareFurnitureCatalogPin, prepareReleaseVersions, prepareReleaseNotes } from './lib/release-preparation.mjs';
+import { releaseNoticeFile, releaseNoticePath } from './lib/release-notice.mjs';
 import { manageStableNotes, noticeableChanges, requireApprovedStableNotes, stableBaseCommit, withStableSections } from './lib/stable-notes.mjs';
 import { GitAdapter } from './lib/github.mjs';
 
@@ -116,7 +117,9 @@ export async function main(argv = process.argv.slice(2)) {
         const { changes } = await noticeableChanges({ git, candidateSha: await git.git(['rev-parse', 'HEAD']),
           baseSha: await stableBaseCommit(git, baseStable) });
         const notes = await requireApprovedStableNotes({ read: path => readFileSync(resolve(root, path), 'utf8'), tag, baseStable, changes });
-        texts = withStableSections({ root, notes, tag, baseStable });
+        texts = { ...withStableSections({ root, notes, tag, baseStable }), [releaseNoticePath]: releaseNoticeFile(tag, notes) };
+      } else {
+        texts[releaseNoticePath] = releaseNoticeFile(tag, null);
       }
       const versions = prepareReleaseVersions({ root, version });
       const notes = await prepareReleaseNotes({ root, kind, tag, texts });

@@ -22,6 +22,7 @@ import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, mo
   visibleModelShapes, MODEL_WAIT_MS } from './model-assets';
 import { FurnitureCatalogClient } from './furniture-catalog';
 import { furnitureCatalogAboutStyles, renderFurnitureCatalogAbout } from './furniture-catalog-about';
+import { ReleaseNotice, releaseNoticeStyles, renderReleaseNotice, type NoticeAction, type NoticeContext } from './release-notice';
 import type { StockFurnitureModel } from './editors/decor/types';
 import { HaPlanHost } from './ha-plan-host';
 import { FloorCacheRuntime } from './floor-cache-runtime';
@@ -4902,6 +4903,8 @@ export class HouseplanCard extends LitElement {
       this._showToast(this._t('toast.locale_load_failed'), 'toast.locale_load_failed', { owner: null });
     }), subscribeFurnitureArtLoadFailures(() => this._showToast(this._t('toast.furniture_art_load_failed'), 'toast.furniture_art_load_failed', { owner: null }))); // #474
     super.connectedCallback();
+    if (this.panelHost && /^\d+\.\d+\.\d+$/.test(CARD_VERSION))
+      this.ownerDocument.addEventListener('visibilitychange', this._syncReleaseNotice);
     this._buttonTabFocusRelease?.();
     this._buttonTabFocusRelease = acquireButtonTabFocus(this);
     for (const type of ['pointerenter', 'focus', 'pointerdown'])
@@ -5212,6 +5215,8 @@ export class HouseplanCard extends LitElement {
     this._continuity.dispose();
     this._continuityDisposed = true;
     ledRelease(this); // #780 r1 M5: no retained LED cache after disconnect
+    this.ownerDocument.removeEventListener('visibilitychange', this._syncReleaseNotice);
+    this._releaseNotice.reset();
     super.disconnectedCallback();
     this._editorRuntime?.cancelModeLayouts();
   }
@@ -5281,6 +5286,11 @@ export class HouseplanCard extends LitElement {
       node?.classList?.contains?.('editor-secondary') || node?.classList?.contains?.('hp-properties'));
     if (!inField && e.key === 'Escape' && this._modeEditor?.escapeDrawing?.(e)) { e.preventDefault(); return; }
     if (!inField && this._editorRuntime?.properties.escape(e)) return;
+    if (!inField && e.key === 'Escape' && !e.defaultPrevented && !this._headerActionsMenu?.open
+        && !this._blockingDialogOpen() && this._releaseNotice.visible && this._releaseNotice.dismiss()) {
+      e.preventDefault();
+      return;
+    }
     const mod = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
     // A Latin `key` names the shortcut the user actually pressed (including
@@ -6610,6 +6620,7 @@ export class HouseplanCard extends LitElement {
     this._modePresenter.reconcileProjectionInput();
     this._spatial.updateStartupShaders(this._stockShadersPending ? this.ownerDocument : undefined);
     this._syncFloorSwitch();
+    this._releaseNotice.sync();
   }
   private _updatedModeReadScope(changed: PropertyValues): void {
     if (this._floorSwitch?.phase === 'leaving') return;
@@ -13952,6 +13963,79 @@ export class HouseplanCard extends LitElement {
     if (dialog && this._spaceDialog === dialog) this._editorRuntime._openMoonStatus();
   }
 
+  private _syncReleaseNotice = (): void => this._releaseNotice.sync();
+  private readonly _releaseNotice = new ReleaseNotice(() => this._releaseNoticeContext(), () => this.requestUpdate());
+
+  private _releaseNoticeContext(): NoticeContext | null {
+    if (!/^\d+\.\d+\.\d+$/.test(CARD_VERSION) || !this.isConnected || !this.panelHost
+        || this.panelRoutePrefix !== '/houseplan' || !/^\/houseplan\/?$/.test(this.ownerDocument.location?.pathname ?? '')
+        || this._kiosk || this._routeKioskPending?.enabled
+        || this._hasFixedFloor || !this._loadOk || !this.planHost.environment.connected
+        || !this.planHost.environment.permissions.read || this.hass?.user?.is_admin !== true
+        || typeof this.hass?.callWS !== 'function') return null;
+    const source = this.hass, authority = this.planHost.authorityKey;
+    const wait = this._startupPending || this._booting || this._bootFading || this._floorSwitch
+      || this._modeTransitionBusy || this._spatial.recovering || this._blockingDialogOpen();
+    const stage = this._stageEl;
+    return {
+      version: CARD_VERSION, authority, canEdit: this._canEdit,
+      mode: this._editorSessions.id ?? this._mode,
+      autoReady: this._mode === 'view' && !this._editorSessions.session && !this._editorSessions.opening
+        && !wait && !!stage && !stage.inert && this._floorCompleteSpace === this._space
+        && this._floorCompleteAuthority === authority
+        && !this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime)
+        && this.ownerDocument.visibilityState === 'visible',
+      request: operation => source.callWS({ type: 'houseplan/release_notice', version: CARD_VERSION, operation }),
+    };
+  }
+
+  public get _releaseNoticeAvailable(): boolean { return this._releaseNotice.available; }
+
+  public _openReleaseNotice = async (): Promise<void> => {
+    await this._editorRuntime?._closeSupportDialog();
+    if (this._supportDialog) return;
+    this._catalogAboutOpen = false;
+    if (this._releaseNotice.open()) {
+      await this.updateComplete;
+      this.renderRoot.querySelector<HTMLElement>('.release-notice-close')?.focus({ preventScroll: true });
+    }
+  };
+
+  private _releaseNoticeActionLabel(action: NoticeAction): string | null {
+    if (!this._canEdit || this._kiosk || !this._space) return null;
+    if (action === 'settings-3d') return this._t('release_notice.settings_3d');
+    if (action === 'furniture-catalog') return this._t('release_notice.catalog');
+    const entry = this._editorSessions.entries({ markers: hasMarkers(this.planHost.capabilities) })
+      .find(entry => action === 'editor:' + entry.id);
+    return entry ? this._t(entry.label) : null;
+  }
+
+  private _runReleaseNoticeAction = async (action: NoticeAction): Promise<void> => {
+    if (!this._releaseNotice.visible || !this._releaseNoticeActionLabel(action)) return;
+    this._releaseNotice.dismiss();
+    if (action === 'settings-3d') {
+      const floor = this._space, authority = this.planHost.authorityKey;
+      if (await this._ensureEditorRuntime() && this._releaseNoticeContext()?.authority === authority
+          && this._space === floor && this._canEdit && !this._blockingDialogOpen())
+        this._editorRuntime?._openSpaceDialog('edit', floor, '3d');
+    } else if (action === 'furniture-catalog') {
+      await this._requestMode('decor', true, false, () => {
+        if (this._decorTool !== 'furniture') this._editorRuntime?._activateDecorTool('furniture');
+      });
+    } else {
+      const entry = this._editorSessions.entries({ markers: hasMarkers(this.planHost.capabilities) })
+        .find(entry => action === 'editor:' + entry.id);
+      if (entry?.surface === 'mode') await this._requestMode(entry.id);
+      else if (entry && this._editorSessions.id !== entry.id) await this._editorSessions.toggle(entry);
+    }
+  };
+
+  private _renderReleaseNotice() {
+    const notice = this._releaseNotice.visible;
+    return notice ? renderReleaseNotice(notice, langOf(this._presentation, this._config?.language), key => this._t(key),
+      () => this._releaseNotice.dismiss(), action => this._releaseNoticeActionLabel(action), this._runReleaseNoticeAction) : nothing;
+  }
+
   private _openSupportDialog = (): void => {
     if (!this.planHost.environment.permissions.read || this._kiosk || !this._norm) return;
     if (!this._canEdit) {
@@ -15986,7 +16070,7 @@ export class HouseplanCard extends LitElement {
         ${this._renderPlanHeader()}
         ${this._coordinateLock.renderUpdateNotice()}
         ${pending || failed ? nothing : modelWarning}
-        ${stage}
+        ${this.panelHost ? html`<div class="release-notice-stage">${stage}${this._renderReleaseNotice()}</div>` : stage}
 
         ${this._headerActionsMenu?.render() ?? nothing}
         ${properties ? properties.content : panel}
@@ -16051,6 +16135,8 @@ export class HouseplanCard extends LitElement {
               @hp-close=${() => { this._catalogAboutOpen = false; }}>
             <div class="body">
               <div>${this._t('gs.about_version', { v: displayVersion(CARD_VERSION) })}</div>
+              ${this._releaseNoticeAvailable ? html`<button type="button" class="btn ghost" @click=${this._openReleaseNotice}>
+                ${this._t('release_notice.title')}</button>` : nothing}
               ${renderFurnitureCatalogAbout(this._furnitureCatalog, (key, vars) => this._t(key, vars),
                 this.planHost.environment.permissions.admin)}
             </div>
@@ -17955,7 +18041,7 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._renderRoomDialog();
   }
 
-  static styles = [cardStyles, furnitureCatalogAboutStyles, firstPlanStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
+  static styles = [cardStyles, furnitureCatalogAboutStyles, firstPlanStyles, releaseNoticeStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
 }
 
 bindEditorState(HouseplanCard, PlanEditorState, planReactiveState);

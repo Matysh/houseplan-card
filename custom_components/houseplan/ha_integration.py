@@ -85,10 +85,12 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
     hass.data.setdefault(DOMAIN, {})
     hp_ws.async_register(hass)
     from .external_alerts_websocket import async_register as register_external_alerts
+    from .release_notice import async_register as register_release_notice
     from .services import async_setup_services
 
     async_setup_services(hass)
     register_external_alerts(hass)
+    register_release_notice(hass)
     from .agent_floor import (
         AgentFloorDraftView,
         AgentFloorSkillView,

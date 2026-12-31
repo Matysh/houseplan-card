@@ -797,6 +797,8 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   _terminalFrame: 0 | 1 | 2;
   _settingsDialog: { colors: FillColors; showRoomTooltip: boolean; showLqi: import('./signal-visibility').SignalVisibility; deviceBattery: DeviceBatteryMode; zigbeeTopology: ZigbeeTopologySettings; radarShowLive: boolean; volumetricView: boolean; centerSummary: boolean; externalScreens?: unknown; busy: boolean; } | null;
   _supportDialog: SupportDialogState | null;
+  readonly _releaseNoticeAvailable: boolean;
+  _openReleaseNotice(): Promise<void>;
   _showAll: boolean;
   _showHidden: boolean;
   _setShowHidden: (shown: boolean) => void;
@@ -9111,8 +9113,8 @@ public async _deleteMarker(): Promise<void> {
     }
   }
 
-public _openSpaceDialog(mode: 'edit' | 'create', spaceId?: string): void {
-    if (!this.properties.beforeIntent(() => this._openSpaceDialog(mode, spaceId), true)) return;
+public _openSpaceDialog(mode: 'edit' | 'create', spaceId?: string, section?: '3d'): void {
+    if (!this.properties.beforeIntent(() => this._openSpaceDialog(mode, spaceId, section), true)) return;
     if (!this.host._serverStorage || !this.host._serverCfg) {
       this.host._showToast(this.host._t('toast.integration_missing'), 'toast.integration_missing');
       return;
@@ -9121,6 +9123,7 @@ public _openSpaceDialog(mode: 'edit' | 'create', spaceId?: string): void {
       const sp = this.host._serverCfg!.spaces.find((x: any) => x.id === spaceId);
       if (!sp) return;
       this.host._spaceDialog = savedSpaceDialogDraft(sp, this.host._serverCfg?.settings?.bg_mode, this.host._serverCfg?.settings);
+      if (section) selectSettingsSection(this.host, 'space', section);
     } else {
       this.host._spaceDialog = newSpaceDialogDraft(this.host._t('space.new'));
       selectSettingsSection(this.host, 'space', 'basics');
@@ -9892,6 +9895,8 @@ public _renderSupportDialog(): TemplateResult {
           <section class="supportsection" aria-labelledby="support-about-heading">
             <h3 class="hpf-heading" id="support-about-heading">${st('support.about_group')}</h3>
             <div class="aboutver">${this.host._t('gs.about_version', { v: displayVersion(CARD_VERSION) })}${runningBuild ? html` · dev <a class="aboutlink" href="https://github.com/Matysh/houseplan-card/commit/${runningBuild.source}" target="_blank" rel="noopener noreferrer">${runningBuild.source.slice(0, 8)}</a>` : nothing}</div>
+            ${this.host._releaseNoticeAvailable ? html`<button type="button" class="btn ghost" @click=${this.host._openReleaseNotice}>
+              ${this.host._t('release_notice.title')}</button>` : nothing}
             ${renderFurnitureCatalogAbout(this.host._furnitureCatalog, (key, vars) => this.host._t(key, vars),
               this.host.planHost.environment.permissions.admin)}
             <div class="supportlinks">

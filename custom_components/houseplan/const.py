@@ -166,6 +166,7 @@ from .core.constants import (
 )
 
 VERSION = '2.3.0-beta.6'
+INSTALL_VERSION_KEY = "installed_at_version"
 
 # Same codes as the frontend registry. The relay's support_wire_schema.py is a
 # standalone copy and spells them out; test_backend_translations.py compares.

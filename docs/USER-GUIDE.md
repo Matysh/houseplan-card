@@ -2490,6 +2490,8 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 
 ### Updating House Plan and going back
 
+After a stable update, Home Assistant administrators can open **What’s new** from **About** on the **Houseplan** page. When enabled for that release, the notice opens automatically once per administrator. Its shortcuts open related settings or editors.
+
 &emsp;&emsp;Before updating, make a Home Assistant backup with the plan and its files. House Plan opens plans saved in the graph format introduced in v1.84.0. A plan may still use the old format even if the integration was updated to v1.84.0–v2.1.3. A graph plan that stores its coordinates in grid cells is converted to centimetres automatically.
 
 | What you need | How to do it |

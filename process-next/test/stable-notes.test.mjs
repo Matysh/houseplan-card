@@ -142,3 +142,39 @@ test('#1983 a hotfix keeps the barrier and names its base; a beta has no announc
   await assert.rejects(f.cli('prepare', { kind: 'hotfix', baseStable: 'v2.0.0' }, true), /No user notes/);
   await assert.rejects(f.cli('notes', { version: '2.0.1-beta.1' }), /beta has no user announcement/);
 });
+
+test('#1984 approval controls exactly what the installed stable can announce', async t => {
+  const f = fixture(t);
+  const shipped = 'custom_components/houseplan/release_notice.json';
+  f.write('custom_components/houseplan/release_notice.py', '# installed notice handler');
+  f.write(shipped, {});
+  f.notes();
+  f.commit('draft');
+  const whatsNewActions = [{ paragraph: 1, action: 'editor:paint' }];
+  await assert.rejects(f.cli('notes', { approved, showWhatsNew: 'true' }, true), /must be a boolean/);
+  await assert.rejects(f.cli('notes', { approved, whatsNewActions: [{ paragraph: 2, action: 'editor:paint' }] }, true), /unique paragraph/);
+  await assert.rejects(f.cli('notes', { approved, whatsNewActions: [{ paragraph: 1, action: 'javascript:unsafe' }] }, true), /supported destination/);
+  const original = await f.cli('notes', { approved, showWhatsNew: true, whatsNewActions }, true);
+  assert.equal(original.showWhatsNew, true);
+  f.commit('approval');
+  await f.cli('prepare', {}, true);
+  const data = JSON.parse(f.read(shipped));
+  assert.deepEqual(data, { version: '2.0.1', showWhatsNew: true, ru: RU, en: EN, actions: whatsNewActions });
+  const candidateSha = f.commit('prepared');
+  await prepareReleaseData({ git: f.git, candidateSha, baseSha: f.baseSha, kind: 'stable', tag: 'v2.0.1' });
+  f.write(shipped, { ...data, showWhatsNew: false });
+  await assert.rejects(prepareReleaseData({
+    git: f.git, candidateSha: f.commit('drift'), baseSha: f.baseSha, kind: 'stable', tag: 'v2.0.1',
+  }), /Installed What’s new notice differs/);
+  for (const decision of [false, undefined]) {
+    const next = await f.cli('notes', { approved, showWhatsNew: decision }, true);
+    assert.equal(next.showWhatsNew, decision ?? null);
+    await f.cli('prepare', {}, true);
+    assert.equal(JSON.parse(f.read(shipped)).showWhatsNew, false);
+  }
+  f.write('docs/RELEASE-NOTES.md', '<!-- release: v2.0.1-beta.1 -->\n\nBeta');
+  for (const path of ['docs/CHANGELOG.md', 'docs/CHANGELOG.ru.md'])
+    f.write(path, '## v2.0.1-beta.1 — date\n\n- Beta.');
+  await f.cli('prepare', { version: '2.0.1-beta.1' }, true);
+  assert.deepEqual(JSON.parse(f.read(shipped)), {});
+});
