@@ -156,15 +156,15 @@
     },
     "plan_upgrade_opening_fit": {
       "title": "Planaktualisierung blockiert",
-      "description": "Die Öffnung passt nicht in ihre Wand. Vor der Migration. Stockwerk: {space}. Öffnungs-ID: {id}. Wand-ID: {host}. Raum: {room}."
+      "description": "Die Öffnung passt nicht in ihre Wand oder Trennwand. Vor der Migration. Stockwerk: {space}. Öffnungs-ID: {id}. ID der Wand oder Trennwand: {host}. Raum: {room}.\n\nHouse Plan konnte den gespeicherten Plan nicht sicher in das aktuelle Format umwandeln. Deshalb wird der Plan nicht angezeigt. Die ursprünglichen Daten sind erhalten und können bis zur Lösung nicht bearbeitet werden.\n\nWas zu tun ist: Erstellen Sie eine Sicherung von Home Assistant, stoppen Sie es, stellen Sie in `.storage` funktionierende Kopien von `houseplan.config` und `houseplan.layout` wieder her und starten Sie es neu. Nach einem erfolgreichen Start verschwindet dieser Hinweis."
     },
     "plan_upgrade_opening_overlap": {
       "title": "Planaktualisierung blockiert",
-      "description": "Die Öffnung überlappt eine andere Öffnung. Vor der Migration. Stockwerk: {space}. Öffnungs-ID: {id}. Wand-ID: {host}. Raum: {room}."
+      "description": "Die Öffnung überlappt eine andere Öffnung. Vor der Migration. Stockwerk: {space}. Öffnungs-ID: {id}. ID der Wand oder Trennwand: {host}. Raum: {room}.\n\nHouse Plan konnte den gespeicherten Plan nicht sicher in das aktuelle Format umwandeln. Deshalb wird der Plan nicht angezeigt. Die ursprünglichen Daten sind erhalten und können bis zur Lösung nicht bearbeitet werden.\n\nWas zu tun ist: Erstellen Sie eine Sicherung von Home Assistant, stoppen Sie es, stellen Sie in `.storage` funktionierende Kopien von `houseplan.config` und `houseplan.layout` wieder her und starten Sie es neu. Nach einem erfolgreichen Start verschwindet dieser Hinweis."
     },
     "plan_upgrade_opening_host_fault": {
       "title": "Planaktualisierung blockiert",
-      "description": "Die Wand der Öffnung konnte nicht geprüft werden. Vor der Migration. Stockwerk: {space}. Öffnungs-ID: {id}. Wand-ID: {host}. Raum: {room}."
+      "description": "Die Wand oder Trennwand der Öffnung konnte nicht geprüft werden. Vor der Migration. Stockwerk: {space}. Öffnungs-ID: {id}. ID der Wand oder Trennwand: {host}. Raum: {room}.\n\nHouse Plan konnte den gespeicherten Plan nicht sicher in das aktuelle Format umwandeln. Deshalb wird der Plan nicht angezeigt. Die ursprünglichen Daten sind erhalten und können bis zur Lösung nicht bearbeitet werden.\n\nWas zu tun ist: Erstellen Sie eine Sicherung von Home Assistant, stoppen Sie es, stellen Sie in `.storage` funktionierende Kopien von `houseplan.config` und `houseplan.layout` wieder her und starten Sie es neu. Nach einem erfolgreichen Start verschwindet dieser Hinweis."
     },
     "plan_upgrade_source_invalid": {
       "title": "Der gespeicherte Plan konnte nicht aktualisiert werden",

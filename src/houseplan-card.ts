@@ -2389,7 +2389,13 @@ export class HouseplanCard extends LitElement {
       ++this._viewDeviceMenuRequest;
       if (!authority) { this._read.invalidate(); this._loading = false;
         if (this._continuity.state !== 'steady') this._beginContinuityCandidate('space', true); }
-      this._cancelPendingWarmMode();
+      // Startup can show a default floor while the trusted warm viewport is
+      // waiting for its own floor. Keep the dialog until that restore settles.
+      const warmFloor = this._warmVp?.space;
+      const restoringLinkedFloor = authority && warmFloor
+        && (id === warmFloor || this._warmViewportPending === 'adopt')
+        && this._matchesWarmObjectAddress(location.hash, warmFloor);
+      if (!restoringLinkedFloor) this._cancelPendingWarmMode();
       this._viewHold.cancel();
       this._cancelDeviceDrag();
       this._clearRoomFocus(true);
@@ -2404,6 +2410,7 @@ export class HouseplanCard extends LitElement {
     }
     this._space = id; this._isoProjectionSnapshot = null;
     if (changedSpace && this._objectAcceptedHash) this._clearPlanObjectAddress();
+    else if (changedSpace && this._objectFloorHash) this._writeObjectHash(planObjectHash(location.hash, id));
     return true;
   }
 
@@ -4613,6 +4620,7 @@ export class HouseplanCard extends LitElement {
       return;
     }
     this._objectAcceptedHash = null;
+    this._objectFloorHash = false;
     ++this._objectNavigation;
     this._editorRuntime?.invalidateEditorNavigation();
     if (this._hasFixedFloor) return;
@@ -4650,11 +4658,40 @@ export class HouseplanCard extends LitElement {
   private _objectNavigation = 0;
   private _objectInitialHashRead = false;
   private _objectAcceptedHash: string | null = null;
+  private _objectFloorHash = false;
   private _objectSearch: { input: string; query?: string } | null = null;
 
-  private _readObjectLink(): void {
+  private _matchesWarmObjectAddress(hash: string, space: string): boolean {
+    const vp = this._warmVp;
+    return vp?.mode === 'plan' && vp.objectAddress === hash && vp.space === space
+      && this._warmSlot?.planAuthority === this.planHost.authorityKey;
+  }
+
+  private _adoptWarmObjectAddress(ref: PlanObjectRef, hash: string): boolean {
+    if (!this._matchesWarmObjectAddress(hash, ref.space)) return false;
+    if (this._warmViewportPending === 'adopt' || this._warmModeRequest || this._floorPendingMode?.warm
+      || this._pendingNavMode === 'plan' || this._warmRevivePending) return true;
+    if (this._space !== ref.space || this._mode !== 'plan') return false;
+
     this._objectInitialHashRead = true;
+    this._objectFloorHash = true;
+    const properties = this._editorRuntime?.properties;
+    const kind = ref.kind === 'wall' ? 'contour' : ref.kind;
+    if (this._canEdit && !this._kiosk && this._tool === 'select'
+      && planObjectMatches(this._serverCfg?.spaces ?? [], ref.id, ref).length === 1
+      && properties?.select(kind, ref.id)) {
+      this._objectAcceptedHash = hash;
+      if (!this._editorSecondaryDialogBlocked) properties.openCompact(ref.id);
+    } else {
+      this._writeObjectHash(planObjectHash(hash, this._space));
+    }
+    return true;
+  }
+
+  private _readObjectLink(initial = false): void {
     const incoming = location.hash, ref = readPlanObjectHash(incoming);
+    if (initial && ref && ref !== 'invalid' && this._adoptWarmObjectAddress(ref, incoming)) return;
+    this._objectInitialHashRead = true;
     if (!ref) return;
     const prior = this._objectAcceptedHash ?? planObjectHash(incoming, this._space);
     this._writeObjectHash(prior);
@@ -4695,6 +4732,8 @@ export class HouseplanCard extends LitElement {
       void this._requestMode('plan', false, false, () => {
         if (!alive() || this._space !== ref.space) return;
         this._editorRuntime?._activateMarkupTool('select');
+        if (this._tool !== 'select') { say('object.finish_edit'); return; }
+        this._objectFloorHash = true;
         const found = planObjectMatches(this._serverCfg?.spaces ?? [], ref.id, ref);
         const properties = this._editorRuntime?.properties, match = found[0];
         if (found.length !== 1 || !properties) {
@@ -5598,6 +5637,7 @@ export class HouseplanCard extends LitElement {
     return {
       space: this._space,
       mode: this._mode,
+      objectAddress: this._objectAcceptedHash ?? undefined,
       projection,
       volumePlane: !!this._viewPlane,
       frame: this._viewFrame ? {...this._viewFrame, base: [...this._viewFrame.base],
@@ -6543,7 +6583,7 @@ export class HouseplanCard extends LitElement {
   }
   protected updated(changed: PropertyValues): void {
     this._agentFloor.updated();
-    if (this.panelHost && !this._objectInitialHashRead && (this._loadOk || this._planRecoveryRequired)) this._readObjectLink();
+    if (this.panelHost && !this._objectInitialHashRead && (this._loadOk || this._planRecoveryRequired)) this._readObjectLink(true);
     if (this._objectAcceptedHash && (this._mode !== 'plan' || !this._canEdit || this._kiosk)) this._clearPlanObjectAddress();
     if (this._objectSearch && this._mode !== 'plan') this._objectSearch = null;
     if (this._spatial.holding || this._holdingUnchanged3dFrame) {

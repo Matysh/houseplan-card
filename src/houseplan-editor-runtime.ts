@@ -8151,7 +8151,10 @@ public _guardPlanObjectProperties(navigate: () => void, current: () => boolean):
     properties.prepareObjectNavigation();
     if (!properties.hasObjectNavigationDraft) return true;
     const draft = properties.fields.draft;
-    if (!draft || draft.pending) return false;
+    if (!draft || draft.pending) {
+      this.host._showToast(this.host._t('object.finish_edit'), 'object.finish_edit');
+      return false;
+    }
     const { st } = settingsCopy(this.host);
     void this.host._confirmDanger({
       key: 'discard-plan-object', kind: 'warning',

@@ -156,15 +156,15 @@
     },
     "plan_upgrade_opening_fit": {
       "title": "Plan yükseltmesi engellendi",
-      "description": "Açıklık duvarına sığmıyor. Taşıma öncesi. Kat: {space}. Açıklık kimliği: {id}. Duvar kimliği: {host}. Oda: {room}."
+      "description": "Açıklık duvara veya bölmeye sığmıyor. Taşıma öncesi. Kat: {space}. Açıklık kimliği: {id}. Duvar veya bölme kimliği: {host}. Oda: {room}.\n\nHouse Plan kayıtlı planı geçerli biçime güvenle dönüştüremedi, bu nedenle plan gösterilmiyor. Orijinal veriler korundu ve sorun çözülene kadar düzenlenemez.\n\nYapmanız gerekenler: bir Home Assistant yedeği alın, Home Assistant durdurulmuşken `.storage` içindeki `houseplan.config` ve `houseplan.layout` dosyalarının çalışan bir kopyasını geri yükleyin, ardından yeniden başlatın. Bu bildirim, başarılı bir başlatmadan sonra kaybolur."
     },
     "plan_upgrade_opening_overlap": {
       "title": "Plan yükseltmesi engellendi",
-      "description": "Açıklık başka bir açıklıkla çakışıyor. Taşıma öncesi. Kat: {space}. Açıklık kimliği: {id}. Duvar kimliği: {host}. Oda: {room}."
+      "description": "Açıklık başka bir açıklıkla çakışıyor. Taşıma öncesi. Kat: {space}. Açıklık kimliği: {id}. Duvar veya bölme kimliği: {host}. Oda: {room}.\n\nHouse Plan kayıtlı planı geçerli biçime güvenle dönüştüremedi, bu nedenle plan gösterilmiyor. Orijinal veriler korundu ve sorun çözülene kadar düzenlenemez.\n\nYapmanız gerekenler: bir Home Assistant yedeği alın, Home Assistant durdurulmuşken `.storage` içindeki `houseplan.config` ve `houseplan.layout` dosyalarının çalışan bir kopyasını geri yükleyin, ardından yeniden başlatın. Bu bildirim, başarılı bir başlatmadan sonra kaybolur."
     },
     "plan_upgrade_opening_host_fault": {
       "title": "Plan yükseltmesi engellendi",
-      "description": "Açıklığın duvarı doğrulanamadı. Taşıma öncesi. Kat: {space}. Açıklık kimliği: {id}. Duvar kimliği: {host}. Oda: {room}."
+      "description": "Açıklığın duvarı veya bölmesi doğrulanamadı. Taşıma öncesi. Kat: {space}. Açıklık kimliği: {id}. Duvar veya bölme kimliği: {host}. Oda: {room}.\n\nHouse Plan kayıtlı planı geçerli biçime güvenle dönüştüremedi, bu nedenle plan gösterilmiyor. Orijinal veriler korundu ve sorun çözülene kadar düzenlenemez.\n\nYapmanız gerekenler: bir Home Assistant yedeği alın, Home Assistant durdurulmuşken `.storage` içindeki `houseplan.config` ve `houseplan.layout` dosyalarının çalışan bir kopyasını geri yükleyin, ardından yeniden başlatın. Bu bildirim, başarılı bir başlatmadan sonra kaybolur."
     },
     "plan_upgrade_source_invalid": {
       "title": "Kayıtlı plan yükseltilemedi",

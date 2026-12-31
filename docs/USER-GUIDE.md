@@ -626,6 +626,10 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;For an angled room, move its nodes or redraw/split the affected geometry. A plan pinned to another space can temporarily refuse a history command; remove that display restriction before retrying. Do not expect Optimize to convert an intentional diagonal into a rectangle. Openings and shared walls retain their own physical safety limits.
 
+### Find a wall, partition or opening
+
+&emsp;&emsp;Open **Find by ID** in Plan and paste the full ID from the object’s properties or a report. Results show the floor and object type. Select one to center the object and open its properties. The **Object ID** at the bottom of the properties is selectable, and **Copy object link** opens that object in the full House Plan panel.
+
 ### Create a room
 
 &emsp;&emsp;Select **Walls** and draw one continuous chain. The bar at the bottom centre of the plan holds the thickness of new walls and the hint for the current step; a value out of range shows the allowed range there and keeps the chain. Every completed segment is saved immediately as an ordinary independent wall. Changing tool, editor, floor or leaving the card finishes the session-local chain: compatible straight sections become one wall and a proven duplicate over room masonry is absorbed immediately. Undo/Redo remains segment-by-segment but restores consistent geometry, so a normal current-version chain leaves no work for **Optimize plans**.
@@ -2506,6 +2510,8 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 
 &emsp;&emsp;Not included: image files in JSON, and PDF and text attachments in the full ZIP. A Home Assistant backup keeps them.
 
+&emsp;&emsp;If an upgrade stops because of an opening and House Plan cannot show the saved plan, open **Settings → System → Repairs** as an administrator. The notice identifies the opening and its wall or partition when available, and provides steps to recover from a working backup.
+
 ### Storage locations
 
 | Data | Location |
@@ -2659,5 +2665,3 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 &emsp;&emsp;If you maintain this documentation, update RU and EN together when behaviour changes. Match their scenarios, dependencies and limitations rather than word counts. Put explanations in the relevant sections, link related settings and keep existing anchors. When the described version changes, update the source label and screenshots. Keep task history out of the introduction, and describe a prototype as a prototype until it ships.
 
 &emsp;&emsp;This note adds no CI checks.
-
-In the Plan editor, **Find by ID** lists walls, partitions and openings with a matching saved ID across the floors. Select a result to center the object and open its properties. The **Object ID** at the bottom of the properties is selectable, and **Copy object link** opens the same object in the full Houseplan panel. If an upgrade cannot open the plan, administrators can find the source opening and host in Home Assistant **Repairs** when the validation identifies them.

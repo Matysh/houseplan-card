@@ -156,15 +156,15 @@
     },
     "plan_upgrade_opening_fit": {
       "title": "Bijwerken van plan geblokkeerd",
-      "description": "De opening past niet in de muur. Vóór migratie. Verdieping: {space}. Openings-ID: {id}. Muur-ID: {host}. Kamer: {room}."
+      "description": "De opening past niet in de muur of scheidingswand. Vóór migratie. Verdieping: {space}. Openings-ID: {id}. ID van muur of scheidingswand: {host}. Kamer: {room}.\n\nHouse Plan kon de opgeslagen plattegrond niet veilig naar de huidige indeling omzetten, dus de plattegrond wordt niet getoond. De oorspronkelijke gegevens zijn behouden en kunnen niet worden bewerkt tot dit is opgelost.\n\nWat te doen: maak een back-up van Home Assistant, zet met gestopte Home Assistant een werkende kopie van `houseplan.config` en `houseplan.layout` terug in `.storage` en start het daarna weer. Deze melding verdwijnt na een geslaagde start."
     },
     "plan_upgrade_opening_overlap": {
       "title": "Bijwerken van plan geblokkeerd",
-      "description": "De opening overlapt een andere opening. Vóór migratie. Verdieping: {space}. Openings-ID: {id}. Muur-ID: {host}. Kamer: {room}."
+      "description": "De opening overlapt een andere opening. Vóór migratie. Verdieping: {space}. Openings-ID: {id}. ID van muur of scheidingswand: {host}. Kamer: {room}.\n\nHouse Plan kon de opgeslagen plattegrond niet veilig naar de huidige indeling omzetten, dus de plattegrond wordt niet getoond. De oorspronkelijke gegevens zijn behouden en kunnen niet worden bewerkt tot dit is opgelost.\n\nWat te doen: maak een back-up van Home Assistant, zet met gestopte Home Assistant een werkende kopie van `houseplan.config` en `houseplan.layout` terug in `.storage` en start het daarna weer. Deze melding verdwijnt na een geslaagde start."
     },
     "plan_upgrade_opening_host_fault": {
       "title": "Bijwerken van plan geblokkeerd",
-      "description": "De muur van de opening kon niet worden gecontroleerd. Vóór migratie. Verdieping: {space}. Openings-ID: {id}. Muur-ID: {host}. Kamer: {room}."
+      "description": "De muur of scheidingswand van de opening kon niet worden gecontroleerd. Vóór migratie. Verdieping: {space}. Openings-ID: {id}. ID van muur of scheidingswand: {host}. Kamer: {room}.\n\nHouse Plan kon de opgeslagen plattegrond niet veilig naar de huidige indeling omzetten, dus de plattegrond wordt niet getoond. De oorspronkelijke gegevens zijn behouden en kunnen niet worden bewerkt tot dit is opgelost.\n\nWat te doen: maak een back-up van Home Assistant, zet met gestopte Home Assistant een werkende kopie van `houseplan.config` en `houseplan.layout` terug in `.storage` en start het daarna weer. Deze melding verdwijnt na een geslaagde start."
     },
     "plan_upgrade_source_invalid": {
       "title": "De opgeslagen plattegrond kon niet worden bijgewerkt",

@@ -49,6 +49,7 @@ export const normalizeMarkupTool = (value: unknown): MarkupTool => {
 export type WarmViewport = {
   space: string;
   mode: 'view' | 'plan' | 'devices' | 'decor';
+  objectAddress?: string;
   projection: 'flat' | 'iso';
   /** Volumetric floor versus hidden-borders Flat, even when projection is iso. */
   volumePlane?: boolean;
@@ -76,6 +77,7 @@ export const expiredWarmViewport = (vp: WarmViewport | null): WarmViewport | nul
   return {
     ...vp,
     mode: 'view',
+    objectAddress: undefined,
     zoom: vp.snap?.space === vp.space ? vp.snap.zoom : vp.zoom,
     view: null,
     snap: null,

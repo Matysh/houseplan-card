@@ -156,15 +156,15 @@
     },
     "plan_upgrade_opening_fit": {
       "title": "Actualización del plano bloqueada",
-      "description": "La abertura no cabe en su pared. Antes de la migración. Planta: {space}. ID de la abertura: {id}. ID de la pared: {host}. Habitación: {room}."
+      "description": "La abertura no cabe en su pared o tabique. Antes de la migración. Planta: {space}. ID de la abertura: {id}. ID de la pared o del tabique: {host}. Habitación: {room}.\n\nHouse Plan no pudo convertir de forma segura el plano guardado al formato actual, por lo que no se muestra. Los datos originales se conservaron y no se pueden editar hasta que se resuelva.\n\nQué hacer: guarda una copia de seguridad de Home Assistant, restaura una copia válida de `houseplan.config` y `houseplan.layout` en `.storage` con Home Assistant detenido y vuelve a iniciarlo. Este aviso desaparece tras un inicio correcto."
     },
     "plan_upgrade_opening_overlap": {
       "title": "Actualización del plano bloqueada",
-      "description": "La abertura se superpone con otra. Antes de la migración. Planta: {space}. ID de la abertura: {id}. ID de la pared: {host}. Habitación: {room}."
+      "description": "La abertura se superpone con otra. Antes de la migración. Planta: {space}. ID de la abertura: {id}. ID de la pared o del tabique: {host}. Habitación: {room}.\n\nHouse Plan no pudo convertir de forma segura el plano guardado al formato actual, por lo que no se muestra. Los datos originales se conservaron y no se pueden editar hasta que se resuelva.\n\nQué hacer: guarda una copia de seguridad de Home Assistant, restaura una copia válida de `houseplan.config` y `houseplan.layout` en `.storage` con Home Assistant detenido y vuelve a iniciarlo. Este aviso desaparece tras un inicio correcto."
     },
     "plan_upgrade_opening_host_fault": {
       "title": "Actualización del plano bloqueada",
-      "description": "No se pudo verificar la pared de la abertura. Antes de la migración. Planta: {space}. ID de la abertura: {id}. ID de la pared: {host}. Habitación: {room}."
+      "description": "No se pudo verificar la pared o el tabique de la abertura. Antes de la migración. Planta: {space}. ID de la abertura: {id}. ID de la pared o del tabique: {host}. Habitación: {room}.\n\nHouse Plan no pudo convertir de forma segura el plano guardado al formato actual, por lo que no se muestra. Los datos originales se conservaron y no se pueden editar hasta que se resuelva.\n\nQué hacer: guarda una copia de seguridad de Home Assistant, restaura una copia válida de `houseplan.config` y `houseplan.layout` en `.storage` con Home Assistant detenido y vuelve a iniciarlo. Este aviso desaparece tras un inicio correcto."
     },
     "plan_upgrade_source_invalid": {
       "title": "No se pudo actualizar el plano guardado",
