@@ -43,6 +43,7 @@ export interface EditorSession {
   /** The panel is one `.hp-properties` element; `data-compact` on it follows `compact`. */
   panel(compact: boolean): TemplateResult;
   escape(): void;
+  ownsEscape?(): boolean;
   history(direction: 'undo' | 'redo'): void;
   /** Target under the pointer, opaque to the card. */
   hit(event: MouseEvent): unknown;
@@ -308,13 +309,14 @@ export class EditorSessions {
   }
 
   /** True when the open session, and not View, owns the key. */
-  key(event: KeyboardEvent, owner: EventTarget, focusStage: () => void): boolean {
+  key(event: KeyboardEvent, owner: EventTarget, focusStage: () => void, fallbackEscape?: () => boolean): boolean {
     const session = this.active?.session;
     if (!session || event.defaultPrevented) return false;
     const path = event.composedPath();
     if (!path.includes(owner) || path.some(node =>
       node instanceof Element && node.matches('dialog,[role="dialog"],[aria-modal="true"]'))) return false;
     if (event.key === 'Escape') {
+      if (session.ownsEscape?.() === false && fallbackEscape?.()) return true;
       event.preventDefault();
       // Keep the command in this card when resetting removes the focused field.
       focusStage();

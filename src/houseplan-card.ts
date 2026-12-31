@@ -22,7 +22,8 @@ import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, mo
   visibleModelShapes, MODEL_WAIT_MS } from './model-assets';
 import { FurnitureCatalogClient } from './furniture-catalog';
 import { furnitureCatalogAboutStyles, renderFurnitureCatalogAbout } from './furniture-catalog-about';
-import { ReleaseNotice, releaseNoticeStyles, renderReleaseNotice, type NoticeAction, type NoticeContext } from './release-notice';
+import { ReleaseNoticePlacement, releaseNoticeStyles, renderReleaseNotice, type NoticeAction } from './release-notice';
+import { ReleaseNotice, type NoticeContext } from './release-notice-state';
 import type { StockFurnitureModel } from './editors/decor/types';
 import { HaPlanHost } from './ha-plan-host';
 import { FloorCacheRuntime } from './floor-cache-runtime';
@@ -5217,12 +5218,14 @@ export class HouseplanCard extends LitElement {
     ledRelease(this); // #780 r1 M5: no retained LED cache after disconnect
     this.ownerDocument.removeEventListener('visibilitychange', this._syncReleaseNotice);
     this._releaseNotice.reset();
+    this._releaseNoticePlacement.sync(null, null);
     super.disconnectedCallback();
     this._editorRuntime?.cancelModeLayouts();
   }
 
   private _onKey(e: KeyboardEvent): void {
-    if (this._editorSessions.key(e, this, () => this._stageEl?.focus({ preventScroll: true }))) return;
+    if (this._editorSessions.key(e, this, () => this._stageEl?.focus({ preventScroll: true }),
+      () => this._dismissReleaseNoticeOnEscape(e))) return;
     if (e.key === 'Escape') this._editorRuntime?.interaction.dismissChoices();
     if (this._mode !== 'view' && this._revalidatingCoordinates) {
       if (e.key === 'Escape') this._coordinateLock.leave();
@@ -5286,11 +5289,6 @@ export class HouseplanCard extends LitElement {
       node?.classList?.contains?.('editor-secondary') || node?.classList?.contains?.('hp-properties'));
     if (!inField && e.key === 'Escape' && this._modeEditor?.escapeDrawing?.(e)) { e.preventDefault(); return; }
     if (!inField && this._editorRuntime?.properties.escape(e)) return;
-    if (!inField && e.key === 'Escape' && !e.defaultPrevented && !this._headerActionsMenu?.open
-        && !this._blockingDialogOpen() && this._releaseNotice.visible && this._releaseNotice.dismiss()) {
-      e.preventDefault();
-      return;
-    }
     const mod = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
     // A Latin `key` names the shortcut the user actually pressed (including
@@ -5308,6 +5306,7 @@ export class HouseplanCard extends LitElement {
           : e.key === 'ArrowDown' ? [0, this._snapPitch] : null;
     const arrow = screenArrow ? this._planScreenDelta(screenArrow[0], screenArrow[1]) : null;
     this._modeEditor?.key({ event: e, inField, inTray: inEditorSecondary, undo, redo, arrow });
+    if (!inField) this._dismissReleaseNoticeOnEscape(e);
   }
 
   private _undoPoint(): void { this._editorRuntimeOrThrow().modes.plan.undoPoint(); }
@@ -6604,6 +6603,9 @@ export class HouseplanCard extends LitElement {
   }
   protected updated(changed: PropertyValues): void {
     this._agentFloor.updated();
+    if (this._releaseNotice.visible) this._releaseNoticePlacement.sync(
+      this.renderRoot.querySelector<HTMLElement>('.release-notice-layer'), this._stageEl);
+    else this._releaseNoticePlacement.sync(null, null);
     if (this.panelHost && !this._objectInitialHashRead && (this._loadOk || this._planRecoveryRequired)) this._readObjectLink(true);
     if (this._objectAcceptedHash && (this._mode !== 'plan' || !this._canEdit || this._kiosk)) this._clearPlanObjectAddress();
     if (this._objectSearch && this._mode !== 'plan') this._objectSearch = null;
@@ -13965,27 +13967,37 @@ export class HouseplanCard extends LitElement {
 
   private _syncReleaseNotice = (): void => this._releaseNotice.sync();
   private readonly _releaseNotice = new ReleaseNotice(() => this._releaseNoticeContext(), () => this.requestUpdate());
+  private readonly _releaseNoticePlacement = new ReleaseNoticePlacement();
+
+  private _dismissReleaseNoticeOnEscape(event: KeyboardEvent): boolean {
+    if (event.key !== 'Escape' || event.defaultPrevented || this._headerActionsMenu?.open
+        || this._blockingDialogOpen() || !this._releaseNotice.visible) return false;
+    event.preventDefault();
+    return this._releaseNotice.dismiss();
+  }
 
   private _releaseNoticeContext(): NoticeContext | null {
     if (!/^\d+\.\d+\.\d+$/.test(CARD_VERSION) || !this.isConnected || !this.panelHost
         || this.panelRoutePrefix !== '/houseplan' || !/^\/houseplan\/?$/.test(this.ownerDocument.location?.pathname ?? '')
-        || this._kiosk || this._routeKioskPending?.enabled
-        || this._hasFixedFloor || !this._loadOk || !this.planHost.environment.connected
-        || !this.planHost.environment.permissions.read || this.hass?.user?.is_admin !== true
-        || typeof this.hass?.callWS !== 'function') return null;
-    const source = this.hass, authority = this.planHost.authorityKey;
-    const wait = this._startupPending || this._booting || this._bootFading || this._floorSwitch
-      || this._modeTransitionBusy || this._spatial.recovering || this._blockingDialogOpen();
+        || this._routeDepartureHandled || this._kiosk || this._routeKioskPending?.enabled || this._hasFixedFloor) return null;
+    const source = this.hass, { authorityKey: authority, environment } = this.planHost;
+    // The host retains its identity when HA temporarily withdraws the snapshot.
+    // An explicit permission change, unlike an offline transport, ends the notice.
+    if (!environment.permissions.admin || !environment.permissions.read
+        || (source?.user && source.user.is_admin !== true)) return null;
+    const connected = this._loadOk && environment.connected && source?.user?.is_admin === true && typeof source.callWS === 'function';
+    const wait = !this._loadOk || this._startupPending || this._booting || this._bootFading || this._floorSwitch
+      || this._modeTransitionBusy || this._spatial.recovering || this._blockingDialogOpen() || this._headerActionsMenu?.open;
     const stage = this._stageEl;
     return {
       version: CARD_VERSION, authority, canEdit: this._canEdit,
       mode: this._editorSessions.id ?? this._mode,
-      autoReady: this._mode === 'view' && !this._editorSessions.session && !this._editorSessions.opening
+      autoReady: connected && this._mode === 'view' && !this._editorSessions.session && !this._editorSessions.opening
         && !wait && !!stage && !stage.inert && this._floorCompleteSpace === this._space
         && this._floorCompleteAuthority === authority
         && !this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime)
         && this.ownerDocument.visibilityState === 'visible',
-      request: operation => source.callWS({ type: 'houseplan/release_notice', version: CARD_VERSION, operation }),
+      request: connected ? operation => source.callWS({ type: 'houseplan/release_notice', version: CARD_VERSION, operation }) : undefined,
     };
   }
 
@@ -14671,7 +14683,7 @@ export class HouseplanCard extends LitElement {
     if (this._tapConfirm || this._kioskDialog || this._backdropGuard) ensureCompactDialogStyles(this);
     const waitingForSwitch = this._floorSwitch?.phase === 'waiting' && this._floorSwitch.showStatus
       && !this._floorPreparation?.failed;
-    return html`${body}${this._floorHolding || waitingForSwitch ? html`<div class="floor-status-over-retained" style=${styleMap({top: this._kiosk ? '0px' : `${this._hdrH}px`})}>
+    return html`${body}${this._renderReleaseNotice()}${this._floorHolding || waitingForSwitch ? html`<div class="floor-status-over-retained" style=${styleMap({top: this._kiosk ? '0px' : `${this._hdrH}px`})}>
       ${this._startupStatus()}</div>` : nothing}
       ${this._viewRuntimes.render()}${this._viewRuntimes.renderDeviceMenu()}${this._renderVersionBanner()}${dialogPresence(this._renderDangerConfirm(), this._dangerConfirmAnimateExit)}`;
   }
@@ -16070,7 +16082,7 @@ export class HouseplanCard extends LitElement {
         ${this._renderPlanHeader()}
         ${this._coordinateLock.renderUpdateNotice()}
         ${pending || failed ? nothing : modelWarning}
-        ${this.panelHost ? html`<div class="release-notice-stage">${stage}${this._renderReleaseNotice()}</div>` : stage}
+        ${stage}
 
         ${this._headerActionsMenu?.render() ?? nothing}
         ${properties ? properties.content : panel}

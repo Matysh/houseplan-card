@@ -1,120 +1,11 @@
 import { css, html, nothing } from 'lit';
 
-type Operation = 'get' | 'claim' | 'seen';
+import type { Notice } from './release-notice-state';
+
 export const noticeActions = [
   'settings-3d', 'furniture-catalog', 'editor:plan', 'editor:devices', 'editor:decor', 'editor:paint',
 ] as const;
 export type NoticeAction = typeof noticeActions[number];
-interface Notice { version: string; showWhatsNew: boolean; ru: string; en: string; actions: unknown[] }
-export interface NoticeContext {
-  version: string;
-  authority: object;
-  mode: string;
-  autoReady: boolean;
-  canEdit: boolean;
-  request: (operation: Operation) => Promise<unknown>;
-}
-
-function decodeNotice(value: unknown, version: string): Notice | null {
-  const data = value as Partial<Notice> | null;
-  if (!data || data.version !== version || typeof data.en !== 'string' || typeof data.ru !== 'string') return null;
-  return { version, showWhatsNew: data.showWhatsNew === true, en: data.en, ru: data.ru,
-    actions: Array.isArray(data.actions) ? data.actions : [] };
-}
-
-interface Session {
-  authority: object;
-  version: string;
-  notice: Notice | null;
-  attempted: boolean;
-  waiting: boolean;
-  openIn: string | null;
-  manual: boolean;
-}
-
-/** One client request per authority. HA is the owner of the persisted claim. */
-export class ReleaseNotice {
-  private session?: Session;
-
-  constructor(private readonly context: () => NoticeContext | null, private readonly refresh: () => void) {}
-
-  private current(): { session: Session; context: NoticeContext } | null {
-    const context = this.context(), session = this.session;
-    return session && context?.authority === session.authority && context.version === session.version
-      ? { session, context } : null;
-  }
-
-  get available(): boolean { return !!this.current()?.session.notice; }
-
-  get visible(): Notice | null {
-    const current = this.current();
-    return current && current.session.openIn === current.context.mode ? current.session.notice : null;
-  }
-
-  sync(): void {
-    const context = this.context();
-    if (!context) { this.reset(); return; }
-    const current = this.current();
-    if (!current) {
-      const session: Session = this.session = { authority: context.authority, version: context.version, notice: null,
-        attempted: false, waiting: false, openIn: null, manual: false };
-      void context.request('get').then(value => {
-        if (this.current()?.session !== session) return;
-        session.notice = decodeNotice(value, context.version);
-        this.refresh();
-      }).catch(() => undefined);
-      return;
-    }
-    const { session } = current;
-    if (session.openIn !== null && session.openIn !== context.mode) {
-      session.openIn = null;
-      this.refresh();
-    }
-    if (!context.canEdit || !context.autoReady || !session.notice?.showWhatsNew) return;
-    if (session.waiting) {
-      session.waiting = false;
-      session.openIn = context.mode;
-      this.refresh();
-    } else if (!session.attempted) {
-      session.attempted = true;
-      void context.request('claim').then(granted => {
-        if (this.current()?.session !== session || session.manual || granted !== true) return;
-        session.waiting = true;
-        this.sync();
-      }).catch(() => undefined);
-    }
-  }
-
-  open(): boolean {
-    const current = this.current();
-    if (!current?.session.notice) return false;
-    const { session, context } = current;
-    const alreadyManual = session.manual;
-    session.attempted = true;
-    session.manual = true;
-    session.waiting = false;
-    session.openIn = context.mode;
-    if (context.canEdit && session.notice?.showWhatsNew && !alreadyManual)
-      void context.request('seen').catch(() => undefined);
-    this.refresh();
-    return true;
-  }
-
-  dismiss(): boolean {
-    const session = this.session;
-    if (!session || session.openIn === null) return false;
-    session.openIn = null;
-    this.refresh();
-    return true;
-  }
-
-  reset(): void {
-    const changed = this.session?.openIn !== null && this.session?.openIn !== undefined;
-    this.session = undefined;
-    if (changed) this.refresh();
-  }
-}
-
 const standaloneLink = /^\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)$/;
 const fullList = /^https:\/\/github\.com\/Matysh\/houseplan-card\/(?:issues\?q=|milestone\/\d+)/i;
 
@@ -171,13 +62,45 @@ export function renderReleaseNotice(
   </div>`;
 }
 
+/** The overlay is a sibling of the editor stage. Its geometry stays outside
+ * the stage's flex layout, pointer gestures and touch-action rules. */
+export class ReleaseNoticePlacement {
+  private stage: HTMLElement | null = null;
+  private layer: HTMLElement | null = null;
+  private observer?: ResizeObserver;
+
+  sync(layer: HTMLElement | null, stage: HTMLElement | null): void {
+    if (this.layer !== layer || this.stage !== stage) {
+      this.observer?.disconnect();
+      this.layer = layer;
+      this.stage = stage;
+      if (layer && stage) {
+        this.observer ??= new ResizeObserver(this.measure);
+        this.observer.observe(stage);
+      }
+    }
+    this.measure();
+  }
+
+  private measure = (): void => {
+    const { stage, layer } = this, parent = layer?.offsetParent;
+    if (!stage || !layer || !(parent instanceof HTMLElement)) return;
+    const rect = stage.getBoundingClientRect(), anchor = parent.getBoundingClientRect();
+    layer.style.left = `${rect.left - anchor.left + parent.scrollLeft - parent.clientLeft}px`;
+    layer.style.top = `${rect.top - anchor.top + parent.scrollTop - parent.clientTop}px`;
+    layer.style.width = `${rect.width}px`;
+    layer.style.height = `${rect.height}px`;
+    layer.toggleAttribute('data-positioned', rect.width > 0 && rect.height > 0);
+  };
+}
+
 export const releaseNoticeStyles = css`
-  .release-notice-stage { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
   .release-notice-layer {
-    position: absolute; inset: 0; z-index: 20; display: grid; place-items: center;
+    position: absolute; z-index: 20; display: grid; place-items: center; visibility: hidden;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     min-width: 0; pointer-events: none; padding: 16px; box-sizing: border-box;
   }
+  .release-notice-layer[data-positioned] { visibility: visible; }
   .release-notice {
     width: min(490px, 100%); max-height: 100%; min-height: 0; min-width: 0; pointer-events: auto;
     color: var(--primary-text-color); border-radius: 18px; box-shadow: 0 16px 42px #0007;

@@ -226,6 +226,8 @@ export class PaintEditor {
     action();
   }
 
+  ownsEscape(): boolean { return !!(this.target || this.dirty || this.pending || this.saving); }
+
   escape(): void {
     if (this.saving) return;
     this.pending = undefined;
