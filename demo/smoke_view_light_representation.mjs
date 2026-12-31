@@ -59,13 +59,10 @@ const draw = async () => {
   await tool.waitFor({ state: 'attached' });
   await settle();
   assert.deepEqual(await page.evaluate(() => [__card._mode, __card._ledEditor.chain.convert]), ['devices', 'a']);
-  const points = await page.evaluate(() => {
-    const c = __card, r = c.shadowRoot.querySelector('.stage').getBoundingClientRect();
-    const [x0, y0] = c._screenToVb(0, 0), [x1, y1] = c._screenToVb(1000, 1000);
-    return [[220, 420], [420, 420]].map(([x, y]) =>
-      [r.left + (x - x0) / (x1 - x0) * 1000, r.top + (y - y0) / (y1 - y0) * 1000]);
-  });
-  for (const point of points) await page.mouse.click(...point);
+  const area = await tool.boundingBox();
+  for (const fraction of [.45, .60]) {
+    await tool.click({ position: { x: area.width * fraction, y: area.height * .55 } });
+  }
   await page.waitForFunction(() => __card._ledEditor.chain?.points.length === 2);
 };
 const lampHandle = () => card.locator('[data-hp="lamp-hit"][data-id="a"]');
