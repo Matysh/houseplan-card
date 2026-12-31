@@ -1,6 +1,8 @@
 """#1387: negotiate actual HTTP bytes through the production HA view."""
 import gzip
+import hashlib
 import json
+from pathlib import Path
 
 import pytest
 from homeassistant.setup import async_setup_component
@@ -99,3 +101,26 @@ async def test_unknown_assets_and_encoded_paths_are_not_public(assets):
                  "houseplan-encoded/gzip/main-HASH.js", "main-HASH.js.gz"):
         response = await client.get(f"{FRONTEND_ASSETS_URL}/{name}")
         assert response.status == 404
+
+
+async def test_real_webp_is_served_locally_and_new_manifest_retires_old_url(assets):
+    client, root, manifest, _ = assets
+    source = Path(__file__).parents[1] / "src" / "finishes" / "assets"
+    urls = []
+    for source_name in ("Marble012-Color.webp", "Marble012-NormalGL.webp"):
+        body = (source / source_name).read_bytes()
+        digest = hashlib.sha256(body).hexdigest()
+        filename = f"finish-{Path(source_name).stem}-{digest[:24]}.webp"
+        relative = f"houseplan-assets/{filename}"
+        (root / relative).write_bytes(body)
+        manifest["media"] = [{"path": relative, "sha256": digest, "bytes": len(body)}]
+        (root / "houseplan-assets.json").write_text(json.dumps(manifest))
+        url = f"{FRONTEND_ASSETS_URL}/{filename}"
+        urls.append(url)
+        response = await client.get(url, headers={"Accept-Encoding": "gzip, br"})
+        assert response.status == 200 and await response.read() == body
+        assert response.headers["Content-Type"] == "image/webp"
+        assert response.headers["Cache-Control"] == "public, max-age=31536000, immutable"
+        assert "Content-Encoding" not in response.headers
+    previous = await client.get(urls[0])
+    assert previous.status == 404
