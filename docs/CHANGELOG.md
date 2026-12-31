@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- External screen profiles can limit 3D shadows to five regular lamps while keeping every active lamp lit. [#1790](https://github.com/Matysh/houseplan-card/issues/1790)
 - Objects placed under hanging furniture or a light fixture stay on the floor or the furniture that supports them. [#2138](https://github.com/Matysh/houseplan-card/issues/2138)
 - Find walls, partitions and openings by their saved IDs, open their properties from a link, and see the object and host IDs in geometry errors when available. [#2139](https://github.com/Matysh/houseplan-card/issues/2139)
 - Ceiling light models with an empty floor height hang from the space’s configured wall height in 3D. [#2134](https://github.com/Matysh/houseplan-card/issues/2134)

@@ -6,8 +6,8 @@ const { page, browser } = await launch({ width: 1000, height: 700 }, 1, [], { ha
 const out = {};
 try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  // The constructor is the only place that writes the lock.
-  out.constructorSavesTheLock = await page.evaluate(async () => {
+  // Both screen-wide options are written by the profile constructor.
+  Object.assign(out, await page.evaluate(async () => {
     const card = window.__card, root = card.renderRoot, sleep = ms => new Promise(done => setTimeout(done, ms));
     const until = async probe => { for (let i = 0; i < 300; i++) { const value = probe(); if (value) return value; await sleep(20); } throw Error('timeout: ' + probe); };
     const view = { rotation: 0, zoom: 1, summary: 'hide', center_summary: false, icon_scale: null, font_scale: null };
@@ -23,11 +23,15 @@ try {
     const box = await until(() => root.querySelector('#screen-lock-camera'));
     const before = box.checked;
     box.click(); await card.updateComplete;
+    const shadows = await until(() => root.querySelector('#screen-reduced-shadows'));
+    const shadowsBefore = shadows.checked;
+    shadows.click(); await card.updateComplete;
     root.querySelector('[data-hp="external-screen-ok"]').click(); await card.updateComplete;
     const draft = card._settingsDialog.externalScreens.screens[0];
     card._settingsDialog = null; await card.updateComplete;
-    return !before && draft.lock_camera === true;
-  });
+    return { constructorSavesTheLock: !before && draft.lock_camera === true,
+      constructorSavesReducedShadows: !shadowsBefore && draft.reduced_shadows === true };
+  }));
   const install = () => page.evaluate(() => {
     window.__setProfile = patch => {
       const config = structuredClone(window.__profileConfig ?? window.__card._serverCfg);
@@ -152,6 +156,13 @@ try {
   await page.evaluate(() => window.__setProfile({ row: {}, view: { view: 'iso' } }));
   await page.waitForFunction(() => window.__c._renderProjection === 'iso' && !!window.__c._navigation3d, null, { timeout: 25000 }); await ready();
   out.lockedProjectionChangeKeepsTheProfileZoom = await page.evaluate(() => window.__c._screenAtReference);
+  const shadowHost = await page.evaluateHandle(() => window.__c._plan3dHost);
+  await page.evaluate(() => window.__setProfile({ row: { reduced_shadows: true } }));
+  await page.waitForFunction(host => host === window.__c._plan3dHost && Array.isArray(host.world.pointShadowIds), shadowHost);
+  await page.evaluate(() => window.__setProfile({ row: { reduced_shadows: false } }));
+  await page.waitForFunction(host => host === window.__c._plan3dHost && host.world.pointShadowIds === undefined, shadowHost);
+  await shadowHost.dispose();
+  out.liveProfileSwitchesReducedShadows = true;
   await page.evaluate(() => window.__setProfile({ row: { lock_camera: false } }));
   await page.waitForFunction(() => !window.__c._cameraLocked); await ready();
   await drag([500, 350], 120, 40);

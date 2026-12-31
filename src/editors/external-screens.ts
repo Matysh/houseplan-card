@@ -85,6 +85,7 @@ export class ExternalScreensEditor implements ReactiveController {
     const row = structuredClone(d.row);
     // Absent and off mean the same; an untouched profile stays byte-identical.
     if (!row.lock_camera) delete row.lock_camera;
+    if (!row.reduced_shadows) delete row.reduced_shadows;
     this.host._settingsDialog = { ...outer, externalScreens: upsertExternalScreen(rows, row) };
     this.cancel(instance);
   }
@@ -161,6 +162,12 @@ export class ExternalScreensEditor implements ReactiveController {
           .checked=${live(row.lock_camera === true)}
           @change=${(event: Event) => this.change({ lock_camera: (event.target as HTMLInputElement).checked }, d.instance)}>
         <span>${this.t('lock_camera')}</span></label>` });
+    const shadows = () => field({ label: this.t('shadows'), htmlFor: 'screen-reduced-shadows', hint: this.t('reduced_shadows_hint'),
+      control: html`<label class="hpf-check hpf-check-wrap">
+        <input id="screen-reduced-shadows" data-hp="field" data-field="external-screen-reduced-shadows" type="checkbox"
+          .checked=${live(row.reduced_shadows === true)}
+          @change=${(event: Event) => this.change({ reduced_shadows: (event.target as HTMLInputElement).checked }, d.instance)}>
+        <span>${this.t('reduced_shadows')}</span></label>` });
     const projection = view.view ?? (this.host._settingsDialog?.volumetricView ? 'iso' : 'flat');
     const rotations: [string, string][] = [['', this.t('rotation_inherit')]];
     for (let angle = 0; angle < 360; angle += projection === 'iso' ? 45 : 90) {
@@ -202,12 +209,13 @@ export class ExternalScreensEditor implements ReactiveController {
       .title=${this.rows()?.screens.some(item => item.id === row.id) ? this.t('screen', { n: row.id }) : this.t('new')}
       .subtitle=${this.t(single?'single_subtitle':'subtitle')} icon="mdi:monitor" @hp-close=${(e: Event) => { e.stopPropagation(); this.cancel(d.instance); }}>
       <div class="body hpf-form hpf-settings-form hp-screen-constructor">
-        ${single ? html`${individual()}<div class="hp-screen-single-return">${idle()}${gestures()}</div>` : formSections([
+        ${single ? html`${individual()}<div class="hp-screen-single-return">${idle()}${gestures()}${shadows()}</div>` : formSections([
           html`${sectionHeading(this.t('general'))}<div class="hpf-grid hp-screen-general">
             ${select('space',this.t('space'),row.space??'',[['',this.t('all')],...spaces.map(item=>[item.id,item.title||item.id] as [string,string])],value=>this.change({space:value||null},d.instance))}
             ${select('cycle',this.t('cycle'),String(row.cycle),times([0,10,30,60,120,300,600]),value=>this.change({cycle:Number(value)},d.instance),row.space!==null||spaces.length<2,row.space!==null?this.t('cycle_hint'):'')}
             ${idle()}
-            ${gestures()}</div>`,
+            ${gestures()}
+            ${shadows()}</div>`,
           html`${sectionHeading(this.t(row.space===null?'individual':'individual_named',{name:spaces.find(item=>item.id===space)?.title||this.t('missing')}))}
             ${spaces.length && row.space===null ? select('edited-space',this.t('edited_space'),space??'',spaces.map(item=>[item.id,`${item.title||item.id}${errors.includes(item.id)?' ⚠':''}`] as [string,string]),value=>{
               if(this.draft?.instance===d.instance&&this.current(this.draft)){this.draft={...this.draft,space:value};this.host.requestUpdate();}},row.space!==null) : nothing}

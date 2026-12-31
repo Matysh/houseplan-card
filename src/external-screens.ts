@@ -14,6 +14,7 @@ export interface ExternalScreen extends Record<string, unknown> {
   id: number; space: string | null; cycle: number; idle: number;
   /** Keeps the camera at the profile's own view: no gesture may move it (#2123). */
   lock_camera?: boolean;
+  reduced_shadows?: boolean;
   default_view: ExternalScreenView; space_views: Record<string, ExternalScreenView>;
 }
 interface LegacyScreen extends Record<string, unknown> {
@@ -39,6 +40,7 @@ export type ScreenOverrides = Partial<Pick<ExternalScreenView, 'icon_scale' | 'f
 export interface ResolvedScreen extends ScreenOverrides {
   space?: string | null; profile?: number; view?: PlanView; zoom?: number; center_summary?: boolean;
   lock_camera?: true;
+  reduced_shadows?: true;
 }
 export const emptyExternalScreens = (): ExternalScreens => ({ version: 3, next_id: 1, screens: [] });
 export const defaultExternalScreenView = (): ExternalScreenView => ({
@@ -79,7 +81,8 @@ export function externalScreensOf(raw: unknown): StoredExternalScreens | null {
         || !['local', 'show', 'hide'].includes(row.summary as string)
         || !['local', 'show', 'hide'].includes(row.hidden_devices as string)
         || !scale(row.icon_scale) || !scale(row.font_scale) || typeof row.controls !== 'boolean') return null;
-    } else if (value.version === 3 && row.lock_camera !== undefined && typeof row.lock_camera !== 'boolean'
+    } else if (value.version === 3 && (row.lock_camera !== undefined && typeof row.lock_camera !== 'boolean'
+      || row.reduced_shadows !== undefined && typeof row.reduced_shadows !== 'boolean')
       || !viewOf(row.default_view, value.version) || !record(row.space_views)
       || Object.entries(row.space_views).some(([id, view]) => !id.trim() || !viewOf(view, value.version as 2 | 3))) return null;
     ids.add(row.id);
@@ -135,6 +138,7 @@ export class ExternalScreenResolver {
       ...(view!.rotation === null ? {} : { rotation: view!.rotation }),
       zoom: view!.zoom, center_summary: view!.center_summary,
       ...(profile.lock_camera === true ? { lock_camera: true as const } : {}),
+      ...(profile.reduced_shadows === true ? { reduced_shadows: true as const } : {}),
       ...(view!.summary === 'local' ? {} : { summary: view!.summary === 'show' }),
       ...(view!.icon_scale === null ? {} : { icon_scale: view!.icon_scale }),
       ...(view!.font_scale === null ? {} : { font_scale: view!.font_scale }),

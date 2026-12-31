@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 1790,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Adds an optional 3D shadow setting to external screen profiles for slower screens.",
+  "summary": {
+    "en": "Enable Reduced shadows in an external screen profile to make 3D navigation smoother on slower devices.",
+    "ru": "Включите «Облегчённые тени» в профиле внешнего экрана, чтобы 3D плавнее двигалось на слабых устройствах."
+  }
+}

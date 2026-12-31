@@ -868,14 +868,14 @@ export class Plan3dLightField {
     this.ledReceiverTexture.needsUpdate = true;
   }
 
-  set(sources: readonly Plan3dLight[], openings = this.openings): void {
+  set(sources: readonly Plan3dLight[], openings = this.openings, pointShadowIds?: readonly string[]): void {
     const usable = sources.filter(source => source.radius > 0 && (source.surfaces?.length || source.points.length) && (source.sun || source.ribbon || source.visible.length || source.wallVisible?.length));
     // Evaluate the moon after all lamps in the same pass. Keep the shadow,
     // mask and optical indices in sync, independent of HA entity order.
     const moonInScene = usable.some(s => !!s.lunar);
     this.uniforms.uHpMoonInScene.value = moonInScene;
     if (moonInScene) usable.sort((a, b) => Number(!!a.lunar) - Number(!!b.lunar));
-    this.shadows.setSources(usable);
+    this.shadows.setSources(usable, pointShadowIds);
     this.ledShadows.setSources(usable);
     this.setLedReceiverPolicy(usable);
     const addDepth = !this.depthProgram && (this.shadows.active || this.ledShadows.active);

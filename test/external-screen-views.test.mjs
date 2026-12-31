@@ -81,3 +81,22 @@ test('#2123 the camera lock is one optional v3 profile field and reaches the res
   const bad=structuredClone(raw);bad.screens[0].lock_camera=lock_camera;assert.equal(externalScreensOf(bad),null);
  }
 });
+
+test('#1790 reduced shadows follow the selected screen profile and can be turned off live', () => {
+ const raw={version:3,next_id:3,screens:[defaultExternalScreen(1), defaultExternalScreen(2)]};
+ const resolver=new ExternalScreenResolver(), route={enabled:true,profile:1};
+ assert.equal(resolver.read(raw,route,'a').reduced_shadows,undefined);
+ const on=structuredClone(raw);
+ on.screens[0].reduced_shadows=true;
+ assert.equal(externalScreensOf(on),on);
+ assert.equal(resolver.read(on,route,'a').reduced_shadows,true);
+ assert.equal(resolver.read(on,route,'b').reduced_shadows,true);
+ assert.equal(resolver.read(on,{enabled:true,profile:2},'a').reduced_shadows,undefined);
+ assert.equal(resolver.read(on,{enabled:false,profile:1},'a').reduced_shadows,undefined);
+ const off=structuredClone(on);
+ off.screens[0].reduced_shadows=false;
+ assert.equal(externalScreensOf(off),off);
+ assert.equal(resolver.read(off,route,'a').reduced_shadows,undefined);
+ off.screens[0].reduced_shadows='true';
+ assert.equal(externalScreensOf(off),null);
+});

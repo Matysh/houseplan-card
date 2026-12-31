@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { lampEmissionHeight } from '../test-build/marker-height.js';
 import { GRID_PITCH } from '../test-build/canvas-constants.js';
+import { renderLengthFromCm } from '../test-build/physical-coordinates.js';
 import { Plan3dLightMotion } from '../test-build/plan-3d-light-motion.js';
-import { relativeLightPower, lightMaskTileSize, LIGHT_MASK_MAX_EDGE, LIGHT_MASK_PAD } from '../test-build/plan-3d-light-quality.js';
+import { reducedPointShadowIds, relativeLightPower, lightMaskTileSize, LIGHT_MASK_MAX_EDGE, LIGHT_MASK_PAD } from '../test-build/plan-3d-light-quality.js';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Texture } from 'three';
 import { Plan3dPhysicalShadows } from '../test-build/plan-3d-physical-shadows.js';
 
@@ -31,6 +32,76 @@ test('mask quality follows physical coverage with stable power-of-two allocation
   const large = lightMaskTileSize([420, 310], 1, 1);
   assert.ok(large > small);
   assert.equal(lightMaskTileSize([421, 311], 1, 1), large, 'small geometric changes do not churn textures');
+});
+
+test('#1790 prioritizes the brightest lamp in each room before giving a room a second shadow', () => {
+  const lamps = [
+    { ...point, id: 'a', intensity: 1, points: [[0, 0]] },
+    { ...point, id: 'b', intensity: .9, points: [[0, 1]] },
+    { ...point, id: 'c', intensity: .8, points: [[0, 2]] },
+    { ...point, id: 'd', intensity: .5, points: [[1, 0]] },
+    { ...point, id: 'e', intensity: .4, points: [[2, 0]] },
+    { ...point, id: 'f', intensity: .5, points: [[3, 0]] },
+    { ...point, id: 'off', intensity: 0, points: [[4, 0]] },
+    { ...point, id: 'strip', ribbon: true, points: [[5, 0]] },
+    { ...point, id: 'sun', sun: {}, points: [[6, 0]] },
+  ];
+  const rooms = [0, 1, 2, 3].map(x => [[x - .4, -1], [x + .4, -1], [x + .4, 3], [x - .4, 3]]);
+  assert.deepEqual(reducedPointShadowIds(lamps, rooms), ['a', 'd', 'f', 'e', 'b']);
+  assert.deepEqual(reducedPointShadowIds([...lamps].reverse(), rooms), ['a', 'd', 'f', 'e', 'b']);
+  assert.deepEqual(reducedPointShadowIds(lamps.filter(lamp => lamp.id !== 'a'), rooms), ['b', 'd', 'f', 'e', 'c']);
+  assert.deepEqual(reducedPointShadowIds(lamps.slice(0, 2), []), ['a', 'b']);
+});
+
+test('#1790 a nested room gets its own shadow candidate in either room order', () => {
+  const outer = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  const inner = [[4, 4], [6, 4], [6, 6], [4, 6]];
+  const lamps = Array.from({ length: 5 }, (_, i) => ({
+    ...point, id: `outer-${i}`, intensity: 1 - i * .1, points: [[i + 1, 1]],
+  }));
+  lamps.push({ ...point, id: 'inner', intensity: .5, points: [[5, 5]] });
+  const expected = ['outer-0', 'inner', 'outer-1', 'outer-2', 'outer-3'];
+  assert.deepEqual(reducedPointShadowIds(lamps, [outer, inner]), expected);
+  assert.deepEqual(reducedPointShadowIds(lamps, [inner, outer]), expected);
+});
+
+test('#1790 the renderer light power, including Glow radius, decides a room shadow', () => {
+  const rooms = Array.from({ length: 5 }, (_, x) => [
+    [x - .4, -1], [x + .4, -1], [x + .4, 1], [x - .4, 1],
+  ]);
+  const wide = renderLengthFromCm(300);
+  const lamps = [
+    { ...point, id: 'night-light', intensity: 1, radius: renderLengthFromCm(30) },
+    { ...point, id: 'chandelier', intensity: .9, radius: wide, points: [[0, .5]] },
+    ...[1, 2, 3, 4].map(x => ({
+      ...point, id: `room-${x}`, intensity: .6, radius: wide, points: [[x, 0]],
+    })),
+  ];
+  assert.deepEqual(reducedPointShadowIds(lamps, rooms), ['chandelier', 'room-1', 'room-2', 'room-3', 'room-4']);
+});
+
+test('#1790 limits point shadow slots without changing light indices or removing solar shadows', () => {
+  const { shadows, group, renderer } = shadowFixture();
+  group.add(shadowTriangle());
+  shadows.setGeometry([group]);
+  const lights = [
+    { ...point, id: 'a' },
+    { ...point, id: 'strip', ribbon: true },
+    { ...point, id: 'sun', points: [[0, 0], [1, 0]],
+      sun: { inward: [0, 1], direction: [.5, .7, .5], bottom: 0, top: 1 } },
+    { ...point, id: 'b', points: [[1, 2]] },
+    { ...point, id: 'c', points: [[2, 4]] },
+  ];
+  const counts = ids => {
+    shadows.setSources(lights, ids);
+    shadows.prepare(renderer);
+    const data = shadows.uniforms.uHpShadowData.value.image.data;
+    return lights.map((_, index) => data[index * 4 + 1]);
+  };
+  assert.deepEqual(counts(['a', 'c']), [6, 0, 1, 0, 6]);
+  assert.deepEqual(counts(['b', 'c']), [0, 0, 1, 6, 6]);
+  assert.deepEqual(counts(), [6, 0, 1, 6, 6]);
+  shadows.dispose();
 });
 
 test('#1663 LED-only scenes skip caster preparation and atlas allocation', () => {

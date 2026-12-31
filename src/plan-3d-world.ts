@@ -177,6 +177,7 @@ export interface Plan3dWorldInput {
   decorWidth: number;
   decorHeight: number;
   lights: readonly Plan3dLight[];
+  pointShadowIds?: readonly string[];
   /** #1778: how a linked lamp says that something is wrong. */
   lampAlerts?: Record<string, 'alarm' | 'unavailable'>;
   lampStill?: boolean;
@@ -693,6 +694,7 @@ export class Plan3dWorld {
   private floorDetailTimer?: ReturnType<typeof setTimeout>;
   private floorDetailWork?: AbortController;
   private readonly light: Plan3dLightField;
+  private pointShadowIds?: readonly string[];
   private readonly transparency = new Plan3dTransparency();
   private readonly furnitureBatches: Plan3dFurnitureBatches;
   private transparencyEnabled = false;
@@ -965,7 +967,7 @@ export class Plan3dWorld {
 
   presentLights(lights: readonly Plan3dLight[], sky?: import('./plan-3d-sky').SkyRGB): void {
     this.light.setSky(sky);
-    this.light.set(lights);
+    this.light.set(lights, undefined, this.pointShadowIds);
     this.labModels.setGlow(lights);
   }
 
@@ -2241,7 +2243,8 @@ export class Plan3dWorld {
     const authoredScale = 5 * basis.canonicalToScene;
     this.light.setUnitsPerCm(authoredScale, basis.sceneUnitsPerCm);
     this.light.setSky(input.sky);
-    this.light.set(input.lights, physical.openings);
+    this.pointShadowIds = input.pointShadowIds;
+    this.light.set(input.lights, physical.openings, this.pointShadowIds);
     const outlines = (input.stairs ?? []).filter(({ volume }) => volume.descending).map(({ volume }) => volume.opening ?? volume.footprint);
     if (!same(this.wells.outlines, outlines)) {
       this.wells = new StairWells(outlines);

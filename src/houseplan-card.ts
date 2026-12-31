@@ -384,7 +384,7 @@ import {
 } from './iso-projection';
 import { renderIsoPerspectiveFloor } from './iso-perspective-floor';
 import { ISO_LAB_FLOOR_MARKERS, ISO_LAB_FURNITURE } from './iso-lab-camera';
-import type { PlanLightFieldSource } from './plan-3d-light-field';
+import type { Plan3dLight, PlanLightFieldSource } from './plan-3d-light-field';
 import {acceptedViewFrame, canonicalPhysicalCamera, hasMeasuredViewSize, physicalViewCamera, presentedView, presentedViewPlane, shouldRebaseViewFrame, type ProjectionViewFrame, type ViewPlane} from './projection-view-camera';
 import { FURNITURE_HEIGHT_SCALE, furnitureParts, tvCabinetSurfaceCm } from './iso-lab-furniture';
 import { ceilingLampElevation, FURNITURE_NOMINAL_CM_SCALE } from './furniture-height';
@@ -15300,6 +15300,23 @@ export class HouseplanCard extends LitElement {
           },
         } : undefined);
       if (this._cameraLocked) delete navigation.pose;
+      const lights: Plan3dLight[] = [...currentWallLights.map(({ ribbon, ...source }) => ({
+        ...source, id: source.key, points: source.points.map(([x, y]) => [x, y]), wallClip,
+        ribbon: !!ribbon, levels: ribbon?.levels, automaticRibbon: ribbon?.automatic,
+        height: ribbon?.height ?? lampHeights.get(source.key) ?? sectionHeight,
+        ...(lamp => lamp && lamps!.light(lamp))(fixtures.get(source.key.slice(space.id.length + 1))),
+      } as Plan3dLight)),
+      ...(windowSource ? sun3d.map(beam => ({
+        id: `sun:${beam.openingId}:${beam.roomId}:${beam.interval}`, points: [beam.a, beam.b], height: 0,
+        radius: Math.max(1,beam.top), color: windowSource.color,
+        intensity: this._sunOut ? 0 : windowSource.intensity,
+        haze: windowSource.haze, fog: windowSource.fog, lunar: windowSource.lunar,
+        visible: beam.receiverPaths,
+        sun: { inward: beam.normal, direction: beam.direction, bottom: beam.bottom, top: beam.top },
+      })) : [])];
+      const pointShadowIds = this._mode === 'view' && this._externalScreen.reduced_shadows === true
+        ? isoRuntime.reducedPointShadowIds(lights, lightRooms.map(({ poly }) => poly))
+        : undefined;
       this._spatial.presentation = {
         navigation,
         preset: isoCameraFor(this._rotationForProjection('iso')),
@@ -15337,20 +15354,7 @@ export class HouseplanCard extends LitElement {
           ribbons: sessionScene ? undefined : this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
           lampAlerts, lampStill: this._reducedMotion,
           decorWidth: NORM_W, decorHeight: this._decorH,
-          lights: [...currentWallLights.map(({ ribbon, ...source }) => ({
-            ...source, id: source.key, points: source.points.map(([x, y]) => [x, y]), wallClip,
-            ribbon: !!ribbon, levels: ribbon?.levels, automaticRibbon: ribbon?.automatic,
-            height: ribbon?.height ?? lampHeights.get(source.key) ?? sectionHeight,
-            ...(lamp => lamp && lamps!.light(lamp))(fixtures.get(source.key.slice(space.id.length + 1))),
-          } as import('./plan-3d-light-field').Plan3dLight)),
-          ...(windowSource ? sun3d.map(beam => ({
-            id: `sun:${beam.openingId}:${beam.roomId}:${beam.interval}`, points: [beam.a, beam.b], height: 0,
-            radius: Math.max(1,beam.top), color: windowSource.color,
-            intensity: this._sunOut ? 0 : windowSource.intensity,
-            haze: windowSource.haze, fog: windowSource.fog, lunar: windowSource.lunar,
-            visible: beam.receiverPaths,
-            sun: { inward: beam.normal, direction: beam.direction, bottom: beam.bottom, top: beam.top },
-          })) : [])],
+          lights, pointShadowIds,
         },
       };
       if (this._mode === 'view' && projection === this._desiredProjection && !this._modeTransitionBusy && !this._plan3dHost?.freeCamera) {

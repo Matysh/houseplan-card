@@ -126,6 +126,7 @@ export class Plan3dPhysicalShadows {
   private sourceKey = '';
   private dirty = true;
   private sources: readonly Plan3dLight[] = [];
+  private casterSlots: readonly boolean[] = [];
   private stripBudget = new Map<number,number>();
   private readonly ownedGeometry = new Set<BufferGeometry>();
   private target?: WebGLRenderTarget;
@@ -150,11 +151,12 @@ export class Plan3dPhysicalShadows {
 
   get active(): boolean { return this.sourceKey !== ''; }
 
-  setSources(sources: readonly Plan3dLight[]): void {
+  setSources(sources: readonly Plan3dLight[], pointShadowIds?: readonly string[]): void {
     // Metadata is indexed by the light shader's source order. Other emitters
     // reserve a slot, but changes to their optical state don't affect depth.
     const allocation = this.stripsOnly && (this.active || sources.some(source => source.ribbon && source.intensity > 0)) ? ledShadowBudget(sources) : new Map<number,number>();
-    const recipes = sources.map((s,i) => activeCaster(s,this.stripsOnly) && (!this.stripsOnly || allocation.has(i)) ?
+    const recipes = sources.map((s,i) => activeCaster(s,this.stripsOnly)
+      && (this.stripsOnly ? allocation.has(i) : !pointShadowIds || s.sun || s.id && pointShadowIds.includes(s.id)) ?
       [s.points, s.height, allocation.get(i), s.levels, s.surfaces?.map(part => part.center), s.owner, s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
     const key = recipes.some(Boolean) ? JSON.stringify(recipes) : '';
     if (key === this.sourceKey) return;
@@ -162,6 +164,7 @@ export class Plan3dPhysicalShadows {
     this.stripBudget = allocation;
     if (this.stripsOnly && this.sources.some(s=>s.ribbon) !== sources.some(s=>s.ribbon)) this.geometryRequested = true;
     this.sources = key ? sources : [];
+    this.casterSlots = key ? recipes.map(Boolean) : [];
     if (!key) {
       this.clearCasters();
       this.clearAtlas();
@@ -306,7 +309,7 @@ export class Plan3dPhysicalShadows {
     const stripData = new Map<number, readonly (readonly number[])[]>();
     for (const [index,source] of this.sources.entries()) {
       const probeCount = this.stripBudget.get(index);
-      if (!activeCaster(source,this.stripsOnly) || (this.stripsOnly && !probeCount)) { starts.push([-1, 0]); continue; }
+      if (!this.casterSlots[index]) { starts.push([-1, 0]); continue; }
       if (source.sun) {
         // A house-wide map makes a narrow window only a handful of texels.
         // Parallel rays preserve their light-space XY through the aperture:

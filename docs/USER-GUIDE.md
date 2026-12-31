@@ -1776,6 +1776,8 @@ In the full dashboard card editor, set **Plan view** and **Plan rotation** indep
 
 &emsp;&emsp;**Lock zoom and pan** keeps the profile's view on a wall display. Pinch, drag, wheel, double tap, tapping a room and 3D rotation no longer move the plan, and an earlier manual zoom is undone. Tapping devices, the space switcher, the edge swipe, auto-advance and the three-second hold still work.
 
+&emsp;&emsp;**Reduced shadows** limits physical shadows in 3D to five regular lamps per floor. The strongest light in each lit room gets priority, based on brightness and Glow radius. All active lamps still emit light, and sunlight and LED strips keep their usual shadows.
+
 &emsp;&emsp;Up to 20 profiles are allowed. Copy produces your installation's complete URL.
 
 &emsp;&emsp;Open `/houseplan?hpprofile=1` on the screen: it enters kiosk and receives later profile edits without reloading. Unknown/deleted numbers mean kiosk without a profile. A deleted referenced space means all spaces and warns in settings.

@@ -226,3 +226,20 @@ def test_2123_rejects_a_malformed_camera_lock(lock):
     value["screens"][0]["lock_camera"] = lock
     with pytest.raises(vol.Invalid):
         ordinary(config(value))
+
+
+@pytest.mark.parametrize("reduced", [True, False])
+def test_1790_v3_profile_keeps_reduced_shadows(reduced):
+    value = namespace2(row2())
+    value["version"] = 3
+    value["screens"][0]["reduced_shadows"] = reduced
+    assert ordinary(config(value))["settings"]["external_screens"] == value
+
+
+@pytest.mark.parametrize("reduced", [1, "true", None])
+def test_1790_rejects_malformed_reduced_shadows(reduced):
+    value = namespace2(row2())
+    value["version"] = 3
+    value["screens"][0]["reduced_shadows"] = reduced
+    with pytest.raises(vol.Invalid):
+        ordinary(config(value))
