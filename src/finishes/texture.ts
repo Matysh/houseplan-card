@@ -1,3 +1,5 @@
+import { applySample, sampleFor } from './library';
+import { textureDetail } from './relief';
 import { finishCellDimensions, type SurfaceFinish } from '../surface-finish';
 
 type Painter = CanvasRenderingContext2D;
@@ -65,7 +67,7 @@ function drawCells(ctx: Painter, finish: SurfaceFinish, side: number, rand: () =
       const wrappedColumn = ((column % 2) + 2) % 2;
       const shade = noise(21 + row * 571 + wrappedColumn * 773)();
       block(ctx, tint((shade - .55) * (finish.material === 'brick' ? .32 : .08)), x, y, w, h);
-      block(ctx, tint(-.14), x, y + h - 1, w, 1);
+      if (finish.material === 'brick') block(ctx, tint(-.14), x, y + h - 1, w, 1);
     }
   }
   if (finish.material === 'brick') grain(ctx, side, 30, rand);
@@ -78,14 +80,23 @@ function drawWood(ctx: Painter, finish: SurfaceFinish, side: number, rand: () =>
     block(ctx, base, x, y, w, h);
     block(ctx, tint((local() - .56) * .22), x, y, w, h);
     block(ctx, tint(-.27), x, y, w, 1.25);
-    for (let line = 0; line < h / 3; line++) {
-      const level = y + local() * h, start = x + local() * w;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
+    const cx=.12+.76*local(), cy=.15+.7*local(), knot=local()>.54;
+    for(let line=0;line<h;line++){
+      const level=local();
       ctx.beginPath();
-      ctx.moveTo(start, level);
-      ctx.lineTo(Math.min(x + w, start + local() * w), level);
-      ctx.strokeStyle = tint((local() - .63) * .18);
+      for(let i=0;i<=72;i++){
+        const t=i/72, d=(t-cx)*8;
+        const bend=(level-cy)*Math.exp(-d*d-10*(level-cy)**2);
+        const yy=level+.049*Math.sin(6*t+seed+level*4)+.022*Math.sin(12*t-3*level)
+          +(knot?1.2:.26)*bend+.008*local();
+        ctx.lineTo(x+t*w,y+h*yy);
+      }
+      ctx.strokeStyle=tint((local()-.59)*.32);
       ctx.stroke();
     }
+    ctx.restore();
   };
   if (finish.variant === 'herringbone') {
     const size = side / 8;
@@ -113,20 +124,6 @@ function drawWood(ctx: Painter, finish: SurfaceFinish, side: number, rand: () =>
     }
   }
   grain(ctx, side, 10, rand);
-}
-
-function drawMarble(ctx: Painter, side: number): void {
-  const frame = ctx.getImageData(0, 0, side, side);
-  for (let y = 0; y < side; y++) {
-    for (let x = 0; x < side; x++) {
-      const u = x * 2 * Math.PI / side, v = y * 2 * Math.PI / side;
-      const twist = Math.sin(u + v) + .6 * Math.sin(4 * u - 3 * v) + .14 * Math.cos(12 * u + 4 * v);
-      const vein = Math.abs(Math.sin(u - 2 * v + .74 * twist));
-      const tone = -48 * Math.exp(-32 * vein) - 18 * Math.exp(-6 * vein) + 9 * Math.sin(u + 2 * v + twist);
-      for (let channel = 0; channel < 3; channel++) frame.data[(y * side + x) * 4 + channel] += tone;
-    }
-  }
-  ctx.putImageData(frame, 0, 0);
 }
 
 function drawWallpaper(ctx: Painter, variant: string | undefined, side: number): void {
@@ -165,6 +162,11 @@ export function drawFinishTile(document: Document, finish: SurfaceFinish, image?
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
   block(ctx, finish.color ?? '#e8e4de', 0, 0, side, side);
+  const sample=sampleFor(finish);
+  if(sample?.cm){
+    applySample(ctx,finish,sample);
+    return canvas;
+  }
   const rand = noise(677);
   switch (finish.material) {
     case 'tile':
@@ -182,22 +184,8 @@ export function drawFinishTile(document: Document, finish: SurfaceFinish, image?
       drawWallpaper(ctx, finish.variant, side);
       grain(ctx, side, 13, rand);
       break;
-    case 'stone':
-      if (finish.variant === 'rough') grain(ctx, side, 48, rand);
-      else drawMarble(ctx, side);
-      break;
-    case 'metal':
-      for (let y = 0; y < side; y++) block(ctx, tint((rand() - .5) * .13 + .055 * Math.sin(y * 4 * Math.PI / side)), 0, y, side, 1);
-      break;
-    case 'plaster':
-      grain(ctx, side, finish.variant === 'decorative' ? 44 : 22, rand);
-      break;
-    case 'concrete':
-      grain(ctx, side, 25, rand);
-      break;
-    case 'carpet':
-      grain(ctx, side, 72, rand);
-      break;
   }
+  if (finish.material !== 'image') textureDetail(ctx,finish,side);
+  if(sample)applySample(ctx,finish,sample);
   return canvas;
 }

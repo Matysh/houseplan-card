@@ -122,6 +122,9 @@ export function createLabServer(options = {}) {
       else if (path === '/provenance.json') reply = jsonReply(provenance);
       else if (path === '/ha-modules.json') reply = jsonReply(runtime.manifest.modules);
       else if (path === '/ha-runtime.json') reply = jsonReply(publicRuntime);
+      else if (/^\/pbr\/[a-zA-Z0-9_]+-(?:Color|NormalGL|Roughness|Diffuse|nor_gl|Rough|Displacement|AO)\.jpg$/.test(path)) {
+        reply = fileReply(resolve(config.labRoot,'pbr'),path.slice(5));
+      }
       else if (path === '/fixture.json') reply = { body: fixtureBytes, type: mime['.json'] };
       else if (path === '/theme-local.css') reply = config.theme ? fileReply(dirname(config.theme), basename(config.theme)) : emptyCss();
       else if (path.startsWith('/overrides/') && overrides.has(path.slice('/overrides/'.length))) {

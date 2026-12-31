@@ -1,10 +1,12 @@
-import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Mesh, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace,
+import { textureSize } from './library';
+import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Mesh,  RepeatWrapping, SRGBColorSpace,
   type BufferGeometry, type Material, type MeshBasicMaterialParameters, type Texture } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Plan3dLightField } from '../plan-3d-light-field';
 import { planFaceMesh } from '../plan-3d-mesh';
 import { finishCellDimensions, type SurfaceFinish } from '../surface-finish';
-import { canSetGloss, resolveFinish } from './catalog';
+import { physicalFinish, reflects } from './physical';
+import { resolveFinish } from './catalog';
 import type { FinishImageSource } from './floor-renderer';
 import { finishTileUv, fittedImageRect, imageBudgetScale } from './projection';
 import { drawFinishTile } from './texture';
@@ -57,7 +59,7 @@ export class ArchitecturalFinishMaterials {
         fit === 'tile' ? 1 : ratio]]);
     const cached = this.textures.get(key);
     if (cached) return cached;
-    const side = image ? Math.max(1, Math.floor(Math.max(image.naturalWidth, image.naturalHeight) * this.imageScale)) : 256;
+    const side = image ? Math.max(1, Math.floor(Math.max(image.naturalWidth, image.naturalHeight) * this.imageScale)) : textureSize(finish);
     let canvas;
     if (image && fit !== 'tile') {
       canvas = this.document.createElement('canvas');
@@ -125,22 +127,12 @@ export class ArchitecturalFinishMaterials {
       };
     }
     const options = { ...paint, color: map ? '#ffffff' : finish.color, map };
-    const physical = canSetGloss(finish) && (finish.gloss !== 'matte' || finish.material === 'metal');
-    const materialKey = JSON.stringify([options.color, paint, map?.uuid, physical ? finish.gloss : null,
+    const probe = reflects(finish) ? this.light.reflections.wall(geometry) : undefined;
+    const materialKey = JSON.stringify([options.color, paint, map?.uuid, finish.material, finish.gloss, probe?.id,
       finish.material === 'metal', shadeSides]);
     const cached = this.paints.get(materialKey);
     if (cached) return new Mesh(geometry, cached);
-    let material: Material;
-    if (physical) {
-      const model = new MeshStandardMaterial({ ...options, roughness: finish.gloss === 'gloss' ? .26 : .56,
-        metalness: finish.material === 'metal' ? .7 : 0 });
-      const lit = this.light.modelMaterial(model);
-      model.dispose();
-      lit.vertexColors = false;
-      material = lit;
-    } else {
-      material = this.light.material(options, shadeSides);
-    }
+    const material = physicalFinish(this.light, finish, options, probe);
     if (material.transparent) material.userData.plan3dSurfaceKey = materialKey;
     material.userData.finishMap = map;
     this.paints.set(materialKey, material);

@@ -3,6 +3,47 @@ import { loadBrowserSession, saveBrowserSession, sessionIdentity, sessionKey } f
 export async function createMockHa(notify) {
   const provenance = await (await fetch('/provenance.json')).json();
   const fixture = await (await fetch('/fixture.json')).json();
+  // A separate browser session for comparing textures. Never overwrite the working plan.
+  const gallery = new URLSearchParams(location.search).get('materials');
+  const scene = !provenance.privateDataset && ['1','brick','wallpaper'].includes(gallery)
+    && fixture.config.spaces.find(space=>space.id==='lab_lamps');
+  if (scene) {
+    provenance.datasetId += gallery==='1' ? '-materials-v1' : '-materials-'+gallery+'-v1';
+    scene.settings.volumetric_view=true;
+    const floors={
+      lamp_room_living:{material:'stone',variant:'marble',color:'#e4dfd9',gloss:'gloss'},
+      lamp_room_office:{material:'carpet',variant:'short-pile',color:'#a9a9a2',gloss:'matte'},
+      lamp_room_corridor:{material:'concrete',variant:'smooth',color:'#aeaca7',gloss:'matte'},
+    };
+    for(const room of scene.rooms)room.finish={floor:floors[room.id]};
+    const tile={material:'tile',variant:'square',color:'#e3e7e5',cell_cm:[30,30],layout:'grid',joint:{mm:2,color:'#bbbdbb'},gloss:'gloss'};
+    const panels={
+      AB:tile, GA:{...tile,gloss:'matte'},
+      BC:{material:'wood',variant:'board',color:'#bc946e',gloss:'satin'},
+      CD:{material:'plaster',variant:'fine',color:'#cdc6ba',gloss:'matte'},
+      BH:{material:'stone',variant:'rough',color:'#a79d91',gloss:'matte'},
+      HD:{material:'plaster',variant:'decorative',color:'#d2c8bc',gloss:'matte'},
+    };
+    if(gallery!=='1'){
+      for(const room of scene.rooms)delete room.finish;
+      const brick=(variant,color,joint)=>({material:'brick',variant,color,gloss:'matte',layout:'half',
+        cell_cm:[25,6.5],joint:{mm:9,color:joint}});
+      const paper=(variant,color)=>({material:'wallpaper',variant,color,gloss:'matte'});
+      Object.assign(panels,gallery==='brick'?{
+        AB:brick('standard','#ad5840','#c8bcaa'),GA:brick('handmade','#c07d52','#cbb8a4'),
+        BC:brick('aged','#a16c54','#c9bbaa'),CD:brick('handmade','#b28166','#d9cdb8'),
+        BH:brick('smoked','#564540','#a49887'), HD:brick('facing','#be704f','#d8cabc')
+      }:{
+        AB:paper('pattern','#b0c1ba'), GA:paper('plain','#e5dbca'),
+        BC:paper('stripe','#bec9d0'), CD:paper('plain','#e1d4b8'),
+        BH:paper('linen','#a5b1b3'), HD:paper('pattern','#d9bfa9')
+      });
+    }
+    for(const edge of scene.plan_graph.edges){
+      const finish=panels[edge.id.slice(-2)];
+      if(finish)edge.props={...edge.props,finish:{left:finish,right:finish}};
+    }
+  }
   const identity = sessionIdentity(provenance);
   // Never overwrite sessions for other datasets, product builds or old labs.
   const KEY = sessionKey(identity);

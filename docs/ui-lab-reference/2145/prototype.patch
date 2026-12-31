@@ -1,0 +1,1216 @@
+diff --git a/demo/ui-lab/mock-ha.mjs b/demo/ui-lab/mock-ha.mjs
+index 72e18f7..a975f93 100644
+--- a/demo/ui-lab/mock-ha.mjs
++++ b/demo/ui-lab/mock-ha.mjs
+@@ -3,6 +3,47 @@ import { loadBrowserSession, saveBrowserSession, sessionIdentity, sessionKey } f
+ export async function createMockHa(notify) {
+   const provenance = await (await fetch('/provenance.json')).json();
+   const fixture = await (await fetch('/fixture.json')).json();
++  // A separate browser session for comparing textures. Never overwrite the working plan.
++  const gallery = new URLSearchParams(location.search).get('materials');
++  const scene = !provenance.privateDataset && ['1','brick','wallpaper'].includes(gallery)
++    && fixture.config.spaces.find(space=>space.id==='lab_lamps');
++  if (scene) {
++    provenance.datasetId += gallery==='1' ? '-materials-v1' : '-materials-'+gallery+'-v1';
++    scene.settings.volumetric_view=true;
++    const floors={
++      lamp_room_living:{material:'stone',variant:'marble',color:'#e4dfd9',gloss:'gloss'},
++      lamp_room_office:{material:'carpet',variant:'short-pile',color:'#a9a9a2',gloss:'matte'},
++      lamp_room_corridor:{material:'concrete',variant:'smooth',color:'#aeaca7',gloss:'matte'},
++    };
++    for(const room of scene.rooms)room.finish={floor:floors[room.id]};
++    const tile={material:'tile',variant:'square',color:'#e3e7e5',cell_cm:[30,30],layout:'grid',joint:{mm:2,color:'#bbbdbb'},gloss:'gloss'};
++    const panels={
++      AB:tile, GA:{...tile,gloss:'matte'},
++      BC:{material:'wood',variant:'board',color:'#bc946e',gloss:'satin'},
++      CD:{material:'plaster',variant:'fine',color:'#cdc6ba',gloss:'matte'},
++      BH:{material:'stone',variant:'rough',color:'#a79d91',gloss:'matte'},
++      HD:{material:'plaster',variant:'decorative',color:'#d2c8bc',gloss:'matte'},
++    };
++    if(gallery!=='1'){
++      for(const room of scene.rooms)delete room.finish;
++      const brick=(variant,color,joint)=>({material:'brick',variant,color,gloss:'matte',layout:'half',
++        cell_cm:[25,6.5],joint:{mm:9,color:joint}});
++      const paper=(variant,color)=>({material:'wallpaper',variant,color,gloss:'matte'});
++      Object.assign(panels,gallery==='brick'?{
++        AB:brick('standard','#ad5840','#c8bcaa'),GA:brick('handmade','#c07d52','#cbb8a4'),
++        BC:brick('aged','#a16c54','#c9bbaa'),CD:brick('handmade','#b28166','#d9cdb8'),
++        BH:brick('smoked','#564540','#a49887'), HD:brick('facing','#be704f','#d8cabc')
++      }:{
++        AB:paper('pattern','#b0c1ba'), GA:paper('plain','#e5dbca'),
++        BC:paper('stripe','#bec9d0'), CD:paper('plain','#e1d4b8'),
++        BH:paper('linen','#a5b1b3'), HD:paper('pattern','#d9bfa9')
++      });
++    }
++    for(const edge of scene.plan_graph.edges){
++      const finish=panels[edge.id.slice(-2)];
++      if(finish)edge.props={...edge.props,finish:{left:finish,right:finish}};
++    }
++  }
+   const identity = sessionIdentity(provenance);
+   // Never overwrite sessions for other datasets, product builds or old labs.
+   const KEY = sessionKey(identity);
+diff --git a/demo/ui-lab/overrides/houseplan-card.css b/demo/ui-lab/overrides/houseplan-card.css
+index 998f353..5f97f3d 100644
+--- a/demo/ui-lab/overrides/houseplan-card.css
++++ b/demo/ui-lab/overrides/houseplan-card.css
+@@ -1,3 +1,4 @@
+ /* Keep the material name together beside long room names. */
+ [data-hp="paint-panel"] .hp-paint-section-title { gap: 12px; padding-block: 6px; }
+ [data-hp="paint-panel"] .hp-paint-section-value { flex: 0 0 auto; max-width: 46%; overflow-wrap: normal; }
++[data-hp="paint-panel"] > .hp-prop-scroll > .hp-prop-group:first-child { padding-block-start: 8px; }
+diff --git a/demo/ui-lab/server.mjs b/demo/ui-lab/server.mjs
+index ca02266..541713e 100644
+--- a/demo/ui-lab/server.mjs
++++ b/demo/ui-lab/server.mjs
+@@ -122,6 +122,9 @@ export function createLabServer(options = {}) {
+       else if (path === '/provenance.json') reply = jsonReply(provenance);
+       else if (path === '/ha-modules.json') reply = jsonReply(runtime.manifest.modules);
+       else if (path === '/ha-runtime.json') reply = jsonReply(publicRuntime);
++      else if (/^\/pbr\/[a-zA-Z0-9_]+-(?:Color|NormalGL|Roughness|Diffuse|nor_gl|Rough|Displacement|AO)\.jpg$/.test(path)) {
++        reply = fileReply(resolve(config.labRoot,'pbr'),path.slice(5));
++      }
+       else if (path === '/fixture.json') reply = { body: fixtureBytes, type: mime['.json'] };
+       else if (path === '/theme-local.css') reply = config.theme ? fileReply(dirname(config.theme), basename(config.theme)) : emptyCss();
+       else if (path.startsWith('/overrides/') && overrides.has(path.slice('/overrides/'.length))) {
+diff --git a/src/finishes/brick-faces.json b/src/finishes/brick-faces.json
+new file mode 100644
+index 0000000..85b6f0e
+--- /dev/null
++++ b/src/finishes/brick-faces.json
+@@ -0,0 +1 @@
++{"Bricks051":[[238,0,209,72],[555,0,207,72],[762,0,208,72],[2,72,209,73],[292,72,209,73],[501,72,209,73],[818,72,208,73],[137,145,208,74],[455,145,207,74],[662,145,208,74],[870,145,210,74],[5,219,187,72],[192,219,210,72],[402,219,208,72],[610,219,210,72],[820,219,209,72],[162,291,181,74],[451,291,209,74],[660,291,210,74],[870,291,209,74],[110,365,190,74],[300,365,207,74],[507,365,209,74],[716,365,209,74],[925,365,209,74],[341,439,208,73],[659,439,209,73],[868,439,211,73],[194,512,210,73],[404,512,207,73],[611,512,211,73],[822,512,189,73],[1011,512,207,73],[136,585,208,75],[344,585,210,75],[554,585,212,75],[766,585,190,75],[956,585,204,75],[2,660,189,73],[191,660,208,73],[399,660,208,73],[607,660,210,73],[817,660,209,73],[29,733,207,73],[236,733,208,73],[444,733,208,73],[652,733,211,73],[195,806,208,72],[513,806,208,72],[721,806,209,72],[1010,806,209,72],[241,878,209,73],[450,878,208,73],[767,878,206,73],[973,878,209,73],[305,951,207,73],[512,951,208,73],[720,951,208,73],[928,951,211,73]],"brick_wall_005":[[234,10,210,62],[444,10,186,62],[630,10,184,62],[814,10,198,62],[1012,10,246,62],[36,72,137,64],[173,72,177,64],[350,72,174,64],[524,72,185,64],[709,72,186,64],[895,72,165,64],[597,136,172,65],[769,136,198,65],[23,201,139,65],[162,201,191,65],[353,201,175,65],[528,201,169,65],[697,201,176,65],[873,201,174,65],[604,266,179,61],[783,266,182,61],[3,327,181,63],[184,327,184,63],[368,327,180,63],[548,327,183,63],[731,327,177,63],[111,390,172,66],[283,390,180,66],[463,390,172,66],[635,390,180,66],[815,390,181,66],[996,390,139,66],[191,456,182,64],[373,456,178,64],[551,456,168,64],[719,456,179,64],[898,456,199,64],[110,520,180,63],[290,520,181,63],[471,520,171,63],[642,520,179,63],[821,520,167,63],[988,520,146,63],[16,583,182,64],[198,583,166,64],[364,583,183,64],[89,647,178,68],[267,647,181,68],[448,647,174,68],[622,647,178,68],[213,715,171,59],[384,715,169,59],[733,715,186,59],[994,715,243,59],[138,774,169,66],[307,774,169,66],[476,774,167,66],[643,774,176,66],[819,774,173,66],[992,774,170,66],[6,840,214,65],[220,840,158,65],[378,840,177,65],[555,840,178,65],[733,840,174,65],[133,905,157,63],[75,968,166,66],[241,968,194,66],[547,968,160,66],[707,968,200,66],[907,968,192,66]],"dark_brick_wall":[[95,1,241,86],[635,1,245,86],[880,1,239,86],[215,87,240,89],[521,87,238,89],[759,87,242,89],[1001,87,238,89],[92,176,237,84],[636,176,237,84],[873,176,243,84],[212,260,237,84],[528,260,225,84],[753,260,245,84],[998,260,238,84],[88,344,237,85],[623,344,247,85],[870,344,242,85],[212,429,239,85],[740,429,248,85],[988,429,248,85],[78,514,238,86],[316,514,190,86],[625,514,240,86],[865,514,237,86],[207,600,242,85],[758,600,235,85],[993,600,238,85],[83,685,238,84],[633,685,236,84],[869,685,238,84],[85,857,239,84],[626,857,248,84],[874,857,235,84],[207,941,235,84],[514,941,239,84],[753,941,241,84],[994,941,237,84]],"large_red_bricks":[[58,12,176,86],[234,12,165,86],[524,12,218,86],[864,12,218,86],[17,98,214,83],[350,98,235,83],[701,98,206,83],[907,98,134,83],[40,181,135,88],[175,181,214,88],[389,181,136,88],[525,181,220,88],[860,181,204,88],[1,269,218,85],[344,269,239,85],[170,354,222,86],[392,354,136,86],[528,354,209,86],[860,354,213,86],[9,440,214,85],[346,440,230,85],[705,440,201,85],[181,525,213,85],[522,525,217,85],[869,525,224,85],[11,610,213,86],[224,610,135,86],[359,610,217,86],[690,610,230,86],[178,696,219,85],[523,696,213,85],[864,696,223,85],[13,781,211,85],[351,781,221,85],[698,781,220,85],[184,866,213,86],[528,866,213,86],[872,866,211,86],[11,952,212,84],[347,952,222,84],[698,952,212,84]],"red_brick_03":[[90,11,214,72],[304,11,210,72],[514,11,186,72],[700,11,210,72],[910,11,204,72],[187,83,210,71],[397,83,189,71],[586,83,209,71],[795,83,207,71],[1002,83,209,71],[87,154,210,73],[297,154,215,73],[512,154,187,73],[699,154,205,73],[904,154,207,73],[187,227,210,74],[397,227,185,74],[582,227,209,74],[791,227,206,74],[997,227,214,74],[90,301,208,73],[298,301,212,73],[510,301,182,73],[692,301,211,73],[903,301,211,73],[192,374,221,73],[413,374,173,73],[586,374,209,73],[795,374,217,73],[1012,374,204,73],[88,447,209,75],[297,447,215,75],[512,447,184,75],[696,447,210,75],[906,447,206,75],[201,522,215,73],[416,522,166,73],[582,522,215,73],[797,522,214,73],[1011,522,214,73],[91,595,210,75],[301,595,208,75],[509,595,185,75],[694,595,210,75],[904,595,211,75],[199,670,208,73],[407,670,188,73],[595,670,203,73],[798,670,210,73],[1008,670,215,73],[91,743,208,74],[299,743,213,74],[512,743,180,74],[692,743,212,74],[904,743,211,74],[200,817,205,72],[405,817,187,72],[592,817,208,72],[800,817,205,72],[1005,817,219,72],[88,889,214,74],[302,889,211,74],[513,889,183,74],[696,889,209,74],[905,889,207,74],[56,963,136,72],[192,963,211,72],[403,963,186,72],[589,963,206,72],[795,963,210,72]]}
+\ No newline at end of file
+diff --git a/src/finishes/brick.ts b/src/finishes/brick.ts
+new file mode 100644
+index 0000000..ef19a4a
+--- /dev/null
++++ b/src/finishes/brick.ts
+@@ -0,0 +1,92 @@
++import type { SurfaceFinish } from '../surface-finish';
++import type { Relief } from './relief';
++import faces from './brick-faces.json';
++
++// One brick size, independent of the mortar thickness and the source scan.
++export const brickCm: [number, number] = [25, 6.5];
++const columns = 5, rows = 16;
++export function brickPeriod(f: SurfaceFinish): [number, number] {
++  const joint = (f.joint?.mm ?? 9) / 10;
++  return [(brickCm[0] + joint) * columns, (brickCm[1] + joint) * rows];
++}
++const clamp = (x:number) => Math.min(1,Math.max(0,x));
++const colorOf = (color:string) => {
++  const value = Number.parseInt(color.slice(1),16);
++  return [value>>16,(value>>8)&255,value&255];
++};
++
++// Each rectangle is one scanned stretcher, identified between valleys in the
++// displacement map. Coordinates wrap at the edges of the original 1K capture.
++export function layBrick(ctx:CanvasRenderingContext2D, finish:SurfaceFinish, id:string,
++  images:Uint8ClampedArray[], detail?:Relief) {
++  const boxes=faces[id as keyof typeof faces];
++  const [base,normal,rough,height,occlusion]=images;
++  const n=ctx.canvas.width;
++  const frame=ctx.createImageData(n,n), out=frame.data;
++  const body=colorOf(finish.color??'#ad5641'), mortar=colorOf(finish.joint?.color??'#d8cabc');
++  const gap=(finish.joint?.mm??9)/10, w=brickCm[0]+gap, h=brickCm[1]+gap;
++  const roughness=finish.variant==='facing'?.18:finish.variant==='aged'?1.25:finish.variant==='handmade'?1:.72;
++  const shadeRange=finish.variant==='facing'?8:finish.variant==='aged'?28:16;
++  const mean=[0,0,0];
++  const at=(x:number,y:number)=>4*((Math.floor(y)&1023)*1024+(Math.floor(x)&1023));
++  for (const [x,y,a,b] of boxes) {
++    for(let i=1;i<=5;i++) for(let j=1;j<=3;j++){
++      const p=at(x+a*i/6,y+b*j/4);
++      for(let k=0;k<3;k++)mean[k]+=base[p+k]/(boxes.length*15);
++    }
++  }
++  const elevation=new Float32Array(n*n);
++  const xCount=detail?columns:2,yCount=detail?rows:6;
++  const aa=Math.max(.045,h*yCount/n*.58);
++  for(let y=0;y<n;y++){
++    const v=(y+.5)*yCount/n, row=Math.floor(v), fy=v-row;
++    for(let x=0;x<n;x++){
++      const u=(x+.5)*xCount/n+(row&1)*.5, col=Math.floor(u)%xCount, fx=u-Math.floor(u);
++      const cell=row*xCount+col, seed=((cell+1)*2654435761)>>>0;
++      const [x0,y0,bw,bh]=boxes[(cell*23+row*7+Math.floor(row/3)*11)%boxes.length];
++      const px=clamp(.5+(fx-.5)*w/brickCm[0]),py=clamp(.5+(fy-.5)*h/brickCm[1]);
++      const sx=x0+bw*(.066+.868*px),sy=y0+bh*(.142+.716*py);
++      const p=at(sx,sy);
++      const rand=((Math.imul(x+11,374761393)^Math.imul(y+17,668265263))>>>8)/16777216-.5;
++      const ao=occlusion?occlusion[p]/255:1;
++      const relief=height?height[p]/255:.55;
++      const chipping=roughness*((1-ao)*.55+.18*(.52-relief)+.068*rand);
++      const dx=Math.abs((fx-.5)*w)-brickCm[0]*.5,dy=Math.abs((fy-.5)*h)-brickCm[1]*.5;
++      const radius=.07+.38*roughness;
++      const corner=Math.sqrt(Math.max(0,dx+radius)**2+Math.max(0,dy+radius)**2);
++      const d=gap===0?2:radius-corner-Math.min(0,Math.max(dx,dy)+radius)-chipping;
++      const m=clamp(.5+d/(2*aa)), lip=clamp((d+.09)/(.26+roughness*.23));
++      const face=m*m*(3-2*m);
++      const i=y*n+x, q=4*i;
++      elevation[i]=(.2*face+.8*lip)*(.66+roughness*.34+.32*relief)+.08*rand*(1-face);
++      const level=((seed>>>16)/65535-.5)*shadeRange*2;
++      const occluded=(.68+.32*ao)*(.83+.17*lip);
++      const mortarShade=.78+.12*clamp(-d/.32)+.09*rand;
++      for(let k=0;k<3;k++){
++        const color=body[k]+(base[p+k]-mean[k])*(.67+roughness*.26)+level;
++        out[q+k]=color*occluded*face+mortar[k]*mortarShade*(1-face);
++      }
++      out[q+3]=255;
++      if(!detail)continue;
++      const {normals,surface}=detail;
++      const bump=face*Math.min(1,.74+.32*roughness);
++      normals[q]=128+(normal[p]-128)*bump;
++      normals[q+1]=128+(normal[p+1]-128)*bump;
++      normals[q+2]=255;normals[q+3]=255;
++      surface[q]=255*(1-face);
++      surface[q+1]=247*(1-face)+(156+.37*rough[p])*face;
++      surface[q+3]=255;
++    }
++  }
++  ctx.putImageData(frame,0,0);
++  if(!detail)return;
++  // Compose the scanned tangent normals with the joint profile in centimetres.
++  const vec=detail.normals;
++  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
++    const i=4*(y*n+x);
++    const dx=(vec[i]-128)/127+(elevation[y*n+(x+n-1)%n]-elevation[y*n+(x+1)%n])*.36*n/(w*columns);
++    const dy=(vec[i+1]-128)/127+(elevation[((y+1)%n)*n+x]-elevation[((y+n-1)%n)*n+x])*.36*n/(h*rows);
++    const factor=127/Math.sqrt(1+dx*dx+dy*dy);
++    vec[i]=128+factor*dx;vec[i+1]=128+factor*dy;vec[i+2]=128+factor;
++  }
++}
+diff --git a/src/finishes/catalog.ts b/src/finishes/catalog.ts
+index 8a4ee19..10f34b4 100644
+--- a/src/finishes/catalog.ts
++++ b/src/finishes/catalog.ts
+@@ -1,3 +1,5 @@
++import { brickCm, brickPeriod } from './brick';
++import { sampleFor } from './library';
+ import { finishCellDimensions, type SurfaceFinish } from '../surface-finish';
+ 
+ export type FinishRole = 'wall' | 'top' | 'end' | 'floor' | 'column' | 'frame' | 'leaf' | 'reveal' | 'sill';
+@@ -5,10 +7,10 @@ export type FinishRole = 'wall' | 'top' | 'end' | 'floor' | 'column' | 'frame' |
+ export const FINISH_MATERIALS = {
+   paint: { variants: ['smooth'], colors: ['#f5f0e5', '#d8caba', '#b3bdac', '#8ba0ac', '#547385', '#c26d55'] },
+   plaster: { variants: ['fine', 'decorative'], colors: ['#dbd2c2', '#ebdcc7', '#c1bbb6', '#929f99'] },
+-  wallpaper: { variants: ['plain', 'stripe', 'pattern'], colors: ['#d4c2a8', '#bbb9a6', '#aab4bb', '#b3928f', '#426064'] },
++  wallpaper: { variants: ['plain', 'stripe', 'pattern', 'linen'], colors: ['#d4c2a8', '#bbb9a6', '#aab4bb', '#b3928f', '#426064'] },
+   tile: { variants: ['square', 'subway', 'hexagon'], colors: ['#dae6e5', '#f8f6f1', '#c4b397', '#6d988a', '#367182'] },
+   wood: { variants: ['board', 'herringbone', 'laminate'], colors: ['#d8b688', '#f0d8b7', '#b18157', '#775341', '#503c33'] },
+-  brick: { variants: ['standard'], colors: ['#ad5641', '#eeeae2', '#8a827e'] },
++  brick: { variants: ['standard', 'facing', 'handmade', 'aged', 'smoked'], colors: ['#ad5641', '#c67750', '#a16c54', '#564540', '#eeeae2', '#8a827e'] },
+   stone: { variants: ['marble', 'rough'], colors: ['#e8e5df', '#c8bcac', '#989c98', '#424247'] },
+   concrete: { variants: ['smooth'], colors: ['#a4a39f', '#dddcd6', '#bebdbc', '#939393', '#69696a'] },
+   metal: { variants: ['brushed'], colors: ['#a3adb5', '#c6a05d', '#292b2e'] },
+@@ -52,7 +54,7 @@ export function defaultFinish(material: FinishMaterial, previousColor?: string):
+     color: ACCEPTS_PREVIOUS_COLOR.has(material) && previousColor ? previousColor : entry?.colors[0] ?? '#e8e4de',
+     gloss };
+   if (material === 'tile') return { ...base, cell_cm: [30, 30], layout: 'grid', joint: { mm: 2, color: '#d0d0cc' } };
+-  if (material === 'brick') return { ...base, cell_cm: [25, 6.5], layout: 'half', joint: { mm: 9, color: '#d8cabc' } };
++  if (material === 'brick') return { ...base, cell_cm: [...brickCm], layout: 'half', joint: { mm: 9, color: '#d8cabc' } };
+   if (material === 'image') return { ...base, cell_cm: [60, 60], layout: 'grid', joint: { mm: 0 } };
+   return base;
+ }
+@@ -68,11 +70,12 @@ export function resolveFinish(value?: SurfaceFinish): (SurfaceFinish & { materia
+     if (value.variant && !variants.includes(value.variant)) return undefined;
+   }
+   const defaults = defaultFinish(material as FinishMaterial);
+-  return { ...defaults, ...value, material: material as FinishMaterial, color: value.color ?? defaults.color! };
++  return { ...defaults, ...value, ...(material==='brick' ? {cell_cm:brickCm,layout:'half' as const} : {}), material: material as FinishMaterial, color: value.color ?? defaults.color! };
+ }
+ 
+ /** Repeating canvas tile dimensions in centimetres, shared by preview and rendering. */
+ export function finishRepeat(finish: SurfaceFinish): readonly [number, number] {
++  if(finish.material==='brick'&&sampleFor(finish))return brickPeriod(finish);
+   const dimensions = finishCellDimensions(finish);
+   if (dimensions) {
+     const [width, height] = dimensions;
+@@ -80,6 +83,8 @@ export function finishRepeat(finish: SurfaceFinish): readonly [number, number] {
+     return [width * 2, height * 2];
+   }
+   const scale = finish.scale ?? 1;
++  const period=sampleFor(finish)?.cm;
++  if(period)return [period*scale,period*scale];
+   switch (finish.material) {
+     case 'wood': return finish.variant === 'herringbone' ? [100 * scale, 100 * scale] : [180 * scale, 80 * scale];
+     case 'wallpaper': return [52 * scale, 52 * scale];
+diff --git a/src/finishes/editor.ts b/src/finishes/editor.ts
+index d16037a..06ab9f7 100644
+--- a/src/finishes/editor.ts
++++ b/src/finishes/editor.ts
+@@ -1,3 +1,4 @@
++import { pendingScans } from './library';
+ import { html, nothing, type TemplateResult } from 'lit';
+ import { styleMap } from 'lit/directives/style-map.js';
+ import '../hp-color-opacity';
+@@ -407,6 +408,10 @@ export class PaintEditor {
+     tile.setAttribute('aria-hidden', 'true');
+     this.previews.set(material, tile);
+     this.samples.set(material, 'url(' + tile.toDataURL() + ')');
++    void pendingScans.get(tile)?.then(()=>{
++      this.samples.set(material, 'url(' + tile.toDataURL() + ')');
++      this.host.changed();
++    });
+     return tile;
+   }
+ 
+@@ -556,9 +561,13 @@ export class PaintEditor {
+         </div>` : nothing}
+       ${image && !this.host.images().some(item => item.id === image.asset_id) ? html`<p>${text.missing}</p>` : nothing}
+       <div class="hp-prop-fields">
+-        ${choices && choices.variants.length > 1 ? this.select('paint-pattern', text.pattern,
++        ${choices && choices.variants.length > 1 ? this.select('paint-pattern', key==='brick' && this.host.language()==='ru' ? 'Фактура' : text.pattern,
+           (finish?.variant as (typeof choices.variants)[number]) ?? choices.variants[0], choices.variants,
+-          item => variantName(this.host.language(), item), variant => update({ variant })) : nothing}
++          item => variantName(this.host.language(), item), variant => {
++            const colors:Record<string,string>={standard:'#ad5641',facing:'#be704f',handmade:'#be7953',aged:'#a16c54',smoked:'#564540'};
++            const preset=key==='brick' && Object.values(colors).includes(finish?.color??'');
++            update(preset ? {variant,color:colors[variant]} : {variant});
++          }) : nothing}
+         ${finish && canSetGloss(finish) ? this.select('paint-gloss', text.gloss, finish.gloss ?? 'matte', ['matte', 'satin', 'gloss'] as const,
+           value => value === 'gloss' ? text.shiny : text[value], gloss => update({ gloss })) : nothing}
+         ${image && ['wall', 'floor', 'leaf'].includes(section.role) ? this.select('paint-fit', text.fit, image.fit ?? 'tile',
+@@ -570,7 +579,7 @@ export class PaintEditor {
+             -2400 / count.factor, 2400 / count.factor, value => update({ offset_cm: [value * count.factor, shift[1]] }), .1)}
+           ${this.number(text.offsetY + ' (' + count.label + ')', shift[1] / count.factor,
+             -2400 / count.factor, 2400 / count.factor, value => update({ offset_cm: [shift[0], value * count.factor] }), .1)}
+-          ${key === 'brick' || key === 'tile' || key === 'image' ? html`
++          ${key === 'brick' ? nothing : key === 'tile' || key === 'image' ? html`
+             ${this.number(text.width + ' (' + count.label + ')', dimensions[0] / count.factor,
+               1 / count.factor, 600 / count.factor, value => resizeCell(0, value), .1)}
+             ${imageTile ? html`<div class="hp-prop-field">${toggleRow({
+diff --git a/src/finishes/floor-renderer.ts b/src/finishes/floor-renderer.ts
+index d64f9a5..f9fe0c3 100644
+--- a/src/finishes/floor-renderer.ts
++++ b/src/finishes/floor-renderer.ts
+@@ -1,9 +1,11 @@
+-import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Group, Mesh, MeshStandardMaterial,
++import { textureSize } from './library';
++import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Group, Mesh,
+   RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Material } from 'three';
+ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import type { Plan3dLightField } from '../plan-3d-light-field';
+ import { finishCellDimensions, type SurfaceFinish } from '../surface-finish';
+-import { canSetGloss, resolveFinish } from './catalog';
++import { physicalFinish, reflects } from './physical';
++import { resolveFinish } from './catalog';
+ import { finishTileUv, fittedImageRect, imageBudgetScale } from './projection';
+ import { drawFinishTile } from './texture';
+ 
+@@ -137,7 +139,7 @@ export class RoomFinishLayer {
+     let map = textureKey && this.textures.get(textureKey);
+     if (textureKey && !map) {
+       let canvas;
+-      const side = image ? Math.max(1, Math.floor(Math.max(image.naturalWidth, image.naturalHeight) * this.scale)) : 256;
++      const side = image ? Math.max(1, Math.floor(Math.max(image.naturalWidth, image.naturalHeight) * this.scale)) : textureSize(finish);
+       if (image && fit !== 'tile') {
+         canvas = this.document.createElement('canvas');
+         const ratio = spanX / spanZ;
+@@ -168,20 +170,10 @@ export class RoomFinishLayer {
+     geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+     const parameters = { color: map ? '#ffffff' : finish.color, map: map || null, transparent: true,
+       depthWrite: false, ...FLOOR_OFFSET };
+-    const physical = canSetGloss(finish) && (finish.gloss !== 'matte' || finish.material === 'metal');
+-    let material: Material;
+-    if (physical) {
+-      const model = new MeshStandardMaterial({ ...parameters, roughness: finish.gloss === 'gloss' ? .26 : .56,
+-        metalness: finish.material === 'metal' ? .7 : 0 });
+-      const lit = this.light.modelMaterial(model);
+-      model.dispose();
+-      lit.vertexColors = false;
+-      material = lit;
+-    } else {
+-      material = this.light.material(parameters, false, true);
+-    }
++    const probe = reflects(finish) ? this.light.reflections.floor(input.id) : undefined;
++    const material = physicalFinish(this.light, finish, parameters, probe);
+     material.userData.finishTextureKey = textureKey;
+-    material.userData.floorBatchKey = JSON.stringify([textureKey, parameters.color, physical ? finish.gloss : null,
++    material.userData.floorBatchKey = JSON.stringify([textureKey, parameters.color, finish.material, finish.gloss, probe?.id,
+       finish.material === 'metal']);
+     const mesh = new Mesh(geometry, material);
+     mesh.renderOrder = -2.5;
+diff --git a/src/finishes/library.ts b/src/finishes/library.ts
+new file mode 100644
+index 0000000..c0bcd8c
+--- /dev/null
++++ b/src/finishes/library.ts
+@@ -0,0 +1,161 @@
++import { layBrick } from './brick';
++import type { SurfaceFinish } from '../surface-finish';
++import { reliefs } from './relief';
++
++// UI Lab only. Use ?textures=procedural for an A/B comparison with the same plan.
++const scans = typeof document !== 'undefined' && !!document.getElementById('lab-launcher')
++  && new URLSearchParams(location.search).get('textures') !== 'procedural';
++
++interface Sample {
++  file: string;
++  cm: number;
++  contrast: number;
++  bump: number;
++}
++const library: Record<string,Sample> = {
++  marble: {file:'Marble012',cm:240,contrast:1.35,bump:.38},
++  rough: {file:'rock_face_03',cm:200,contrast:1.12,bump:.85},
++  concrete: {file:'concrete_wall_009',cm:181,contrast:1.42,bump:1.1},
++  carpet: {file:'Carpet016',cm:120,contrast:1.55,bump:.95},
++  fine: {file:'white_plaster_02',cm:100,contrast:.85,bump:.72},
++  decorative: {file:'grey_plaster_03',cm:100,contrast:1,bump:.95},
++  board: {file:'wood_floor',cm:170,contrast:1.12,bump:.82},
++  herringbone: {file:'herringbone_parquet',cm:340,contrast:1.15,bump:.9},
++  laminate: {file:'laminate_floor_03',cm:195,contrast:1.1,bump:.6},
++  metal: {file:'Metal009',cm:75,contrast:1.25,bump:.65},
++  tile: {file:'interior_tiles',cm:0,contrast:1.08,bump:.47},
++  standard: {file:'red_brick_03',cm:1,contrast:1,bump:1},
++  facing: {file:'Bricks051',cm:1,contrast:1,bump:1},
++  handmade: {file:'large_red_bricks',cm:1,contrast:1,bump:1},
++  aged: {file:'brick_wall_005',cm:1,contrast:1,bump:1},
++  smoked: {file:'dark_brick_wall',cm:1,contrast:1,bump:1},
++  plain: {file:'Wallpaper001A',cm:65,contrast:1.8,bump:1.1},
++  stripe: {file:'Fabric071',cm:84,contrast:.48,bump:.38},
++  pattern: {file:'quatrefoil_jacquard_fabric',cm:180,contrast:.9,bump:.64},
++  linen: {file:'rough_linen',cm:72,contrast:1.4,bump:.65},
++};
++export function sampleFor(f: SurfaceFinish) {
++  if(!scans) return;
++  const name=f.material==='brick' ? f.variant??'standard' : f.material==='wallpaper' ? f.variant??'plain'
++    : f.material==='wood'||f.material==='stone'||f.material==='plaster' ? f.variant : f.material;
++  return name && Object.hasOwnProperty.call(library,name) ? library[name] : undefined;
++}
++export function textureSize(f: SurfaceFinish) {
++  return sampleFor(f)?.cm ? 1024 : 512;
++}
++
++// Decoding is shared across swatches, floors and walls. Only active 3D surfaces request data maps.
++const decoded=new Map<string,Promise<HTMLImageElement>>();
++function channel(id:string,n:number) {
++  const part=(/^[A-Z]/.test(id) ? ['Color','NormalGL','Roughness','Displacement'] : ['Diffuse','nor_gl','Rough','Displacement','AO'])[n];
++  const url='/pbr/'+id+'-'+part+'.jpg';
++  let job=decoded.get(url);
++  if(!job) {
++    const image=new Image();
++    image.src=url;
++    job=image.decode().then(()=>image);
++    decoded.set(url,job);
++  }
++  return job;
++}
++
++function read(image: HTMLImageElement, size:number, rotate:boolean) {
++  const tmp=document.createElement('canvas');
++  tmp.width=tmp.height=size;
++  const ctx=tmp.getContext('2d',{willReadFrequently:true})!;
++  if(rotate) {ctx.translate(0,size);ctx.rotate(-Math.PI/2);}
++  ctx.drawImage(image,0,0,size,size);
++  const bytes=ctx.getImageData(0,0,size,size).data;
++  tmp.width=tmp.height=1;
++  return bytes;
++}
++export const pendingScans = new WeakMap<HTMLCanvasElement,Promise<void>>();
++export const scanIds = new WeakMap<HTMLCanvasElement,string>();
++
++export function applySample(ctx: CanvasRenderingContext2D, finish:SurfaceFinish, sample:Sample) {
++  const canvas=ctx.canvas, side=canvas.width, preview=side<128;
++  const layout=finish.material==='tile'||finish.material==='brick';
++  const hex=finish.variant==='hexagon', ceramic=finish.material==='tile';
++  const rotate=finish.variant==='board'||finish.variant==='stripe';
++  let detail=reliefs.get(canvas);
++  if(!preview&&!detail) {
++    const normals=new Uint8Array(side*side*4), surface=new Uint8Array(normals.length);
++    new Uint32Array(normals.buffer).fill(0xffff8080);
++    new Uint32Array(surface.buffer).fill(0xff00ff00);
++    detail={normals,surface};
++    reliefs.set(canvas,detail);
++  }
++  const brick=finish.material==='brick', jacquard=finish.variant==='pattern';
++  const channels=preview?[0]:[0,1,2];
++  if(brick&&!preview)channels.push(...(sample.file==='Bricks051'?[3]:[3,4]));
++  if(jacquard)channels.push(3);
++  const task=Promise.all(channels.map(n=>channel(sample.file,n))).then(images=>{
++    if(brick){
++      layBrick(ctx,finish,sample.file,images.map(image=>read(image,1024,false)),detail);
++      scanIds.set(canvas,sample.file);
++      return;
++    }
++    const size=ceramic ? (preview?256:1024) : side;
++    const maps=images.map(image=>read(image,size,rotate));
++    const [base,normals,rough]=maps;
++    const motif=jacquard?maps[maps.length-1]:undefined;
++    const pixels=ctx.getImageData(0,0,side,side), color=pixels.data;
++    const mean=[0,0,0];
++    let avgRough=0;
++    for(let i=0;i<base.length;i+=16){
++      mean[0]+=base[i];mean[1]+=base[i+1];mean[2]+=base[i+2];
++      if(rough)avgRough+=rough[i];
++    }
++    for(let c=0;c<3;c++)mean[c]/=base.length/16;
++    avgRough/=base.length/16;
++    const tint=parseInt((finish.color??'#d0d0d0').slice(1),16);
++    const rgb=[tint>>16,(tint>>8)&255,tint&255];
++    const mask=detail?.surface, vector=detail?.normals;
++    for(let y=0;y<side;y++)for(let x=0;x<side;x++){
++      const i=4*(y*side+x);
++      let at=i;
++      if(ceramic){
++        // Interior Tiles is a diagonal 3x3 lattice. Sample only the glazed interiors.
++        // HousePlan still owns the bevels, grout width, tint, offset and bond.
++        const u=(x+.5)/side,v=(y+.5)/side;
++        let a=u*2+(v>=.5&&finish.layout==='half'?.5:0),b=v*2;
++        let col=Math.floor(a),row=Math.floor(b);
++        a-=col+.5;b-=row+.5;
++        if(hex){
++          const dx=u-Math.round(u),dy=v-Math.round(v);
++          const center=Math.abs(dx)+3*Math.abs(dy)>1;
++          a=center?u-.5:dx;
++          b=(center?v-.5:dy)*Math.sqrt(3);
++          col=center?1:0;row=0;
++        }
++        const radius=hex?.19:.293;
++        const sx=(1+col+row)/6+radius*(a-b)*.5;
++        const sy=(2+col-row)/6+radius*(a+b)*.5;
++        at=4*(Math.floor(sy*size)*size+Math.floor(sx*size));
++      }
++      const joint=layout && mask ? mask[i]/255 : 0;
++      const weight=1-joint;
++      const weave=motif?(motif[at]-126)*.52:0;
++      for(let c=0;c<3;c++){
++        const change=(base[at+c]-mean[c])*sample.contrast+weave;
++        const value=layout ? color[i+c] : rgb[c];
++        color[i+c]=value+weight*change*(.55+.45*Math.min(1,value/120));
++      }
++      if(!mask||!vector)continue;
++      let nx=normals[at]-127.5,ny=normals[at+1]-127.5;
++      if(rotate) [nx,ny]=[-ny,nx];
++      if(ceramic) [nx,ny]=[(nx-ny)*Math.SQRT1_2,(nx+ny)*Math.SQRT1_2];
++      const nz=Math.max(24,normals[at+2]-127.5);
++      const prior=layout?Math.max(20,vector[i+2]-128):1;
++      const dx=nx/nz*sample.bump*weight+(layout?(vector[i]-128)/prior:0);
++      const dy=ny/nz*sample.bump*weight+(layout?(vector[i+1]-128)/prior:0);
++      const length=127/Math.sqrt(1+dx*dx+dy*dy);
++      vector[i]=128+dx*length;vector[i+1]=128+dy*length;vector[i+2]=128+length;
++      // Preserve contrast in measured microsurface roughness while keeping all three user presets distinct.
++      mask[i+1]=Math.min(255,Math.max(150,222+(rough[at]-avgRough)*.92));
++    }
++    ctx.putImageData(pixels,0,0);
++    scanIds.set(canvas,sample.file);
++  }).catch(error=>{console.warn('UI Lab: material scan unavailable',sample.file,error);});
++  pendingScans.set(canvas,task);
++}
+diff --git a/src/finishes/physical.ts b/src/finishes/physical.ts
+new file mode 100644
+index 0000000..0fe4c26
+--- /dev/null
++++ b/src/finishes/physical.ts
+@@ -0,0 +1,81 @@
++import { pendingScans, scanIds } from './library';
++import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshPhysicalMaterial, MeshStandardMaterial,
++  RepeatWrapping, type MeshStandardMaterialParameters, type Texture } from 'three';
++import type { Plan3dLightField } from '../plan-3d-light-field';
++import type { SurfaceFinish } from '../surface-finish';
++import { canSetGloss } from './catalog';
++import { reliefs } from './relief';
++import { linkProbe, bindReflection, type RoomProbe } from './room-probes';
++
++const maps = new WeakMap<Texture, { normalMap: DataTexture; roughnessMap: DataTexture }>();
++function layers(light:Plan3dLightField,map?: Texture | null) {
++  if (!map) return;
++  const cached=maps.get(map);
++  if(cached) return cached;
++  const canvas=map.image as HTMLCanvasElement;
++  const detail=reliefs.get(canvas);
++  if(!detail) return;
++  const channel=(pixels: Uint8Array)=>{
++    const tex=new DataTexture(pixels,canvas.width,canvas.height);
++    tex.wrapS=tex.wrapT=RepeatWrapping;
++    tex.flipY=map.flipY;
++    tex.generateMipmaps=true;
++    tex.magFilter=LinearFilter;
++    tex.minFilter=LinearMipmapLinearFilter;
++    tex.anisotropy=4;
++    tex.needsUpdate=true;
++    return tex;
++  };
++  const pair={normalMap:channel(detail.normals),roughnessMap:channel(detail.surface)};
++  map.anisotropy=4;
++  maps.set(map,pair);
++  void pendingScans.get(canvas)?.then(()=>{
++    const id=scanIds.get(canvas);
++    if(!id||maps.get(map)!==pair)return;
++    map.name=id;
++    map.needsUpdate=pair.normalMap.needsUpdate=pair.roughnessMap.needsUpdate=true;
++    light.reflections.mark();
++    light.finishReady?.();
++  });
++  map.addEventListener('dispose',()=>{
++    pair.normalMap.dispose();pair.roughnessMap.dispose();maps.delete(map);
++  });
++  return pair;
++}
++export function reflects(finish:SurfaceFinish) {
++  return canSetGloss(finish) && (finish.gloss==='gloss'||finish.gloss==='satin');
++}
++
++export function physicalFinish(light:Plan3dLightField, finish:SurfaceFinish, options:MeshStandardMaterialParameters, probe?:RoomProbe) {
++  const gloss=canSetGloss(finish) ? finish.gloss : 'matte';
++  const roughness=gloss==='gloss' ? .135 : gloss==='satin' ? .46 : .97;
++  const metal=finish.material==='metal';
++  const glaze=gloss==='gloss' && ['tile','stone','wood'].includes(finish.material);
++  const params={...options,...layers(light, options.map),roughness,metalness:metal?.79:0};
++  const source=glaze ? new MeshPhysicalMaterial({...params,clearcoat:.65, clearcoatRoughness:.11,
++    clearcoatNormalMap:params.normalMap??null}) : new MeshStandardMaterial(params);
++  const material=light.modelMaterial(source);
++  source.dispose();
++  if(probe) linkProbe(material,probe);
++  light.reflections.mark();
++  material.addEventListener("dispose",()=>light.reflections.mark());
++  material.vertexColors=false;
++  material.userData.hpFinish=finish.material;
++  const compile=material.onBeforeCompile;
++  const key=material.customProgramCacheKey;
++  material.customProgramCacheKey=()=>key()+':finish-v2'+(probe?':room':'');
++  material.onBeforeCompile=(shader, renderer)=>{
++    compile.call(material,shader,renderer);
++    shader.fragmentShader=shader.fragmentShader
++      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
++        #ifdef USE_ROUGHNESSMAP
++          roughnessFactor = mix(roughnessFactor, .96, texelRoughness.r);
++        #endif`)
++      .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
++        #if defined(USE_CLEARCOAT) && defined(USE_ROUGHNESSMAP)
++          material.clearcoat *= 1.0 - texelRoughness.r;
++        #endif`);
++    if(probe) bindReflection(shader,probe);
++  };
++  return material;
++}
+diff --git a/src/finishes/relief.ts b/src/finishes/relief.ts
+new file mode 100644
+index 0000000..63cfdda
+--- /dev/null
++++ b/src/finishes/relief.ts
+@@ -0,0 +1,132 @@
++import type { SurfaceFinish } from '../surface-finish';
++import { finishCellDimensions } from '../surface-finish';
++
++// Periodic value noise. All octaves wrap on the same physical repeat.
++function lattice(x: number, y: number, seed: number) {
++  let a = Math.imul(x, 1597334677) ^ Math.imul(y, 3812015801) ^ seed;
++  a = Math.imul(a ^ a >>> 16, 0x7feb352d);
++  a = Math.imul(a ^ a >>> 15, 0x846ca68b);
++  return ((a ^ a >>> 16) >>> 0) / 2147483648 - 1;
++}
++const smooth = (a: number) => a * a * (3 - 2 * a);
++const unit = (a: number) => Math.min(1, Math.max(0, a));
++const frac = (a: number) => a - Math.floor(a);
++function field(u: number, v: number, w: number, h = w, seed = 131) {
++  const x = frac(u) * w, y = frac(v) * h;
++  const i = Math.floor(x), j = Math.floor(y), k = (i+1)%w, l = (j+1)%h;
++  const a = smooth(x-i), b = smooth(y-j);
++  return (lattice(i,j,seed)*(1-a)+lattice(k,j,seed)*a)*(1-b)
++       + (lattice(i,l,seed)*(1-a)+lattice(k,l,seed)*a)*b;
++}
++
++// The same height profile drives the bevel normal and the glaze mask.
++function edge(u: number, v: number, hex: boolean, half: boolean, w: number, h: number) {
++  if (hex) {
++    const x = Math.abs(u - Math.round(u)), y = Math.abs(v - Math.round(v));
++    return Math.max(.5-Math.max(x, .5*x+1.5*y), .5-Math.max(.5-x,.5*(.5-x)+1.5*(.5-y))) * w;
++  }
++  const x = frac(u*2 + (half && v >= .5 ? .5 : 0)), y = frac(v*2);
++  return Math.min(w * Math.min(x,1-x), h * Math.min(y,1-y));
++}
++
++export interface Relief { normals: Uint8Array; surface: Uint8Array }
++export const reliefs = new WeakMap<HTMLCanvasElement, Relief>();
++export function textureDetail(ctx: CanvasRenderingContext2D, f: SurfaceFinish, size: number) {
++  const frame = ctx.getImageData(0,0,size,size), color = frame.data;
++  const heights = new Float32Array(size*size), surface = new Uint8Array(size*size*4);
++  const normals = new Uint8Array(surface.length);
++  const [w,h] = finishCellDimensions(f) ?? [30,30];
++  const gap = (f.joint?.mm ?? 0) / 20;
++  const hex = f.variant === 'hexagon', brick = f.material === 'brick';
++  const bevel = Math.max(.16, w/size*2);
++  for (let y=0;y<size;y++) for (let x=0;x<size;x++) {
++    const u=(x+.5)/size,v=(y+.5)/size,i=y*size+x,p=4*i;
++    const grit=lattice(x,y,813), broad=field(u,v,5), mid=field(u,v,19);
++    let z=0, shade=0, rough=.92, joint=0;
++    switch (f.material) {
++      case 'brick':
++      case 'tile': {
++        const d=edge(u,v,hex,f.layout==='half',w,h)-gap;
++        const lip=gap>0 ? smooth(unit(d/bevel)) : 1;
++        joint=gap>0 ? 1-smooth(unit(d/bevel+.32)) : 0;
++        z=lip*1.35+(brick ? .21*grit+.29*mid+.25*broad : .045*broad+.009*mid+.0008*grit);
++        shade=(lip-1)*11+(brick ? grit*9+mid*14+broad*13 : mid*1.5+broad*2);
++        rough=.93+.05*mid;
++        break;
++      }
++      case 'concrete': {
++        const sand=field(u,v,83), pin=unit((field(u,v,112,112,95)-.63)*4);
++        const cloud=field(u,v,3)*.65+broad*.48+mid*.34+sand*.18;
++        shade=cloud*18+grit*6-pin*48;
++        z=cloud*.34+sand*.12+grit*.055-pin*.66;
++        rough=.86+.11*pin+.08*cloud;
++        break;
++      }
++      case 'carpet': {
++        const sweep=field(u,v,11,7);
++        const t=u+.007*sweep+.002*mid;
++        const yarn=field(t,v,94,58), fiber=field(t+.036*Math.sin(v*2*Math.PI)+.018*sweep,v,209,71);
++        const loops=Math.cos(2*Math.PI*96*t);
++        shade=16*sweep+21*yarn+25*fiber+12*grit+7*loops;
++        z=.48*yarn+.54*fiber+.19*loops+.19*grit;
++        rough=.96+.035*yarn;
++        break;
++      }
++      case 'stone': {
++        const fine=field(u,v,64), dust=field(u,v,157);
++        const a=u+.076*broad+.021*mid+.004*fine+.001*dust;
++        const b=v+.082*field(u,v,4,4,773)+.024*field(u,v,12)+.006*fine;
++        if (f.variant==='rough') {
++          // Fractured planes separated by warped mineral seams.
++          const span=field(a,b,8,7), facets=field(a,b,24,17), cracks=field(a,b,47,38);
++          const cut=Math.tanh(12*span)+.52*Math.tanh(9*facets)+.25*Math.tanh(8*cracks);
++          const groove=Math.exp(-Math.abs(span)*37);
++          shade=18*cut+11*facets+17*fine+8*dust+grit*6-26*groove;
++          z=1.36*cut+1.65*span+.58*facets+.37*fine+.11*dust+.052*grit-.74*groove;
++          rough=.86+.08*facets+.05*groove;
++        } else {
++          const vein=Math.abs(field(a,b,3,2,312)+.18*field(a,b,7,5)+.028*fine);
++          const hair=Math.abs(field(a,b,7,5,331)+.03*dust);
++          const line=Math.exp(-vein*56)*.78+.38*Math.exp(-vein*12)
++            +Math.exp(-hair*90)*unit(1.05-vein*2.7)*.68;
++          shade=9*broad+6*mid+4*fine+2*dust-line*(52+24*mid)+2*grit;
++          z=.004*fine+.012*broad-.018*line;
++          rough=.86+.11*line+.05*mid;
++        }
++        break;
++      }
++      case 'metal': {
++        const brush=field(u,v,7,310)+.56*field(u,v,28,187);
++        shade=brush*18+grit*3;
++        z=brush*.052;
++        rough=.83+.11*brush;
++        break;
++      }
++      case 'wood': {
++        // Follow the grain drawn in local plank coordinates, including parquet.
++        const relief=(color[p]+color[p+1]+color[p+2])/765;
++        z=relief*2.1+.018*grit; rough=.99-.18*relief+.035*mid;
++        break;
++      }
++      default: {
++        const strength=f.material==='plaster' ? (f.variant==='fine'?.09:.27):.018;
++        const fleck=field(u,v,87)+.55*grit;
++        z=strength*(fleck+mid); shade=strength*(fleck*42+mid*32+broad*24);
++      }
++    }
++    heights[i]=z;
++    for(let k=0;k<3;k++) color[p+k]+=shade;
++    surface[p]=255*unit(joint); surface[p+1]=255*unit(rough);
++    surface[p+2]=0;surface[p+3]=255;
++  }
++  ctx.putImageData(frame,0,0);
++  if(size<128) return;
++  for(let y=0;y<size;y++) for(let x=0;x<size;x++){
++    const i=y*size+x,p=i*4;
++    const dx=heights[y*size+(x+size-1)%size]-heights[y*size+(x+1)%size];
++    const dy=heights[((y+1)%size)*size+x]-heights[((y+size-1)%size)*size+x];
++    const scale=127/Math.sqrt(1+dx*dx+dy*dy);
++    normals[p]=128+scale*dx; normals[p+1]=128+scale*dy; normals[p+2]=128+scale; normals[p+3]=255;
++  }
++  reliefs.set(ctx.canvas,{normals,surface});
++}
+diff --git a/src/finishes/room-probes.ts b/src/finishes/room-probes.ts
+new file mode 100644
+index 0000000..34278cd
+--- /dev/null
++++ b/src/finishes/room-probes.ts
+@@ -0,0 +1,174 @@
++import { Color, CubeCamera, LinearMipmapLinearFilter, Mesh, Vector3, WebGLCubeRenderTarget,
++  type Material, type Object3D, type Scene, type WebGLRenderer, type BufferGeometry, type MeshStandardMaterial } from 'three';
++
++type Ring = [number,number][];
++function inside(ring:Ring,x:number,z:number){
++  let hit=false;
++  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
++    const [a,b]=ring[i],[c,d]=ring[j];
++    if((b>z)!==(d>z) && x<(c-a)*(z-b)/(d-b)+a) hit=!hit;
++  }
++  return hit;
++}
++
++export class RoomProbe {
++  readonly low = new Vector3(Infinity,0,Infinity);
++  readonly high = new Vector3(-Infinity,0,-Infinity);
++  readonly center = new Vector3();
++  readonly map:{value: WebGLCubeRenderTarget['texture']|null}={value:null};
++  readonly enabled={value:0};
++  target?:WebGLCubeRenderTarget;
++  stamp=-1;
++  constructor(readonly id:string, public polygons:Ring[][], height:number){
++    this.high.y=height;
++    for(const [ring] of polygons) for(const [x,z] of ring) {
++      this.low.x=Math.min(this.low.x,x);this.high.x=Math.max(this.high.x,x);
++      this.low.z=Math.min(this.low.z,z);this.high.z=Math.max(this.high.z,z);
++    }
++    this.center.addVectors(this.low,this.high).multiplyScalar(.5);
++    this.center.y=.55*height;
++    // Keep the eye out of courtyards and the missing corner of an L-shaped room.
++    if(!this.contains(this.center.x,this.center.z)){
++      let best=Infinity;
++      for(let i=1;i<16;i++)for(let j=1;j<16;j++){
++        const d=(i-8)**2+(j-8)**2;
++        const x=this.low.x+(this.high.x-this.low.x)*i/16,z=this.low.z+(this.high.z-this.low.z)*j/16;
++        if(d<best && this.contains(x,z)){this.center.x=x;this.center.z=z;best=d;}
++      }
++    }
++  }
++  contains(x:number,z:number){return this.polygons.some(([r,...holes])=>inside(r,x,z)&&!holes.some(h=>inside(h,x,z)));}
++  release(){this.target?.dispose();this.target=undefined;this.map.value=null;this.enabled.value=0;this.stamp=-1;}
++}
++const bindings=new WeakMap<Material,RoomProbe>();
++export function linkProbe(material:Material,probe:RoomProbe){bindings.set(material,probe);}
++export function bindReflection(shader:Parameters<MeshStandardMaterial['onBeforeCompile']>[0],p:RoomProbe){
++  Object.assign(shader.uniforms,{hpRoomCube:p.map,hpRoomWeight:p.enabled,hpRoomEye:{value:p.center},
++    hpRoomMin:{value:p.low},hpRoomMax:{value:p.high}});
++  shader.fragmentShader=shader.fragmentShader
++    .replace('#include <common>',`#include <common>
++      uniform samplerCube hpRoomCube;
++      uniform float hpRoomWeight;
++      uniform vec3 hpRoomMin,hpRoomMax,hpRoomEye;`)
++    .replace('#include <opaque_fragment>',`
++      if(hpRoomWeight>0.0 && roughnessFactor<.72){
++        // Parallax-correct the room capture against the enclosure in world coordinates.
++        vec3 ray=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);
++        vec3 side=step(vec3(0.),ray);
++        vec3 origin=clamp(vHpWorld,hpRoomMin+.01,hpRoomMax-.01);
++        vec3 t=(mix(hpRoomMin,hpRoomMax,side)-origin)/((2.*side-1.)*max(abs(ray),vec3(.00001)));
++        vec3 lookup=origin+ray*min(t.x,min(t.y,t.z))-hpRoomEye;
++        float blur=clamp(roughnessFactor*10.-.25,0.,6.);
++        vec3 room=textureLod(hpRoomCube,lookup,blur).rgb;
++        float grazing=pow(1.-saturate(dot(geometryViewDir,geometryNormal)),4.);
++        float sheen=(1.-smoothstep(.07,.67,roughnessFactor));
++        float strength=mix(.26,.65,metalnessFactor)+.43*grazing;
++        // Outside facades must never show the contents of the room behind them.
++        vec3 facing=normalize(vHpNormal)*(gl_FrontFacing?1.:-1.);
++        float insideRoom=step(-.01,dot(hpRoomEye-vHpWorld,facing));
++        strength*=insideRoom;
++        outgoingLight=mix(outgoingLight,room,min(.78,strength*sheen)*hpRoomWeight);
++      }
++      #include <opaque_fragment>`);
++}
++
++export class RoomReflections {
++  private rooms:RoomProbe[]=[];
++  private layout='';
++  private state='';
++  private backdrop = new Color(0xe4e7e9);
++  private skyKey='';
++  sky(rgb:readonly number[]){
++    const key=rgb.map(c=>Math.round(c*32)).join(',');
++    if(key===this.skyKey)return;
++    this.skyKey=key;
++    this.backdrop.setRGB(rgb[0]*.78,rgb[1]*.8,rgb[2]*.82);
++    this.mark();
++  }
++  private revision=0;
++  private dirty=false;
++  capturing=false;
++  configure(rooms:readonly {id:string;geometry:unknown}[], floor:unknown, height:number){
++    const shapes=rooms.length?rooms:[{id:'floor',geometry:floor}];
++    const layout=JSON.stringify([height,shapes.map(r=>[r.id,r.geometry])]);
++    if(this.layout===layout)return;
++    this.layout=layout;
++    this.invalidate();
++    const previous=this.rooms;
++    this.rooms=[];
++    for(const room of shapes){
++      const shape=room.geometry as Ring[][];
++      if(!shape?.[0]?.[0]?.length)continue;
++      const next=new RoomProbe(room.id,shape,height);
++      const old=previous.find(r=>r.id===room.id);
++      if(old){
++        old.low.copy(next.low);old.high.copy(next.high);old.center.copy(next.center);
++        old.polygons=shape;
++      }
++      this.rooms.push(old??next);
++    }
++  }
++  wall(geometry:BufferGeometry){
++    if(!this.rooms.length)return;
++    geometry.computeBoundingBox();
++    const point=geometry.boundingBox!.getCenter(new Vector3());
++    const normal=geometry.getAttribute('normal');
++    // Look just inside either face. A shared party wall can border two rooms.
++    const delta=this.rooms[0].high.y*.027;
++    for(const d of [delta,0,-delta]){
++      const x=point.x+d*normal.getX(0),z=point.z+d*normal.getZ(0);
++      const owner=this.rooms.find(room=>room.contains(x,z));
++      if(owner)return owner;
++    }
++    return undefined;
++  }
++  floor(id:string){return this.rooms.find(room=>room.id===id);}
++  change(key:string){
++    if(this.state===key)return;
++    this.state=key;
++    this.mark();
++  }
++  mark(){this.revision++;this.dirty=true;}
++  invalidate(){this.rooms.forEach(r=>r.release());this.mark();}
++  render(renderer:WebGLRenderer,scene:Scene,omit:(Object3D|undefined)[],repaint?:()=>void){
++    if(!this.dirty||this.capturing)return;
++    this.dirty=false;
++    const active=new Set<RoomProbe>();
++    scene.traverseVisible(obj=>{
++      if(!(obj instanceof Mesh))return;
++      for(const m of Array.isArray(obj.material)?obj.material:[obj.material]){
++        const probe=bindings.get(m);
++        if(probe&&m.visible)active.add(probe);
++      }
++    });
++    for(const r of this.rooms)if(!active.has(r)&&r.target)r.release();
++    const todo=[...active].filter(r=>r.stamp!==this.revision);
++    if(!todo.length)return;
++    const background=scene.background, hidden=omit.filter((o):o is Object3D=>!!o?.visible);
++    const target=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel();
++    const auto=renderer.autoClear;
++    this.capturing=true;
++    try{
++      // One probe per frame. Unbind every sampled cube to avoid feedback during capture.
++      for(const r of active){r.map.value=null;r.enabled.value=0;}
++      for(const object of hidden)object.visible=false;
++      renderer.autoClear=true;
++      scene.background=this.backdrop;
++      for(const r of repaint?todo.slice(0,1):todo){
++        r.target??=new WebGLCubeRenderTarget(active.size<=2?256:128,{generateMipmaps:true,minFilter:LinearMipmapLinearFilter});
++        const camera=new CubeCamera(.5,Math.max(1e4,r.low.distanceTo(r.high)*4),r.target);
++        camera.position.copy(r.center);
++        camera.update(renderer,scene);
++        r.stamp=this.revision;
++      }
++    }finally{
++      renderer.setRenderTarget(target,face,mip);
++      renderer.autoClear=auto;
++      scene.background=background;
++      for(const object of hidden)object.visible=true;
++      for(const r of active){r.map.value=r.target?.texture??null;r.enabled.value=r.target?1:0;}
++      this.capturing=false;
++    }
++    if(repaint&&todo.length>1){this.dirty=true;queueMicrotask(repaint);}
++  }
++}
+diff --git a/src/finishes/strings.ts b/src/finishes/strings.ts
+index 6ba14d2..31cc088 100644
+--- a/src/finishes/strings.ts
++++ b/src/finishes/strings.ts
+@@ -153,22 +153,22 @@ const locales: Record<string, Copy> = { en, ru, de, fr, es, nl, tr };
+ export function paintCopy(language: string): Copy { return locales[language] ?? en; }
+ 
+ const variants = ['smooth', 'fine', 'decorative', 'plain', 'stripe', 'pattern', 'square', 'subway', 'hexagon',
+-  'board', 'herringbone', 'laminate', 'standard', 'marble', 'rough', 'brushed', 'short-pile'] as const;
++  'board', 'herringbone', 'laminate', 'standard', 'marble', 'rough', 'brushed', 'short-pile', 'facing', 'handmade', 'aged', 'smoked', 'linen'] as const;
+ const variantLabels: Record<string, readonly string[]> = {
+   en: ['Smooth', 'Fine', 'Decorative', 'Plain', 'Striped', 'Patterned', 'Square', 'Subway', 'Hexagonal', 'Plank',
+-    'Herringbone', 'Laminate', 'Standard', 'Marble', 'Rough', 'Brushed', 'Short pile'],
++    'Herringbone', 'Laminate', 'Standard', 'Marble', 'Rough', 'Brushed', 'Short pile', 'Facing', 'Handmade', 'Aged', 'Dark clinker', 'Linen'],
+   ru: ['Гладкий', 'Мелкий', 'Декоративный', 'Под покраску', 'Полосы', 'Узор', 'Квадрат', 'Кабанчик', 'Шестигранник',
+-    'Доска', 'Ёлочка', 'Ламинат', 'Обычный', 'Мрамор', 'Грубый', 'Шлифованный', 'Короткий ворс'],
++    'Доска', 'Ёлочка', 'Ламинат', 'Классический', 'Мрамор', 'Грубый', 'Шлифованный', 'Короткий ворс', 'Облицовочный', 'Ручная формовка', 'Состаренный', 'Тёмный клинкер', 'Лён'],
+   de: ['Glatt', 'Fein', 'Dekorativ', 'Einfarbig', 'Gestreift', 'Gemustert', 'Quadratisch', 'Metro', 'Sechseckig',
+-    'Dielen', 'Fischgrät', 'Laminat', 'Standard', 'Marmor', 'Rau', 'Gebürstet', 'Kurzflor'],
++    'Dielen', 'Fischgrät', 'Laminat', 'Standard', 'Marmor', 'Rau', 'Gebürstet', 'Kurzflor', 'Verblender', 'Handstrich', 'Gealtert', 'Dunkler Klinker', 'Leinen'],
+   fr: ['Lisse', 'Fin', 'Décoratif', 'Uni', 'Rayé', 'À motifs', 'Carré', 'Métro', 'Hexagonal', 'Lames',
+-    'Chevrons', 'Stratifié', 'Standard', 'Marbre', 'Rugueux', 'Brossé', 'Poils courts'],
++    'Chevrons', 'Stratifié', 'Standard', 'Marbre', 'Rugueux', 'Brossé', 'Poils courts', 'Parement', 'Moulé main', 'Vieilli', 'Clinker foncé', 'Lin'],
+   es: ['Liso', 'Fino', 'Decorativo', 'Liso para pintar', 'Rayas', 'Estampado', 'Cuadrado', 'Metro', 'Hexagonal',
+-    'Tablas', 'Espiga', 'Laminado', 'Estándar', 'Mármol', 'Rugoso', 'Cepillado', 'Pelo corto'],
++    'Tablas', 'Espiga', 'Laminado', 'Estándar', 'Mármol', 'Rugoso', 'Cepillado', 'Pelo corto', 'Cara vista', 'Artesanal', 'Envejecido', 'Clínker oscuro', 'Lino'],
+   nl: ['Glad', 'Fijn', 'Decoratief', 'Effen', 'Gestreept', 'Met patroon', 'Vierkant', 'Metro', 'Zeshoekig', 'Planken',
+-    'Visgraat', 'Laminaat', 'Standaard', 'Marmer', 'Ruw', 'Geborsteld', 'Laagpolig'],
++    'Visgraat', 'Laminaat', 'Standaard', 'Marmer', 'Ruw', 'Geborsteld', 'Laagpolig', 'Gevelsteen', 'Handvorm', 'Verouderd', 'Donkere klinker', 'Linnen'],
+   tr: ['Pürüzsüz', 'İnce', 'Dekoratif', 'Düz', 'Çizgili', 'Desenli', 'Kare', 'Metro', 'Altıgen', 'Tahta',
+-    'Balıksırtı', 'Laminat', 'Standart', 'Mermer', 'Pürüzlü', 'Fırçalanmış', 'Kısa havlı'],
++    'Balıksırtı', 'Laminat', 'Standart', 'Mermer', 'Pürüzlü', 'Fırçalanmış', 'Kısa havlı', 'Kaplama', 'El yapımı', 'Eskitilmiş', 'Koyu klinker', 'Keten'],
+ };
+ 
+ export function variantName(language: string, value: (typeof variants)[number]): string {
+diff --git a/src/finishes/surface-renderer.ts b/src/finishes/surface-renderer.ts
+index 4809fd3..2d020cf 100644
+--- a/src/finishes/surface-renderer.ts
++++ b/src/finishes/surface-renderer.ts
+@@ -1,10 +1,12 @@
+-import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Mesh, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace,
++import { textureSize } from './library';
++import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Mesh,  RepeatWrapping, SRGBColorSpace,
+   type BufferGeometry, type Material, type MeshBasicMaterialParameters, type Texture } from 'three';
+ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import type { Plan3dLightField } from '../plan-3d-light-field';
+ import { planFaceMesh } from '../plan-3d-mesh';
+ import { finishCellDimensions, type SurfaceFinish } from '../surface-finish';
+-import { canSetGloss, resolveFinish } from './catalog';
++import { physicalFinish, reflects } from './physical';
++import { resolveFinish } from './catalog';
+ import type { FinishImageSource } from './floor-renderer';
+ import { finishTileUv, fittedImageRect, imageBudgetScale } from './projection';
+ import { drawFinishTile } from './texture';
+@@ -57,7 +59,7 @@ export class ArchitecturalFinishMaterials {
+         fit === 'tile' ? 1 : ratio]]);
+     const cached = this.textures.get(key);
+     if (cached) return cached;
+-    const side = image ? Math.max(1, Math.floor(Math.max(image.naturalWidth, image.naturalHeight) * this.imageScale)) : 256;
++    const side = image ? Math.max(1, Math.floor(Math.max(image.naturalWidth, image.naturalHeight) * this.imageScale)) : textureSize(finish);
+     let canvas;
+     if (image && fit !== 'tile') {
+       canvas = this.document.createElement('canvas');
+@@ -125,22 +127,12 @@ export class ArchitecturalFinishMaterials {
+       };
+     }
+     const options = { ...paint, color: map ? '#ffffff' : finish.color, map };
+-    const physical = canSetGloss(finish) && (finish.gloss !== 'matte' || finish.material === 'metal');
+-    const materialKey = JSON.stringify([options.color, paint, map?.uuid, physical ? finish.gloss : null,
++    const probe = reflects(finish) ? this.light.reflections.wall(geometry) : undefined;
++    const materialKey = JSON.stringify([options.color, paint, map?.uuid, finish.material, finish.gloss, probe?.id,
+       finish.material === 'metal', shadeSides]);
+     const cached = this.paints.get(materialKey);
+     if (cached) return new Mesh(geometry, cached);
+-    let material: Material;
+-    if (physical) {
+-      const model = new MeshStandardMaterial({ ...options, roughness: finish.gloss === 'gloss' ? .26 : .56,
+-        metalness: finish.material === 'metal' ? .7 : 0 });
+-      const lit = this.light.modelMaterial(model);
+-      model.dispose();
+-      lit.vertexColors = false;
+-      material = lit;
+-    } else {
+-      material = this.light.material(options, shadeSides);
+-    }
++    const material = physicalFinish(this.light, finish, options, probe);
+     if (material.transparent) material.userData.plan3dSurfaceKey = materialKey;
+     material.userData.finishMap = map;
+     this.paints.set(materialKey, material);
+diff --git a/src/finishes/texture.ts b/src/finishes/texture.ts
+index cad0b1b..a904e2e 100644
+--- a/src/finishes/texture.ts
++++ b/src/finishes/texture.ts
+@@ -1,3 +1,5 @@
++import { applySample, sampleFor } from './library';
++import { textureDetail } from './relief';
+ import { finishCellDimensions, type SurfaceFinish } from '../surface-finish';
+ 
+ type Painter = CanvasRenderingContext2D;
+@@ -65,7 +67,7 @@ function drawCells(ctx: Painter, finish: SurfaceFinish, side: number, rand: () =
+       const wrappedColumn = ((column % 2) + 2) % 2;
+       const shade = noise(21 + row * 571 + wrappedColumn * 773)();
+       block(ctx, tint((shade - .55) * (finish.material === 'brick' ? .32 : .08)), x, y, w, h);
+-      block(ctx, tint(-.14), x, y + h - 1, w, 1);
++      if (finish.material === 'brick') block(ctx, tint(-.14), x, y + h - 1, w, 1);
+     }
+   }
+   if (finish.material === 'brick') grain(ctx, side, 30, rand);
+@@ -78,14 +80,23 @@ function drawWood(ctx: Painter, finish: SurfaceFinish, side: number, rand: () =>
+     block(ctx, base, x, y, w, h);
+     block(ctx, tint((local() - .56) * .22), x, y, w, h);
+     block(ctx, tint(-.27), x, y, w, 1.25);
+-    for (let line = 0; line < h / 3; line++) {
+-      const level = y + local() * h, start = x + local() * w;
++    ctx.save();
++    ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
++    const cx=.12+.76*local(), cy=.15+.7*local(), knot=local()>.54;
++    for(let line=0;line<h;line++){
++      const level=local();
+       ctx.beginPath();
+-      ctx.moveTo(start, level);
+-      ctx.lineTo(Math.min(x + w, start + local() * w), level);
+-      ctx.strokeStyle = tint((local() - .63) * .18);
++      for(let i=0;i<=72;i++){
++        const t=i/72, d=(t-cx)*8;
++        const bend=(level-cy)*Math.exp(-d*d-10*(level-cy)**2);
++        const yy=level+.049*Math.sin(6*t+seed+level*4)+.022*Math.sin(12*t-3*level)
++          +(knot?1.2:.26)*bend+.008*local();
++        ctx.lineTo(x+t*w,y+h*yy);
++      }
++      ctx.strokeStyle=tint((local()-.59)*.32);
+       ctx.stroke();
+     }
++    ctx.restore();
+   };
+   if (finish.variant === 'herringbone') {
+     const size = side / 8;
+@@ -115,20 +126,6 @@ function drawWood(ctx: Painter, finish: SurfaceFinish, side: number, rand: () =>
+   grain(ctx, side, 10, rand);
+ }
+ 
+-function drawMarble(ctx: Painter, side: number): void {
+-  const frame = ctx.getImageData(0, 0, side, side);
+-  for (let y = 0; y < side; y++) {
+-    for (let x = 0; x < side; x++) {
+-      const u = x * 2 * Math.PI / side, v = y * 2 * Math.PI / side;
+-      const twist = Math.sin(u + v) + .6 * Math.sin(4 * u - 3 * v) + .14 * Math.cos(12 * u + 4 * v);
+-      const vein = Math.abs(Math.sin(u - 2 * v + .74 * twist));
+-      const tone = -48 * Math.exp(-32 * vein) - 18 * Math.exp(-6 * vein) + 9 * Math.sin(u + 2 * v + twist);
+-      for (let channel = 0; channel < 3; channel++) frame.data[(y * side + x) * 4 + channel] += tone;
+-    }
+-  }
+-  ctx.putImageData(frame, 0, 0);
+-}
+-
+ function drawWallpaper(ctx: Painter, variant: string | undefined, side: number): void {
+   if (variant === 'stripe') {
+     for (let column = 0; column < 4; column++) {
+@@ -165,6 +162,11 @@ export function drawFinishTile(document: Document, finish: SurfaceFinish, image?
+   const ctx = canvas.getContext('2d');
+   if (!ctx) return canvas;
+   block(ctx, finish.color ?? '#e8e4de', 0, 0, side, side);
++  const sample=sampleFor(finish);
++  if(sample?.cm){
++    applySample(ctx,finish,sample);
++    return canvas;
++  }
+   const rand = noise(677);
+   switch (finish.material) {
+     case 'tile':
+@@ -182,22 +184,8 @@ export function drawFinishTile(document: Document, finish: SurfaceFinish, image?
+       drawWallpaper(ctx, finish.variant, side);
+       grain(ctx, side, 13, rand);
+       break;
+-    case 'stone':
+-      if (finish.variant === 'rough') grain(ctx, side, 48, rand);
+-      else drawMarble(ctx, side);
+-      break;
+-    case 'metal':
+-      for (let y = 0; y < side; y++) block(ctx, tint((rand() - .5) * .13 + .055 * Math.sin(y * 4 * Math.PI / side)), 0, y, side, 1);
+-      break;
+-    case 'plaster':
+-      grain(ctx, side, finish.variant === 'decorative' ? 44 : 22, rand);
+-      break;
+-    case 'concrete':
+-      grain(ctx, side, 25, rand);
+-      break;
+-    case 'carpet':
+-      grain(ctx, side, 72, rand);
+-      break;
+   }
++  if (finish.material !== 'image') textureDetail(ctx,finish,side);
++  if(sample)applySample(ctx,finish,sample);
+   return canvas;
+ }
+diff --git a/src/plan-3d-light-field.ts b/src/plan-3d-light-field.ts
+index 77ee672..b257839 100644
+--- a/src/plan-3d-light-field.ts
++++ b/src/plan-3d-light-field.ts
+@@ -1,3 +1,4 @@
++import { RoomReflections } from './finishes/room-probes';
+ import { InstancedMesh, Mesh, Scene, type Camera, CanvasTexture, Color, DataTexture, EquirectangularReflectionMapping, FloatType, LinearFilter, MeshBasicMaterial, NearestFilter, RGBAFormat, RGFormat,
+   PMREMGenerator, Vector4, type WebGLRenderTarget, type WebGLRenderer, type MeshStandardMaterial, type MeshBasicMaterialParameters } from 'three';
+ import type { LightBounds, LowLightWall } from './glow-scene';
+@@ -680,7 +681,7 @@ const LIGHT_GLSL = `
+         lamp.color = pigment.rgb * (PI * energy);
+         lamp.visible = true;
+         RE_Direct_Physical(lamp, geometryPosition, geometryNormal, geometryViewDir,
+-                           vec3(0.), material, reflectedLight);
++                           geometryNormal, material, reflectedLight);
+       #else
+       energy *= incidence;
+       energy = solar ? clamp(energy,0.0,1.0) : energy/(1.0+energy);
+@@ -743,6 +744,8 @@ export class Plan3dLightField {
+   // Link atmospheric transport only on a world that actually renders it.
+   private windowOptics = false;
+   private readonly grains: Partial<Record<SurfaceGrain, DataTexture>> = {};
++  finishReady?:()=>void;
++  readonly reflections = new RoomReflections();
+   private studio?: WebGLRenderTarget;
+   private readonly models = new Set<MeshStandardMaterial>();
+ 
+@@ -793,6 +796,7 @@ export class Plan3dLightField {
+   }
+ 
+   setSky(rgb: import('./plan-3d-sky').SkyRGB = [1,1,1]): void {
++    this.reflections.sky(rgb);
+     this.uniforms.uHpSky.value.setRGB(...rgb);
+     const [r,g,b] = rgb, cold = Math.max(0, Math.min(1, (b - r) * 10));
+     this.uniforms.uHpNightTint.value = cold * cold * (3 - 2 * cold);
+@@ -896,6 +900,7 @@ export class Plan3dLightField {
+       && recipes.every((recipe, i) => recipe === this.maskRecipes[i]);
+     const openingChanged = openings !== this.openings;
+     if (sameMask && !openingChanged && opticalKey === this.opticalKey) return;
++    if (!sameMask || opticalKey !== this.opticalKey) this.reflections.mark();
+     if (openingChanged) {
+       this.openings = openings;
+       this.apertureHeads = openingLightPortalLimits(openings);
+@@ -1039,7 +1044,7 @@ export class Plan3dLightField {
+     return this.bindLight(material, shadeSides, floorPaint, glass, grain);
+   }
+ 
+-  /** Only GLB receivers use the physical BRDF. No second set of Three lights. */
++  /** GLB and surface finish receivers use the physical BRDF. No second set of Three lights. */
+   modelMaterial(source: MeshStandardMaterial): MeshStandardMaterial {
+     const model = source.clone();
+     model.envMap = this.studio?.texture ?? null;
+@@ -1066,6 +1071,7 @@ export class Plan3dLightField {
+   }
+ 
+   invalidateModels(): void {
++    this.reflections.invalidate();
+     this.studio?.dispose();
+     this.studio = undefined;
+   }
+diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
+index 8bfca8a..e6954ec 100644
+--- a/src/plan-3d-world.ts
++++ b/src/plan-3d-world.ts
+@@ -718,6 +718,7 @@ export class Plan3dWorld {
+   constructor(private readonly document: Document, normalOffset: number, private readonly changed?: () => void,
+     createGrain?: typeof grainTexture) {
+     this.light = new Plan3dLightField(document, normalOffset, createGrain);
++    this.light.finishReady=changed;
+     const batchedGlass = { transparent: true, depthWrite: false, forceSinglePass: true };
+     this.furnitureBatches = new Plan3dFurnitureBatches(
+       () => installFurnitureBatchPaint(this.light.material({ ...batchedGlass, side: FrontSide })),
+@@ -745,6 +746,7 @@ export class Plan3dWorld {
+       this.prepareColorScene(camera);
+     });
+     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
++      if(this.light.reflections.capturing)return;
+       this.prepareModelMaterials(_renderer);
+       // A geometry-only bootstrap frame would allocate a depth atlas and
+       // immediately replace its contents when the furniture catalogue arrives.
+@@ -762,6 +764,9 @@ export class Plan3dWorld {
+         }
+       }
+       this.labModels.prepareAmbient(_renderer);
++      if(!this.furnitureLoading && !this.cutMoving) this.light.reflections.render(_renderer,this.scene,
++        [this.architecturalFinishes?.outline.group,this.markers.group,this.markerGlass,this.roomHover,this.contacts,
++          this.labModels.fixturePicks,this.ground,this.architecture],this.changed);
+       this.prepareColorScene(camera);
+     };
+   }
+@@ -2235,6 +2240,9 @@ export class Plan3dWorld {
+     const basis = CANONICAL_VIEW_BASIS;
+     const sectionHeight = physical.wallHeight ?? sceneWallSectionHeight(basis);
+     this.paintPick = input.paintPick === true;
++    this.light.reflections.configure(input.rooms,physical.floor,sectionHeight);
++    this.light.reflections.change(JSON.stringify([input.rooms.map(r=>[r.id,r.color,r.finish]),
++      input.modelAssetRevision,input.modelShapes,input.furniture.map(f=>[f.record,f.color]),input.panels.map(p=>[p.id,p.leaf,p.lift]),input.display.color,input.display.wallFill,input.paintPick]));
+     this.updateArchitectureFinishes(input, sectionHeight);
+     this.roofWindows.present(input.roofWindows ?? [], sectionHeight, display.color);
+     const paper = contrastColors?.paper ?? input.paper;
+@@ -2261,7 +2269,7 @@ export class Plan3dWorld {
+     });
+     this.labModels.present(placements, decorWidth, decorHeight, RENDER_UNITS_PER_CM,
+       input.modelAssets, input.modelAssetRevision, contrastColors?.ink, this.paintPick);
+-    if (this.labModels.shadowKey !== previousModels) this.registerModels();
++    if (this.labModels.shadowKey !== previousModels) {this.registerModels(); this.light.reflections.mark();}
+     this.labModels.setAlerts(new Map(Object.entries(input.lampAlerts ?? {})), !!input.lampStill);
+     this.updateBackdrop(input.backdrop);
+     this.updateFloorInk(input.floorInk);
+@@ -2393,6 +2401,7 @@ export class Plan3dWorld {
+         this.replace(this.openings,panelsFor(shown));
+       }
+       this.openingKey = openingKey;
++      this.light.reflections.mark();
+     }
+     this.furnitureLoading = furniture.some(item => !item.fallback)
+       && (input.furnitureVolumeState ?? FURNITURE_VOLUME_RUNTIME.state()) === 'pending';

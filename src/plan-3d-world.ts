@@ -718,6 +718,7 @@ export class Plan3dWorld {
   constructor(private readonly document: Document, normalOffset: number, private readonly changed?: () => void,
     createGrain?: typeof grainTexture) {
     this.light = new Plan3dLightField(document, normalOffset, createGrain);
+    this.light.finishReady=changed;
     const batchedGlass = { transparent: true, depthWrite: false, forceSinglePass: true };
     this.furnitureBatches = new Plan3dFurnitureBatches(
       () => installFurnitureBatchPaint(this.light.material({ ...batchedGlass, side: FrontSide })),
@@ -745,6 +746,7 @@ export class Plan3dWorld {
       this.prepareColorScene(camera);
     });
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
+      if(this.light.reflections.capturing)return;
       this.prepareModelMaterials(_renderer);
       // A geometry-only bootstrap frame would allocate a depth atlas and
       // immediately replace its contents when the furniture catalogue arrives.
@@ -762,6 +764,9 @@ export class Plan3dWorld {
         }
       }
       this.labModels.prepareAmbient(_renderer);
+      if(!this.furnitureLoading && !this.cutMoving) this.light.reflections.render(_renderer,this.scene,
+        [this.architecturalFinishes?.outline.group,this.markers.group,this.markerGlass,this.roomHover,this.contacts,
+          this.labModels.fixturePicks,this.ground,this.architecture],this.changed);
       this.prepareColorScene(camera);
     };
   }
@@ -2235,6 +2240,9 @@ export class Plan3dWorld {
     const basis = CANONICAL_VIEW_BASIS;
     const sectionHeight = physical.wallHeight ?? sceneWallSectionHeight(basis);
     this.paintPick = input.paintPick === true;
+    this.light.reflections.configure(input.rooms,physical.floor,sectionHeight);
+    this.light.reflections.change(JSON.stringify([input.rooms.map(r=>[r.id,r.color,r.finish]),
+      input.modelAssetRevision,input.modelShapes,input.furniture.map(f=>[f.record,f.color]),input.panels.map(p=>[p.id,p.leaf,p.lift]),input.display.color,input.display.wallFill,input.paintPick]));
     this.updateArchitectureFinishes(input, sectionHeight);
     this.roofWindows.present(input.roofWindows ?? [], sectionHeight, display.color);
     const paper = contrastColors?.paper ?? input.paper;
@@ -2261,7 +2269,7 @@ export class Plan3dWorld {
     });
     this.labModels.present(placements, decorWidth, decorHeight, RENDER_UNITS_PER_CM,
       input.modelAssets, input.modelAssetRevision, contrastColors?.ink, this.paintPick);
-    if (this.labModels.shadowKey !== previousModels) this.registerModels();
+    if (this.labModels.shadowKey !== previousModels) {this.registerModels(); this.light.reflections.mark();}
     this.labModels.setAlerts(new Map(Object.entries(input.lampAlerts ?? {})), !!input.lampStill);
     this.updateBackdrop(input.backdrop);
     this.updateFloorInk(input.floorInk);
@@ -2393,6 +2401,7 @@ export class Plan3dWorld {
         this.replace(this.openings,panelsFor(shown));
       }
       this.openingKey = openingKey;
+      this.light.reflections.mark();
     }
     this.furnitureLoading = furniture.some(item => !item.fallback)
       && (input.furnitureVolumeState ?? FURNITURE_VOLUME_RUNTIME.state()) === 'pending';

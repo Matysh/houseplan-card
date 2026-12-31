@@ -1,3 +1,4 @@
 /* Keep the material name together beside long room names. */
 [data-hp="paint-panel"] .hp-paint-section-title { gap: 12px; padding-block: 6px; }
 [data-hp="paint-panel"] .hp-paint-section-value { flex: 0 0 auto; max-width: 46%; overflow-wrap: normal; }
+[data-hp="paint-panel"] > .hp-prop-scroll > .hp-prop-group:first-child { padding-block-start: 8px; }

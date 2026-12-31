@@ -1,0 +1,174 @@
+import { Color, CubeCamera, LinearMipmapLinearFilter, Mesh, Vector3, WebGLCubeRenderTarget,
+  type Material, type Object3D, type Scene, type WebGLRenderer, type BufferGeometry, type MeshStandardMaterial } from 'three';
+
+type Ring = [number,number][];
+function inside(ring:Ring,x:number,z:number){
+  let hit=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const [a,b]=ring[i],[c,d]=ring[j];
+    if((b>z)!==(d>z) && x<(c-a)*(z-b)/(d-b)+a) hit=!hit;
+  }
+  return hit;
+}
+
+export class RoomProbe {
+  readonly low = new Vector3(Infinity,0,Infinity);
+  readonly high = new Vector3(-Infinity,0,-Infinity);
+  readonly center = new Vector3();
+  readonly map:{value: WebGLCubeRenderTarget['texture']|null}={value:null};
+  readonly enabled={value:0};
+  target?:WebGLCubeRenderTarget;
+  stamp=-1;
+  constructor(readonly id:string, public polygons:Ring[][], height:number){
+    this.high.y=height;
+    for(const [ring] of polygons) for(const [x,z] of ring) {
+      this.low.x=Math.min(this.low.x,x);this.high.x=Math.max(this.high.x,x);
+      this.low.z=Math.min(this.low.z,z);this.high.z=Math.max(this.high.z,z);
+    }
+    this.center.addVectors(this.low,this.high).multiplyScalar(.5);
+    this.center.y=.55*height;
+    // Keep the eye out of courtyards and the missing corner of an L-shaped room.
+    if(!this.contains(this.center.x,this.center.z)){
+      let best=Infinity;
+      for(let i=1;i<16;i++)for(let j=1;j<16;j++){
+        const d=(i-8)**2+(j-8)**2;
+        const x=this.low.x+(this.high.x-this.low.x)*i/16,z=this.low.z+(this.high.z-this.low.z)*j/16;
+        if(d<best && this.contains(x,z)){this.center.x=x;this.center.z=z;best=d;}
+      }
+    }
+  }
+  contains(x:number,z:number){return this.polygons.some(([r,...holes])=>inside(r,x,z)&&!holes.some(h=>inside(h,x,z)));}
+  release(){this.target?.dispose();this.target=undefined;this.map.value=null;this.enabled.value=0;this.stamp=-1;}
+}
+const bindings=new WeakMap<Material,RoomProbe>();
+export function linkProbe(material:Material,probe:RoomProbe){bindings.set(material,probe);}
+export function bindReflection(shader:Parameters<MeshStandardMaterial['onBeforeCompile']>[0],p:RoomProbe){
+  Object.assign(shader.uniforms,{hpRoomCube:p.map,hpRoomWeight:p.enabled,hpRoomEye:{value:p.center},
+    hpRoomMin:{value:p.low},hpRoomMax:{value:p.high}});
+  shader.fragmentShader=shader.fragmentShader
+    .replace('#include <common>',`#include <common>
+      uniform samplerCube hpRoomCube;
+      uniform float hpRoomWeight;
+      uniform vec3 hpRoomMin,hpRoomMax,hpRoomEye;`)
+    .replace('#include <opaque_fragment>',`
+      if(hpRoomWeight>0.0 && roughnessFactor<.72){
+        // Parallax-correct the room capture against the enclosure in world coordinates.
+        vec3 ray=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);
+        vec3 side=step(vec3(0.),ray);
+        vec3 origin=clamp(vHpWorld,hpRoomMin+.01,hpRoomMax-.01);
+        vec3 t=(mix(hpRoomMin,hpRoomMax,side)-origin)/((2.*side-1.)*max(abs(ray),vec3(.00001)));
+        vec3 lookup=origin+ray*min(t.x,min(t.y,t.z))-hpRoomEye;
+        float blur=clamp(roughnessFactor*10.-.25,0.,6.);
+        vec3 room=textureLod(hpRoomCube,lookup,blur).rgb;
+        float grazing=pow(1.-saturate(dot(geometryViewDir,geometryNormal)),4.);
+        float sheen=(1.-smoothstep(.07,.67,roughnessFactor));
+        float strength=mix(.26,.65,metalnessFactor)+.43*grazing;
+        // Outside facades must never show the contents of the room behind them.
+        vec3 facing=normalize(vHpNormal)*(gl_FrontFacing?1.:-1.);
+        float insideRoom=step(-.01,dot(hpRoomEye-vHpWorld,facing));
+        strength*=insideRoom;
+        outgoingLight=mix(outgoingLight,room,min(.78,strength*sheen)*hpRoomWeight);
+      }
+      #include <opaque_fragment>`);
+}
+
+export class RoomReflections {
+  private rooms:RoomProbe[]=[];
+  private layout='';
+  private state='';
+  private backdrop = new Color(0xe4e7e9);
+  private skyKey='';
+  sky(rgb:readonly number[]){
+    const key=rgb.map(c=>Math.round(c*32)).join(',');
+    if(key===this.skyKey)return;
+    this.skyKey=key;
+    this.backdrop.setRGB(rgb[0]*.78,rgb[1]*.8,rgb[2]*.82);
+    this.mark();
+  }
+  private revision=0;
+  private dirty=false;
+  capturing=false;
+  configure(rooms:readonly {id:string;geometry:unknown}[], floor:unknown, height:number){
+    const shapes=rooms.length?rooms:[{id:'floor',geometry:floor}];
+    const layout=JSON.stringify([height,shapes.map(r=>[r.id,r.geometry])]);
+    if(this.layout===layout)return;
+    this.layout=layout;
+    this.invalidate();
+    const previous=this.rooms;
+    this.rooms=[];
+    for(const room of shapes){
+      const shape=room.geometry as Ring[][];
+      if(!shape?.[0]?.[0]?.length)continue;
+      const next=new RoomProbe(room.id,shape,height);
+      const old=previous.find(r=>r.id===room.id);
+      if(old){
+        old.low.copy(next.low);old.high.copy(next.high);old.center.copy(next.center);
+        old.polygons=shape;
+      }
+      this.rooms.push(old??next);
+    }
+  }
+  wall(geometry:BufferGeometry){
+    if(!this.rooms.length)return;
+    geometry.computeBoundingBox();
+    const point=geometry.boundingBox!.getCenter(new Vector3());
+    const normal=geometry.getAttribute('normal');
+    // Look just inside either face. A shared party wall can border two rooms.
+    const delta=this.rooms[0].high.y*.027;
+    for(const d of [delta,0,-delta]){
+      const x=point.x+d*normal.getX(0),z=point.z+d*normal.getZ(0);
+      const owner=this.rooms.find(room=>room.contains(x,z));
+      if(owner)return owner;
+    }
+    return undefined;
+  }
+  floor(id:string){return this.rooms.find(room=>room.id===id);}
+  change(key:string){
+    if(this.state===key)return;
+    this.state=key;
+    this.mark();
+  }
+  mark(){this.revision++;this.dirty=true;}
+  invalidate(){this.rooms.forEach(r=>r.release());this.mark();}
+  render(renderer:WebGLRenderer,scene:Scene,omit:(Object3D|undefined)[],repaint?:()=>void){
+    if(!this.dirty||this.capturing)return;
+    this.dirty=false;
+    const active=new Set<RoomProbe>();
+    scene.traverseVisible(obj=>{
+      if(!(obj instanceof Mesh))return;
+      for(const m of Array.isArray(obj.material)?obj.material:[obj.material]){
+        const probe=bindings.get(m);
+        if(probe&&m.visible)active.add(probe);
+      }
+    });
+    for(const r of this.rooms)if(!active.has(r)&&r.target)r.release();
+    const todo=[...active].filter(r=>r.stamp!==this.revision);
+    if(!todo.length)return;
+    const background=scene.background, hidden=omit.filter((o):o is Object3D=>!!o?.visible);
+    const target=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel();
+    const auto=renderer.autoClear;
+    this.capturing=true;
+    try{
+      // One probe per frame. Unbind every sampled cube to avoid feedback during capture.
+      for(const r of active){r.map.value=null;r.enabled.value=0;}
+      for(const object of hidden)object.visible=false;
+      renderer.autoClear=true;
+      scene.background=this.backdrop;
+      for(const r of repaint?todo.slice(0,1):todo){
+        r.target??=new WebGLCubeRenderTarget(active.size<=2?256:128,{generateMipmaps:true,minFilter:LinearMipmapLinearFilter});
+        const camera=new CubeCamera(.5,Math.max(1e4,r.low.distanceTo(r.high)*4),r.target);
+        camera.position.copy(r.center);
+        camera.update(renderer,scene);
+        r.stamp=this.revision;
+      }
+    }finally{
+      renderer.setRenderTarget(target,face,mip);
+      renderer.autoClear=auto;
+      scene.background=background;
+      for(const object of hidden)object.visible=true;
+      for(const r of active){r.map.value=r.target?.texture??null;r.enabled.value=r.target?1:0;}
+      this.capturing=false;
+    }
+    if(repaint&&todo.length>1){this.dirty=true;queueMicrotask(repaint);}
+  }
+}
