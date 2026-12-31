@@ -89,6 +89,7 @@ try {
           await window.__stockGate;
           return new Response(Uint8Array.from(stock.bytes));
         }
+        if (path === row.url) return window.fetch(path);
         return new Response(null, { status: 404 });
       }, callWS: async request => {
         if (request.type === 'houseplan/assets/resolve') return { assets: [row] };
