@@ -143,6 +143,37 @@ test('#1775: pinching near eye height still advances beyond the old focus', () =
   assert.ok(walk.camera.position.x < 600);
 });
 
+test('#2141 a wheel or pinch stays at the chosen wall angle when the optical camera levels out', () => {
+  const close = new PerspectiveCamera(65, aspect, 1, 2000);
+  close.position.set(550, 150, 500);
+  close.lookAt(750, 0, 330);
+  const direction = new Vector3();
+  for (const zoom of [
+    free => free.dolly(12, .5, .5),
+    free => free.pinch(3, .5, .5),
+  ]) {
+    const free = new Plan3dFreeCamera(close, 1, bounds, aspect);
+    const chosen = free.wallCutDirection(new Vector3());
+    approximate(chosen.angleTo(close.getWorldDirection(direction)), 0);
+
+    const opticalAltitude = free.altitude;
+    zoom(free);
+    free.update(aspect);
+    assert.ok(free.altitude < opticalAltitude, 'the real camera levels out near its floor');
+    approximate(free.wallCutDirection(direction).distanceTo(chosen), 0);
+    free.orbit(0, 0, crop.w, crop.h);
+    approximate(free.wallCutDirection(direction).distanceTo(chosen), 0);
+
+    const saved = JSON.parse(JSON.stringify(free.state()));
+    const restored = new Plan3dFreeCamera(free.camera, 1, bounds, aspect, saved);
+    approximate(restored.wallCutDirection(direction).distanceTo(chosen), 0);
+    restored.orbit(90, -80, crop.w, crop.h);
+    const optical = restored.update(aspect).getWorldDirection(new Vector3());
+    approximate(restored.wallCutDirection(direction).distanceTo(optical), 0);
+    assert.ok(chosen.angleTo(optical) > .3, 'a deliberate turn updates the wall angle');
+  }
+});
+
 test('#1650: room fit preserves the live yaw and altitude', () => {
   const free = make();
   free.orbit(170, -80, 900, 520);

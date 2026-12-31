@@ -101,7 +101,8 @@ export class ForegroundCut {
   readonly runs: (()=>void)[]=[];
   panels:(()=>void)[]=[];
   private samples:number[][]=[];
-  private signature='';
+  private readonly cameraDirection = new Vector3();
+  private readonly selectedDirection = new Vector3();
   private since?:number;
   private first=true;
   private readonly stub:number;
@@ -242,24 +243,22 @@ export class ForegroundCut {
     }
   }
 
-  private select(camera:Camera) {
+  private select(direction: Vector3) {
     const chosen=new Set<Wall>(), {cm}=this.source;
-    const eye=camera.position, dir=camera.getWorldDirection(new Vector3());
-    if(-dir.y>.9995)return chosen;
+    const dx = -direction.x, dy = -direction.y, dz = -direction.z;
+    if(dy>.9995)return chosen;
     const walls=[...this.walls.values()];
     const scores=new Map<Wall,number>();
-    const point=new Vector3();
-    const perspective=(camera as Camera & {isPerspectiveCamera?:boolean}).isPerspectiveCamera;
+    const horizontal = Math.hypot(dx, dz) || 1;
+    // Count occlusion along parallel rays over the whole floor. A cropped
+    // image or a closer perspective eye must not choose a different cut.
     for(const [x,z] of this.samples) for(const height of [3*cm,65*cm]) {
-      point.set(x,height,z).project(camera);
-      if(Math.abs(point.x)>1 || Math.abs(point.y)>1 || Math.abs(point.z)>1) continue;
-      const dx=perspective?eye.x-x:-dir.x*1e6,dz=perspective?eye.z-z:-dir.z*1e6,dy=perspective?eye.y-height:-dir.y*1e6;
       let nearest:Wall|undefined, best=0;
       for(const w of walls){
         const cross=w.dx*dz-w.dy*dx;
         if(Math.abs(cross)<1e-6)continue;
         const t=((w.a[1]-z)*w.dx-(w.a[0]-x)*w.dy)/cross;
-        if(t<=best || t>=1)continue;
+        if(t<=best)continue;
         const h=height+t*dy;
         if(h<=this.stub || h>=w.full)continue;
         const u=(x+t*dx-w.a[0])*w.dx+(z+t*dz-w.a[1])*w.dy;
@@ -271,9 +270,7 @@ export class ForegroundCut {
     }
     for(const w of walls){
       if(w.full<=this.stub)continue;
-      const vx=perspective?eye.x-(w.a[0]+w.b[0])*.5:-dir.x;
-      const vz=perspective?eye.z-(w.a[1]+w.b[1])*.5:-dir.z;
-      const facing=w.outside*(w.dx*vz-w.dy*vx)/(Math.hypot(vx,vz)||1);
+      const facing = w.outside * (w.dx * dz - w.dy * dx) / horizontal;
       const external=w.outside!==0;
       if(external && facing<(w.low?.065:.13))continue;
       if(this.mode==='facade'){
@@ -296,14 +293,19 @@ export class ForegroundCut {
     return chosen;
   }
 
-  pose(camera:Camera,moving:boolean,reduced:boolean,now:number) {
-    if(moving&&!this.first){this.pause();return;}
-    camera.updateMatrixWorld();
-    const key=[...camera.matrixWorld.elements,...camera.projectionMatrix.elements.slice(0,10)].join(',');
-    if(key===this.signature&&!this.suspended)return;
-    const target=key===this.signature?undefined:this.select(camera);
+  pose(camera:Camera,moving:boolean,reduced:boolean,now:number,
+    direction = camera.getWorldDirection(this.cameraDirection)) {
+    // Match angles rather than matrices. The epsilon absorbs the numerical
+    // noise from reconstructing the same direction after a translation.
+    const turned = this.first || this.selectedDirection.distanceToSquared(direction) > 1e-12;
+    if(moving&&!this.first){
+      if(turned){this.suspended=true;this.since=undefined;}
+      return;
+    }
+    if(!turned&&!this.suspended)return;
+    const target=turned ? this.select(direction) : undefined;
+    if(turned)this.selectedDirection.copy(direction);
     this.suspended=false;
-    this.signature=key;
     let changed=false;
     for(const w of this.walls.values()){
       if(target)w.low=target.has(w);
@@ -316,7 +318,6 @@ export class ForegroundCut {
     if(!changed&&this.first)this.onPose?.(true);
     this.first=false;
   }
-  pause(){this.suspended=true;this.since=undefined;}
   get active(){return this.since!==undefined;}
   tick(t:number){
     if(this.since===undefined)return false;

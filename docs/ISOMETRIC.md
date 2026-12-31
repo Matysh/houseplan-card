@@ -507,6 +507,11 @@ coverage reserve. Flat and the editors use their existing camera paths.
 The canonical wall footprint, physical junctions and opening hosts remain the
 only source of geometry. `iso-walls`, `iso-openings` and `iso-scene-*` derive
 cutaway surfaces without rewriting wall axes, widths or opening positions.
+
+Foreground wall selection uses the chosen yaw and tilt, with parallel
+occlusion rays sampled across the floor in exterior-and-interior mode.
+Camera framing and automatic eye-height levelling preserve that choice.
+A rotation can trigger the wall transition after the camera settles.
 For lowered walls, the boolean wall union and the jamb subtraction share
 the same plan-coordinate rounding. The reveal's subtraction follows the
 visible height of its host wall throughout the camera transition. At a junction,

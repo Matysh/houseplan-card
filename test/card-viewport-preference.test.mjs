@@ -33,6 +33,16 @@ test('a fresh instance recovers an exact camera only for the same installation, 
   }
 });
 
+test('#2141 saved free camera retains the chosen wall tilt after auto-levelling', () => {
+  const saved = { ...camera, pose: { ...pose, wallCutElevation: 1.1 } };
+  const writer = new CardViewportPreference(access);
+  writer.configure(one);
+  writer.set('zoomed','iso',saved);
+  const cold = new CardViewportPreference(access);
+  cold.configure(one);
+  assert.deepEqual(cold.get('zoomed','iso'), saved);
+});
+
 test('invalid saved numbers cannot create a camera; unowned previews do not write', () => {
   const values = new Map();
   const open = () => new CardViewportPreference(() => ({
@@ -48,6 +58,7 @@ test('invalid saved numbers cannot create a camera; unowned previews do not writ
   for (const value of [
     '{invalid', JSON.stringify({...camera,zoom:-1}), JSON.stringify({...camera,center:[0,null]}),
     JSON.stringify({...camera,pose:{...pose,lens:[0,1]}}),
+    JSON.stringify({...camera,pose:{...pose,wallCutElevation:4}}),
   ]) {
     values.set(key,value);
     const cold = open();

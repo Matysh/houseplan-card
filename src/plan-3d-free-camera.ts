@@ -5,6 +5,7 @@ import type { ViewRect } from './iso-projection';
 export interface FreeCameraState {
   position: number[]; focus: number[]; yaw: number; elevation: number;
   lens: number[]; aspect: number; minimum: number;
+  wallCutElevation?: number;
 }
 export interface Plan3dNavigation {
   pose?: FreeCameraState;
@@ -33,6 +34,7 @@ export class Plan3dFreeCamera {
   private readonly focus = new Vector3();
   private yaw = 0;
   private elevation = 0;
+  private wallCutElevation = 0;
   private lens: number[] = [];
   private aspect = 1;
   private minimum = 0;
@@ -47,18 +49,28 @@ export class Plan3dFreeCamera {
     this.yaw = Math.atan2(-forward.x,-forward.z);
     this.elevation = Math.asin(Math.max(0,Math.min(1,-forward.y)));
     this.minimum = Math.min(cm * 120,Math.max(cm,seed.position.y));
+    this.wallCutElevation = this.elevation;
     this.lens = Array.from(seed.projectionMatrix.elements);
     this.aspect = aspect;
     if (pose) {
       this.camera.position.fromArray(pose.position); this.focus.fromArray(pose.focus);
       this.yaw=pose.yaw; this.elevation=pose.elevation; this.lens=pose.lens; this.aspect=pose.aspect; this.minimum=pose.minimum;
+      this.wallCutElevation = pose.wallCutElevation ?? pose.elevation;
     }
     this.update(aspect);
   }
 
   state(): FreeCameraState {
     return { position:this.camera.position.toArray(),focus:this.focus.toArray(),yaw:this.yaw,elevation:this.elevation,
-      lens:this.lens,aspect:this.aspect,minimum:this.minimum };
+      lens:this.lens,aspect:this.aspect,minimum:this.minimum,
+      ...(this.wallCutElevation !== this.elevation && { wallCutElevation: this.wallCutElevation }) };
+  }
+
+  /** Dolly and pinch may level the optical camera near the floor. Keep the
+   * selected inclination for the wall cut until the user turns the camera. */
+  wallCutDirection(target: Vector3): Vector3 {
+    const horizontal = Math.cos(this.wallCutElevation);
+    return target.set(-Math.sin(this.yaw) * horizontal, -Math.sin(this.wallCutElevation), -Math.cos(this.yaw) * horizontal);
   }
 
   get azimuth(): number { return (this.yaw * 180/Math.PI + 360) % 360; }
@@ -73,6 +85,7 @@ export class Plan3dFreeCamera {
     const turn=Math.atan2(Math.sin(to.yaw-from.yaw),Math.cos(to.yaw-from.yaw));
     this.yaw=from.yaw+turn*t;
     this.elevation=mix(from.elevation,to.elevation);
+    this.wallCutElevation = mix(from.wallCutElevation ?? from.elevation, to.wallCutElevation ?? to.elevation);
     const distance=(pose:FreeCameraState)=>new Vector3().fromArray(pose.position).distanceTo(new Vector3().fromArray(pose.focus));
     const radius=mix(distance(from),distance(to));
     this.focus.set(this.camera.position.x-Math.sin(this.yaw)*Math.cos(this.elevation)*radius,
@@ -86,8 +99,11 @@ export class Plan3dFreeCamera {
 
   orbit(dx: number, dy: number, width: number, height: number): void {
     const radius=this.camera.position.distanceTo(this.focus);
-    this.yaw -= dx / Math.max(1,width) * Math.PI*2;
-    this.elevation = Math.max(0,Math.min(Math.PI/2,this.elevation + dy / Math.max(1,height)*Math.PI));
+    const yaw = this.yaw - dx / Math.max(1, width) * Math.PI * 2;
+    const elevation = Math.max(0, Math.min(Math.PI / 2, this.elevation + dy / Math.max(1, height) * Math.PI));
+    if (yaw !== this.yaw || elevation !== this.elevation) this.wallCutElevation = elevation;
+    this.yaw = yaw;
+    this.elevation = elevation;
     const horizontal=Math.cos(this.elevation)*radius;
     this.camera.position.set(this.focus.x+Math.sin(this.yaw)*horizontal,
       this.focus.y+Math.sin(this.elevation)*radius,this.focus.z+Math.cos(this.yaw)*horizontal);
@@ -149,7 +165,10 @@ export class Plan3dFreeCamera {
 
   fit(bounds: ViewRect,wallHeight:number,preserveAngle=false,aspect=this.aspect,
     viewport: ViewRect = { x: 0, y: 0, w: 1, h: 1 }): void {
-    if(!preserveAngle)this.elevation=Math.max(40*Math.PI/180,this.elevation);
+    const fitElevation = 40 * Math.PI / 180;
+    if (!preserveAngle && this.elevation < fitElevation) {
+      this.elevation = this.wallCutElevation = fitElevation;
+    }
     // At a horizontal viewing angle the focus must be at eye height. Keep
     // the current yaw/elevation, including exactly overhead and level views.
     const focusHeight=preserveAngle?Math.max(wallHeight*.5,this.minimum):wallHeight*.5;

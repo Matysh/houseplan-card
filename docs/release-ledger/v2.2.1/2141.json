@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2141,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "Avoids foreground wall height changes triggered by zoom and framing in 3D, a behaviour already present in the last stable."
+}

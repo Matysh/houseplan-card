@@ -180,6 +180,54 @@ test('#1777 internal obstruction in front only, facade comparison and existing l
   const ref=new ForegroundCut(source2,[],'facade');
   ref.pose(south,false,false,0);assert.deepEqual(lows(ref),['S']);
 });
+test('#2141 first paint and subsequent zoom and pan use the same wall heights at each angle', () => {
+  for (const ortho of [false, true]) for (const mode of ['facade', 'nearest']) {
+    const overview = view(1000, 1000, 1000, ortho);
+    const zoomed = overview.clone();
+    zoomed.zoom = 12;
+    zoomed.updateProjectionMatrix();
+    const panned = zoomed.clone();
+    panned.position.x -= 2000;
+    panned.updateMatrixWorld();
+
+    const cut = new ForegroundCut(source, [], mode);
+    cut.pose(overview, false, false, 0);
+    assert.deepEqual(lows(cut), ['E', 'S']);
+    for (const [index, camera] of [zoomed, panned, overview].entries()) {
+      const fresh = new ForegroundCut(source, [], mode);
+      fresh.pose(camera, false, false, 0);
+      assert.deepEqual(lows(fresh), ['E', 'S'], mode + ' must work when opened at this scale');
+
+      const stamp = 100 * (index + 1);
+      cut.pose(camera, true, false, stamp);
+      cut.pose(camera, false, false, stamp + 1);
+      assert.deepEqual(lows(cut), ['E', 'S'], mode + ' must retain the cut during navigation');
+      assert.equal(cut.active, false);
+    }
+
+    cut.pose(east, false, true, 500);
+    assert.deepEqual(lows(cut), ['E'], mode + ' must still react to a turn');
+    cut.pose(view(0, 1400, 0, ortho), false, true, 600);
+    assert.deepEqual(lows(cut), [], mode + ' must still restore walls from above');
+  }
+});
+
+test('#2141 zoom does not interrupt an in-progress wall transition from a turn', () => {
+  const cut = new ForegroundCut(source, [], 'nearest');
+  cut.pose(south, false, false, 0);
+  cut.pose(east, false, false, 300);
+  cut.tick(435);
+  const zoomed = east.clone();
+  zoomed.zoom = 4;
+  zoomed.updateProjectionMatrix();
+  cut.pose(zoomed, true, false, 436);
+  assert.equal(cut.active, true);
+  cut.tick(570);
+  assert.deepEqual(lows(cut), ['E']);
+  assert.equal(cut.walls.get('E').current, 15);
+  assert.equal(cut.walls.get('S').current, 170);
+});
+
 test('#1777 openings clipped without scaling their contents, restore original vertices',()=>{
   const cut=new ForegroundCut(source,[],'nearest');
   const geo=new BufferGeometry();

@@ -109,6 +109,7 @@ export class Plan3dHost {
   private readonly ray = new Raycaster();
   private occluders: Mesh[] = [];
   private readonly depthBounds = new Box3();
+  private readonly wallCutDirection = new Vector3();
   private readonly cameraFrustum = new Frustum();
   private readonly viewProjection = new Matrix4();
   private readonly roomHitProjection = new Matrix4();
@@ -146,6 +147,7 @@ export class Plan3dHost {
     const current = this.freeCameraTarget;
     const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
     return !!current && near(current.yaw, pose.yaw) && near(current.elevation, pose.elevation)
+      && near(current.wallCutElevation ?? current.elevation, pose.wallCutElevation ?? pose.elevation)
       && near(current.aspect, pose.aspect) && near(current.minimum, pose.minimum)
       && current.position.every((value, i) => near(value, pose.position[i]))
       && current.focus.every((value, i) => near(value, pose.focus[i]))
@@ -252,7 +254,6 @@ export class Plan3dHost {
   }
 
   navigate(kind:'orbit'|'pan'|'dolly'|'pinch',a:number,b:number=0,x=.5,y=.5): boolean {
-    this.world.cut?.pause();
     this.cancelReturn();
     if(kind!=='orbit')this.orbitSamples=[];
     const free=this.startFree();if(!free)return false;
@@ -346,7 +347,7 @@ export class Plan3dHost {
     this.cancelReturn();
     // Fixed-to-fixed turns use the same physical camera animation. A CSS
     // rotation of the canvas also distorts DOM measurements of 3D captions.
-    if(this.startFree()) { this.world.cut?.pause(); this.holdRoutes(); this.returnPending=done; }
+    if(this.startFree()) { this.holdRoutes(); this.returnPending=done; }
   }
 
   private cancelReturn(): void {
@@ -374,7 +375,6 @@ export class Plan3dHost {
     const free=this.free;if(!free)return;
     const win=this.canvas.ownerDocument.defaultView;
     win?.clearTimeout(this.settle);
-    this.world.cut?.pause();
     const motion=this.returning={from:free.state(),to,done};
     const paint=(progress:number)=>{
       const size=this.viewport.layoutSize();
@@ -641,7 +641,7 @@ export class Plan3dHost {
       if(this.world.cut){
         const moving=cameraOnly||this.orbiting||this.held||this.zooming||this.coasting||!!this.returning||!!this.returnPending;
         const reduced=this.canvas.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches??false;
-        this.world.cut.pose(camera,moving,reduced,this.now());
+        this.world.cut.pose(camera,moving,reduced,this.now(),this.free?.wallCutDirection(this.wallCutDirection));
       }
       // The next camera cannot carry the previous frame's hover into its first copy.
       if (!this.routeCameraMatches(camera)) this.zigbeeRoutes?.hide();

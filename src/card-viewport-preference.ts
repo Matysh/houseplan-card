@@ -15,10 +15,11 @@ const tuple = (values: unknown, length: number) =>
   Array.isArray(values) && values.length === length && values.every(finite);
 function validPose(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false;
-  const { position, focus, lens, aspect, yaw, elevation, minimum } = value as FreeCameraState;
+  const { position, focus, lens, aspect, yaw, elevation, minimum, wallCutElevation } = value as FreeCameraState;
   return tuple(position, 3) && tuple(focus, 3) && tuple(lens, 16) && lens[0] > 0 && lens[5] > 0
     && finite(aspect) && aspect > 0 && finite(yaw) && finite(elevation)
-    && elevation >= 0 && elevation <= Math.PI / 2 && finite(minimum) && minimum > 0;
+    && elevation >= 0 && elevation <= Math.PI / 2 && finite(minimum) && minimum > 0
+    && (wallCutElevation === undefined || finite(wallCutElevation) && wallCutElevation >= 0 && wallCutElevation <= Math.PI / 2);
 }
 
 function valid(value: unknown): value is SavedCardViewport {
