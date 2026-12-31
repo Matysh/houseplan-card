@@ -13,7 +13,7 @@ _ASSET_DIR = "houseplan-assets"
 ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable"
 
 
-def _asset_and_manifest(frontend_root: Path, filename: object) -> tuple[Path | None, dict]:
+def _asset_and_manifest(frontend_root: Path, filename: object) -> tuple[Path | None, dict[str, object]]:
     if not isinstance(filename, str) or not filename or filename != Path(filename).name:
         return None, {}
     if "/" in filename or "\\" in filename or filename in {".", ".."}:
@@ -64,7 +64,7 @@ class NoAcceptableEncoding(ValueError):
 
 
 def _qualities(header: str) -> dict[str, float]:
-    qualities = {}
+    qualities: dict[str, float] = {}
     for part in header.lower().split(","):
         name, *parameters = part.strip().split(";")
         if not name:

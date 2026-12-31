@@ -91,6 +91,8 @@ export class RoomReflections {
   private layout='';
   private sources: readonly ReflectionRoom[] = [];
   private height = -1;
+  private sceneInputs: readonly unknown[] = [];
+  private sceneKey = "";
   private backdrop = new Color(0xe4e7e9);
   private skyKey='';
   sky(rgb:readonly number[]){
@@ -144,6 +146,14 @@ export class RoomReflections {
     return undefined;
   }
   floor(id:string){return this.rooms.find(room=>room.id===id);}
+  sceneChanged(input: readonly unknown[]): void {
+    if (this.sceneInputs.length === input.length && this.sceneInputs.every((value, index) => value === input[index])) return;
+    this.sceneInputs = input;
+    const key = JSON.stringify(input);
+    if (this.sceneKey === key) return;
+    this.sceneKey = key;
+    this.mark();
+  }
   mark(){this.revision++;this.dirty=true;}
   invalidate(){this.rooms.forEach(r=>r.release());this.mark();}
   render(renderer:WebGLRenderer,scene:Scene,omit:(Object3D|undefined)[],repaint?:()=>void){

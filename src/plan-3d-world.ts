@@ -2377,8 +2377,18 @@ export class Plan3dWorld {
 
     const staticPanels = this.liftingGates.size || panels.some(panel => panel.lift)
       ? panels.filter(panel => !panel.lift) : panels;
-    const openingKey = [physical, ...styleKey, ...staticPanels.map(panel => JSON.stringify(
-      [panel.id,panel.type,panel.leaf,panel.surfaces.map(surface => [surface.kind, surface.material, surface.points])]))];
+    const panelKey = (panel: IsoOpeningPanel) => JSON.stringify(
+      [panel.id, panel.type, panel.leaf, panel.surfaces.map(surface => [surface.kind, surface.material, surface.points])]);
+    const staticKeys = staticPanels.map(panelKey);
+    const openingKey = [physical, ...styleKey, ...staticKeys];
+    if (!this.snapshot && !this.paintPick) {
+      // The visible cut can rebuild an opening's meshes as the camera turns.
+      // Only changes to the underlying room contents invalidate its capture.
+      this.light.reflections.sceneChanged([sectionHeight, physical.walls, physical.wallHeightFootprints,
+        physical.floor, physical.openings, this.wells.outlines, paper, top.color, side.color, top.opacity, side.opacity,
+        display.hideOpenings, display.openingAccent3d?.c, display.openingAccent3d?.a,
+        this.architecturalFinishes?.key, input.modelAssetRevision, ...(staticPanels === panels ? staticKeys : panels.map(panelKey))]);
+    }
     if (!same(this.openingKey, openingKey)) {
       const cut=this.cut;
       const shown=display.hideOpenings ? [] : staticPanels;
@@ -2405,7 +2415,6 @@ export class Plan3dWorld {
         this.replace(this.openings,panelsFor(shown));
       }
       this.openingKey = openingKey;
-      this.light.reflections.mark();
     }
     this.furnitureLoading = furniture.some(item => !item.fallback)
       && (input.furnitureVolumeState ?? FURNITURE_VOLUME_RUNTIME.state()) === 'pending';

@@ -8725,7 +8725,8 @@ const MUTANT_DEFINITIONS = [
       + 'the tree check must fail loudly on orphans (#353 К5)',
     patches: [{
       file: 'scripts/bundle-tree.mjs',
-      find: "      if (name.endsWith('.js') && !listed.has(`houseplan-assets/${name}`)) {\n"
+      find: "      if ((name.endsWith('.js') || FINISH_MEDIA_PATH.test(`houseplan-assets/${name}`))\n"
+        + '          && !listed.has(`houseplan-assets/${name}`)) {\n'
         + '        throw new Error(`orphan bundle asset: houseplan-assets/${name}`);\n'
         + '      }',
       replace: "      void name; void listed;",
