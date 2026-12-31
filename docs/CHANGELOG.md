@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- See scanned surface textures and room reflections in 3D. Paint includes four wallpaper patterns, five fixed-format brick finishes and distinct square and subway tile defaults. [#2145](https://github.com/Matysh/houseplan-card/issues/2145)
 - Set an open passage’s 3D height in Plan. Apply an overall finish to doors and windows or change individual parts in Paint, reuse recent swatches, and save without a camera jump. [#2144](https://github.com/Matysh/houseplan-card/issues/2144)
 - Keep 3D lighting continuous across glossy walls above doorways. [#2143](https://github.com/Matysh/houseplan-card/issues/2143)
 - Keep the same foreground walls lowered in 3D while zooming or panning at the chosen camera angle. [#2141](https://github.com/Matysh/houseplan-card/issues/2141)

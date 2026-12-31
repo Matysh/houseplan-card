@@ -93,7 +93,7 @@ for (const target of TARGETS) {
     copyFileSync(source, destination);
   }
   copyFileSync(manifestPath, oldManifestPath);
-  for (const file of [...(old?.files || []), ...(old?.encodings || [])]) {
+  for (const file of [...(old?.files || []), ...(old?.encodings || []), ...(old?.media || [])]) {
     if (!managedFiles.includes(file.path)) rmSync(contained(targetRoot, file.path), { force: true });
   }
   const copied = verifyBundleTree(targetRoot);

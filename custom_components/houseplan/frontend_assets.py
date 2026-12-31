@@ -1,4 +1,4 @@
-"""Public, manifest-gated JavaScript chunks for the Lovelace card."""
+"""Public, manifest-gated frontend chunks and finish maps."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -40,7 +40,7 @@ class HouseplanFrontendAssetView(HomeAssistantView):
         headers = {
             "Cache-Control": ASSET_CACHE_CONTROL,
             "X-Content-Type-Options": "nosniff",
-            "Content-Type": "text/javascript",
+            "Content-Type": "image/webp" if filename.endswith(".webp") else "text/javascript",
             "Vary": "Accept-Encoding",
         }
         if encoding:

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 _MANIFEST = "houseplan-assets.json"
@@ -17,7 +18,11 @@ def _asset_and_manifest(frontend_root: Path, filename: object) -> tuple[Path | N
         return None, {}
     if "/" in filename or "\\" in filename or filename in {".", ".."}:
         return None, {}
-    if not filename.endswith(".js"):
+    if filename.endswith(".js"):
+        group = "files"
+    elif re.fullmatch(r"finish-[a-zA-Z0-9_-]+-[a-f0-9]{24}\.webp", filename):
+        group = "media"
+    else:
         return None, {}
     try:
         manifest = json.loads((frontend_root / _MANIFEST).read_text(encoding="utf-8"))
@@ -26,11 +31,11 @@ def _asset_and_manifest(frontend_root: Path, filename: object) -> tuple[Path | N
     if not isinstance(manifest, dict) or manifest.get("schema") != 1:
         return None, {}
     expected = f"{_ASSET_DIR}/{filename}"
-    if not isinstance(manifest.get("files"), list):
+    if not isinstance(manifest.get(group), list):
         return None, {}
     listed = {
         item.get("path")
-        for item in (manifest.get("files") or [])
+        for item in manifest[group]
         if isinstance(item, dict)
     }
     if expected not in listed:
@@ -86,7 +91,7 @@ def resolve_frontend_representation(
         return None, None
     qualities = _qualities(accept_encoding)
     identity = qualities.get("identity", 0.0 if qualities.get("*") == 0 else 1.0)
-    inventory = manifest.get("encodings", [])
+    inventory = [] if filename.endswith(".webp") else manifest.get("encodings", [])
     if not isinstance(inventory, list):
         inventory = []
     choices = []

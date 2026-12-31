@@ -34,8 +34,8 @@ function productFiles(repoRoot) {
     const manifest = JSON.parse(readFileSync(manifestFile));
     if (!/^[a-f0-9]{64}$/.test(manifest.fingerprint) || !manifest.files?.length) throw new Error('invalid manifest');
     const files = new Map();
-    for (const entry of manifest.files) {
-      const file = /^(?:houseplan-assets\/)?[\w.-]+\.js$/.test(entry.path) && safeFile(dist, entry.path);
+    for (const entry of [...manifest.files, ...(manifest.media ?? [])]) {
+      const file = /^(?:houseplan-assets\/)?[\w.-]+\.(?:js|webp)$/.test(entry.path) && safeFile(dist, entry.path);
       if (!file || files.has(entry.path) || digest(readFileSync(file)) !== entry.sha256) throw new Error('asset mismatch');
       files.set(entry.path, entry.sha256);
     }

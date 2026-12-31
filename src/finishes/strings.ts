@@ -153,22 +153,22 @@ const locales: Record<string, Copy> = { en, ru, de, fr, es, nl, tr };
 export function paintCopy(language: string): Copy { return locales[language] ?? en; }
 
 const variants = ['smooth', 'fine', 'decorative', 'plain', 'stripe', 'pattern', 'square', 'subway', 'hexagon',
-  'board', 'herringbone', 'laminate', 'standard', 'marble', 'rough', 'brushed', 'short-pile'] as const;
+  'board', 'herringbone', 'laminate', 'standard', 'marble', 'rough', 'brushed', 'short-pile', 'facing', 'handmade', 'aged', 'smoked', 'linen'] as const;
 const variantLabels: Record<string, readonly string[]> = {
   en: ['Smooth', 'Fine', 'Decorative', 'Plain', 'Striped', 'Patterned', 'Square', 'Subway', 'Hexagonal', 'Plank',
-    'Herringbone', 'Laminate', 'Standard', 'Marble', 'Rough', 'Brushed', 'Short pile'],
+    'Herringbone', 'Laminate', 'Standard', 'Marble', 'Rough', 'Brushed', 'Short pile', 'Facing', 'Handmade', 'Aged', 'Dark clinker', 'Linen'],
   ru: ['Гладкий', 'Мелкий', 'Декоративный', 'Под покраску', 'Полосы', 'Узор', 'Квадрат', 'Кабанчик', 'Шестигранник',
-    'Доска', 'Ёлочка', 'Ламинат', 'Обычный', 'Мрамор', 'Грубый', 'Шлифованный', 'Короткий ворс'],
+    'Доска', 'Ёлочка', 'Ламинат', 'Классический', 'Мрамор', 'Грубый', 'Шлифованный', 'Короткий ворс', 'Облицовочный', 'Ручная формовка', 'Состаренный', 'Тёмный клинкер', 'Лён'],
   de: ['Glatt', 'Fein', 'Dekorativ', 'Einfarbig', 'Gestreift', 'Gemustert', 'Quadratisch', 'Metro', 'Sechseckig',
-    'Dielen', 'Fischgrät', 'Laminat', 'Standard', 'Marmor', 'Rau', 'Gebürstet', 'Kurzflor'],
+    'Dielen', 'Fischgrät', 'Laminat', 'Standard', 'Marmor', 'Rau', 'Gebürstet', 'Kurzflor', 'Verblender', 'Handstrich', 'Gealtert', 'Dunkler Klinker', 'Leinen'],
   fr: ['Lisse', 'Fin', 'Décoratif', 'Uni', 'Rayé', 'À motifs', 'Carré', 'Métro', 'Hexagonal', 'Lames',
-    'Chevrons', 'Stratifié', 'Standard', 'Marbre', 'Rugueux', 'Brossé', 'Poils courts'],
+    'Chevrons', 'Stratifié', 'Standard', 'Marbre', 'Rugueux', 'Brossé', 'Poils courts', 'Parement', 'Moulé main', 'Vieilli', 'Clinker foncé', 'Lin'],
   es: ['Liso', 'Fino', 'Decorativo', 'Liso para pintar', 'Rayas', 'Estampado', 'Cuadrado', 'Metro', 'Hexagonal',
-    'Tablas', 'Espiga', 'Laminado', 'Estándar', 'Mármol', 'Rugoso', 'Cepillado', 'Pelo corto'],
+    'Tablas', 'Espiga', 'Laminado', 'Estándar', 'Mármol', 'Rugoso', 'Cepillado', 'Pelo corto', 'Cara vista', 'Artesanal', 'Envejecido', 'Clínker oscuro', 'Lino'],
   nl: ['Glad', 'Fijn', 'Decoratief', 'Effen', 'Gestreept', 'Met patroon', 'Vierkant', 'Metro', 'Zeshoekig', 'Planken',
-    'Visgraat', 'Laminaat', 'Standaard', 'Marmer', 'Ruw', 'Geborsteld', 'Laagpolig'],
+    'Visgraat', 'Laminaat', 'Standaard', 'Marmer', 'Ruw', 'Geborsteld', 'Laagpolig', 'Gevelsteen', 'Handvorm', 'Verouderd', 'Donkere klinker', 'Linnen'],
   tr: ['Pürüzsüz', 'İnce', 'Dekoratif', 'Düz', 'Çizgili', 'Desenli', 'Kare', 'Metro', 'Altıgen', 'Tahta',
-    'Balıksırtı', 'Laminat', 'Standart', 'Mermer', 'Pürüzlü', 'Fırçalanmış', 'Kısa havlı'],
+    'Balıksırtı', 'Laminat', 'Standart', 'Mermer', 'Pürüzlü', 'Fırçalanmış', 'Kısa havlı', 'Kaplama', 'El yapımı', 'Eskitilmiş', 'Koyu klinker', 'Keten'],
 };
 
 export function variantName(language: string, value: (typeof variants)[number]): string {

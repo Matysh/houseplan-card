@@ -106,6 +106,9 @@ export const propertiesStyles = unsafeCSS(css`
   .hp-properties[data-theme='dark'] .hp-prop-sketch { opacity: .21; }
   .hp-prop-sketch svg { width: 100%; height: 100%; min-height: 0; max-height: 285px; }
   .hp-prop-group { position: relative; padding: 0 16px 12px; }
+  [data-hp='paint-panel'] .hp-prop-scroll > .hp-prop-group:first-child {
+    padding-block-start: var(--hp-prop-leading-space, 8px);
+  }
   .hp-prop-group { min-height: 0; height: auto; }
   details.hp-prop-group:not([open]) { padding-bottom: 0; }
   .hp-prop-group-title::-webkit-details-marker { display:none; }

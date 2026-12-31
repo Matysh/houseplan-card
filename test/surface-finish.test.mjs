@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { encodePoint, readSourcePoint } from '../test-build/plan-exact.js';
-import { defaultFinish, finishRepeat, materialsFor, resolveFinish } from '../test-build/finishes/catalog.js';
+import { canSetGloss, defaultFinish, finishRepeat, materialsFor, resolveFinish, tilePattern } from '../test-build/finishes/catalog.js';
 import { finishTileUv, fittedImageRect, imageBudgetScale } from '../test-build/finishes/projection.js';
 import { straightWall } from '../test-build/finishes/wall-selection.js';
 import { collapseFinish, samePropsThrough, splitFinish } from '../test-build/wall-finish-binding.js';
@@ -204,4 +204,105 @@ test('an object finish uses its existing part colors without affecting another i
   const reset = updateFinishes(next, [{ address, before: change.after }]);
   assert.deepEqual(reset.decor[0].material_colors, { 'furn.legs': '#332211' });
   assert.equal(reset.decor[0].material_modes, undefined);
+});
+
+test('#2145 brick keeps a fixed format and legacy plans open without losing their other settings', () => {
+  const saved = { material: 'brick', color: '#765432', cell_cm: [38, 12], layout: 'grid',
+    joint: { mm: 10, color: '#ffeadb' }, angle: 90, offset_cm: [3, 5] };
+  const old = structuredClone(saved);
+  const finish = resolveFinish(saved);
+  assert.deepEqual(saved, old);
+  assert.deepEqual(finish.cell_cm, [25, 6.5]);
+  assert.equal(finish.variant, 'standard');
+  assert.equal(finish.layout, 'half');
+  assert.deepEqual(finishRepeat(finish), [130, 120]);
+  assert.deepEqual(finish.joint, saved.joint);
+  assert.deepEqual(finish.offset_cm, saved.offset_cm);
+  assert.equal(finish.angle, saved.angle);
+  for (const variant of ['standard', 'facing', 'handmade', 'aged', 'smoked']) {
+    assert.equal(resolveFinish({ material: 'brick', variant }).variant, variant);
+  }
+  for (const variant of ['plain', 'stripe', 'pattern', 'linen']) {
+    assert.equal(resolveFinish({ material: 'wallpaper', variant }).variant, variant);
+  }
+  for (const material of ['brick', 'concrete', 'carpet']) assert.equal(canSetGloss({ material }), false);
+  assert.equal(canSetGloss({ material: 'stone', variant: 'rough' }), false);
+  assert.equal(canSetGloss({ material: 'stone', variant: 'marble' }), true);
+});
+
+test('#2145 tile presets only reset size and bond on an actual pattern selection', () => {
+  const square = { ...defaultFinish('tile'), color: '#112233', gloss: 'satin',
+    joint: { mm: 3, color: '#445566' }, angle: 27, offset_cm: [7, 11] };
+  const subway = { ...square, variant: 'subway', ...tilePattern('subway') };
+  assert.deepEqual(subway.cell_cm, [20, 10]);
+  assert.equal(subway.layout, 'half');
+  const manual = { ...subway, cell_cm: [32, 19], layout: 'grid' };
+  assert.deepEqual(resolveFinish(JSON.parse(JSON.stringify(manual))), manual);
+  const again = { ...subway, variant: 'square', ...tilePattern('square') };
+  assert.deepEqual(again, square);
+  assert.equal(resolveFinish({ material: 'tile', variant: 'hexagon' }).variant, 'hexagon');
+});
+
+test('#2145 room probes omit overlays, stay cached during camera motion, and release inactive or context-lost maps', async () => {
+  const { RoomReflections, linkProbe } = await import('../test-build/finishes/room-probes.js');
+  const { Mesh, MeshStandardMaterial, PlaneGeometry, Scene, WebGLCoordinateSystem } = await import('three');
+  const mirrors = new RoomReflections();
+  const rooms = [
+    { id: 'left', geometry: [[[[0, 0], [100, 0], [100, 100], [0, 100]]]] },
+    { id: 'right', geometry: [[[[100, 0], [200, 0], [200, 100], [100, 100]]]] },
+  ];
+  mirrors.configure(rooms, [], 100);
+  const scene = new Scene();
+  const overlay = new Mesh(new PlaneGeometry(), new MeshStandardMaterial());
+  const floor = new Mesh(new PlaneGeometry(), new MeshStandardMaterial());
+  scene.add(overlay, floor);
+  const room = mirrors.floor('left');
+  linkProbe(floor.material, room);
+  let faces = 0;
+  let target = null;
+  let cubeFace = 0;
+  let mip = 0;
+  const renderer = {
+    coordinateSystem: WebGLCoordinateSystem,
+    xr: { enabled: false }, clippingPlanes: [], autoClear: false,
+    getRenderTarget: () => target,
+    getActiveCubeFace: () => cubeFace,
+    getActiveMipmapLevel: () => mip,
+    setRenderTarget(texture, face = 0, level = 0) { target = texture; cubeFace = face; mip = level; },
+    render(_scene, camera) {
+      faces++;
+      assert.equal(overlay.visible, false);
+      assert.equal(room.enabled.value, 0, 'capture has no reflection feedback');
+      assert.ok(camera.getWorldPosition(camera.position.clone()).distanceTo(room.center) < 1e-8);
+      assert.equal(this.clippingPlanes.length, 4);
+      assert.ok(this.clippingPlanes[1].distanceToPoint(camera.position.clone().setX(150)) < 0);
+    },
+  };
+  mirrors.render(renderer, scene, [overlay]);
+  const map = room.map.value;
+  assert.ok(map);
+  assert.equal(overlay.visible, true);
+  assert.equal(target, null);
+  assert.deepEqual(renderer.clippingPlanes, []);
+  mirrors.configure(rooms, [], 100);
+  mirrors.render(renderer, scene, [overlay]);
+  assert.equal(faces, 6);
+  assert.equal(room.map.value, map);
+  mirrors.sky([.8, .9, 1]);
+  mirrors.render(renderer, scene, [overlay]);
+  assert.equal(faces, 12);
+  assert.equal(room.map.value, map);
+  let released = 0;
+  room.target.addEventListener('dispose', () => released++);
+  mirrors.invalidate();
+  assert.equal(released, 1);
+  assert.equal(room.map.value, null);
+  mirrors.render(renderer, scene, [overlay]);
+  assert.equal(faces, 18);
+  assert.notEqual(room.map.value, map);
+  floor.visible = false;
+  mirrors.mark();
+  mirrors.render(renderer, scene, [overlay]);
+  assert.equal(room.map.value, null);
+  assert.equal(faces, 18);
 });

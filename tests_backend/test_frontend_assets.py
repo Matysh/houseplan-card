@@ -106,3 +106,24 @@ def test_encoded_variant_cannot_escape_or_bypass_raw_allowlist(tmp_path: Path) -
     manifest["files"] = 1
     manifest_path.write_text(json.dumps(manifest))
     assert resolve(root, "editor-abc.js", "gzip") == (None, None)
+
+
+def test_finish_maps_are_immutable_manifest_assets_with_no_code_encoding(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    name = "finish-Marble012-Color-" + "a" * 24 + ".webp"
+    asset = root / "houseplan-assets" / name
+    asset.write_bytes(b"webp")
+    path = root / "houseplan-assets.json"
+    manifest = json.loads(path.read_text())
+    manifest["files"].append({"path": f"houseplan-assets/{name}"})
+    path.write_text(json.dumps(manifest))
+    assert resolve_frontend_asset(root, name) is None
+    manifest["media"] = [{"path": f"houseplan-assets/{name}"}]
+    manifest["encodings"] = [{"source": f"houseplan-assets/{name}", "encoding": "gzip",
+                              "path": f"houseplan-encoded/gzip/{name}"}]
+    encoded = root / "houseplan-encoded" / "gzip" / name
+    encoded.parent.mkdir(parents=True)
+    encoded.write_bytes(b"never served for WebP")
+    path.write_text(json.dumps(manifest))
+    assert _MODULE.resolve_frontend_representation(root, name, "gzip") == (asset.resolve(), None)
+    assert resolve_frontend_asset(root, "../" + name) is None

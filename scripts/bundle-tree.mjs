@@ -8,6 +8,7 @@ import { gunzipSync, brotliDecompressSync } from 'node:zlib';
 export const BUNDLE_MANIFEST = 'houseplan-assets.json';
 export const CARD_ENTRY = 'houseplan-card.js';
 export const PANEL_ENTRY = 'houseplan-panel.js';
+export const FINISH_MEDIA_PATH = /^houseplan-assets\/finish-[a-zA-Z0-9_-]+-[a-f0-9]{24}\.webp$/;
 
 export const sha256Bytes = (contents) => createHash('sha256').update(contents).digest('hex');
 
@@ -25,7 +26,16 @@ export function bundlePayloadFiles(manifest) {
         || seen.has(file.path)) throw new Error('invalid encoded bundle asset: ' + file?.path);
     seen.add(file.path);
   }
-  return [...manifest.files, ...encoded];
+  const media = manifest.media ?? [];
+  if (!Array.isArray(media)) throw new Error('invalid finish media inventory');
+  for (const file of media) {
+    if (!FINISH_MEDIA_PATH.test(file?.path) || !/^[a-f0-9]{64}$/.test(file.sha256)
+        || !file.path.endsWith('-' + file.sha256.slice(0, 24) + '.webp')
+        || !Number.isSafeInteger(file.bytes) || file.bytes <= 0 || raw.has(file.path) || seen.has(file.path))
+      throw new Error('invalid finish media asset: ' + file?.path);
+    seen.add(file.path);
+  }
+  return [...manifest.files, ...encoded, ...media];
 }
 
 export function containedBundlePath(root, name) {
@@ -169,7 +179,7 @@ export function verifyEncodedBundleFile(root, file) {
 export function verifyBundleTree(root) {
   const manifest = readBundleManifest(root);
   for (const file of bundlePayloadFiles(manifest)) {
-    if (typeof file?.path !== 'string' || !file.path.endsWith('.js')
+    if (typeof file?.path !== 'string' || !(file.path.endsWith('.js') || FINISH_MEDIA_PATH.test(file.path))
         || !/^[a-zA-Z0-9._/-]+$/.test(file.path)) {
       throw new Error(`invalid manifest asset path: ${String(file?.path)}`);
     }
@@ -186,7 +196,7 @@ export function verifyBundleTree(root) {
   // #353 K5 / #486: a managed chunk on disk that the manifest does not name is
   // dead weight. Stable-looking root entries are just as dangerous as old
   // hashed chunks: both ride into the HACS zip and can mask a stale sync.
-  const listed = new Set(manifest.files.map((file) => file.path));
+  const listed = new Set(bundlePayloadFiles(manifest).map((file) => file.path));
   for (const name of readdirSync(root)) {
     if (/^houseplan-.*\.js$/.test(name) && !listed.has(name)) {
       throw new Error(`orphan bundle asset: ${name}`);
@@ -195,7 +205,8 @@ export function verifyBundleTree(root) {
   const assetDir = resolve(root, 'houseplan-assets');
   if (existsSync(assetDir)) {
     for (const name of readdirSync(assetDir)) {
-      if (name.endsWith('.js') && !listed.has(`houseplan-assets/${name}`)) {
+      if ((name.endsWith('.js') || FINISH_MEDIA_PATH.test(`houseplan-assets/${name}`))
+          && !listed.has(`houseplan-assets/${name}`)) {
         throw new Error(`orphan bundle asset: houseplan-assets/${name}`);
       }
     }

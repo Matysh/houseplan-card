@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2145,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Adds an installed material library, room reflections and brick, wallpaper and tile controls to Paint.",
+  "summary": {
+    "en": "Choose from 20 built-in textures in Paint. See surface relief and softer room reflections on glossy finishes in 3D.",
+    "ru": "Выбирайте из 20 встроенных фактур. В 3D видны рельеф отделки и отражения комнаты на глянцевых поверхностях."
+  }
+}

@@ -68,6 +68,9 @@ const AGGREGATION_BOUNDARIES = new Map([
         show: ['demo/smoke_device_icon_picker.mjs'] }],
 ]);
 const ADDRESS = [
+    [/^(?:src\/finishes\/assets\/.+|scripts\/finish-media\.mjs)$/,
+        ['test/bundle-assets.test.mjs', 'demo/smoke_surface_finish_editor.mjs'], ['tests_backend/test_frontend_assets.py']],
+
     [/^(?:src\/(?:finishes\/.+|surface-finish|wall-finish-binding)\.ts|demo\/smoke_surface_finish_editor\.mjs)$/,
         ['test/surface-finish.test.mjs', 'demo/smoke_surface_finish_editor.mjs'], ['demo/smoke_plan_3d_gpu.mjs']],
     [/^custom_components\/houseplan\/(?:core\/)?(?:surface_finish|wall_finish_binding)\.py$/,

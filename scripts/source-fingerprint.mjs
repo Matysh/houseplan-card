@@ -21,6 +21,7 @@ const BUILD_INPUTS = [
   'scripts/css-template-minifier.mjs',
   'scripts/bundle-manifest.mjs',
   'scripts/floor-worker-bundle.mjs',
+  'scripts/finish-media.mjs',
   'scripts/coverage-maps.mjs',
 ];
 
@@ -124,7 +125,8 @@ const digest = (root, files, normalize) => {
     hash.update('\0');
     // Git-canonical text, independent of core.autocrlf. Otherwise the injected
     // hash would make an otherwise identical Windows/Linux bundle differ.
-    hash.update(normalize(readFileSync(file, 'utf8').replace(/\r\n?/g, '\n'), name));
+    if (name.endsWith('.webp')) hash.update(readFileSync(file));
+    else hash.update(normalize(readFileSync(file, 'utf8').replace(/\r\n?/g, '\n'), name));
     hash.update('\0');
   }
   return hash.digest('hex');

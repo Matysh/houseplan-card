@@ -703,6 +703,7 @@ export class Plan3dWorld {
   // every frame. Draw it with ordinary sorting, then rebuild the compositor
   // from the resting walls (the BSP partition is view-independent).
   private cutMoving = false;
+  private snapshot = false;
   get hasModels(): boolean { return this.labModels.group.children.length !== 0; }
   private modelGlass: Mesh<BufferGeometry, MeshBasicMaterial | MeshStandardMaterial>[] = [];
   private structureKey: readonly unknown[] = [];
@@ -718,6 +719,7 @@ export class Plan3dWorld {
   constructor(private readonly document: Document, normalOffset: number, private readonly changed?: () => void,
     createGrain?: typeof grainTexture) {
     this.light = new Plan3dLightField(document, normalOffset, createGrain);
+    this.light.finishReady = changed;
     const batchedGlass = { transparent: true, depthWrite: false, forceSinglePass: true };
     this.furnitureBatches = new Plan3dFurnitureBatches(
       () => installFurnitureBatchPaint(this.light.material({ ...batchedGlass, side: FrontSide })),
@@ -745,6 +747,7 @@ export class Plan3dWorld {
       this.prepareColorScene(camera);
     });
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
+      if (this.light.reflections.capturing) return;
       this.prepareModelMaterials(_renderer);
       // A geometry-only bootstrap frame would allocate a depth atlas and
       // immediately replace its contents when the furniture catalogue arrives.
@@ -762,12 +765,16 @@ export class Plan3dWorld {
         }
       }
       this.labModels.prepareAmbient(_renderer);
+      if (!this.snapshot && !this.paintPick && !this.furnitureLoading && !this.cutMoving) this.light.reflections.render(_renderer,this.scene,
+        [this.architecturalFinishes?.outline.group,this.markers.group,this.markerGlass,this.roomHover,this.contacts,
+          this.labModels.fixturePicks,this.ground,this.architecture],this.changed);
       this.prepareColorScene(camera);
     };
   }
 
   createSnapshotWorld(): Plan3dWorld {
     const snapshot = new Plan3dWorld(this.document, 0);
+    snapshot.snapshot = true;
     snapshot.light.inheritProgramVariants(this.light);
     return snapshot;
   }
@@ -2234,7 +2241,9 @@ export class Plan3dWorld {
     const { physical, display, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
     const basis = CANONICAL_VIEW_BASIS;
     const sectionHeight = physical.wallHeight ?? sceneWallSectionHeight(basis);
+    if (!this.paintPick && input.paintPick) this.light.reflections.invalidate();
     this.paintPick = input.paintPick === true;
+    if (!this.paintPick && !this.snapshot) this.light.reflections.configure(input.rooms, physical.floor, sectionHeight);
     this.updateArchitectureFinishes(input, sectionHeight);
     this.roofWindows.present(input.roofWindows ?? [], sectionHeight, display.color);
     const paper = contrastColors?.paper ?? input.paper;
@@ -2261,7 +2270,10 @@ export class Plan3dWorld {
     });
     this.labModels.present(placements, decorWidth, decorHeight, RENDER_UNITS_PER_CM,
       input.modelAssets, input.modelAssetRevision, contrastColors?.ink, this.paintPick);
-    if (this.labModels.shadowKey !== previousModels) this.registerModels();
+    if (this.labModels.shadowKey !== previousModels) {
+      this.registerModels();
+      this.light.reflections.mark();
+    }
     this.labModels.setAlerts(new Map(Object.entries(input.lampAlerts ?? {})), !!input.lampStill);
     this.updateBackdrop(input.backdrop);
     this.updateFloorInk(input.floorInk);
@@ -2393,6 +2405,7 @@ export class Plan3dWorld {
         this.replace(this.openings,panelsFor(shown));
       }
       this.openingKey = openingKey;
+      this.light.reflections.mark();
     }
     this.furnitureLoading = furniture.some(item => !item.fallback)
       && (input.furnitureVolumeState ?? FURNITURE_VOLUME_RUNTIME.state()) === 'pending';
@@ -2406,6 +2419,7 @@ export class Plan3dWorld {
         return meshes;
       }));
       this.furnitureKey = furnitureKey;
+      this.light.reflections.mark();
     }
     this.presentPaintOutline(input, rooms, sectionHeight);
     const coatingMaterials = this.architecturalFinishes?.materials;

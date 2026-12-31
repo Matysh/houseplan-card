@@ -138,18 +138,35 @@ const { page, browser } = await startIsoPaintScene({
 try {
   const panel = page.locator('houseplan-card [data-hp="paint-panel"]');
   const paint = page.locator('houseplan-card [data-mode="paint"]');
+  const choose = async (field, label) => {
+    const control = panel.locator('hp-settings-select:has(select[name="' + field + '"])');
+    await control.locator('button').click();
+    await control.getByRole('option', { name: label, exact: true }).click();
+  };
+  const assetReplies = [];
+  page.on('response', response => {
+    if (new URL(response.url()).pathname.includes('/houseplan-assets/finish-')) assetReplies.push(response);
+  });
+  const leadingSpace = () => panel.locator('.hp-prop-scroll > .hp-prop-group').first()
+    .evaluate(element => getComputedStyle(element).paddingBlockStart);
   await paint.click();
   await panel.waitFor();
   await page.waitForFunction(() => window.__isoPaint._plan3dHost?.world.paintPick);
   await settleIsoPaint(page);
   assert.equal(await page.locator('houseplan-card .dev[data-hp-3d-native]').count(), 0);
   assert.equal(await panel.locator('[data-empty]').count(), 1);
+  assert.equal(await leadingSpace(), '8px');
   await capture(page, 'desktop-idle');
   const position = await visibleSurface(page, 'floor');
   const canvas = page.locator('houseplan-card canvas[data-hp-plan-3d-ready]');
   const before = await canvas.boundingBox();
   await page.mouse.click(position.x, position.y);
   await panel.locator('[data-hp-material="tile"]').waitFor();
+  assert.equal(await leadingSpace(), '8px');
+  if (!assetReplies.some(response => response.url().includes('finish-previews-') && response.ok())) {
+    await page.waitForResponse(response => response.url().includes('finish-previews-') && response.ok());
+  }
+  assert.equal(assetReplies.filter(response => response.url().includes('finish-previews-')).length, 1);
   assert.ok(await panel.locator('[data-hp-material="tile"] canvas').evaluate(canvas =>
     canvas.getContext('2d').getImageData(1, 1, 1, 1).data[3] === 255), 'the catalog renders the actual material preview');
   assert.deepEqual(await canvas.boundingBox(), before, 'selecting a room must not resize the canvas');
@@ -173,6 +190,13 @@ try {
   await panel.locator('[data-hp-material="tile"]').click();
   assert.equal(await page.evaluate(() => window.__paintConfigWrites.length), 0);
   await page.waitForFunction(id => window.__isoPaint._plan3dHost.world.floorFinishes?.covered.has(id), position.id);
+  const tileFinish = () => page.evaluate(() => window.__isoPaint._editorSessions.session.editor.edits()[0]?.after);
+  await choose('paint-pattern', 'Subway');
+  assert.deepEqual((await tileFinish()).cell_cm, [20, 10]);
+  assert.equal((await tileFinish()).layout, 'half');
+  await choose('paint-pattern', 'Square');
+  assert.deepEqual((await tileFinish()).cell_cm, [30, 30]);
+  assert.equal((await tileFinish()).layout, 'grid');
   const widthInput = panel.getByRole('spinbutton', { name: 'Width', exact: true });
   await widthInput.focus();
   await page.keyboard.press('Escape');
@@ -186,11 +210,6 @@ try {
   await page.mouse.click(position.x, position.y);
   await panel.locator('[data-hp-material="image"]').click();
   await panel.getByRole('button', { name: 'Tile photo' }).click();
-  const choose = async (field, label) => {
-    const control = panel.locator('hp-settings-select:has(select[name="' + field + '"])');
-    await control.locator('button').click();
-    await control.getByRole('option', { name: label, exact: true }).click();
-  };
   const enterNumber = async (label, value) => {
     const control = panel.getByRole('spinbutton', { name: label, exact: true });
     await control.fill(String(value));
@@ -213,13 +232,14 @@ try {
   assert.equal(image.layout, 'half');
   assert.equal(image.joint.mm, 5);
   assert.deepEqual(image.cell_cm, [90, 45]);
-  for (const [material, expectedHeight] of [['tile', 30], ['brick', 6.5]]) {
-    await panel.locator('[data-hp-material="' + material + '"]').click();
-    assert.equal(await panel.getByRole('checkbox', { name: 'Keep proportions' }).count(), 0);
-    await enterNumber('Width', 72);
-    assert.deepEqual(await page.evaluate(() => window.__isoPaint._editorSessions.session.editor.edits()[0]?.after.cell_cm),
-      [72, expectedHeight], 'an image proportion lock must not apply to ' + material);
-  }
+  await panel.locator('[data-hp-material="tile"]').click();
+  assert.equal(await panel.getByRole('checkbox', { name: 'Keep proportions' }).count(), 0);
+  await enterNumber('Width', 72);
+  assert.deepEqual((await tileFinish()).cell_cm, [72, 30], 'image proportions must not apply to tile');
+  await panel.locator('[data-hp-material="brick"]').click();
+  assert.equal(await panel.getByRole('spinbutton', { name: 'Width', exact: true }).count(), 0);
+  assert.equal(await panel.getByRole('spinbutton', { name: 'Height', exact: true }).count(), 0);
+  assert.deepEqual((await tileFinish()).cell_cm, [25, 6.5]);
   await panel.getByRole('button', { name: 'Cancel', exact: true }).click();
   await panel.locator('[data-empty]').waitFor();
   assert.equal(await page.evaluate(() => window.__paintConfigWrites.length), 0);

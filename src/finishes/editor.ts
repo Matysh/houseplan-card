@@ -1,3 +1,4 @@
+import { pendingScans } from './library';
 import { html, nothing, type TemplateResult } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import '../hp-color-opacity';
@@ -7,7 +8,7 @@ import { selectControl, toggleRow, unitInput } from '../editors/form-kit';
 import { emptySketch } from '../editors/properties/empty-sketch';
 import { jsonValueEqual } from '../json-value-equal';
 import { finishCellDimensions, type OpeningPart, type SurfaceFinish } from '../surface-finish';
-import { canSetGloss, defaultFinish, FINISH_MATERIALS, materialsFor, resolveFinish, TILE_SIZES,
+import { canSetGloss, defaultFinish, FINISH_MATERIALS, materialsFor, resolveFinish, tilePattern, TILE_SIZES,
   type BuiltInMaterial, type FinishMaterial, type FinishRole } from './catalog';
 import { findFinish, SurfaceFinishDraft, type FinishAddress, type FinishChange, type FinishSpace } from './draft';
 import type { SurfaceSelection } from './picking';
@@ -411,6 +412,10 @@ export class PaintEditor {
     tile.setAttribute('aria-hidden', 'true');
     this.previews.set(material, tile);
     this.samples.set(material, 'url(' + tile.toDataURL() + ')');
+    void pendingScans.get(tile)?.then(()=>{
+      this.samples.set(material, 'url(' + tile.toDataURL() + ')');
+      this.host.changed();
+    });
     return tile;
   }
 
@@ -560,9 +565,17 @@ export class PaintEditor {
         </div>` : nothing}
       ${image && !this.host.images().some(item => item.id === image.asset_id) ? html`<p>${text.missing}</p>` : nothing}
       <div class="hp-prop-fields">
-        ${choices && choices.variants.length > 1 ? this.select('paint-pattern', text.pattern,
+        ${choices && choices.variants.length > 1 ? this.select('paint-pattern', key==='brick' && this.host.language()==='ru' ? 'Фактура' : text.pattern,
           (finish?.variant as (typeof choices.variants)[number]) ?? choices.variants[0], choices.variants,
-          item => variantName(this.host.language(), item), variant => update({ variant })) : nothing}
+          item => variantName(this.host.language(), item), variant => {
+            if (key === 'tile') {
+              if (variant !== finish?.variant) update({variant, ...(variant === 'hexagon' ? {} : tilePattern(variant))});
+              return;
+            }
+            const colors:Record<string,string>={standard:'#ad5641',facing:'#be704f',handmade:'#be7953',aged:'#a16c54',smoked:'#564540'};
+            const preset=key==='brick' && Object.values(colors).includes(finish?.color??'');
+            update(preset ? {variant,color:colors[variant]} : {variant});
+          }) : nothing}
         ${finish && canSetGloss(finish) ? this.select('paint-gloss', text.gloss, finish.gloss ?? 'matte', ['matte', 'satin', 'gloss'] as const,
           value => value === 'gloss' ? text.shiny : text[value], gloss => update({ gloss })) : nothing}
         ${image && ['wall', 'floor', 'leaf'].includes(section.role) ? this.select('paint-fit', text.fit, image.fit ?? 'tile',
@@ -574,7 +587,7 @@ export class PaintEditor {
             -2400 / count.factor, 2400 / count.factor, value => update({ offset_cm: [value * count.factor, shift[1]] }), .1)}
           ${this.number(text.offsetY + ' (' + count.label + ')', shift[1] / count.factor,
             -2400 / count.factor, 2400 / count.factor, value => update({ offset_cm: [shift[0], value * count.factor] }), .1)}
-          ${key === 'brick' || key === 'tile' || key === 'image' ? html`
+          ${key === 'brick' ? nothing : key === 'tile' || key === 'image' ? html`
             ${this.number(text.width + ' (' + count.label + ')', dimensions[0] / count.factor,
               1 / count.factor, 600 / count.factor, value => resizeCell(0, value), .1)}
             ${imageTile ? html`<div class="hp-prop-field">${toggleRow({

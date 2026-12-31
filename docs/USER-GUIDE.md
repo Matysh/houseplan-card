@@ -2022,7 +2022,7 @@ cycle: 30
 
 &emsp;&emsp;Open **Paint** next to **Background**. Select a room floor, wall face, column, window, door or piece of furniture directly on the 3D plan. For a door or window, start with **Overall color**. Apply a material to the whole opening or open a section to change just that part. To repeat the finish, enable **Apply to all doors in this space** or **Apply to all windows in this space**. The preview shows the scope before you save. On catalog furniture and stairs, select the part whose color you want to change.
 
-&emsp;&emsp;Pick a material to start with its color, pattern and sheen. Enter physical dimensions for tile, brick and repeating images. If you have an image in the Background gallery, you can reuse it. Choose how an image fits a flat surface, or **Tile** to repeat it. **Use space settings** brings a surface back to its default appearance.
+&emsp;&emsp;Pick a material to start with its color, pattern and sheen. Enter physical dimensions for tile and repeating images. Square starts at 30 × 30 cm in straight rows, and Subway starts at 20 × 10 cm with alternate rows offset by half a tile. All five brick finishes use a 25 × 6.5 cm face plus the joint. Satin and glossy surfaces reflect their room in 3D View. If you have an image in the Background gallery, you can reuse it. Choose how an image fits a flat surface, or **Tile** to repeat it. **Use space settings** brings a surface back to its default appearance.
 
 &emsp;&emsp;The preview uses even daylight. Moving the camera leaves the selection and draft in place. Press **Save** to keep your changes or **Cancel** to see the last saved appearance. If another client saved the plan first, you can keep your draft open or discard it and load the newer plan.
 

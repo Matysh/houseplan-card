@@ -1,3 +1,4 @@
+import { brickCm, brickPeriod, sampleFor } from './samples';
 import { finishCellDimensions, type SurfaceFinish } from '../surface-finish';
 
 export type FinishRole = 'wall' | 'top' | 'end' | 'floor' | 'column' | 'frame' | 'leaf' | 'reveal' | 'sill';
@@ -5,10 +6,10 @@ export type FinishRole = 'wall' | 'top' | 'end' | 'floor' | 'column' | 'frame' |
 export const FINISH_MATERIALS = {
   paint: { variants: ['smooth'], colors: ['#f5f0e5', '#d8caba', '#b3bdac', '#8ba0ac', '#547385', '#c26d55'] },
   plaster: { variants: ['fine', 'decorative'], colors: ['#dbd2c2', '#ebdcc7', '#c1bbb6', '#929f99'] },
-  wallpaper: { variants: ['plain', 'stripe', 'pattern'], colors: ['#d4c2a8', '#bbb9a6', '#aab4bb', '#b3928f', '#426064'] },
+  wallpaper: { variants: ['plain', 'stripe', 'pattern', 'linen'], colors: ['#d4c2a8', '#bbb9a6', '#aab4bb', '#b3928f', '#426064'] },
   tile: { variants: ['square', 'subway', 'hexagon'], colors: ['#dae6e5', '#f8f6f1', '#c4b397', '#6d988a', '#367182'] },
   wood: { variants: ['board', 'herringbone', 'laminate'], colors: ['#d8b688', '#f0d8b7', '#b18157', '#775341', '#503c33'] },
-  brick: { variants: ['standard'], colors: ['#ad5641', '#eeeae2', '#8a827e'] },
+  brick: { variants: ['standard', 'facing', 'handmade', 'aged', 'smoked'], colors: ['#ad5641', '#c67750', '#a16c54', '#564540', '#eeeae2', '#8a827e'] },
   stone: { variants: ['marble', 'rough'], colors: ['#e8e5df', '#c8bcac', '#989c98', '#424247'] },
   concrete: { variants: ['smooth'], colors: ['#a4a39f', '#dddcd6', '#bebdbc', '#939393', '#69696a'] },
   metal: { variants: ['brushed'], colors: ['#a3adb5', '#c6a05d', '#292b2e'] },
@@ -36,6 +37,13 @@ export function materialsFor(role: FinishRole): readonly FinishMaterial[] {
 
 export const TILE_SIZES = [[10, 10], [20, 20], [30, 60], [60, 60], [60, 120]] as const;
 
+// Apply on explicit pattern changes. Stored dimensions and bond take precedence on load.
+export function tilePattern(variant: string): Pick<SurfaceFinish, 'cell_cm' | 'layout'> {
+  return variant === 'subway'
+    ? { cell_cm: [20, 10], layout: 'half' }
+    : { cell_cm: [30, 30], layout: 'grid' };
+}
+
 const ACCEPTS_PREVIOUS_COLOR = new Set<FinishMaterial>(['paint', 'plaster', 'wallpaper', 'tile', 'metal', 'carpet']);
 const ALWAYS_MATTE = new Set<FinishMaterial>(['brick', 'concrete', 'carpet']);
 
@@ -51,8 +59,8 @@ export function defaultFinish(material: FinishMaterial, previousColor?: string):
   const base: SurfaceFinish = { material, ...(entry && { variant: entry.variants[0] }),
     color: ACCEPTS_PREVIOUS_COLOR.has(material) && previousColor ? previousColor : entry?.colors[0] ?? '#e8e4de',
     gloss };
-  if (material === 'tile') return { ...base, cell_cm: [30, 30], layout: 'grid', joint: { mm: 2, color: '#d0d0cc' } };
-  if (material === 'brick') return { ...base, cell_cm: [25, 6.5], layout: 'half', joint: { mm: 9, color: '#d8cabc' } };
+  if (material === 'tile') return { ...base, ...tilePattern('square'), joint: { mm: 2, color: '#d0d0cc' } };
+  if (material === 'brick') return { ...base, cell_cm: [...brickCm], layout: 'half', joint: { mm: 9, color: '#d8cabc' } };
   if (material === 'image') return { ...base, cell_cm: [60, 60], layout: 'grid', joint: { mm: 0 } };
   return base;
 }
@@ -68,11 +76,13 @@ export function resolveFinish(value?: SurfaceFinish): (SurfaceFinish & { materia
     if (value.variant && !variants.includes(value.variant)) return undefined;
   }
   const defaults = defaultFinish(material as FinishMaterial);
-  return { ...defaults, ...value, material: material as FinishMaterial, color: value.color ?? defaults.color! };
+  if (material === 'tile' && value.variant === 'subway') Object.assign(defaults, tilePattern(value.variant));
+  return { ...defaults, ...value, ...(material==='brick' ? {cell_cm:brickCm,layout:'half' as const} : {}), material: material as FinishMaterial, color: value.color ?? defaults.color! };
 }
 
 /** Repeating canvas tile dimensions in centimetres, shared by preview and rendering. */
 export function finishRepeat(finish: SurfaceFinish): readonly [number, number] {
+  if(finish.material==='brick'&&sampleFor(finish))return brickPeriod(finish);
   const dimensions = finishCellDimensions(finish);
   if (dimensions) {
     const [width, height] = dimensions;
@@ -80,12 +90,6 @@ export function finishRepeat(finish: SurfaceFinish): readonly [number, number] {
     return [width * 2, height * 2];
   }
   const scale = finish.scale ?? 1;
-  switch (finish.material) {
-    case 'wood': return finish.variant === 'herringbone' ? [100 * scale, 100 * scale] : [180 * scale, 80 * scale];
-    case 'wallpaper': return [52 * scale, 52 * scale];
-    case 'plaster': return [65 * scale, 65 * scale];
-    case 'metal': return [60 * scale, 60 * scale];
-    case 'carpet': return [45 * scale, 45 * scale];
-    default: return [110 * scale, 110 * scale];
-  }
+  const period=sampleFor(finish)?.cm;
+  return period ? [period*scale,period*scale] : [110*scale,110*scale];
 }

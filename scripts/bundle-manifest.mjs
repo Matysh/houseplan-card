@@ -1,3 +1,4 @@
+import { FINISH_MEDIA_PATH } from './bundle-tree.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -305,6 +306,12 @@ export function bundleManifestPlugin(fingerprint) {
       const manifest = buildBundleManifest(bundle, fingerprint);
       const encoded = encodedBundleAssets(bundle);
       manifest.encodings = encoded.map(({ contents, ...file }) => file);
+      manifest.media = Object.values(bundle)
+        .filter(file => file.type === 'asset' && FINISH_MEDIA_PATH.test(file.fileName))
+        .map(file => {
+          const contents = Buffer.from(file.source);
+          return { path: file.fileName, bytes: contents.length, sha256: createHash('sha256').update(contents).digest('hex') };
+        }).sort((left, right) => left.path.localeCompare(right.path));
       for (const file of encoded) this.emitFile({ type: 'asset', fileName: file.path, source: file.contents });
       this.emitFile({
         type: 'asset',
@@ -699,7 +706,7 @@ export function cleanBundleOutputPlugin(outputRoot = 'dist') {
         const path = resolve(root, `houseplan-encoded${encoding}`);
         if (existsSync(path) && lstatSync(path).isSymbolicLink()) throw new Error('encoded bundle directory is a symlink');
       }
-      for (const file of [...(manifest?.files || []), ...(manifest?.encodings || [])]) {
+      for (const file of [...(manifest?.files || []), ...(manifest?.encodings || []), ...(manifest?.media || [])]) {
         const path = resolve(root, String(file.path || ''));
         const rel = relative(root, path);
         if (!rel || rel.startsWith('..') || rel.includes(':')) {

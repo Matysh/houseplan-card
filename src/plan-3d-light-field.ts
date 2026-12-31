@@ -1,3 +1,4 @@
+import { RoomReflections } from './finishes/room-probes';
 import { InstancedMesh, Mesh, Scene, type Camera, CanvasTexture, Color, DataTexture, EquirectangularReflectionMapping, FloatType, LinearFilter, MeshBasicMaterial, NearestFilter, RGBAFormat, RGFormat,
   PMREMGenerator, Vector4, type WebGLRenderTarget, type WebGLRenderer, type MeshStandardMaterial, type MeshBasicMaterialParameters } from 'three';
 import type { LightBounds, LowLightWall } from './glow-scene';
@@ -681,7 +682,11 @@ const LIGHT_GLSL = `
         lamp.color = pigment.rgb * (PI * energy);
         lamp.visible = true;
         RE_Direct_Physical(lamp, geometryPosition, geometryNormal, geometryViewDir,
+#ifdef HP_FINISH_CLEARCOAT
+                           geometryNormal, material, reflectedLight);
+#else
                            vec3(0.), material, reflectedLight);
+#endif
       #else
       energy *= incidence;
       energy = solar ? clamp(energy,0.0,1.0) : energy/(1.0+energy);
@@ -745,6 +750,8 @@ export class Plan3dLightField {
   // Link atmospheric transport only on a world that actually renders it.
   private windowOptics = false;
   private readonly grains: Partial<Record<SurfaceGrain, DataTexture>> = {};
+  finishReady?: () => void;
+  readonly reflections = new RoomReflections();
   private studio?: WebGLRenderTarget;
   private readonly models = new Set<MeshStandardMaterial>();
   private readonly modelShadowReceivers = new WeakSet<MeshBasicMaterial | MeshStandardMaterial>();
@@ -796,6 +803,7 @@ export class Plan3dLightField {
   }
 
   setSky(rgb: import('./plan-3d-sky').SkyRGB = [1,1,1]): void {
+    this.reflections.sky(rgb);
     this.uniforms.uHpSky.value.setRGB(...rgb);
     const [r,g,b] = rgb, cold = Math.max(0, Math.min(1, (b - r) * 10));
     this.uniforms.uHpNightTint.value = cold * cold * (3 - 2 * cold);
@@ -905,6 +913,7 @@ export class Plan3dLightField {
       && recipes.every((recipe, i) => recipe === this.maskRecipes[i]);
     const openingChanged = openings !== this.openings;
     if (sameMask && !openingChanged && opticalKey === this.opticalKey) return;
+    if (!sameMask || opticalKey !== this.opticalKey) this.reflections.mark();
     if (openingChanged) {
       this.openings = openings;
       this.apertureHeads = openingLightPortalLimits(openings);
@@ -1059,7 +1068,7 @@ export class Plan3dLightField {
     model.envMapIntensity = .95;
     model.vertexColors = true;
     model.toneMapped = false;
-    return this.bindLight(model, receiver === 'wall-finish', false, false);
+    return this.bindLight(model, receiver === 'wall-finish', false, false, undefined, receiver !== 'model');
   }
 
   prepareModels(renderer: WebGLRenderer): void {
@@ -1076,6 +1085,7 @@ export class Plan3dLightField {
   }
 
   invalidateModels(): void {
+    this.reflections.invalidate();
     this.studio?.dispose();
     this.studio = undefined;
   }
@@ -1130,13 +1140,14 @@ export class Plan3dLightField {
   }
 
   private bindLight<T extends MeshBasicMaterial | MeshStandardMaterial>(material: T,
-    shadeSides: boolean, floorPaint: boolean, glass: boolean, grain?: SurfaceGrain): T {
+    shadeSides: boolean, floorPaint: boolean, glass: boolean, grain?: SurfaceGrain, finishClearcoat = false): T {
     const physical = 'isMeshStandardMaterial' in material;
     const modelReceiver = this.modelShadowReceivers.has(material);
     const pbrWallFinish = physical && shadeSides;
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms);
       const lighting = (pbrWallFinish ? '#define HP_PBR_WALL_FINISH\n' : '')
+        + (finishClearcoat ? '#define HP_FINISH_CLEARCOAT\n' : '')
         + (this.extendedEmitters ? '#define HP_EXTENDED_EMITTERS\n' : '')
         + (this.windowOptics ? '#define HP_WINDOW_OPTICS\n' : '')
         + (modelReceiver && this.depthProgram && this.reducedShadows ? '#define HP_REDUCED_MODEL_POINT_SHADOWS\n' : '')
@@ -1215,7 +1226,7 @@ export class Plan3dLightField {
           + (grain ? grainShader(grain) : '') + '\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
-      pbrWallFinish ? 'wall-finish' : '', this.depthProgram ? 'depth' : 'direct', modelReceiver && this.depthProgram && this.reducedShadows ? 'reduced-point' : '',
+      pbrWallFinish ? 'wall-finish' : '', finishClearcoat ? 'finish-clearcoat' : '', this.depthProgram ? 'depth' : 'direct', modelReceiver && this.depthProgram && this.reducedShadows ? 'reduced-point' : '',
       this.extendedEmitters ? 'extended' : 'point', this.windowOptics ? 'sky-rays' : '', grain ?? '',
       material.userData.hpSpiralDepth ? 'spiral' : '', material.userData.hpSpiralStep ? 'steps' : '',
       material.userData.hpSpiralFloor ? 'floor' : ''].join(':');
