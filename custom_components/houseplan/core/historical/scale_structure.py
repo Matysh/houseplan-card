@@ -13,13 +13,11 @@ from ..plan_graph_exact import (
     encode_point,
     parse_decimal,
 )
-
-
 from ..validation import opening_fits_host_interval
 
 
 def _fit_source_rounding(length: float, span: float, along: float) -> float:
-    # Correct only overhang already allowed in the legacy frame. Scaling it
+    # Correct only overhang already accepted in the source coordinates. Scaling it
     # would otherwise turn valid rounding into an invalid stored opening.
     available = 2 * min(along, span - along)
     if available < length and opening_fits_host_interval(length, span, along):
