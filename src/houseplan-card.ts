@@ -995,6 +995,7 @@ export class HouseplanCard extends LitElement {
     adopt: boolean | 'resume' = false,
     onEntered?: () => void,
   ): Promise<void> {
+    if (!adopt && !onEntered) this._retirePendingWarmObjectAddress(this._space);
     if (!adopt) this._cancelPendingWarmMode();
     if (mode !== 'view' && (!this._canEdit || this._kiosk)) return;
     const request = ++this._editorModeRequest;
@@ -2372,6 +2373,7 @@ export class HouseplanCard extends LitElement {
     if (!this._canCommitSpace(id, authority)) return false;
     const changedSpace = id !== this._space;
     if (changedSpace) {
+      if (!authority) this._retirePendingWarmObjectAddress(id);
       // Do not let a late read/write survive a same-turn A → B → A even
       // when Lit coalesces the intermediate space out of the paint.
       this._retireStartupFloor();
@@ -4665,6 +4667,15 @@ export class HouseplanCard extends LitElement {
     const vp = this._warmVp;
     return vp?.mode === 'plan' && vp.objectAddress === hash && vp.space === space
       && this._warmSlot?.planAuthority === this.planHost.authorityKey;
+  }
+
+  private _retirePendingWarmObjectAddress(space: string): void {
+    const remembered = this._warmVp?.space;
+    if (this._objectInitialHashRead || !remembered || !this._matchesWarmObjectAddress(location.hash, remembered)) return;
+    this._objectInitialHashRead = true;
+    this._objectFloorHash = true;
+    ++this._objectNavigation;
+    this._writeObjectHash(planObjectHash(location.hash, space));
   }
 
   private _adoptWarmObjectAddress(ref: PlanObjectRef, hash: string): boolean {
