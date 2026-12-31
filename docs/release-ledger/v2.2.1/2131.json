@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2131,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "The previous stable used ambiguous and different dimension labels in the furniture and model properties.",
+  "summary": {
+    "ru": "В свойствах мебели и загруженных 3D-моделей размеры называются «Ширина», «Глубина» и «Высота».",
+    "en": "Furniture and imported 3D models use the same Width, Depth and Height labels in their properties."
+  }
+}

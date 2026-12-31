@@ -706,6 +706,10 @@ export class DecorImageEditor<Snapshot> {
           dialog.sizeHField, this.host._imperial, CANVAS_LIMIT,
         ) : null;
     const language = langOf(this.host._presentation, this.host._config?.language);
+    const signedSizeInput = (axis: 'w' | 'h', id: string, value: string | undefined, cm: number | null) => html`
+      <input id=${id} data-hp="field" data-field=${id} class=${inputClass} type="number" step="any"
+        aria-invalid=${cm === null ? 'true' : 'false'} .value=${value || ''}
+        @input=${(event: Event) => this.furnitureSizeInput(axis, (event.target as HTMLInputElement).value)} />`;
     const television = !!(vertical && displayedFurniture && isTelevision(displayedFurniture) && furnitureWcm !== null);
     const diagonal = television
       ? tvDiagonalChoices(Math.abs(furnitureWcm!), value => propertiesT(language, 'tv_current', { value })) : null;
@@ -825,20 +829,16 @@ export class DecorImageEditor<Snapshot> {
                     furnitureSignedFieldValue(tvWidthCm(preset), !!dialog.flipH, this.host._imperial));
                 }}>${diagonal.options.map(option => html`<option value=${option.value}
                   ?selected=${option.value === diagonal.value}>${option.label}</option>`)}</select></hp-settings-select>` : nothing}
-            <label>${this.host._t('decor.size')}</label>
-            <div class="colorrow"><input data-hp="field" data-field="decor-width" class=${inputClass} type="number" step="any"
-              aria-invalid=${furnitureWcm === null ? 'true' : 'false'}
-              .value=${dialog.sizeWField || ''}
-              @input=${(event: Event) => this.furnitureSizeInput(
-                'w', (event.target as HTMLInputElement).value,
-              )} />
-              <span>×</span><input data-hp="field" data-field="decor-height" class=${inputClass} type="number" step="any"
-              aria-invalid=${furnitureHcm === null ? 'true' : 'false'}
-              .value=${dialog.sizeHField || ''}
-              @input=${(event: Event) => this.furnitureSizeInput(
-                'h', (event.target as HTMLInputElement).value,
-              )} />
-              <span class="opl">${unit}</span></div>
+            ${dialog.kind === 'furniture' ? ([
+              ['w', 'decor-width', 'model_width', dialog.sizeWField, furnitureWcm],
+              ['h', 'decor-height', 'model_depth', dialog.sizeHField, furnitureHcm],
+            ] as const).map(([axis, id, label, value, cm]) => html`
+              <label for=${id}>${propertiesT(language, label)}</label>
+              <div class="colorrow">${signedSizeInput(axis, id, value, cm)}<span class="opl">${unit}</span></div>`)
+              : html`<label>${this.host._t('decor.size')}</label>
+                <div class="colorrow">${signedSizeInput('w', 'decor-width', dialog.sizeWField, furnitureWcm)}
+                  <span>×</span>${signedSizeInput('h', 'decor-height', dialog.sizeHField, furnitureHcm)}
+                  <span class="opl">${unit}</span></div>`}
             ${kit ? toggleRow({id:'decor-flip-horizontal',title:this.host._t('decor.flip_h'),checked:!!dialog.flipH,
               onChange:value => this.furnitureFlip('w',value)}) : html`<label class="dfill"><input data-hp="field" data-field="decor-flip-horizontal" type="checkbox" .checked=${!!dialog.flipH}
               @change=${(event: Event) => this.furnitureFlip(

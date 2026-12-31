@@ -125,7 +125,8 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
     // The device is the lamp: same fields, same patches as the background editor.
     const model = propertiesCatalog({ kind: 'decor', value: lamp.item }, context);
     const groups = model.groups.map(group => ({ ...group, fields: group.fields.flatMap(field =>
-      ['w', 'h'].includes(field.key) ? [{ ...field, mode: 'readonly' as const }]
+      field.key === 'w' || field.key === 'h'
+        ? [{ ...field, label: field.key === 'w' ? 'width' as const : 'height' as const, mode: 'readonly' as const }]
         : ['stroke', 'width_cm', 'light_device', 'light_unlink', 'light_settings', 'furniture_height'].includes(field.key) ? []
           : field.key === 'furniture_elevation' ? [{ ...field, placeholder: Math.round(lamp.elevation), label: 'light_elevation' as PropertiesString }] : [field]) }))
       .map(group => group.key === 'appearance' ? { ...group, title: 'appearance' as PropertiesString, hint: undefined, initiallyCollapsed: false }
@@ -336,8 +337,12 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       position = [numericPos('x', box.x), numericPos('y', box.y)];
       geometry[2] = angle(box.angle);
       if (shape.kind === 'line') geometry[0] = number('length', 'length', box.w * factor, 'cm', { min: 1, max: bounds * 2 });
-      else { geometry[0] = number('w', 'width', box.w * factor, 'cm', { min: shape.kind==='rect'||shape.kind==='ellipse'?1:.1, max: CANVAS_LIMIT });
-        geometry[1] = number('h', 'height', box.h * factor, 'cm', { min: shape.kind==='rect'||shape.kind==='ellipse'?1:.1, max: CANVAS_LIMIT }); }
+      else {
+        const solid = shape.kind === 'furniture' || shape.kind === 'model3d';
+        const min = shape.kind === 'rect' || shape.kind === 'ellipse' ? 1 : .1;
+        geometry[0] = number('w', solid ? 'model_width' : 'width', box.w * factor, 'cm', { min, max: CANVAS_LIMIT });
+        geometry[1] = number('h', solid ? 'model_depth' : 'height', box.h * factor, 'cm', { min, max: CANVAS_LIMIT });
+      }
       if (shape.kind === 'text') {
         title = context.textName?.(shape) || t('text');
         geometry[0].mode = geometry[1].mode = 'readonly';
@@ -359,7 +364,6 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
           number('model_height', 'model_height', shape.height_cm, 'cm', { min: .1, max: 10000, wide: true }),
           number('model_elevation', 'model_elevation', shape.elevation_cm, 'cm', { min: 0, max: 10000, wide: true }),
         );
-        geometry[0].label = 'length'; geometry[1].label = 'width';
       } else {
         const visual = decorStyleOf(shape);
         const furniture = shape.kind === 'furniture';

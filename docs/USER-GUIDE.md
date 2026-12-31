@@ -2004,7 +2004,7 @@ cycle: 30
 
 &emsp;&emsp;In the plan editor, select a window or door to open **Opening settings**. The opening’s context menu also offers settings and the applicable hinge or opening-direction actions. Use **Skylight** to place a window inside a room. It is drawn over the 2D plan and above the wall cut in 3D. Devices beneath the glass remain interactive.
 
-&emsp;&emsp;To place a custom object, open **Decor → 3D models** and upload a self-contained GLB 2.0 file up to 10 MiB. You can place the same file more than once. Use the ordinary decor properties to set length, width and rotation. **Height** is the model’s full size, and **Height above floor** is the distance to its lower edge. ZIP backups include model files.
+&emsp;&emsp;To place a custom object, open **Decor → 3D models** and upload a self-contained GLB 2.0 file up to 10 MiB. You can place the same file more than once. In the properties of furniture and imported models, **Width** and **Depth** set the footprint, and **Height** sets the vertical size. **Height above floor** is the distance from the floor to the bottom of the object. ZIP backups include model files.
 
 &emsp;&emsp;In 3D, catalog furniture and uploaded GLB models now show surface relief, gloss and metallic properties from the file. Existing placements update automatically. Changing a furniture finish replaces the base color or pattern and preserves relief and gloss. A file with only color data cannot supply missing surface details. Limited graphics hardware may show simpler materials. The 2D top view stays the same.
 

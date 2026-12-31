@@ -7,6 +7,7 @@ import { captureWriteAuthority } from './config-write-context';
 import { dialogPresence } from './dialog-presence';
 import { ensureSettingsDialogStyles } from './editors/settings-styles';
 import type { DecorModel3d } from './editors/decor/types';
+import { propertiesT } from './editors/properties/strings';
 import { patchDecorProperties } from './editors/properties/transforms';
 import { FURNITURE_ELEVATION_BOUNDS, FURNITURE_HEIGHT_BOUNDS, sceneHeightContains,
   sceneHeightInput, sceneHeightText, type SceneHeightBounds } from './editors/scene-height-input';
@@ -21,42 +22,46 @@ const thumbnail='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www
 const words: Record<StaticCopyLang, readonly string[]> = {
   en: ['3D models', 'Upload GLB', 'Loading…', 'Export a self-contained GLB. Up to 10 MiB per model.',
     'Delete file', 'Remove existing placements first.', 'Close', 'Place', 'Placement dimensions',
-    'Length', 'Width', 'Height', 'Height above floor', 'Check units of the export. A dimension is below 1 cm or above 10 m.',
+    'Height above floor', 'Check units of the export. A dimension is below 1 cm or above 10 m.',
     'Cancel', 'Save', 'Rotation', 'Plan dimensions', 'Replace model file', 'Model file unavailable',
     'Model exceeds the 3D floor budget', 'Enter valid positive dimensions and a non-negative height above floor.',
     'Edit 3D model', 'triangles', 'files', 'placements', 'Changing height keeps the lower edge in place.',
     'Height from floor to the lower edge.', 'The 3D model operation failed.'],
   ru: ['3D-модели', 'Загрузить GLB', 'Загрузка…', 'Экспортируйте самодостаточный GLB. До 10 МиБ на модель.',
     'Удалить файл', 'Сначала удалите экземпляры с плана.', 'Закрыть', 'Разместить', 'Размеры при размещении',
-    'Длина', 'Ширина', 'Высота', 'Высота над полом', 'Проверьте единицы экспорта. Один из размеров меньше 1 см или больше 10 м.',
+    'Высота над полом', 'Проверьте единицы экспорта. Один из размеров меньше 1 см или больше 10 м.',
     'Отмена', 'Сохранить', 'Поворот', 'Размеры на плане', 'Заменить файл', 'Файл модели недоступен',
     'Модель превышает бюджет 3D для этажа', 'Введите положительные размеры и неотрицательную высоту над полом.',
     'Изменение 3D-модели', 'треугольников', 'файлов', 'на плане', 'Изменение высоты сохраняет положение нижней грани.',
     'Расстояние от пола до нижней грани модели.', 'Операция с 3D-моделью не выполнена.'],
   de: ['3D-Modelle', 'GLB hochladen', 'Wird geladen …', 'Eigenständige GLB-Datei bis 10 MiB exportieren.',
     'Datei löschen', 'Zuerst die Platzierungen entfernen.', 'Schließen', 'Platzieren', 'Platzierungsmaße',
-    'Länge', 'Breite', 'Höhe', 'Höhe über dem Boden', 'Exporteinheiten prüfen. Ein Maß liegt unter 1 cm oder über 10 m.',
+    'Höhe über dem Boden', 'Exporteinheiten prüfen. Ein Maß liegt unter 1 cm oder über 10 m.',
     'Abbrechen', 'Speichern', 'Drehung', 'Planmaße', 'Modelldatei ersetzen', 'Modelldatei nicht verfügbar',
     'Das Modell überschreitet das 3D-Budget der Etage', 'Positive Maße und eine nichtnegative Höhe eingeben.',
     '3D-Modell bearbeiten', 'Dreiecke', 'Dateien', 'Platzierungen', 'Die Unterkante bleibt an ihrer Position.',
     'Abstand vom Boden zur Unterkante des Modells.', 'Die 3D-Modellaktion ist fehlgeschlagen.'],
   fr: ['Modèles 3D', 'Importer un GLB', 'Chargement…', 'Exportez un GLB autonome de 10 Mio maximum.',
     'Supprimer le fichier', 'Retirez d’abord les placements.', 'Fermer', 'Placer', 'Dimensions du placement',
-    'Longueur', 'Largeur', 'Hauteur', 'Hauteur au-dessus du sol', 'Vérifiez les unités. Une dimension est inférieure à 1 cm ou dépasse 10 m.',
+    'Hauteur au-dessus du sol', 'Vérifiez les unités. Une dimension est inférieure à 1 cm ou dépasse 10 m.',
     'Annuler', 'Enregistrer', 'Rotation', 'Dimensions sur le plan', 'Remplacer le fichier', 'Fichier du modèle indisponible',
     'Le modèle dépasse le budget 3D de l’étage', 'Saisissez des dimensions positives et une hauteur au sol non négative.',
     'Modifier le modèle 3D', 'triangles', 'fichiers', 'placements', 'La hauteur du bord inférieur reste inchangée.',
     'Distance du sol au bord inférieur du modèle.', 'L’opération sur le modèle 3D a échoué.'],
 };
 const keys = ['title', 'upload', 'loading', 'intro', 'remove', 'inUse', 'close', 'place', 'dimensions',
-  'length', 'width', 'height', 'elevation', 'units', 'cancel', 'save', 'rotation', 'properties', 'replace',
+  'elevation', 'units', 'cancel', 'save', 'rotation', 'properties', 'replace',
   'missing', 'budget', 'invalidNumber', 'changed', 'triangles', 'files', 'placements', 'heightHelp',
   'elevationHelp', 'error'] as const;
 export type ModelLabel = typeof keys[number];
+const dimensionLabels = { length: 'model_width', width: 'model_depth', height: 'model_height' } as const;
 const strings = (host: any) => {
   const locale = langOf(host._presentation, host._config?.language);
-  return (key: ModelLabel) => words[locale as StaticCopyLang]?.[keys.indexOf(key)]
-    ?? lazyPropertiesCopy(locale, `model.${key}`) ?? words.en[keys.indexOf(key)];
+  return (key: ModelLabel | keyof typeof dimensionLabels) => {
+    if (key === 'length' || key === 'width' || key === 'height') return propertiesT(locale, dimensionLabels[key]);
+    return words[locale as StaticCopyLang]?.[keys.indexOf(key)]
+      ?? lazyPropertiesCopy(locale, `model.${key}`) ?? words.en[keys.indexOf(key)];
+  };
 };
 
 type ModelMeasure = 'length' | 'width' | 'height' | 'elevation';

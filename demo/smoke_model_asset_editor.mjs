@@ -254,6 +254,9 @@ try {
   await painted(b.id).dblclick({ force: true });
   await settings.waitFor();
   await settings.getByText('in', { exact: true }).first().waitFor();
+  for (const [name, title] of [['length', 'Width'], ['width', 'Depth'], ['height', 'Height']]) {
+    await expect(settings.locator(`.hpf-field:has([data-model-field="${name}"]) > label`)).toContainText(title);
+  }
   near(Number(await field(settings, 'length').inputValue()), 154 / 2.54);
   const save = settings.locator('[data-model-action="save"]');
   await field(settings, 'height').fill('0.001');

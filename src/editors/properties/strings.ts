@@ -40,7 +40,7 @@ const en = {light_device:'Device', light_link:'Link to a device', light_unlink:'
   stair_height_hint: 'Height from the floor to the top tread. Leave blank to use the wall cut height.',
   opening_settings: 'Opening settings',
   change_opening_side: 'Change opening direction',
-  vertical_height:'Opening height · 3D', sill_height:'Bottom edge above floor · 3D', model_height:'Height', model_elevation:'Height above floor', model_3d:'3D',
+  vertical_height:'Opening height · 3D', sill_height:'Bottom edge above floor · 3D', model_width:'Width', model_depth:'Depth', model_height:'Height', model_elevation:'Height above floor', model_3d:'3D',
   opening_features_unavailable: 'Update House Plan and reload before editing an extended opening.',
   opening_sections_dont_fit: 'The current sections do not fit. Adjust their widths in the opening settings.',
   wall_dimensions:'Dimensions', wall_dimension_unavailable:'Dimension unavailable',
@@ -132,7 +132,7 @@ const ru: Record<Key, string> = {light_device:'Устройство', light_link
   stair_height_hint: 'От пола до верхней ступени. Если поле пустое, используется высота среза стен.',
   opening_settings: 'Настройки проёма',
   change_opening_side: 'Изменить сторону открывания',
-  vertical_height:'Высота проёма · 3D', sill_height:'Высота нижней грани · 3D', model_height:'Высота', model_elevation:'Высота над полом', model_3d:'3D',
+  vertical_height:'Высота проёма · 3D', sill_height:'Высота нижней грани · 3D', model_width:'Ширина', model_depth:'Глубина', model_height:'Высота', model_elevation:'Высота над полом', model_3d:'3D',
   opening_features_unavailable: 'Обновите House Plan и перезагрузите страницу перед редактированием расширенного проёма.',
   opening_sections_dont_fit: 'Секции не помещаются. Измените их ширину в настройках проёма.',
   wall_dimensions:'Размеры', wall_dimension_unavailable:'Размер не определён',
@@ -199,7 +199,7 @@ export type PropertiesString = Key;
 /** Keys this table owns; the rest are read from the main catalog. */
 export type PropertiesOwnKey = Exclude<Key, keyof typeof reused>;
 const localized: Record<string, Partial<Record<Key,string>>> = {
-  de: { hinge:'Türanschlag wechseln', opening_side:'Öffnungsrichtung',
+  de: { model_width:'Breite', model_depth:'Tiefe', model_height:'Höhe', hinge:'Türanschlag wechseln', opening_side:'Öffnungsrichtung',
     tv_diagonal:'Bildschirmdiagonale', tv_current:'Aktuelle Größe ({value}″)', furniture_plan_color:'Farbe und Deckkraft',
   furniture_plan: 'Plandarstellung', furniture_outline_width: 'Linienstärke',
   furniture_outline_hint: 'Konturen erscheinen im PDF und bei Möbeln ohne Katalogbild.',
@@ -213,7 +213,7 @@ const localized: Record<string, Partial<Record<Key,string>>> = {
     wall_dimensions_hint:'Länge entlang der Achse. Die Maße beider Wandseiten werden im Plan angezeigt.',
     wall_dimensions_axis_hint:'Länge entlang der Achse. Die Maße beider Wandseiten werden im Plan angezeigt. Für einige Abschnitte wird die Achsenlänge angezeigt.',
     contour_context: 'A und B sind die Endpunkte der ausgewählten Wand. Verschieben Sie ihre Knoten im Plan: Verbundene Nachbarwände werden mitbewegt.', into_room: 'In den Raum „{name}“', outside: 'Nach außen' },
-  fr: { hinge:'Inverser les charnières', opening_side:'Sens d’ouverture',
+  fr: { model_width:'Largeur', model_depth:'Profondeur', model_height:'Hauteur', hinge:'Inverser les charnières', opening_side:'Sens d’ouverture',
     tv_diagonal:'Diagonale de l’écran', tv_current:'Taille actuelle ({value}″)', furniture_plan_color:'Couleur et opacité',
   furniture_plan: 'Vue en plan', furniture_outline_width: 'Épaisseur du trait',
   furniture_outline_hint: 'Le contour apparaît dans les PDF et sur les meubles sans image du catalogue.',

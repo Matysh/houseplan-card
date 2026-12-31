@@ -121,6 +121,23 @@ test('#931 decor family matrix, local image ratio and transformed backdrop centr
   assert.equal(backdrop.actions[0].disabled,'backdrop_delete_reason');
 });
 
+test('#2131 furniture and model dimensions keep their axes and the image keeps its plan height', () => {
+  const box = { id: 'item', x: .1, y: .2, w: .5, h: .25, height_cm: 220, elevation_cm: 15 };
+  for (const [kind, height, elevation] of [
+    ['furniture', 'furniture_height', 'furniture_elevation'],
+    ['model3d', 'model_height', 'model_elevation'],
+  ]) for (const angle of [0, 90]) {
+    const view = propertiesCatalog({ kind: 'decor', value: { ...box, kind, angle, symbol: 'sofa', name: 'Model' } },
+      { ...context, sceneHeightsEditable: true });
+    const f = fields(view);
+    assert.deepEqual([f.w, f.h, f[height], f[elevation]].map(({ label, value }) => [propertiesT('ru', label), value]),
+      [['Ширина',120],['Глубина',60],['Высота',220],['Высота над полом',15]]);
+    if (kind === 'model3d') assert.equal(f.ratio.value, true);
+  }
+  const image = fields(model({ kind: 'decor', value: { ...box, kind: 'image', asset_id: 'asset' } }));
+  assert.deepEqual([image.w.label, image.h.label], ['width', 'height']);
+});
+
 test('Furniture separates the plan controls from material slots with or without a catalog image',()=>{
   const shape={id:'chair',kind:'furniture',symbol:'armchair',x:.1,y:.3,w:.2,h:.18,width_cm:2,color:'#607d8b'};
   const selected={kind:'decor',value:shape};
