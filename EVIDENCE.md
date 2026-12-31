@@ -1,4 +1,4 @@
-# 2.3.0-beta.5
+# 2.3.0-beta.6
 
 ## Скриншоты E2E
 
@@ -29,7 +29,7 @@
 | first-run-admin/first-space/beta5-native-optimize-no-op.png | изменился, 0.20 % | 2.3.0-beta.3 | не разобрано |
 | first-run-admin/first-space/exact-first-space-moved.png | изменился, 3.64 % | 2.3.0-beta.4 | не разобрано |
 | first-run-admin/first-space/exact-first-space-reloaded.png | изменился, 10.08 % | 2.3.0-beta.4 | не разобрано |
-| first-run-admin/first-space/first-space-dialog.png | изменился, 0.02 % | 2.3.0-beta.4 | не разобрано |
+| first-run-admin/first-space/first-space-dialog.png | изменился, 1.72 % | 2.3.0-beta.4 | не разобрано |
 | first-run-admin/first-space/single-space-narrow-header.png | изменился, 7.25 % | 2.3.0-beta.4 | не разобрано |
 | upgrade/upgrade.old-plan/old-plan-repairs.png | новый; в этом выпуске не проверялся | 2.2.1 | не разобрано |
 | viewer/panel-profiles/readonly-new-profile-new-identity.png | изменился, 0.00 %; в этом выпуске не проверялся | 2.2.0 | не разобрано |
