@@ -1,3 +1,4 @@
+import { resolveFinish } from './finishes/catalog';
 import type { PaintVisualSelection, PaintVisualTarget } from './finishes/editor';
 import type { PaintOutline } from './finishes/outline';
 import type { FinishImageSource, RoomFinishLayer } from './finishes/floor-renderer';
@@ -37,7 +38,8 @@ import type { grainTexture, SurfaceGrain } from './plan-3d-surface-grain';
 import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
 import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
 import { Plan3dLocalPolygons, ringBounds } from './plan-3d-local-polygons';
-import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallInk, plan3dWallShell, plan3dWallSideFaces, plan3dSplitCutWallSides } from './plan-3d-wall-shell';
+import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallInk, plan3dWallShell, plan3dWallSideFaces, plan3dSplitCutWallSides,
+  plan3dTintCutWallSides, WALL_CUT_TICKS } from './plan-3d-wall-shell';
 import { Plan3dTransparency } from './plan-3d-transparency';
 import { installFurnitureBatchPaint, Plan3dFurnitureBatches } from './plan-3d-furniture-batches';
 import { Plan3dMarkerLayer, type MarkerRaster, type Plan3dMarker } from './plan-3d-markers';
@@ -1216,7 +1218,12 @@ export class Plan3dWorld {
       const faces = lowWallHeights.has(cap.high) ? lowCaps : sectionCaps;
       for (const wall of cap.polygons) faces.push(horizontal(wall, cap.high));
     }
-    const clad = (faces: Face[], paint: Paint, cutFaces?: FinishFaceParts) => {
+    let prepared = authority && this.preparedMasonry?.physical === authority.physical &&
+      this.preparedMasonry.hidden === authority.hidden && this.preparedMasonry.coating === masonry ? this.preparedMasonry : undefined;
+    const wallFaces = prepared ? [] : plan3dCladWallSides(shell.bands, surfaces);
+    const cutSides = intactSides && plan3dSplitCutWallSides(wallFaces, intactSides);
+    const tintedCaps = new Map<string, Face[]>();
+    const clad = (faces: Face[], paint: Paint, cutFaces?: FinishFaceParts, cap = false) => {
       if (!cutFaces) {
         append(faces, paint);
         return;
@@ -1224,23 +1231,33 @@ export class Plan3dWorld {
       append(cutFaces.plain, paint);
       for (const projection of cutFaces.painted) {
         const mesh = this.paintedMesh(projection, paint);
-        if (mesh) coated.push(mesh);
-        else append(projection.faces, paint);
+        if (!mesh) {
+          append(projection.faces, paint);
+          continue;
+        }
+        coated.push(mesh);
+        if (!cap || !cutSides?.sections.length) continue;
+        const color = resolveFinish(projection.finish)?.color;
+        if (!color) continue;
+        const faces = tintedCaps.get(color) ?? [];
+        faces.push(...projection.faces);
+        tintedCaps.set(color, faces);
       }
     };
-    let prepared = authority && this.preparedMasonry?.physical === authority.physical &&
-      this.preparedMasonry.hidden === authority.hidden && this.preparedMasonry.coating === masonry ? this.preparedMasonry : undefined;
-    const wallFaces = prepared ? [] : plan3dCladWallSides(shell.bands, surfaces);
-    const cutSides = intactSides && plan3dSplitCutWallSides(wallFaces, intactSides);
     const upright = (cutSides?.sides ?? wallFaces).map(face => [face]);
     if (authority && masonry && !prepared) {
       prepared = this.preparedMasonry = { ...authority, coating: masonry,
         cap: masonry.splitCaps(sectionCaps), low: masonry.splitCaps(lowCaps), upright: masonry.splitSides(upright) };
     }
-    clad(sectionCaps, top, prepared?.cap ?? masonry?.splitCaps(sectionCaps));
-    clad(lowCaps, side.lit ? { ...top, lit: true, shadeSides: true } : top, prepared?.low ?? masonry?.splitCaps(lowCaps));
+    clad(sectionCaps, top, prepared?.cap ?? masonry?.splitCaps(sectionCaps), true);
+    clad(lowCaps, side.lit ? { ...top, lit: true, shadeSides: true } : top, prepared?.low ?? masonry?.splitCaps(lowCaps), true);
     clad(upright, side, prepared?.upright ?? masonry?.splitSides(upright));
-    if (cutSides) append(cutSides.sections.map(face => [face]), { ...top, front: side.front });
+    if (cutSides?.sections.length) {
+      const section = { ...top, front: side.front };
+      const { plain, tinted } = plan3dTintCutWallSides(cutSides.sections, tintedCaps);
+      append(plain.map(face => [face]), section);
+      for (const [color, faces] of tinted) append(faces.map(face => [face]), { ...section, color });
+    }
     if (coated.length) meshes.push(...(caps ? coated : this.architecturalFinishes!.materials.batch(coated)));
     return meshes;
   }
@@ -2054,7 +2071,7 @@ export class Plan3dWorld {
   // when a moving cut crosses another cut, a sill, a lintel or a jamb.
   private joinCut(cut:ForegroundCut, surfaces:readonly IsoOpeningSurface[],
       top:Paint, side:Paint, lowHeights:ReadonlySet<number>) {
-    const snap=(n:number)=>Math.round(n*1e5)/1e5;
+    const snap=(n:number)=>Math.round(n*WALL_CUT_TICKS)/WALL_CUT_TICKS;
     // Clip the wall and its finish on the same lattice. Even half a grid
     // step exceeds the coplanarity tolerance and leaves two depth writers.
     // Only the boolean input is rounded; actual opening meshes stay intact.

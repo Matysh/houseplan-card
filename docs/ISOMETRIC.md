@@ -745,7 +745,8 @@ diagonal ends at the closing tip of the shell or at the middle of its chord.
 An unpainted owner keeps its area unpainted.
 
 At a camera-induced height step, a vertical face exposed by removing
-masonry uses the plain section color. The shell compares that face with
+masonry uses the section color, including the base color of any finish on the
+adjoining upper surface. It carries no texture. The shell compares that face with
 the intact wall at the same height so ordinary sides, true ends and
 opening reveals retain their finishes (#2130).
 

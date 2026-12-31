@@ -4,10 +4,14 @@ import type { Plan3dVertex } from './plan-3d-mesh';
 import type { IsoOpeningRenderSurface } from './iso-scene-geometry';
 import type { PlanPoint } from './iso-projection';
 
+type WallFace = readonly (readonly Plan3dVertex[])[];
 type Polygon = readonly (readonly PlanPoint[])[];
 type Band = Readonly<{ polygons: readonly Polygon[]; low: number; high: number }>;
 type Side = { a: PlanPoint; b: PlanPoint; low: number; high: number };
 const SIDE_TOLERANCE = 1e-6;
+export const WALL_CUT_TICKS = 100_000;
+// The two outlines can contain different vertices rounded to the same grid.
+const CUT_PLANE_TOLERANCE = 2 / WALL_CUT_TICKS;
 const signedArea = (ring: readonly PlanPoint[]) => ring.reduce((area, [x, y], i) => {
   const [bx, by] = ring[(i + 1) % ring.length];
   return area + x * by - bx * y;
@@ -163,7 +167,8 @@ export function plan3dOpeningSurfaces(
 type SideRegion = [left: number, right: number, bottom: number, top: number];
 
 /** Split on the face plane, leaving one owner for every pixel of masonry. */
-function splitWallSide(face: Plan3dVertex[], masks: readonly Plan3dVertex[][], directed = false) {
+function splitWallSide(face: Plan3dVertex[], masks: readonly Plan3dVertex[][], directed = false,
+  planeTolerance = SIDE_TOLERANCE) {
   const [[ax, ay, low], [bx, by], [, , high]] = face;
   const length = Math.hypot(bx - ax, by - ay);
   if (length <= SIDE_TOLERANCE) return { covered: [], exposed: [face] };
@@ -176,7 +181,7 @@ function splitWallSide(face: Plan3dVertex[], masks: readonly Plan3dVertex[][], d
     const bottom = Math.min(a[2], b[2], c[2], d[2]), top = Math.max(a[2], b[2], c[2], d[2]);
     if (bottom >= high || top <= low) continue;
     if (directed && (b[0] - a[0]) * dx + (b[1] - a[1]) * dy <= 0) continue;
-    if ([a, b, c, d].some(([x, y]) => Math.abs((x - ax) * dy - (y - ay) * dx) > SIDE_TOLERANCE)) continue;
+    if ([a, b, c, d].some(([x, y]) => Math.abs((x - ax) * dy - (y - ay) * dx) > planeTolerance)) continue;
     const along = ([x, y]: Plan3dVertex) => (x - ax) * dx + (y - ay) * dy;
     const distances = [a, b, c, d].map(along);
     const left = Math.min(...distances), right = Math.max(...distances);
@@ -218,6 +223,44 @@ export function plan3dSplitCutWallSides(faces: readonly Plan3dVertex[][], intact
     sections.push(...exposed);
   }
   return { sides, sections };
+}
+
+/** Extend each painted cap's boundary straight down over the section below it.
+ * The horizontal mesh has already resolved ownership, including corner joins. */
+export function plan3dTintCutWallSides(sections: readonly Plan3dVertex[][],
+  caps: ReadonlyMap<string, readonly WallFace[]>) {
+  const edges = new Map<number, Map<string, Plan3dVertex[][]>>();
+  for (const [color, faces] of caps) for (const face of faces) {
+    const height = face[0][0][2];
+    let colors = edges.get(height);
+    if (!colors) edges.set(height, colors = new Map());
+    const masks = colors.get(color) ?? [];
+    for (const ring of rings([face.map(loop => loop.map(([x, y]): PlanPoint => [x, y]))])) {
+      ring.forEach(([ax, ay], index) => {
+        const [bx, by] = ring[(index + 1) % ring.length];
+        masks.push([[ax, ay, 0], [bx, by, 0], [bx, by, height], [ax, ay, height]]);
+      });
+    }
+    colors.set(color, masks);
+  }
+  const tinted = new Map<string, Plan3dVertex[][]>();
+  const plain: Plan3dVertex[][] = [];
+  for (const section of sections) {
+    let remaining = [section];
+    for (const [color, masks] of edges.get(section[2][2]) ?? []) {
+      remaining = remaining.flatMap(face => {
+        const { covered, exposed } = splitWallSide(face, masks, true, CUT_PLANE_TOLERANCE);
+        if (covered.length) {
+          const faces = tinted.get(color) ?? [];
+          faces.push(...covered);
+          tinted.set(color, faces);
+        }
+        return exposed;
+      });
+    }
+    plain.push(...remaining);
+  }
+  return { plain, tinted };
 }
 
 /** The higher slab owns any area still covered at the height step. */
