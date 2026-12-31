@@ -36,6 +36,11 @@ for (const motion of motions.filter(value => !args.some(arg => motions.includes(
     const tab = async (mode, projection = mode === 'paint' ? 'iso' : 'flat') => {
       c.renderRoot.querySelector(`[data-mode="${mode}"]`).click(); await at(mode, projection);
     };
+    const closePaint = async () => {
+      const close = () => c.renderRoot.querySelector('[data-mode="paint"] + .editor-close-slot [data-hp="editor-close"]');
+      await wait(close, 'the Paint close button');
+      close().click();
+    };
     const resize = async width => {
       const before = c._stageEl.clientWidth; host.style.width = width;
       await wait(() => c._stageEl.clientWidth !== before, 'resize'); await settled();
@@ -58,7 +63,8 @@ for (const motion of motions.filter(value => !args.some(arg => motions.includes(
           const was = camera();
           await tab('paint');
           if (chosen) compare(`#2078 ${kind}: paint opens on the same place`, was); else whole(`#2078 ${kind}: paint opens whole`);
-          c.renderRoot.querySelector('[data-mode="paint"]').click(); await at('view', 'flat');
+          c.renderRoot.querySelector('[data-mode="paint"]').click(); await at('paint', 'iso');
+          await closePaint(); await at('view', 'flat');
           if (chosen) compare(`#2078 ${kind}: 2D after paint`, was); else whole(`#2078 ${kind}: 2D after paint`);
           for (const mode of ['plan', 'decor', 'devices']) {
             await tab('paint'); await tab(mode);
@@ -68,7 +74,7 @@ for (const motion of motions.filter(value => !args.some(arg => motions.includes(
           }
           await tab('paint'); await resize('1200px');
           if (!chosen) whole(`#2078 ${kind}: paint after a resize`);
-          c._editorSessions.exit(); await at('view', 'flat');
+          await closePaint(); await at('view', 'flat');
           if (chosen) compare(`#2078 ${kind}: 2D after a resize in paint`, was); else whole(`#2078 ${kind}: 2D after a resize in paint`);
           await resize('100%');
         }
@@ -78,16 +84,17 @@ for (const motion of motions.filter(value => !args.some(arg => motions.includes(
           await flat(true); await open(); if (chosen) await zoomIn();
           const was = camera(), name = `#2078 ${chosen ? 'chosen' : 'whole'}: ${way} and opened again after ${delay} ms`;
           await tab('paint');
-          press(leave); await new Promise(done => setTimeout(done, delay)); press('paint');
+          if (leave === 'paint') await closePaint(); else press(leave);
+          await new Promise(done => setTimeout(done, delay)); press('paint');
           await at('paint', 'iso');
           if (chosen) compare(`${name}, paint`, was); else whole(`${name}, paint`);
-          press('paint'); await at('view', 'flat');
+          await closePaint(); await at('view', 'flat');
           if (chosen) compare(`${name}, 2D`, was); else whole(`${name}, 2D`);
         }
         for (const chosen of [true, false]) for (const delay of [0, 60, 250, 420]) {
           await flat(true); await open(); if (chosen) await zoomIn();
           const was = camera(), name = `#2078 ${chosen ? 'chosen' : 'whole'}: opened and closed after ${delay} ms`;
-          press('paint'); await wait(() => c._editorSessions.id === 'paint', name); await new Promise(done => setTimeout(done, delay)); press('paint');
+          press('paint'); await wait(() => c._editorSessions.id === 'paint', name); await new Promise(done => setTimeout(done, delay)); await closePaint();
           await at('view', 'flat');
           if (chosen) compare(name, was); else whole(name);
         }
@@ -100,10 +107,10 @@ for (const motion of motions.filter(value => !args.some(arg => motions.includes(
             await open(); await tab(mode); await zoomIn();
             const was = camera();
             await tab('paint'); compare(`#2079 ${base}: paint keeps the camera chosen in ${mode}`, was);
-            c._editorSessions.exit(); await at('view', on ? 'flat' : 'iso');
+            await closePaint(); await at('view', on ? 'flat' : 'iso');
             await open(); await tab(mode); await resize('1200px');
             await tab('paint'); whole(`#2079 ${base}: paint after a resize in ${mode}`);
-            c._editorSessions.exit(); await at('view', on ? 'flat' : 'iso'); whole(`#2079 ${base}: view after paint and a resize in ${mode}`);
+            await closePaint(); await at('view', on ? 'flat' : 'iso'); whole(`#2079 ${base}: view after paint and a resize in ${mode}`);
             await resize('100%');
           }
         }
@@ -130,7 +137,9 @@ for (const motion of motions.filter(value => !args.some(arg => motions.includes(
         paint.set(paint.target.sections[0], { material: 'paint', color: '#336699' });
         c._openSpaceDialog('create'); await settled();
         row('#2080: unsaved paint holds a new floor', paint.dirty && !!paint.pending && !c._spaceDialog, { dirty: paint.dirty, pending: !!paint.pending, dialog: !!c._spaceDialog, target: paint.target?.sections?.length });
-        const pending = paint.pending; paint.abandon(); pending?.();
+        const discardPaint = () => c.renderRoot.querySelector('hp-dialog[data-paint-unsaved] [data-hp="paint-discard"]');
+        await wait(discardPaint, 'the unsaved Paint dialog');
+        discardPaint().click();
         await wait(() => c._spaceDialog, 'the dialog after the answer');
         row('#2080: the dialog follows the answer', c._editorSessions.id === 'paint' && !paint.dirty);
         c._spaceDialog = null; await settled();

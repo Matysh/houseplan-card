@@ -172,17 +172,17 @@ export class EditorSessions {
   get wide(): boolean { return this.host.clientWidth >= WIDE_PANEL_PX; }
   get acceptsInput(): boolean { return this.ready && !!this.active?.session.interactive; }
 
-  /** The header button: open, close, or replace another open session. */
+  /** The header button opens a session or replaces another one. */
   async toggle(entry: EditorEntry): Promise<void> {
     if (entry.surface === 'mode') { this.host._setMode(entry.id); return; }
     const h = this.host;
     if (!h._canEdit || h._kiosk || !h._loadOk) return;
     const open = this.active;
-    if (entry.id === 'paint' && open?.id === entry.id) return;
+    if (open?.id === entry.id) return;
     if (open) {
       open.session.beforeLeave(() => {
         this.exit();
-        if (open.id !== entry.id) void this.enter(entry);
+        void this.enter(entry);
       });
       return;
     }

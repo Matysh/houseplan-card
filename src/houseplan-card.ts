@@ -828,7 +828,7 @@ export class HouseplanCard extends LitElement {
     authority: () => this.planHost.authorityKey,
     pitch: () => this._gridPitch,
     switchPhase: () => this._floorSwitch?.phase,
-    retainingEditorStage: () => this._floorHolding && !!this._editorSessions.session,
+    retainingFloorStage: () => this._floorHolding,
     floorKey: () => this._floorPaintKey(),
     floorPainted: () => this._syncFloorSwitch(),
     structureScope: () => this._plan3dStructureScope(),

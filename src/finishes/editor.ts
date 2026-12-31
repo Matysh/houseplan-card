@@ -329,7 +329,7 @@ export class PaintEditor {
     }
     this.galleryPart = undefined;
     for (const { address } of this.target.sections) {
-      if (colorOnly) this.draft.set(address, this.recolor(this.draft.get(address), colorOnly));
+      if (colorOnly) this.draft.set(address, this.recolor(this.draft.get(address), colorOnly), true);
       else this.draft.set(address, finish, true);
     }
     this.pulse = false;

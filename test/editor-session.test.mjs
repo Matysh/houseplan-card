@@ -48,6 +48,9 @@ test('#2049 one registry entry is offered after the built-in editors and opens a
   const before = card._bookmarkCamera();
   card._bookmarkCamera = () => assert.fail('the camera moved in the editor is not remembered');
   await sessions.toggle(probe);
+  assert.equal(sessions.session, session, 'pressing the active tab keeps its session open');
+  assert.deepEqual(calls, ['opened']);
+  sessions.exit();
   assert.equal(sessions.session, undefined);
   assert.equal(controls().current(), false);
   assert.deepEqual(card._sessionReturn, before, 'leaving returns to the 2D camera it opened from');
