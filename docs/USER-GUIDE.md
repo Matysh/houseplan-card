@@ -447,7 +447,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 |---|---|---|---|---|
 | Zoom and pan | Wheel; drag empty space; `−`/`+`; double-click background/room to Fit all | Pinch; drag; double-tap background/room to Fit all | Double-tap free canvas space to Fit all in Select or in Devices outside LED drawing | — |
 | Room | One clean click fits the room after the 350 ms double-click window | One clean tap fits the room after the 350 ms double-tap window | — | Immediate `Enter`/`Space` on a visible room label |
-| Change space | Click a tab | Tap; in kiosk at 1:1, swipe inward from the 48 px edge that has a neighbour | Tap a tab | — |
+| Change space | Click a tab | Tap; in kiosk at 1:1 or at the screen profile's scale, swipe inward from the 48 px edge that has a neighbour | Tap a tab | — |
 | Device | Click/double-click per mode | Tap; safe actions equal desktop | Drag/properties are best effort | `Esc` closes the top surface |
 | Walls drawing or precise drag | Full contract | Not applicable | Best effort; use desktop for Resize and exact nodes | `Shift` changes magnet/angle; `Esc` finishes a Walls chain or cancels the current precise drag |
 | Editor history | Undo/Redo controls | Not applicable | Controls may work; no gesture guarantee | `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`, `Ctrl+Y` |
@@ -468,7 +468,8 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 - a hint appears when objects lie far away from the main plan;
 - a kiosk space swipe starts only in the inner 48 CSS px of an edge with a
   neighbouring space, points inward and stays strongly horizontal. Elsewhere,
-  at an unavailable edge and above 1:1 the gesture pans. Any manual kiosk
+  at an unavailable edge, above 1:1 and, with a screen profile, away from the
+  profile's view the gesture pans. Any manual kiosk
   operation pauses auto-cycle for 60 seconds;
 - `Shift` keeps positional grid snapping. For room walls it locks the current
   segment to the nearest 45° direction; in Background it creates a square or
@@ -1937,7 +1938,7 @@ cycle: 30
 | Card header | Hidden |
 | Editors | Unavailable |
 | Height | `100dvh` |
-| Swipe | At 1:1, switches to an existing neighbour from the inner 48 px edge |
+| Swipe | At 1:1, or at the scale of the screen profile, switches to an existing neighbour from the inner 48 px edge |
 | Pinch/pan | Zooms and moves the plan, unless the screen profile locks it |
 | Double-tap background or room | Fits all content without an intermediate room jump; with a screen profile, returns to its scale |
 | Hold empty space for 3 seconds | Opens per-display icon/text sizing |

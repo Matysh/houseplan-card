@@ -144,4 +144,16 @@ out.isometricReference = await page.evaluate(() => {
     &&Math.abs((b.x+b.w/2-v.x)*ppu-s.width/2)<1
     &&Math.abs((b.y+b.h/2-v.y)*ppu-(p.top-s.top)/2)<1;
 });
+// A double tap in 3D returns to the profile's scale as well (#2125).
+const movedIn3d = await page.evaluate(async () => {
+  const c = window.__screenCameraCard;
+  c._view = { ...c._view, x: c._view.x + 50 }; c.requestUpdate(); await c.updateComplete;
+  const moved = !c._screenAtReference; c._fitAll('double-tap'); return moved;
+});
+await page.waitForFunction(() => { const c = window.__screenCameraCard; return !c._screenFitRequest && !c._cameraTransition.active; }, null, { timeout: 10000 });
+out.isometricDoubleTapReturnsToProfile = movedIn3d && await page.evaluate(() => {
+  const c = window.__screenCameraCard;
+  return c._screenAtReference && c._renderProjection === 'iso' && c._externalScreen.zoom !== 1
+    && c._zoomBadge.percent === Math.round(c._externalScreen.zoom * 100);
+});
 checkAll(out); await finish(browser,out);
