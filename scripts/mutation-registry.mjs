@@ -17191,8 +17191,8 @@ const MUTANT_DEFINITIONS = [
     patches: [{
       file: 'src/editors/form-kit.ts',
       // #1011: retain the test identity while changing the same radio semantics.
-      find: '      <input data-hp="field" data-field=${name} data-value=${option.value} type="radio" name=${name} value=${option.value} .checked=${option.value === value}',
-      replace: '      <input data-hp="field" data-field=${name} data-value=${option.value} type="checkbox" name=${name} value=${option.value} .checked=${option.value === value}',
+      find: '      <input data-hp="field" data-field=${name} data-value=${option.value} type="radio" name=${name} value=${option.value} .checked=${live(option.value === value)}',
+      replace: '      <input data-hp="field" data-field=${name} data-value=${option.value} type="checkbox" name=${name} value=${option.value} .checked=${live(option.value === value)}',
     }],
   },
   {
