@@ -1767,7 +1767,7 @@ In the full dashboard card editor, set **Plan view** and **Plan rotation** indep
 
 &emsp;&emsp;Use **General settings → External screens → Create** on a desktop. Choose one/all spaces, auto-advance and idle return globally. Each space can inherit the general plan view or use Flat or 3D. It also has its own rotation, 10–1000% default scale, summary visibility/centering and icon/text scales. A one-space installation uses the shorter form. 100% fits all content into the available area; Reset changes only the selected space's scale.
 
-&emsp;&emsp;Manual camera changes are temporary; idle return and floor arrival restore its saved view. Kiosks always hide the control buttons over the plan; the summary itself remains available. **OK** changes the outer draft; **Save** applies it and closes with the shared animation. A save failure leaves the form open. Click **Screen N** to edit; deletion never reuses its number.
+&emsp;&emsp;Manual camera changes are temporary; a double tap on the plan, idle return and floor arrival restore its saved view and scale. Kiosks always hide the control buttons over the plan; the summary itself remains available. **OK** changes the outer draft; **Save** applies it and closes with the shared animation. A save failure leaves the form open. Click **Screen N** to edit; deletion never reuses its number.
 
 &emsp;&emsp;**Lock zoom and pan** keeps the profile's view on a wall display. Pinch, drag, wheel, double tap, tapping a room and 3D rotation no longer move the plan, and an earlier manual zoom is undone. Tapping devices, the space switcher, the edge swipe, auto-advance and the three-second hold still work.
 
@@ -1939,7 +1939,7 @@ cycle: 30
 | Height | `100dvh` |
 | Swipe | At 1:1, switches to an existing neighbour from the inner 48 px edge |
 | Pinch/pan | Zooms and moves the plan, unless the screen profile locks it |
-| Double-tap background or room | Fits all content without an intermediate room jump |
+| Double-tap background or room | Fits all content without an intermediate room jump; with a screen profile, returns to its scale |
 | Hold empty space for 3 seconds | Opens per-display icon/text sizing |
 | `cycle` | Automatically advances; any interaction pauses it for 60 seconds |
 

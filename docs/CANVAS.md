@@ -6,7 +6,7 @@ Profiles fit the existing content bounds, including far objects, at 100% and
 multiply that physical pixels-per-unit scale by the saved per-space zoom.
 Optional summary centering fits into the unoccluded stage rectangle and shifts
 the full-stage camera to its centre. Quarter turns and isometric presentation
-use the existing canonical/projected frames. Fit/Home/double-tap request 100%;
+use the existing canonical/projected frames. Fit/Home/double-tap (#2125),
 idle return and floor arrival restore the stored profile scale. Manual camera
 changes remain temporary and never write the ordinary View zoom preference.
 

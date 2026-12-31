@@ -134,6 +134,16 @@ try {
   await page.waitForFunction(() => !window.__c._cameraLocked); await ready();
   const free = await gestures();
   out.unlockedGesturesMoveTheCamera = Object.values(free.moved).every(Boolean);
+  // #2125: a double tap goes back to the profile zoom, after a pinch and out of a room.
+  const doubleTap = async () => { const at = await roomPoint(); await tap(at); await page.waitForTimeout(80); await tap(at); await settle(); await ready(); };
+  await doubleTap();
+  out.doubleTapReturnsToTheProfileZoom = await percent() === 80;
+  await tap(await roomPoint()); await page.waitForTimeout(400); await settle();
+  const inRoom = await percent();
+  await doubleTap();
+  out.doubleTapLeavesARoomForTheProfileZoom = inRoom !== 80 && await percent() === 80;
+  out.doubleTapSavesNoViewport = await page.evaluate(() => !Object.keys(localStorage).some(key => key.startsWith('houseplan_card_viewport')));
+  await pinch();
   await page.evaluate(() => window.__setProfile({ row: { lock_camera: true } }));
   await page.waitForFunction(() => window.__c._cameraLocked); await ready();
   out.lockReturnsToTheProfileView = await percent() === 80;

@@ -4043,9 +4043,10 @@ export class HouseplanCard extends LitElement {
     this._screenReferencePending = false; this._screenFitRequest = null;
     this._lastValidStageSize = size;
     if (follow || explicit) {
-      const multiplier = this._screenRestoreZoom === null ? 1 : this._screenRestoreZoom / reference.camera.zoom;
-      const target = explicit || this._screenRestoreZoom !== null
-        ? screenCameraTarget(vb, display, this._sceneRotation, size, free, explicit ? 1 : multiplier, this._sceneDepthScale)! : reference;
+      // Fit all lands on the reference too: the profile's own scale, or 100% without one (#2125).
+      const target = !explicit && this._screenRestoreZoom !== null
+        ? screenCameraTarget(vb, display, this._sceneRotation, size, free,
+          this._screenRestoreZoom / reference.camera.zoom, this._sceneDepthScale)! : reference;
       if (explicit === 'double-tap' && this._doubleFitReturn?.kind === 'viewport') {
         const bookmark = this._doubleFitReturn;
         this._doubleFitReturn = sameCameraState(bookmark.previous, target.camera)

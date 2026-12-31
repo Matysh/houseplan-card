@@ -70,8 +70,14 @@ const out = await page.evaluate(async () => {
     await c.updateComplete; await sleep(50);
   }
   out.valuesNeverMoveCamera=stable()===before&&c._screenReference===ref;
-  c._fitAll('double-tap'); await until(()=>!c._screenFitRequest&&!c._cameraTransition.active,'explicit Fit');
-  out.explicitFitIs100WithoutChangingProfile=c._zoomBadge.percent===100&&c._externalScreen.zoom===2&&!c._screenAtReference;
+  // #2125: Fit all returns to the profile's own scale, from any manual camera.
+  for(const reason of ['double-tap','home']) {
+    c._view={...c._view,x:c._view.x+50}; c.requestUpdate(); await c.updateComplete;
+    const moved=!c._screenAtReference;
+    c._fitAll(reason); await until(()=>!c._screenFitRequest&&!c._cameraTransition.active,'explicit Fit');
+    out[`explicitFitReturnsToProfile200:${reason}`]=moved&&c._zoomBadge.percent===200&&c._externalScreen.zoom===2&&c._screenAtReference;
+  }
+  c._view={...c._view,x:c._view.x+50}; c.requestUpdate(); await c.updateComplete;
   c._restoreScreenReference(); await until(()=>c._screenAtReference,'idle default');
   out.idleReturnsStored200=c._zoomBadge.percent===200&&c._swipeZone;
   const old=c._space, next=c._model.find(s=>s.id!==old).id;

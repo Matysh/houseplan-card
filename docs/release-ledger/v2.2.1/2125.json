@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2125,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Fit all in a kiosk with a screen profile returns to the profile's saved scale instead of 100%.",
+  "summary": {
+    "ru": "Двойной тап по плану на экране с профилем возвращает к масштабу, заданному в профиле, а не к 100%.",
+    "en": "A double tap on the plan of a screen with a profile returns to the scale set in the profile, not to 100%."
+  }
+}

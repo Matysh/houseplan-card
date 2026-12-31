@@ -5,6 +5,7 @@
 - Update the browser checks that the full v2.3.0-beta.6 run found stale, run five software 3D checks without a neighbour, and give a mutation shard 4 h 40 min. [#2129](https://github.com/Matysh/houseplan-card/issues/2129)
 - Switch floors with an edge swipe in a screen profile at 100% zoom, keep a locked plan in place when it is touched while the summary panel appears or hides, and stop one profile card from switching the floor of another. [#2126](https://github.com/Matysh/houseplan-card/issues/2126)
 - Carry out the chosen editor context-menu command when the reply to your own save arrives while the menu is open. [#2128](https://github.com/Matysh/houseplan-card/issues/2128)
+- Return to the screen profile's own scale, not 100%, on a double tap in kiosk, so a card with a profile keeps its default zoom. [#2125](https://github.com/Matysh/houseplan-card/issues/2125)
 
 ## v2.3.0-beta.6 — 2026-12-31
 
