@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 import {html, nothing} from 'lit';
+import {ref} from 'lit/directives/ref.js';
 
 // Exercise the real pending-floor template; geometry/HA ports are intentionally
 // absent, so a loading-screen fix cannot start a canonical scene pull.
@@ -13,11 +14,11 @@ visit(source);assert.equal(methods.length,5);
 const code=ts.transpileModule(`export class Fixture { ${methods.join('\n')} }`,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
 function harness(projection,dayCycle,hasPreview=true){
   const exports={},calls={environment:[],preview:0},moon={kind:'moon'},space={moon:true};
-  new Function('exports','html','nothing','styleMap','NORM_W','renderFloorPreview','renderDayCycleEnvironment','moonLayer',code)(
-    exports,html,nothing,x=>x,1000,()=>{calls.preview++;return html`<path></path>`;},
+  new Function('exports','html','nothing','ref','styleMap','NORM_W','renderFloorPreview','renderDayCycleEnvironment','moonLayer',code)(
+    exports,html,nothing,ref,x=>x,1000,()=>{calls.preview++;return html`<path></path>`;},
     (...args)=>{calls.environment.push(args);return nothing;},(owner,settings)=>{assert.equal(settings,space);return moon;});
   const card=new exports.Fixture();
-  Object.assign(card,{_desiredProjection:projection,_mode:'view',_editorSessions:{},_modeTransitionVisual:null,_containerOwnedHeight:false,_kiosk:false,_hdrH:80,
+  Object.assign(card,{_desiredProjection:projection,_mode:'view',_editorSessions:{},_modeTransitionVisual:null,_containerOwnedHeight:false,_kiosk:false,_hdrH:80,_startupStatusMotion:{track(){}},
     _floorPreparation:{preview:hasPreview?{fit:{base:[0,0,1000,1000],projection}}:null},
     _spatial:{recovering:false,statusVisible:false},
     _presentedViewPlane:p=>p,_adoptViewPlane(){},_viewOr:()=>({x:0,y:0,w:1000,h:1000}),

@@ -280,8 +280,8 @@ async function fetchSignedAsset(host: ModelAssetHost, row: ModelAssetRow, signal
   });
 }
 
-const notReady = (error: unknown): boolean =>
-  error instanceof Error && 'code' in error && error.code === 'not_ready';
+const hostRefused = (error: unknown, code: string): boolean =>
+  error instanceof Error && 'code' in error && error.code === code;
 
 async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: AbortSignal): Promise<ArrayBuffer> {
   // Models are content-addressed. A stable authenticated URL lets the browser
@@ -292,8 +292,9 @@ async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: Abor
   const response = path
     ? await host.planHost.http.request(path, { redirect: 'error', signal }).catch(error => {
       // A host without direct content requests still signs uploaded models.
-      if (path === uploadPath && notReady(error)) return fetchSignedAsset(host, row, signal);
-      if (error instanceof TypeError || notReady(error)) throw new ModelLoadError('prepare-error', true);
+      if (path === uploadPath && hostRefused(error, 'not_ready')) return fetchSignedAsset(host, row, signal);
+      // Rights or the connection may change while a model is loading.
+      if (error instanceof TypeError || hostRefused(error, 'not_ready') || hostRefused(error, 'context-changed')) throw new ModelLoadError('prepare-error', true);
       throw error;
     })
     : await fetchSignedAsset(host, row, signal);

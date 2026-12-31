@@ -1,6 +1,7 @@
 """Stock furniture packages, retries and plan transfer references."""
 import asyncio
 import copy
+import gzip
 import io
 import json
 import zipfile
@@ -14,6 +15,7 @@ pytest.importorskip("homeassistant")
 
 from PIL import Image
 from homeassistant.components.http.const import KEY_HASS
+from homeassistant.setup import async_setup_component
 from test_house_archive import PNG, document
 from test_model_assets import VERTICES, glb
 
@@ -168,6 +170,26 @@ async def test_no_downgrade_for_either_update_path_and_historical_error_is_separ
     await service._fetch_history()
     assert service.snapshot()["error"] == "catalog_unavailable"
     assert not service.snapshot()["status"]["latestError"]
+
+
+async def test_catalog_is_compressed_on_the_wire(hass, hass_client, tmp_path, monkeypatch):
+    service = FurnitureCatalog(catalog_hass(tmp_path))
+    manifest, files = catalog("2026.12.07.12")
+    service.store.import_archive(archive(manifest, files))
+    monkeypatch.setattr(catalog_api, "get_catalog", lambda _: service)
+    assert await async_setup_component(hass, "http", {})
+    hass.http.register_view(FurnitureCatalogView)
+    client = await hass_client()
+    plain = await client.get(FurnitureCatalogView.url, headers={"Accept-Encoding": "identity"})
+    packed = await client.get(FurnitureCatalogView.url, headers={"Accept-Encoding": "gzip"},
+                              auto_decompress=False)
+    assert plain.status == packed.status == 200
+    assert "Content-Encoding" not in plain.headers
+    assert packed.headers["Content-Encoding"] == "gzip"
+    assert packed.headers["Cache-Control"] == "no-store"
+    body = gzip.decompress(await packed.read())
+    assert json.loads(body) == json.loads(await plain.read())
+    assert json.loads(body)["reference"]["version"] == "2026.12.07.12"
 
 
 @pytest.mark.asyncio

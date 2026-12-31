@@ -71,11 +71,14 @@ test('empty render keeps create/import affordances without spatial layers', () =
   // стал обёрткой — подтверждение опасного действия обязано жить снаружи
   // веток, иначе в онбординге его не существует вовсе.
   const render = methodBody('_renderBody');
-  const emptyAt = render.indexOf('if (!model.length)');
-  const addAt = render.indexOf("_openSpaceDialog('create')");
+  const emptyAt = render.indexOf('if (!model.length');
+  const addAt = render.indexOf('this._renderFirstPlan()');
   const spatialAt = render.indexOf('const space = this._spaceModel()');
   assert.ok(emptyAt >= 0 && emptyAt < addAt && addAt < spatialAt);
   assert.match(render, /if \(!space\) return nothing;/);
+  const choices = methodBody('_renderFirstPlan');
+  for (const action of ["_firstSpace('draw')", "_firstSpace('file')", '_pickEmptyBackupImport('])
+    assert.ok(choices.includes(action), action);
 
   // Обёртка: настоящий `nothing` пробрасывается как есть. `noChange` вложен в
   // стабильный shell: так тело остаётся, а соседний confirm можно убрать.

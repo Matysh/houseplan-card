@@ -71,14 +71,18 @@ try {
     const callWS = card.hass.callWS.bind(card.hass);
     const glbUrl = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: glb.mime }));
     window.__heightWriteRequests = [];
-    card.hass = { ...card.hass, callWS: async request => {
+    const fetchWithAuth = card.hass.fetchWithAuth?.bind(card.hass);
+    window.__heightModelReads = 0;
+    card.hass = { ...card.hass, fetchWithAuth: async (path, init) => {
+      if (path !== glb.url) return fetchWithAuth ? fetchWithAuth(path, init) : new Response(null, { status: 404 });
+      window.__heightModelReads++;
+      return fetch(glbUrl);
+    }, callWS: async request => {
       if (request.type === 'houseplan/config/set') window.__heightWriteRequests.push(structuredClone(request));
       if (request.type === 'houseplan/assets/list' || request.type === 'houseplan/assets/resolve') return { assets: [glb] };
       const result = await callWS(request);
       return request.type === 'houseplan/config/get'
-        ? { ...result, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1, wall_segment_height_api: 1, model_assets_api: 1 }
-        : request.type === 'houseplan/content/sign' && request.paths.includes(glb.url)
-          ? { urls: { ...(result?.urls ?? {}), [glb.url]: glbUrl } } : result;
+        ? { ...result, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1, wall_segment_height_api: 1, model_assets_api: 1 } : result;
     } };
     await window.__hpTest.setServerConfig(config);
     await window.__hpTest.switchSpace('f1');
@@ -400,6 +404,7 @@ try {
   const placedGlb = (await refreshWrites()).find(item => item.kind === 'model3d' && item.asset_id === glb.asset_id);
   assert.equal(placedGlb?.elevation_cm, 96, 'the saved GLB lands on the desk surface');
   assert.equal(placedGlb.height_cm, 10);
+  assert.ok(await page.evaluate(() => window.__heightModelReads) > 0, 'the uploaded model is read by its direct path');
   results.modelPlacementUsesSameSupport = true;
   const mountedTv = space => space.decor.find(item => item.id === 'mounted-tv');
   const mountedBefore = mountedTv(await savedSpace());

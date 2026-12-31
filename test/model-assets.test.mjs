@@ -489,4 +489,25 @@ test('#2136 an uploaded model has one stable authenticated address, with the sig
   assert.deepEqual([requests, signed], [[row.url], []], 'the browser cache sees the same URL on every open');
   assert.equal(await load(async () => { throw Object.assign(new Error('not_ready'), { code: 'not_ready' }); }), 'visible');
   assert.deepEqual(signed, ['http://lab' + row.url + '?authSig=once']);
+
+  // Rights may change while the bytes are on their way: the next resume asks again.
+  let attempts = 0, settled = Promise.withResolvers();
+  const host = { planHost: { authorityKey: 'uploads',
+    environment: { ready: true, connected: true, permissions: { read: true } },
+    http: { request: async () => {
+      if (!attempts++) throw Object.assign(new Error('context-changed'), { code: 'context-changed' });
+      return new Response(bytes);
+    } },
+    content: { resolveAssets: async () => ({ assets: [row] }) },
+  }, requestUpdate: () => settled.resolve() };
+  t.after(() => clearModelViews(host));
+  ensureModelViews(host, shapes);
+  await settled.promise;
+  assert.notEqual(modelStatus(host, 'm'), 'visible');
+  resumeModelViews(host);
+  settled = Promise.withResolvers();
+  ensureModelViews(host, shapes);
+  await settled.promise;
+  assert.equal(modelStatus(host, 'm'), 'visible');
+  assert.equal(attempts, 2);
 });
