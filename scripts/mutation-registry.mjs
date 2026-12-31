@@ -12434,8 +12434,8 @@ const MUTANT_DEFINITIONS = [
     patches: [
   {
     "file": "src/houseplan-card.ts",
-    "find": "                  </button>${active && entry.surface === 'mode' ? editorClose : nothing}`",
-    "replace": "                  ${active ? html`<ha-icon class=\"closex\" icon=\"mdi:close\"></ha-icon>` : nothing}</button>${active && entry.surface === 'mode' ? editorClose : nothing}`"
+    "find": "                  </button>${active ? editorClose : nothing}`",
+    "replace": "                  ${active ? html`<ha-icon class=\"closex\" icon=\"mdi:close\"></ha-icon>` : nothing}</button>${active ? editorClose : nothing}`"
   }
 ],
   },
@@ -12446,7 +12446,7 @@ const MUTANT_DEFINITIONS = [
     because: '#647 AC4: outside an editor the reserve is inert and hidden from assistive technology',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: "<span class=\"editor-close-slot\" aria-hidden=${this._mode === 'view' ? 'true' : nothing}>",
+      find: "<span class=\"editor-close-slot\" aria-hidden=${hasEditor ? nothing : 'true'}>",
       replace: "<span class=\"editor-close-slot\" tabindex=\"0\">",
     }],
   },
@@ -12481,11 +12481,11 @@ const MUTANT_DEFINITIONS = [
     because: '#660 AC2: the one fixed X reserve belongs inside the segmented mode group, after the active button',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '                  </button>${active && entry.surface === \'mode\' ? editorClose : nothing}`',
+      find: '                  </button>${active ? editorClose : nothing}`',
       replace: '                  </button>`',
     }, {
       file: 'src/houseplan-card.ts',
-      find: "                ${this._mode === 'view' ? editorClose : nothing}\n              </div>`",
+      find: "                ${!hasEditor ? editorClose : nothing}\n              </div>`",
       replace: '              </div>${editorClose}`',
     }],
   },

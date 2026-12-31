@@ -1325,6 +1325,8 @@
     "zigbee-topology-"
   ],
   "internalExactValues": [
+    "paint-common",
+    "paint-discard",
     "lamp-hit",
     "lamp-model",
     "lamp-turn",
