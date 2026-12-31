@@ -217,8 +217,11 @@ const dlg = await page.evaluate(async () => {
   c._openSpaceDialog('edit', 'f1'); await c.updateComplete;
   sr.querySelector('[data-section-target="lighting"]').click(); await c.updateComplete;
   out.originRoundTripsToDialog = originValue() === 'outer' && c._spaceDialog?.sunRayOrigin === 'outer';
+  // Only the origin changes here: the cached outer rays must not survive it (#577).
+  const outerRays = c._sunRaysCache;
   pick('inner'); await c.updateComplete;
   await c._saveSpaceDialog(); await c.updateComplete;
+  out.originAloneRekeysGeometry = !!outerRays && c._sunRaysCache !== outerRays;
   out.originSavedInner = currentSettings().sun_ray_origin === 'inner';
   c._openSpaceDialog('edit','f1'); await c.updateComplete;
   sr.querySelector('[data-section-target="background"]').click(); await c.updateComplete;

@@ -188,7 +188,14 @@ function smokeStep(smoke) {
     // Persistent geometry must be read within the product's IndexedDB deadline.
     || smoke.file === 'demo/smoke_projection_cold_view_camera.mjs'
     // #1828: a GLB must load within the product's 8 s model deadline.
-    || smoke.file === 'demo/smoke_plan_3d_model_resume.mjs';
+    || smoke.file === 'demo/smoke_plan_3d_model_resume.mjs'
+    // Software 3D plus fixed settle budgets: next to a second browser these
+    // measure the neighbour's load instead of the product.
+    || smoke.file === 'demo/smoke_camera_handoff.mjs'
+    || smoke.file === 'demo/smoke_led_strip_3d.mjs'
+    || smoke.file === 'demo/smoke_live_pan_coverage.mjs'
+    || smoke.file === 'demo/smoke_mode_transition.mjs'
+    || smoke.file === 'demo/smoke_plan_3d_marker_height.mjs';
   return step(`smoke:${smoke.file.replace(/^demo\//, '').replace(/\.mjs$/, '')}`, `Браузер: ${smoke.name || smoke.file.replace('demo/smoke_', '').replace('.mjs', '').replaceAll('_', ' ')}`,
     ['node', smoke.file, ...smoke.args, ...(diagnosticTiming ? ['--diagnostic-timing'] : [])], pythonBacked ? [...browserInputs, ...pythonInputs, '.python-version'] : browserInputs,
     ['demo-assets', 'test-build'], { timeoutMs: 600000,
@@ -226,7 +233,7 @@ export async function planProfile({ root, event = 'task', issue, track = 'show',
       steps.push(step('mutation-shard', `Фоновые мутации: часть ${mutationShard}`,
         ['node', 'scripts/mutation-gate.mjs', `--shard=${mutationShard}`, '--execute-nightly'],
         [...browserInputs, ...pythonInputs, 'scripts/mutation-*.mjs', 'scripts/mutations/**/*.mjs', 'test/**/*.mjs'],
-        ['demo-assets', 'test-build'], { timeoutMs: 14400000 }));
+        ['demo-assets', 'test-build'], { timeoutMs: 16800000 }));
     }
     result.limitations.push('No mutation run is part of task/beta/stable/hotfix.'); return finalize(root, result);
   }

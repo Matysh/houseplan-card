@@ -316,6 +316,13 @@ const out = await page.evaluate(async () => {
   kiosk.hass = { ...c.hass };
   await kiosk.updateComplete;
   const kioskRoot = kiosk.shadowRoot || kiosk.renderRoot;
+  // The cold kiosk loads its own saved floor; a loaded machine needs longer.
+  const kioskStarted = performance.now();
+  while (!kioskRoot.querySelector('[data-hp="room"][data-id="room-a"]')
+    || kiosk._bootSoft || kiosk._booting || kiosk._bootFading || kiosk._refitRaf || kiosk._cameraTransition.active) {
+    if (performance.now() - kioskStarted > 15000) throw new Error('cold kiosk did not load the saved floor');
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
   const kioskRoom = kioskRoot.querySelector('[data-hp="room"][data-id="room-a"]');
   const kioskPointer = (target, type, id) => target.dispatchEvent(new PointerEvent(type, {
     bubbles: true, composed: true, cancelable: true, pointerId: id,

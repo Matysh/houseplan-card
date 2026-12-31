@@ -296,7 +296,9 @@ try {
       const k = 5 / cellCm;
       await window.__hpTest.setServerConfig(cfg => {
         cfg.spaces = [{ id: 'f1', title: 'Links', plan_url: null, cell_cm: cellCm,
-          view_box: [0, 0, k, k], settings: { show_names: false, glow_enabled: false, show_borders: true },
+          view_box: [0, 0, k, k], settings: { show_names: false, glow_enabled: false, show_borders: true,
+            // The shaft is measured in pixels against the floor: keep it off the real sky.
+            time_lighting_3d: false, constant_light_3d: 'day' },
           rooms: [{ id: 'room', name: 'Room',
             poly: [[0, 0], [k, 0], [k, k], [0, k]] }] }];
       });

@@ -29,7 +29,7 @@ try{
  // Chrome tooltip path at the original phone viewport.
  const keyboard=card.locator('[data-hp=tool][data-tool=select]');
  for(let i=0;i<100;i++){await page.keyboard.press('Tab');if(await keyboard.evaluate(el=>el===el.getRootNode().activeElement))break;}
- await page.waitForTimeout(350);out.keyboard_hint_before_touch=await card.locator('.hp-chrome-tooltip').isVisible();
+ out.keyboard_hint_before_touch=await card.locator('.hp-chrome-tooltip').waitFor({state:'visible',timeout:5000}).then(()=>true,()=>false);
  const before=await page.evaluate(()=>({pressed:window.__card.renderRoot.querySelector('[data-hp=tool][data-tool=draw]').getAttribute('aria-pressed'),data:JSON.stringify({config:window.__card._serverCfg,layout:window.__card._layout})}));
  const r=await action.boundingBox();await page.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);
  await page.waitForFunction(()=>!window.__card._cameraTransition.active);await page.waitForTimeout(400);

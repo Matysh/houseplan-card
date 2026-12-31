@@ -1,9 +1,11 @@
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+import { SOFTWARE_3D_FLOOR_TIMEOUT_MS } from './helpers/hp-test.mjs';
 /** #1092: actual full Flat/2.5D and static-card output, not renderer source text. */
 import { mkdir } from 'node:fs/promises';
 import { launch, checkAll, finish, requirePinnedBrowser } from './serve.mjs';
 requirePinnedBrowser('#1092 removed decorative outline');
-const { page, browser } = await launch({width:2000,height:952},2);
+const { page, browser } = await launch({width:2000,height:952},2,[],
+  {floorTimeoutMs:SOFTWARE_3D_FLOOR_TIMEOUT_MS});
 await prepareDesktopControls(page);
 const out={};
 const read=()=>page.evaluate(()=>{

@@ -6,12 +6,14 @@
 // internals are read-only oracles.
 import { launch, checkAll, finish } from './serve.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+import { SOFTWARE_3D_FLOOR_TIMEOUT_MS } from './helpers/hp-test.mjs';
 import { stairsPlacementPreview } from './helpers/stairs-placement-preview.mjs';
 import { commitWallSegmentModel } from '../test-build/wall-segment-model.js';
 import { fixtureWallKey } from './fixtures/wall-key.mjs';
 import { isDeepStrictEqual } from 'node:util';
 
-const { page, browser } = await launch({ width: 2000, height: 850 });
+const { page, browser } = await launch({ width: 2000, height: 850 }, undefined, [],
+  { floorTimeoutMs: SOFTWARE_3D_FLOOR_TIMEOUT_MS });
 await prepareDesktopControls(page);
 // Browser-side setup may await these actions, but input comes from Playwright
 // rather than dispatchEvent: the regression exercises actual pointer/key tails.

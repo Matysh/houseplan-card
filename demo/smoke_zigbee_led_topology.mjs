@@ -316,11 +316,20 @@ try {
   const callsBeforeCamera = await page.evaluate(() => ({ ...window.__ledTopologyCalls }));
   for (const mode of ['flat', 'direct', 'iso']) for (const theme of ['light', 'dark']) {
     const iso = mode !== 'flat';
-    await page.evaluate(async ({ iso, theme }) => {
-      await window.__hpTest.setVolumetricView(iso);
+    // Keep the RAF-backed facade promise rooted in the page and wait from
+    // Playwright (smoke_zigbee_tooltip_layout): CDP can collect a pending evaluate.
+    await page.evaluate(iso => {
+      const probe = window.__ledProjection = { done: false, error: null };
+      window.__hpTest.setVolumetricView(iso).then(() => { probe.done = true; },
+        error => { probe.error = String(error?.stack || error); probe.done = true; });
+    }, iso);
+    await page.waitForFunction(() => window.__ledProjection.done, null, { polling: 25 });
+    const projectionError = await page.evaluate(() => window.__ledProjection.error);
+    if (projectionError) throw Error(`projection switch failed: ${projectionError}`);
+    await page.evaluate(theme => {
       const c = window.__card;
       c.hass = { ...c.hass, themes: { ...c.hass.themes, darkMode: theme === 'dark' } };
-    }, { iso, theme });
+    }, theme);
     if (theme === 'light' && iso) {
       await root.locator(mode === 'direct' ? '[data-hp="rotate-right"]' : '[data-hp="rotate-left"]').click();
       await page.waitForFunction(direct => window.__card._isoFloorCamera?.perspective

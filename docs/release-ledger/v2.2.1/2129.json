@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 2129,
+  "baseStable": "v2.2.1",
+  "category": "infra",
+  "rationale": "Update the browser checks that the full v2.3.0-beta.6 run found stale and let one mutation shard use the whole background job."
+}
