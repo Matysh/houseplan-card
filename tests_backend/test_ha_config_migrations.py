@@ -255,6 +255,48 @@ async def test_coordinate_migration_logs_outside_opening_and_retains_source(hass
     assert "flush-window" in warning
 
 
+@pytest.mark.parametrize("current", [False, True], ids=["historical-fit", "current-host"])
+async def test_geometry_diagnostic_is_admin_repair_detail(hass, current):
+    from homeassistant.helpers import issue_registry
+
+    from custom_components.houseplan.repairs import (
+        PLAN_UPGRADE_ISSUE,
+        report_plan_upgrade,
+    )
+    from custom_components.houseplan.websocket_api import ws_config_get
+
+    runtime = await seed_opening_floor(hass, [
+        hosted_window("full-window-id", ["6", "11"], 0.041666667 if current else 0.042),
+    ])
+    if current:
+        async with runtime.write_lock:
+            legacy = await async_resolve_pending_pair(runtime)
+            converted = await async_migrate_scale(runtime, legacy)
+        original = deepcopy(converted.config_data)
+        original["config"]["spaces"][0]["openings"][0]["host"]["id"] = "missing-wall"
+        await runtime.config_store.async_save(original)
+    else:
+        original = await runtime.config_store.async_load()
+    original_layout = await runtime.store.async_load()
+
+    active = await entry_runtime(hass)
+    assert active.coordinate_recovery == "source_invalid"
+    registry = issue_registry.async_get(hass)
+    repair = registry.async_get_issue("houseplan", PLAN_UPGRADE_ISSUE)
+    assert repair.translation_key == ("plan_upgrade_opening_host_fault" if current else "plan_upgrade_opening_fit")
+    assert repair.translation_placeholders["id"] == "full-window-id"
+    assert repair.translation_placeholders["host"] == ("missing-wall" if current else "a")
+    assert await active.config_store.async_load() == original
+    assert await active.store.async_load() == original_layout
+    connection = Connection(admin=False)
+    await ws_config_get.__wrapped__(hass, connection, {"id": 1})
+    assert connection.result is None
+    assert connection.error[0] == "coordinate_recovery_required"
+    assert "full-window-id" not in repr(connection.error)
+    report_plan_upgrade(hass, None)
+    assert registry.async_get_issue("houseplan", PLAN_UPGRADE_ISSUE) is None
+
+
 @pytest.mark.parametrize("kind", ["wall", "partition", "split-wall"])
 async def test_coordinate_migration_preserves_touching_windows(hass, kind):
     from custom_components.houseplan.core.pair_admission import admit_pair

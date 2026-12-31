@@ -154,6 +154,18 @@
       "title": "Das gespeicherte Planformat wird nicht unterstützt",
       "description": "Im gespeicherten Plan fehlt der Graph im Format, das House Plan v1.84.0 eingeführt hat. Die Originaldateien bleiben erhalten. Installieren Sie vorübergehend House Plan v2.2.0 und laden Sie die Integration neu, um den Plan zu konvertieren. Aktualisieren Sie House Plan danach erneut."
     },
+    "plan_upgrade_opening_fit": {
+      "title": "Planaktualisierung blockiert",
+      "description": "Die Öffnung passt nicht in ihre Wand. Vor der Migration. Stockwerk: {space}. Öffnungs-ID: {id}. Wand-ID: {host}. Raum: {room}."
+    },
+    "plan_upgrade_opening_overlap": {
+      "title": "Planaktualisierung blockiert",
+      "description": "Die Öffnung überlappt eine andere Öffnung. Vor der Migration. Stockwerk: {space}. Öffnungs-ID: {id}. Wand-ID: {host}. Raum: {room}."
+    },
+    "plan_upgrade_opening_host_fault": {
+      "title": "Planaktualisierung blockiert",
+      "description": "Die Wand der Öffnung konnte nicht geprüft werden. Vor der Migration. Stockwerk: {space}. Öffnungs-ID: {id}. Wand-ID: {host}. Raum: {room}."
+    },
     "plan_upgrade_source_invalid": {
       "title": "Der gespeicherte Plan konnte nicht aktualisiert werden",
       "description": "House Plan konnte den gespeicherten Plan nicht sicher in das aktuelle Format umwandeln. Deshalb wird der Plan nicht angezeigt. Die ursprünglichen Daten sind erhalten und können bis zur Lösung nicht bearbeitet werden.\n\nWas zu tun ist: Erstellen Sie eine Sicherung von Home Assistant, stoppen Sie es, stellen Sie in `.storage` funktionierende Kopien von `houseplan.config` und `houseplan.layout` wieder her und starten Sie es neu. Nach einem erfolgreichen Start verschwindet dieser Hinweis."

@@ -2659,3 +2659,5 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 &emsp;&emsp;If you maintain this documentation, update RU and EN together when behaviour changes. Match their scenarios, dependencies and limitations rather than word counts. Put explanations in the relevant sections, link related settings and keep existing anchors. When the described version changes, update the source label and screenshots. Keep task history out of the introduction, and describe a prototype as a prototype until it ships.
 
 &emsp;&emsp;This note adds no CI checks.
+
+In the Plan editor, **Find by ID** lists walls, partitions and openings with a matching saved ID across the floors. Select a result to center the object and open its properties. The **Object ID** at the bottom of the properties is selectable, and **Copy object link** opens the same object in the full Houseplan panel. If an upgrade cannot open the plan, administrators can find the source opening and host in Home Assistant **Repairs** when the validation identifies them.

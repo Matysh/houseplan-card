@@ -10,6 +10,7 @@ import math as math
 import re as re
 from dataclasses import dataclass as dataclass
 from fractions import Fraction as Fraction
+from typing import TYPE_CHECKING
 from typing import Any as Any
 
 from .constants import CANVAS_LIMIT as CANVAS_LIMIT
@@ -26,8 +27,14 @@ _INTEGER = re.compile(r"(?:0|-[1-9][0-9]*|[1-9][0-9]*)\Z")
 _DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\Z")
 
 
+if TYPE_CHECKING:
+    from .geometry_object_diagnostic import GeometryObjectDiagnostic
+
+
 class GraphError(ValueError):
     """Bounded domain error; callers do not put source coordinates in logs."""
+
+    geometry_object: GeometryObjectDiagnostic
 
     def __init__(self, reason: str, *, code: str = "invalid_plan_graph") -> None:
         self.code = code

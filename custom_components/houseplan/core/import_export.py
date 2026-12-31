@@ -48,6 +48,7 @@ from .furniture_workstation import (
     repair_workstations,
     required_workstation_api,
 )
+from .geometry_object_diagnostic import GeometryObjectDiagnostic, geometry_diagnostic
 from .input_policy import InputLimit, check_json_bounds, checkpoint, finite_json_float
 from .led_strips import led_strip_link_report as led_strip_link_report
 from .led_strips import plan_only_strips as plan_only_strips
@@ -228,6 +229,8 @@ _DECOR_KIND_FIELDS = {
 
 class ImportFailure(Exception):
     """Stable public import error."""
+
+    geometry_object: GeometryObjectDiagnostic | None
 
     def __init__(self, code: str, message: str = "", *, reason: str | None = None) -> None:
         super().__init__(message or code)
@@ -1940,10 +1943,18 @@ def build_space_merge(
             or len(merged_config.get("markers") or []) > MAX_MARKERS \
             or len(merged_layout) > MAX_LAYOUT:
         raise ImportFailure("capacity_exceeded", "Merged plan exceeds an item limit")
+    def source_failure(code: str, err: Exception) -> ImportFailure:
+        failure = ImportFailure(code, str(err))
+        diagnostic = geometry_diagnostic(err)
+        if diagnostic:
+            original = document["payload"]["config"]["spaces"][0]
+            failure.geometry_object = diagnostic.source_ids(new_space_id, original, id_maps)
+        return failure
+
     try:
         merged_config = _appearance_config(merged_config)
     except vol.Invalid as err:
-        raise ImportFailure("invalid_config", str(err)) from err
+        raise source_failure("invalid_config", err) from err
     try:
         recovery = prepare_portable_markers(
             merged_config, current_config,
@@ -1955,9 +1966,9 @@ def build_space_merge(
         MarkerControlError, OpeningPassageError, PartitionOpeningHostError,
         PartitionOpeningJambMarginError,
     ) as err:
-        raise ImportFailure(err.code, str(err)) from err
+        raise source_failure(err.code, err) from err
     except vol.Invalid as err:
-        raise ImportFailure("invalid_config", str(err)) from err
+        raise source_failure("invalid_config", err) from err
     try:
         merged_layout = LAYOUT_SCHEMA(merged_layout)
     except vol.Invalid as err:
@@ -2178,10 +2189,15 @@ def _materialize_import_candidate(
 
         imported_config = materialize_plan_lighting(imported_config)
         prepared["payload"]["config"] = imported_config
-        if prepared["kind"] == "space":
-            current_config, _ = commit_wall_segment_model(current_config)
     except (ObsoletePlanFormat, WallSegmentMigrationError, GraphError) as err:
         raise ImportFailure(err.code, str(err)) from err
+    if prepared["kind"] == "space":
+        try:
+            current_config, _ = commit_wall_segment_model(current_config)
+        except (ObsoletePlanFormat, WallSegmentMigrationError, GraphError) as err:
+            failure = ImportFailure(err.code, str(err))
+            failure.geometry_object = None  # The receiving plan is not the uploaded source.
+            raise failure from err
     repairs = _opening_repair_details(prepared, imported_config, incoming_model)
     if prepared["kind"] == "space":
         config, layout, details = build_space_merge(

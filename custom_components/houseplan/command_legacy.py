@@ -93,7 +93,8 @@ async def export_special(hass, connection, msg, runtime):
             connection.send_error(msg["id"], "unauthorized", "Administrator permission was lost")
             return
     except ImportFailure as error:
-        _send_import_error(connection, msg["id"], error)
+        _send_import_error(connection, msg["id"], error,
+                           origin="plan" if archive_admin(hass, connection.user) else None)
         return
     except Exception:  # noqa: BLE001 - no paths/provider data at the public boundary
         connection.send_error(msg["id"], "zip_invalid", "Could not prepare full ZIP")

@@ -39,6 +39,7 @@ export interface PropertiesSurface {
   title: string; meta: string; groups: PropertiesGroup[]; actions: PropertiesAction[];
 }
 export interface PropertiesSurfacePort {
+  objectFooter?: TemplateResult | typeof nothing;
   mode: HouseplanMode;
   compact?: { side: 'bottom'; close(): void };
   t(key: PropertiesString, vars?: Record<string, string | number>): string;
@@ -302,6 +303,7 @@ export function renderPropertiesSurface(model: PropertiesSurface, port: Properti
         ${group.key === 'geometry' && port.geometryHint ? port.geometryHint(group.hint)
           : group.hint && group.hint !== 'center_hint' ? html`<p class="hp-prop-hint">${t(group.hint)}</p>` : nothing}
       </details>`)}
+      ${port.objectFooter ?? nothing}
     </div>
     ${!empty && (editable || actions.length) ? html`<footer class="hp-prop-foot">
       ${actions.length ? html`<div class="hp-prop-actions ${actions.length === 1 ? 'solo' : ''}">

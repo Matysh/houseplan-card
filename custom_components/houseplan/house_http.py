@@ -9,6 +9,7 @@ from homeassistant.components.http import HomeAssistantView
 from .auth import may_write
 from .command_adapter import HttpPrincipal, plan_commands
 from .core.command_ports import CommandError
+from .core.geometry_object_diagnostic import geometry_error_payload
 from .core.house_archive import CHUNK, check_prefix
 from .core.house_commands import download
 from .core.house_prefix import PREFIX_BYTES
@@ -17,8 +18,11 @@ from .import_export import ImportFailure
 from .store import get_data
 
 
-def _error(error):
-    return web.json_response({"error": error.code}, status=403 if error.code == "unauthorized"
+def _error(error, request=None, origin=None):
+    details = geometry_error_payload(error, origin) if request is not None and origin and may_write(
+        request.app[KEY_HASS], request.get("hass_user")
+    ) else {}
+    return web.json_response({"error": error.code, **details}, status=403 if error.code == "unauthorized"
                              else 413 if error.code == "zip_limit" else 400)
 
 
@@ -67,7 +71,7 @@ class HouseplanHousePreviewView(HomeAssistantView):
             if result is not None and commands is not None:
                 await commands.environment.house.cancel(commands.authority.scope_id,
                     commands.authority.owner_id, result["token"], operation)
-            return _error(error)
+            return _error(error, request, "source_file")
         except TimeoutError:
             return _error(CommandError("zip_cancelled"))
         except (OSError, ValueError, KeyError, TypeError):

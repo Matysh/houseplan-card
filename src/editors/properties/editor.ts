@@ -37,6 +37,8 @@ import { swingDoorPositionInBasis } from '../../opening-symbol-placement';
 import { patchPropertiesTarget, propertiesColor } from './patch';
 import { sceneHeightInput } from '../scene-height-input';
 import { renderPropertiesSelection } from './selection';
+import { planObjectHash, type PlanObjectRef } from '../../plan-object-reference';
+import { presentationRouteOwner } from '../../route-kiosk';
 import { PropertiesSectionMotion } from './section-motion';
 import { wallDimensionHint } from './dimension-hint';
 import { parsePropertiesColor, propertiesColorDraft } from './color-draft';
@@ -81,6 +83,7 @@ export class PropertiesEditor {
   readonly fields: PropertiesFieldController;
   private laneAuthority: object | null = null;
   private selected: PropertiesIdentity | null = null;
+  private objectLinkFallback?: { owner: string; url: string };
   private selectionContext: { authority: object; adoption: number } | null = null;
   private groupTarget: { identity: PropertiesIdentity; items: readonly DecorShape[]; target: PropertiesTarget | null } | null = null;
   private readonly groupText = new DecorGroupTextBoxes();
@@ -290,6 +293,8 @@ export class PropertiesEditor {
   }
   get cardWidth():number{return this.width;}
   reservedWidthForMode(mode:string):number{return this.allowedForMode(mode)&&this.width>=PROPERTIES_MIN_WIDTH?360:0;}
+  prepareObjectNavigation(): void { this.adoptQuickWallDraft(); }
+  get hasObjectNavigationDraft(): boolean { return !!this.fields.draft || this.handingOff; }
   get identity(): PropertiesIdentity | null {
     const value = this.selected;
     if (value?.editor === 'decor' && this.selectionContext
@@ -428,7 +433,9 @@ export class PropertiesEditor {
     this.ratioLocked = true;
     const target = this.target();
     this.ratio = target?.kind === 'decor' && isImageBox(target.value) ? target.value.w / target.value.h : null;
-    this.nativeSelection(identity); this.host.requestUpdate();
+    this.nativeSelection(identity);
+    this.host._clearPlanObjectAddress(identity?.kind, identity?.objectId);
+    this.host.requestUpdate();
     if (identity?.kind === 'led') void this.host.updateComplete.then(() => {
       if (this.selected === identity) this.host.renderRoot.querySelector('.hp-prop-scroll')?.scrollTo(0, 0);
     });
@@ -1130,7 +1137,39 @@ export class PropertiesEditor {
       && this.host._configWriteContext.current(authority, planHostOf(this.host))
       && propertiesIdentityKey(this.identity) === propertiesIdentityKey(owner);
     const language = langOf(this.host._presentation, this.host._config?.language);
+    const refKind = owner?.kind === 'contour' ? 'wall'
+      : owner?.kind === 'partition' || owner?.kind === 'opening' ? owner.kind : null;
+    const ref: PlanObjectRef | null = refKind && owner
+      ? { space: owner.spaceId, kind: refKind, id: owner.objectId } : null;
+    const objectOwner = propertiesIdentityKey(owner);
+    const objectFooter = ref ? html`<div class="hp-prop-group">
+      <label class="hp-prop-hint" for="hp-plan-object-id">${this.host._t('object.id')}</label>
+      <input id="hp-plan-object-id" class="hpf-input" readonly .value=${ref.id}>
+      <button type="button" class="btn ghost" data-hp="action" data-action="plan-object-copy-link"
+        @click=${async () => {
+          if (!current()) return;
+          const path = this.host.panelHost ? presentationRouteOwner(location.pathname, true) : '/houseplan';
+          const url = new URL(path && path !== '/' ? path : '/houseplan', location.origin);
+          url.hash = planObjectHash('', ref.space, ref);
+          try {
+            if (navigator.clipboard) {
+              await navigator.clipboard.writeText(url.href);
+              if (current()) this.host._showToast(this.host._t('object.copied'), 'object.copied');
+              return;
+            }
+          } catch { /* The full address remains selectable without clipboard access. */ }
+          if (current()) {
+            this.objectLinkFallback = { owner: objectOwner, url: url.href };
+            this.host.requestUpdate();
+          }
+        }}>${this.host._t('object.copy')}</button>
+      ${this.objectLinkFallback?.owner === objectOwner ? html`
+        <input aria-label=${this.host._t('object.copy')} class="hpf-input" readonly
+          .value=${this.objectLinkFallback.url} @focus=${(event: Event) => (event.target as HTMLInputElement).select()}>
+      ` : nothing}
+    </div>` : nothing;
     const view = renderPropertiesSurface(model, {
+      objectFooter,
       mode: this.host._mode,
       compact: this.wide ? undefined : { side: 'bottom', close: () => { if (current()) this.closeCompact(); } },
       inspector: {

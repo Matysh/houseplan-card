@@ -28,6 +28,10 @@ from .coordinate_canonicalization import (
     canonicalize_config_geometry,
     canonicalize_layout_geometry,
 )
+from .core.geometry_object_diagnostic import (
+    GeometryObjectDiagnostic,
+    geometry_diagnostic,
+)
 from .core.plan_format import (
     CONFIG_MIGRATION_BACKUP,
     CONFIG_MIGRATION_PASSPORT,
@@ -403,6 +407,7 @@ class ResolvedStorePair:
     layout_data: dict[str, Any]
     recovered_kind: str | None = None
     coordinate_failure: str | None = None
+    coordinate_diagnostic: GeometryObjectDiagnostic | None = None
 
 
 def _pending_target(
@@ -617,8 +622,8 @@ async def _async_converge_pair_documents(
 
 
 async def _async_convert_pair(hass: HomeAssistant, config: dict[str, Any],
-                              layout: dict[str, Any]) -> tuple[dict, dict] | None:
-    """The whole route to a current pair, proven in memory; None is a refusal."""
+                              layout: dict[str, Any]) -> tuple[dict, dict]:
+    """The whole route to a current pair, proven in memory."""
     from .core.pair_admission import admit_pair
 
     try:
@@ -626,7 +631,7 @@ async def _async_convert_pair(hass: HomeAssistant, config: dict[str, Any],
     except ValueError as err:
         _LOGGER.warning("House Plan: plan upgrade refused; original plan retained (%s): %r",
                         getattr(err, "code", type(err).__name__), str(err)[:512])
-        return None
+        raise
 
 
 async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -> ResolvedStorePair:
@@ -650,12 +655,13 @@ async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -
 
         try:
             await hass.async_add_executor_job(normalize_graph_config, config)
-        except (ValueError, KeyError, TypeError, ArithmeticError, AttributeError, IndexError):
-            return replace(pair, coordinate_failure="source_invalid")
+        except (ValueError, KeyError, TypeError, ArithmeticError, AttributeError, IndexError) as err:
+            return replace(pair, coordinate_failure="source_invalid", coordinate_diagnostic=geometry_diagnostic(err))
         return pair
-    if (proven := await _async_convert_pair(hass, config, layout)) is None:
-        return replace(pair, coordinate_failure="source_invalid")
-    converted, positions = proven
+    try:
+        converted, positions = await _async_convert_pair(hass, config, layout)
+    except ValueError as err:
+        return replace(pair, coordinate_failure="source_invalid", coordinate_diagnostic=geometry_diagnostic(err))
     # A previous graph or scalar migration snapshot is NOT this migration's
     # before-image. Keep an independent verified, content-addressed source.
     try:
@@ -782,10 +788,13 @@ async def async_resolve_pending_pair(runtime: HouseplanData, *, startup: bool = 
         if config_changed or layout_changed:
             # A refused upgrade must leave both source stores as they were, so
             # the whole route is proven before its first step is written.
-            if (runtime.hass is not None and not has_current_coordinates(migrated.config)
-                    and await _async_convert_pair(runtime.hass, migrated.config, migrated.layout) is None):
-                return ResolvedStorePair(config_data=config_data, layout_data=layout_data,
-                    recovered_kind=recovered_kind, coordinate_failure="source_invalid")
+            if runtime.hass is not None and not has_current_coordinates(migrated.config):
+                try:
+                    await _async_convert_pair(runtime.hass, migrated.config, migrated.layout)
+                except ValueError as err:
+                    return ResolvedStorePair(config_data=config_data, layout_data=layout_data,
+                        recovered_kind=recovered_kind, coordinate_failure="source_invalid",
+                        coordinate_diagnostic=geometry_diagnostic(err))
             # Stored reads retain their existing tolerant contract (including
             # historical omitted titles). Strict input schema/host validators
             # remain at import and write boundaries. This decoder changes only

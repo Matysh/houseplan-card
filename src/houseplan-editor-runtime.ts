@@ -1,3 +1,6 @@
+import {
+  type PlanGeometryDiagnostic, type PlanObjectRef, planObjectMatches, readPlanGeometryDiagnostic,
+} from './plan-object-reference';
 import { capturePointer } from './capture-pointer';
 import { retainOpeningFinish } from './surface-finish';
 import { jsonValueEqual } from './json-value-equal';
@@ -515,6 +518,9 @@ interface Debounced<T extends (...a: any[]) => void> {
 }
 
 export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorState, DecorEditorState {
+  _openPlanObjectSearch(): void;
+  _openPlanObject(ref: PlanObjectRef): void;
+  _clearPlanObjectAddress(kind?: string, id?: string): void;
   _renderAgentFloorEntry?(): TemplateResult | typeof nothing;
   _renderAgentEditEntry?(spaceId: string): TemplateResult | typeof nothing;
   readonly planHost: PlanHost;
@@ -567,7 +573,7 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   _backupExportDialog: BackupExportState | null;
   _backupImportIntent: import('./backup-import-intent').BackupImportIntent;
   _canImportBackup: boolean;
-  _backupImportDialog: { filename: string; size: number; token: string; preview: any; expectedConfigRev: number; expectedLayoutRev: number; duplicatePolicy: "skip" | "virtual"; confirmMissing: boolean; busy: boolean; error: string; } | null;
+  _backupImportDialog: { filename: string; size: number; token: string; preview: any; expectedConfigRev: number; expectedLayoutRev: number; duplicatePolicy: "skip" | "virtual"; confirmMissing: boolean; busy: boolean; error: string; diagnostic?: PlanGeometryDiagnostic; } | null;
   _baseVb: (projection?: 'flat' | 'iso') => number[];
   _bindingEntities: (binding: string) => string[];
   _bindingHasAlarm: (binding: string) => boolean;
@@ -8138,6 +8144,26 @@ public _retireRouteDialogs(): void {
 }
 
 public _guardDraftNavigation(navigate: () => void, keep?: () => void): boolean { return guardDraftNavigation(this, navigate, keep); }
+
+/** A reference never saves a draft as a side effect of leaving its object. */
+public _guardPlanObjectProperties(navigate: () => void, current: () => boolean): boolean {
+    const properties = this.properties;
+    properties.prepareObjectNavigation();
+    if (!properties.hasObjectNavigationDraft) return true;
+    const draft = properties.fields.draft;
+    if (!draft || draft.pending) return false;
+    const { st } = settingsCopy(this.host);
+    void this.host._confirmDanger({
+      key: 'discard-plan-object', kind: 'warning',
+      title: st('dialog.discard_title'), message: st('dialog.discard_message'),
+      confirmLabel: st('dialog.discard_confirm'), cancelLabel: st('dialog.discard_keep'),
+      icon: 'mdi:content-save-off-outline', confirmIcon: 'mdi:content-save-off-outline',
+    }).then(accepted => {
+      if (!accepted || !current() || properties.fields.draft !== draft) return;
+      if (properties.fields.cancel()) navigate();
+    });
+    return false;
+  }
 private async _closeMarkerDialogGuarded(): Promise<void> {
     const session = dialogSession(this.host, 'marker');
     if (!await this._radarSetup.discardIfAllowed()) {
@@ -10172,7 +10198,7 @@ public async _importBackupFile(file: File, request = this.host._backupImportInte
       }
     } catch (error: unknown) {
       if (this._ownsBackupImport(request) && this.host._backupImportDialog) {
-        this.host._backupImportDialog = { ...this.host._backupImportDialog, busy: false, error: this._backupErrorText(error, true) };
+        this.host._backupImportDialog = { ...this.host._backupImportDialog, busy: false, error: this._backupErrorText(error, true), diagnostic: readPlanGeometryDiagnostic(error) };
       }
     }
   }
@@ -10182,7 +10208,7 @@ public async _setBackupDuplicatePolicy(policy: 'skip' | 'virtual'): Promise<void
     const request = this._backupImportRequest;
     if (!this._ownsBackupImport(request) || !this.host._canImportBackup
       || !d || d.busy || !d.token || policy === d.duplicatePolicy) return;
-    this.host._backupImportDialog = { ...d, duplicatePolicy: policy, busy: true, error: '' };
+    this.host._backupImportDialog = { ...d, duplicatePolicy: policy, busy: true, diagnostic: undefined, error: '' };
     try {
       const response: any = await this.host.planHost.request({
         type: 'houseplan/import/revalidate', token: d.token, duplicate_policy: policy,
@@ -10205,7 +10231,7 @@ public async _setBackupDuplicatePolicy(policy: 'skip' | 'virtual'): Promise<void
           preview: d.preview,
           confirmMissing: d.confirmMissing,
           busy: false,
-          error: this._backupErrorText(error, true),
+          error: this._backupErrorText(error, true), diagnostic: readPlanGeometryDiagnostic(error),
         };
       }
     }
@@ -10218,7 +10244,7 @@ public async _applyBackupImport(): Promise<void> {
     if (!this._ownsBackupImport(request) || !this.host._canImportBackup
       || !d || d.busy || !d.token || !d.preview) return;
     if (d.preview.confirmation_required && !d.confirmMissing) return;
-    this.host._backupImportDialog = { ...d, busy: true, error: '' };
+    this.host._backupImportDialog = { ...d, busy: true, diagnostic: undefined, error: '' };
     const previousSpace = this.host._space;
     try {
       const result: any = await this.host.planHost.request({
@@ -10309,9 +10335,29 @@ public async _applyBackupImport(): Promise<void> {
         }
       }
       if (this._ownsBackupImport(request) && this.host._backupImportDialog) {
-        this.host._backupImportDialog = { ...this.host._backupImportDialog, busy: false, error: this._backupErrorText(error, true) };
+        this.host._backupImportDialog = { ...this.host._backupImportDialog, busy: false, error: this._backupErrorText(error, true), diagnostic: readPlanGeometryDiagnostic(error) };
       }
     }
+  }
+
+private _renderBackupGeometryError(detail: PlanGeometryDiagnostic | undefined, close?: () => void): TemplateResult | typeof nothing {
+    if (!detail) return nothing;
+    const t = (key: I18nKey) => this.host._t(key);
+    const ref: PlanObjectRef | undefined = detail.origin === 'plan' && detail.space
+      ? { space: detail.space, kind: detail.type, id: detail.id } : undefined;
+    const mayShow = ref && close && this.host._canEdit && !this.host._kiosk && !this.host._hasFixedFloor
+      && planObjectMatches(this.host._serverCfg?.spaces ?? [], ref.id, ref).length === 1;
+    const type = t(detail.type === 'wall' ? 'object.wall' : detail.type === 'partition' ? 'object.partition' : 'object.opening');
+    const space = detail.space_title || detail.space;
+    return html`<div data-kind="geometry-object-error" style="overflow-wrap:anywhere">
+      <p>${t(detail.reason === 'fit' ? 'object.fit' : detail.reason === 'overlap' ? 'object.overlap' : 'object.host_fault')}</p>
+      ${detail.origin === 'source_file' ? html`<p>${t('object.source')}</p>` : nothing}
+      ${space || detail.room ? html`<p>${[space, detail.room].filter(Boolean).join(' · ')}</p>` : nothing}
+      <p>${type} · ${t('object.id')} <code>${detail.id}</code></p>
+      ${detail.host ? html`<p>${t('object.host')} <code>${detail.host}</code></p>` : nothing}
+      ${mayShow ? html`<button type="button" class="btn ghost" @click=${() => { close(); this.host._openPlanObject(ref); }}>
+        ${t('object.show')}</button>` : nothing}
+    </div>`;
   }
 
 public _renderBackupExportDialog(): TemplateResult {
@@ -10353,7 +10399,7 @@ public _renderBackupExportDialog(): TemplateResult {
         ${this.backupTransfer.renderSummary((key, values) => this._toolsT(key, values), d.archive)}
         ${this.backupTransfer.renderRecovery((key, values) => this._toolsT(key, values), recovery, true)}
         ${callout({ className:'backupwarn', kind:'warning', role:'note', body:html`${d.kind === 'house' ? this._toolsT('backup.house_privacy') : d.kind === 'full' && this.host.planHost.environment.permissions.admin ? this._toolsT('backup.zip_privacy_warning') : this.host._t('backup.privacy_warning')}` })}
-        ${d.error ? html`${callout({ className:'backuperror', kind:'danger', role:'alert', body:html`${d.error}` })}` : nothing}
+        ${d.error ? html`${callout({ className:'backuperror', kind:'danger', role:'alert', body:html`${d.error}${this._renderBackupGeometryError(d.diagnostic, () => this._closeBackupExport())}` })}` : nothing}
       </div>
       <div class="row" slot="footer">
         <button class="btn ghost" autofocus data-hp="dialog-cancel" @click=${() => this._closeBackupExport()}>${this.host._t('btn.cancel')}</button>
@@ -10419,7 +10465,7 @@ public _renderBackupImportDialog(): TemplateResult {
         ${p?.agent_floor ? renderDraftGeometry(p.agent_floor) : nothing}
         <div class="backupfile hpf-reading-entry"><b>${d.filename}</b><span>${(d.size / 1024).toFixed(1)} KB</span></div>
         ${d.busy && !p ? html`<div class="rhint" role="status" aria-live="polite">${this.host._t('backup.reading')}</div>` : nothing}
-        ${d.error ? html`${callout({ className:'backuperror', kind:'danger', role:'alert', body:html`${d.error}` })}` : nothing}
+        ${d.error ? html`${callout({ className:'backuperror', kind:'danger', role:'alert', body:html`${d.error}${this._renderBackupGeometryError(d.diagnostic)}` })}` : nothing}
         ${p ? html`
           <div class="backupsummary hpf-reading-entry">
             <b>${house ? this._toolsT('backup.house') : this.host._t(p.kind === 'full' ? 'backup.full' : 'backup.current_space')}</b>
@@ -12308,6 +12354,9 @@ public _renderMarkupBar(): TemplateResult {
       </span>
 
       ${this.modes.plan.toolbarGroups().map((group) => this._renderEditorGroupLauncher(group))}
+      <button type="button" class="btn ghost hpf-icon-action" data-hp="action" data-action="plan-object-search"
+        aria-label=${this.host._t('object.search')} data-hp-tooltip=${this.host._t('object.search')}
+        @click=${() => this.host._openPlanObjectSearch()}><ha-icon icon="mdi:magnify"></ha-icon></button>
 
       </div>
       <div class="editbar-end">

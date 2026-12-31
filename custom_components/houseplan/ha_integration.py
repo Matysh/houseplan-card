@@ -210,7 +210,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HouseplanConfigEntry) ->
             elif resolved.recovered_kind == "lighting_migration":
                 _LOGGER.info("House Plan: moved lighting and background settings to spaces")
 
-    report_plan_upgrade(hass, resolved.coordinate_failure)
+    report_plan_upgrade(hass, resolved.coordinate_failure, resolved.coordinate_diagnostic)
     if resolved.coordinate_failure:
         data.coordinate_recovery = resolved.coordinate_failure
         data.config_store.coordinate_read_only = data.store.coordinate_read_only = True

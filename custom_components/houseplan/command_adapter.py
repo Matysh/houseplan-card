@@ -22,6 +22,7 @@ from .core.command_ports import (
     PlanPair,
 )
 from .core.content_files import FilesystemContent
+from .core.geometry_object_diagnostic import geometry_error_payload
 from .core.import_leases import DictionaryImportLeases
 from .core.plan_commands import PlanCommands, optimizer_backup_is_current
 from .import_export import ImportFailure
@@ -343,7 +344,17 @@ async def dispatch_plan_command(hass, connection, message: dict[str, Any]) -> No
                     runtime.startup_floor_previews = PreviewStorage(hass)
                 result["startup_floor_source"] = stamp
     except (CommandError, ImportFailure) as error:
-        connection.send_error(message["id"], error.code, error.public_message)
+        origin = {
+            "houseplan/export/create": "plan",
+            "houseplan/import/revalidate": "source_file",
+            "houseplan/import/apply": "source_file",
+        }.get(message.get("type"))
+        details = geometry_error_payload(error, origin) if origin and may_write(hass, getattr(connection, "user", None)) else {}
+        if details:
+            connection.send_message({"id": message["id"], "type": "result", "success": False,
+                                     "error": {"code": error.code, "message": error.public_message, **details}})
+        else:
+            connection.send_error(message["id"], error.code, error.public_message)
         return
     connection.send_result(message["id"], result)
 

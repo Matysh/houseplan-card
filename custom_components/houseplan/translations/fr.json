@@ -154,6 +154,18 @@
       "title": "Format du plan enregistré non pris en charge",
       "description": "Le plan enregistré ne contient pas de graphe au format introduit dans House Plan v1.84.0. Les fichiers d’origine sont conservés. Installez temporairement House Plan v2.2.0 et rechargez l’intégration pour convertir le plan. Mettez ensuite House Plan à jour."
     },
+    "plan_upgrade_opening_fit": {
+      "title": "Mise à jour du plan bloquée",
+      "description": "L’ouverture ne tient pas dans son mur. Avant la migration. Étage : {space}. ID de l’ouverture : {id}. ID du mur : {host}. Pièce : {room}."
+    },
+    "plan_upgrade_opening_overlap": {
+      "title": "Mise à jour du plan bloquée",
+      "description": "L’ouverture chevauche une autre ouverture. Avant la migration. Étage : {space}. ID de l’ouverture : {id}. ID du mur : {host}. Pièce : {room}."
+    },
+    "plan_upgrade_opening_host_fault": {
+      "title": "Mise à jour du plan bloquée",
+      "description": "Impossible de vérifier le mur de l’ouverture. Avant la migration. Étage : {space}. ID de l’ouverture : {id}. ID du mur : {host}. Pièce : {room}."
+    },
     "plan_upgrade_source_invalid": {
       "title": "Le plan enregistré n'a pas pu être mis à niveau",
       "description": "House Plan n'a pas pu convertir le plan enregistré au format actuel en toute sécurité. Le plan n'est donc pas affiché. Les données d'origine sont conservées et ne peuvent pas être modifiées tant que le problème n'est pas résolu.\n\nQue faire : créez une sauvegarde de Home Assistant, arrêtez-le, restaurez dans `.storage` des copies valides de `houseplan.config` et `houseplan.layout`, puis redémarrez-le. Ce message disparaît après un démarrage réussi."

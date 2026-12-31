@@ -154,6 +154,18 @@
       "title": "Desteklenmeyen kayıtlı plan biçimi",
       "description": "Bu kayıtlı planda House Plan v1.84.0 ile gelen biçimdeki grafik yok. Orijinal dosyalar korundu. Planı dönüştürmek için geçici olarak House Plan v2.2.0 sürümünü kurup entegrasyonu yeniden yükleyin. Ardından House Plan’ı tekrar güncelleyin."
     },
+    "plan_upgrade_opening_fit": {
+      "title": "Plan yükseltmesi engellendi",
+      "description": "Açıklık duvarına sığmıyor. Taşıma öncesi. Kat: {space}. Açıklık kimliği: {id}. Duvar kimliği: {host}. Oda: {room}."
+    },
+    "plan_upgrade_opening_overlap": {
+      "title": "Plan yükseltmesi engellendi",
+      "description": "Açıklık başka bir açıklıkla çakışıyor. Taşıma öncesi. Kat: {space}. Açıklık kimliği: {id}. Duvar kimliği: {host}. Oda: {room}."
+    },
+    "plan_upgrade_opening_host_fault": {
+      "title": "Plan yükseltmesi engellendi",
+      "description": "Açıklığın duvarı doğrulanamadı. Taşıma öncesi. Kat: {space}. Açıklık kimliği: {id}. Duvar kimliği: {host}. Oda: {room}."
+    },
     "plan_upgrade_source_invalid": {
       "title": "Kayıtlı plan yükseltilemedi",
       "description": "House Plan kayıtlı planı geçerli biçime güvenle dönüştüremedi, bu nedenle plan gösterilmiyor. Orijinal veriler korundu ve sorun çözülene kadar düzenlenemez.\n\nYapmanız gerekenler: bir Home Assistant yedeği alın, Home Assistant durdurulmuşken `.storage` içindeki `houseplan.config` ve `houseplan.layout` dosyalarının çalışan bir kopyasını geri yükleyin, ardından yeniden başlatın. Bu bildirim, başarılı bir başlatmadan sonra kaybolur."

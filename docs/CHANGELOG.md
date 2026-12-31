@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Objects placed under hanging furniture or a light fixture stay on the floor or the furniture that supports them. [#2138](https://github.com/Matysh/houseplan-card/issues/2138)
+- Find walls, partitions and openings by their saved IDs, open their properties from a link, and see the object and host IDs in geometry errors when available. [#2139](https://github.com/Matysh/houseplan-card/issues/2139)
 - Ceiling light models with an empty floor height hang from the space’s configured wall height in 3D. [#2134](https://github.com/Matysh/houseplan-card/issues/2134)
 - Preserve openings at wall ends and touching openings when converting historical plans to centimetres. Log the opening ID and reason if host validation rejects an upgrade. [#2137](https://github.com/Matysh/houseplan-card/issues/2137)
 - On the first 3D open, keep the "Updating plan" indicator on screen and moving without restarts, prepare model shaders without stopping the page, reuse uploaded models from the browser cache, and send the furniture catalogue compressed. [#2136](https://github.com/Matysh/houseplan-card/issues/2136)

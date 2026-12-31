@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2139,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Adds saved geometry search, direct links and readable geometry refusal details.",
+  "summary": {
+    "ru": "Находите стены, перегородки и проёмы по ID и открывайте их свойства по прямой ссылке.",
+    "en": "Find walls, partitions and openings by ID and open their properties from a direct link."
+  }
+}

@@ -154,6 +154,18 @@
       "title": "Niet-ondersteunde indeling van opgeslagen plattegrond",
       "description": "Deze opgeslagen plattegrond bevat geen graaf in de indeling die met House Plan v1.84.0 is ingevoerd. De oorspronkelijke bestanden zijn behouden. Installeer tijdelijk House Plan v2.2.0 en herlaad de integratie om de plattegrond om te zetten. Werk House Plan daarna weer bij."
     },
+    "plan_upgrade_opening_fit": {
+      "title": "Bijwerken van plan geblokkeerd",
+      "description": "De opening past niet in de muur. Vóór migratie. Verdieping: {space}. Openings-ID: {id}. Muur-ID: {host}. Kamer: {room}."
+    },
+    "plan_upgrade_opening_overlap": {
+      "title": "Bijwerken van plan geblokkeerd",
+      "description": "De opening overlapt een andere opening. Vóór migratie. Verdieping: {space}. Openings-ID: {id}. Muur-ID: {host}. Kamer: {room}."
+    },
+    "plan_upgrade_opening_host_fault": {
+      "title": "Bijwerken van plan geblokkeerd",
+      "description": "De muur van de opening kon niet worden gecontroleerd. Vóór migratie. Verdieping: {space}. Openings-ID: {id}. Muur-ID: {host}. Kamer: {room}."
+    },
     "plan_upgrade_source_invalid": {
       "title": "De opgeslagen plattegrond kon niet worden bijgewerkt",
       "description": "House Plan kon de opgeslagen plattegrond niet veilig naar de huidige indeling omzetten, dus de plattegrond wordt niet getoond. De oorspronkelijke gegevens zijn behouden en kunnen niet worden bewerkt tot dit is opgelost.\n\nWat te doen: maak een back-up van Home Assistant, zet met gestopte Home Assistant een werkende kopie van `houseplan.config` en `houseplan.layout` terug in `.storage` en start het daarna weer. Deze melding verdwijnt na een geslaagde start."

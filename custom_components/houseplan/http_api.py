@@ -31,6 +31,7 @@ from .const import (
 )
 from .core.command_ports import CommandError
 from .core.furniture_catalog import CATALOG_DIR, OBJECT_TYPES
+from .core.geometry_object_diagnostic import geometry_error_payload
 from .core.model_assets import MAX_MODEL_BYTES, MODEL_MIME
 from .core.plans import (
     TMP_PREFIX,
@@ -133,7 +134,8 @@ class HouseplanImportPreviewView(HomeAssistantView):
             result = await plan_commands(hass, HttpPrincipal(request), runtime).import_preview(b"".join(blocks), policy)
         except (ImportFailure, CommandError) as err:
             status = 403 if err.code == "unauthorized" else 413 if err.code == "too_large" else 400
-            return web.json_response({"error": err.code, "message": err.public_message}, status=status)
+            details = geometry_error_payload(err, "source_file") if may_write(hass, request.get("hass_user")) else {}
+            return web.json_response({"error": err.code, "message": err.public_message, **details}, status=status)
         except Exception:  # noqa: BLE001 - the HTTP boundary must answer 400, never leak a traceback
             _LOGGER.exception("House Plan import preview failed")
             return web.json_response({"error": "invalid_format"}, status=400)

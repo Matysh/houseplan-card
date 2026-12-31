@@ -12,6 +12,7 @@ from .auth import may_write
 from .backup_archive import CHUNK, fail
 from .backup_service import get_backup_service
 from .const import IMPORT_PREVIEW_TTL_S
+from .core.geometry_object_diagnostic import geometry_error_payload
 from .http_api import KEY_HASS
 from .import_export import ImportFailure
 from .store import get_data
@@ -21,8 +22,9 @@ def archive_admin(hass, user) -> bool:
     return bool(user and user.is_admin and may_write(hass, user))
 
 
-def error_response(error: ImportFailure) -> web.Response:
-    return web.json_response({"error": error.code}, status=413 if error.code == "zip_limit" else 400)
+def error_response(error: ImportFailure, *, reveal: bool = False) -> web.Response:
+    details = geometry_error_payload(error, "source_file") if reveal else {}
+    return web.json_response({"error": error.code, **details}, status=413 if error.code == "zip_limit" else 400)
 
 
 class HouseplanArchivePreviewView(HomeAssistantView):
@@ -53,7 +55,7 @@ class HouseplanArchivePreviewView(HomeAssistantView):
                 raise fail("zip_cancelled")
             return web.json_response(result)
         except ImportFailure as err:
-            return error_response(err)
+            return error_response(err, reveal=archive_admin(hass, user))
         except TimeoutError:
             return error_response(fail("zip_cancelled"))
         except (OSError, ValueError, KeyError, TypeError):
@@ -103,7 +105,7 @@ class HouseplanArchiveDownloadView(HomeAssistantView):
         except ImportFailure as err:
             if response is not None:
                 raise ConnectionResetError("ZIP transfer cancelled") from err
-            return error_response(err)
+            return error_response(err, reveal=archive_admin(hass, user))
         except (OSError, ValueError, KeyError, TypeError):
             if response is not None:
                 raise

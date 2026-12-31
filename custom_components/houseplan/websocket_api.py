@@ -44,6 +44,7 @@ from .const import (
 from .contact_basis import validate_contact_bases
 from .core.command_ports import PairCommitFailure
 from .core.command_state import layout_metadata as _layout_metadata
+from .core.geometry_object_diagnostic import geometry_error_payload
 from .core.marker_height import validate_marker_height_changes
 from .core.plan_format import guard_coordinate_write
 from .core.plans import (
@@ -319,10 +320,15 @@ def _connection_user_id(connection) -> str:
     return str(getattr(getattr(connection, "user", None), "id", ""))
 
 
-def _send_import_error(connection, msg_id: int, err: ImportFailure) -> None:
+def _send_import_error(connection, msg_id: int, err: ImportFailure, *, origin: str | None = None) -> None:
     # Validation details may include arbitrary input or server-local paths.
     # Frontend localization already uses the stable code, as support does.
-    connection.send_error(msg_id, err.code, err.public_message)
+    details = geometry_error_payload(err, origin) if origin else {}
+    if details:
+        connection.send_message({"id": msg_id, "type": "result", "success": False,
+                                 "error": {"code": err.code, "message": err.public_message, **details}})
+    else:
+        connection.send_error(msg_id, err.code, err.public_message)
 
 
 def _continue_write(connection, msg_id, authorize) -> bool:

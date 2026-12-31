@@ -376,6 +376,8 @@ let hpLazyRetrySeq = 0;
 import {
   currentLabs, hashSpace, noteLabsRender, subscribeLabs, type LabsSnapshot,
 } from './labs';
+import { planObjectEndpoints, planObjectHash, planObjectMatches, readPlanObjectHash,
+  type PlanObjectRef } from './plan-object-reference';
 import {
   isoWallSectionHeightCm, sceneWallSectionHeight, isoCameraFor, directIsoRotation, isoViewTurn, isoFloorMatrix, isoFloorMatrixCss, isoFloorLinearCss, isoTileDepthStyles, isoReadingYaw, projectPlanPoint, unprojectFloorPoint,
   DEFAULT_ROOM_LABEL_HEIGHT_CM, roomLabelHeightOverrideCm,
@@ -2368,7 +2370,8 @@ export class HouseplanCard extends LitElement {
 
   private _commitSpace(id: string, authority = false): boolean {
     if (!this._canCommitSpace(id, authority)) return false;
-    if (id !== this._space) {
+    const changedSpace = id !== this._space;
+    if (changedSpace) {
       // Do not let a late read/write survive a same-turn A → B → A even
       // when Lit coalesces the intermediate space out of the paint.
       this._retireStartupFloor();
@@ -2400,6 +2403,7 @@ export class HouseplanCard extends LitElement {
       this._editorRuntime?._clearFurniturePreview();
     }
     this._space = id; this._isoProjectionSnapshot = null;
+    if (changedSpace && this._objectAcceptedHash) this._clearPlanObjectAddress();
     return true;
   }
 
@@ -3892,7 +3896,7 @@ export class HouseplanCard extends LitElement {
     filename: string; size: number; token: string; preview: any;
     expectedConfigRev: number; expectedLayoutRev: number;
     duplicatePolicy: 'skip' | 'virtual'; confirmMissing: boolean;
-    busy: boolean; error: string;
+    busy: boolean; error: string; diagnostic?: import('./plan-object-reference').PlanGeometryDiagnostic;
   } | null = null;
   /** Wedge memo: recomputed only when (azimuth, elevation, north, cfg rev) change (docs/SUN.md). */
   private _sunRaysCache: { key: string; rays: SunRay[]; rims: number[][][][] } | null = null;
@@ -4599,10 +4603,17 @@ export class HouseplanCard extends LitElement {
 
   /** Deep-link: read `#space=<id>` from the URL (used by embedded houseplan-space-card). */
   private _hashSpace(): string {
-    return hashSpace(window.location.hash || '');
+    const hash = window.location.hash;
+    return readPlanObjectHash(hash) ? '' : hashSpace(hash);
   }
   private _onHashChange = (): void => {
     if (this._agentFloor.onHashChange()) return;
+    if (readPlanObjectHash(location.hash)) {
+      if (this.panelHost && (this._loadOk || this._planRecoveryRequired)) this._readObjectLink();
+      return;
+    }
+    this._objectAcceptedHash = null;
+    ++this._objectNavigation;
     this._editorRuntime?.invalidateEditorNavigation();
     if (this._hasFixedFloor) return;
     const id = this._hashSpace();
@@ -4635,6 +4646,119 @@ export class HouseplanCard extends LitElement {
       this.requestUpdate();
     }
   };
+
+  private _objectNavigation = 0;
+  private _objectInitialHashRead = false;
+  private _objectAcceptedHash: string | null = null;
+  private _objectSearch: { input: string; query?: string } | null = null;
+
+  private _readObjectLink(): void {
+    this._objectInitialHashRead = true;
+    const incoming = location.hash, ref = readPlanObjectHash(incoming);
+    if (!ref) return;
+    const prior = this._objectAcceptedHash ?? planObjectHash(incoming, this._space);
+    this._writeObjectHash(prior);
+    if (ref === 'invalid') this._showToast(this._t('object.bad_link'), 'object.bad_link');
+    else this._openPlanObject(ref);
+  }
+
+  private _writeObjectHash(hash: string): void {
+    if (this.panelHost && location.hash !== hash)
+      history.replaceState(history.state, '', location.pathname + location.search + hash);
+  }
+
+  public _clearPlanObjectAddress(kind?: string, id?: string): void {
+    const current = this._objectAcceptedHash && readPlanObjectHash(this._objectAcceptedHash);
+    if (!current || current === 'invalid') return;
+    if (current.space === this._space && (current.kind === 'wall' ? 'contour' : current.kind) === kind && current.id === id) return;
+    this._objectAcceptedHash = null;
+    this._writeObjectHash(planObjectHash(location.hash, this._space));
+  }
+
+  public _openPlanObject(ref: PlanObjectRef): void {
+    const ticket = ++this._objectNavigation;
+    const authority = this._configWriteGuard();
+    const alive = () => this.isConnected && this._objectNavigation === ticket && authority() && this._canEdit && !this._kiosk;
+    const say = (key: 'object.unavailable' | 'object.no_space' | 'object.not_found' | 'object.ambiguous' | 'object.finish_edit') =>
+      this._showToast(this._t(key), key);
+    if (!this._loadOk || this._planRecoveryRequired || this._hasFixedFloor || !alive()) { say('object.unavailable'); return; }
+    if (!this._model.some(space => space.id === ref.space)) { say('object.no_space'); return; }
+    const nav = () => {
+      if (!alive()) return;
+      if (this._path.length || this._activeWallChainId || this._wallFaceBatch || this._decorDraft || this._editorSecondaryDialogBlocked) {
+        say('object.finish_edit'); return;
+      }
+      if (this._editorRuntime && !this._editorRuntime._guardPlanObjectProperties(nav, alive)) return;
+      const changingSpace = this._space !== ref.space;
+      if (!this._commitSpace(ref.space)) { say('object.no_space'); return; }
+      if (changingSpace) this._restoreZoom();
+      void this._requestMode('plan', false, false, () => {
+        if (!alive() || this._space !== ref.space) return;
+        this._editorRuntime?._activateMarkupTool('select');
+        const found = planObjectMatches(this._serverCfg?.spaces ?? [], ref.id, ref);
+        const properties = this._editorRuntime?.properties, match = found[0];
+        if (found.length !== 1 || !properties) {
+          this._objectAcceptedHash = null;
+          this._writeObjectHash(planObjectHash(location.hash, ref.space));
+          say(found.length > 1 ? 'object.ambiguous' : 'object.not_found');
+          this.requestUpdate();
+          return;
+        }
+        if (!properties.select(ref.kind === 'wall' ? 'contour' : ref.kind, ref.id)) {
+          say('object.finish_edit'); return;
+        }
+        properties.openCompact(ref.id);
+        this._objectAcceptedHash = planObjectHash(location.hash, ref.space, ref);
+        this._writeObjectHash(this._objectAcceptedHash);
+        void this.updateComplete.then(() => {
+          if (!alive() || this._space !== ref.space || this._mode !== 'plan' || this._tool !== 'select'
+            || properties.identity?.objectId !== ref.id
+          || properties.identity.kind !== (ref.kind === 'wall' ? 'contour' : ref.kind)) return;
+          const [a, b] = planObjectEndpoints(match), view = this._viewOr(this._baseVb());
+          const [[x0, y0], [x1, y1]] = [a, b].map(([x, y]) => turnPoint([x, y], this._rotation));
+          const width = Math.abs(x0 - x1), height = Math.abs(y0 - y1);
+          const fraction = Math.max(width / view.w, height / view.h);
+          const zoom = fraction > .8 ? this._zoom * .8 / fraction : this._zoom;
+          this._applyView(zoom, (x0 + x1) / 2, (y0 + y1) / 2);
+          this.requestUpdate();
+        });
+        this.requestUpdate();
+      });
+    };
+    if (this._editorRuntime && !this._editorRuntime._guardDraftNavigation(nav)) return;
+    nav();
+  }
+
+  public _openPlanObjectSearch(): void {
+    if (!this._canEdit || this._kiosk || this._mode !== 'plan' || this._hasFixedFloor) return;
+    this._objectSearch = { input: '' };
+    this.requestUpdate();
+  }
+
+  private _renderObjectSearch(): TemplateResult | typeof nothing {
+    const search = this._objectSearch;
+    if (!search || this._mode !== 'plan' || !this._canEdit || this._kiosk) return nothing;
+    const matches = search.query ? planObjectMatches(this._serverCfg?.spaces ?? [], search.query) : [];
+    const close = () => { this._objectSearch = null; this.requestUpdate(); };
+    return html`<hp-dialog data-kind="plan-object-search" .hass=${this._presentation} .title=${this._t('object.search')} @hp-close=${close}>
+      <form class="body" @submit=${(event: Event) => {
+        event.preventDefault();
+        if (!search.input.trim()) return;
+        this._objectSearch = { ...search, query: search.input.trim() };
+        this.requestUpdate();
+      }}>
+        <label for="plan-object-query">${this._t('object.id')}</label>
+        <input id="plan-object-query" class="hpf-input" type="text" spellcheck="false" autofocus
+          .value=${search.input} @input=${(event: Event) => { search.input = (event.target as HTMLInputElement).value; }}>
+        <button type="submit" class="btn">${this._t('object.search')}</button>
+        ${search.query && !matches.length ? html`<p role="status">${this._t('object.not_found')}</p>` : nothing}
+        ${matches.length ? html`<ul>${matches.map(match => html`<li><button type="button" class="btn ghost"
+          @click=${() => { close(); this._openPlanObject(match); }}>
+          ${match.title}${match.room ? html` · ${match.room}` : nothing} · ${this._t(match.kind === 'wall' ? 'object.wall' : match.kind === 'partition' ? 'object.partition' : 'object.opening')} · ${match.id}
+        </button></li>`)}</ul>` : nothing}
+      </form>
+    </hp-dialog>`;
+  }
 
   private _drag: { id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean; labelGesture?: object } | null = null;
   private get _deviceContacts() { return this._liveRt?.contacts; }
@@ -6419,6 +6543,9 @@ export class HouseplanCard extends LitElement {
   }
   protected updated(changed: PropertyValues): void {
     this._agentFloor.updated();
+    if (this.panelHost && !this._objectInitialHashRead && (this._loadOk || this._planRecoveryRequired)) this._readObjectLink();
+    if (this._objectAcceptedHash && (this._mode !== 'plan' || !this._canEdit || this._kiosk)) this._clearPlanObjectAddress();
+    if (this._objectSearch && this._mode !== 'plan') this._objectSearch = null;
     if (this._spatial.holding || this._holdingUnchanged3dFrame) {
       this._spatial.updateStartupShaders();
       return;
@@ -11073,6 +11200,8 @@ export class HouseplanCard extends LitElement {
     this._tapConfirm = null; this._openingInfo = null; this._openingInfoSpace = null;
     this._closeInfoCard(); this._kioskDialog = false; this._pdfDialog = false;
     this._spaceDialog = null; this._importDialog = null;
+    this._objectSearch = null;
+    ++this._objectNavigation;
     this._editorRuntime?._retireRouteDialogs();
   }
 
@@ -15828,6 +15957,7 @@ export class HouseplanCard extends LitElement {
           : nothing, animateDialogExit(this, 'space'))}
         ${dialogPresence(this._deviceInbox ? this._editorRuntime ? this._renderDeviceInbox() : nothing : nothing)}
         ${dialogPresence(this._warmMarker.render((key) => this._t(key)))}
+        ${dialogPresence(this._renderObjectSearch())}
         ${dialogPresence(this._markerDialog && (this._mode !== 'view' || deviceEditorAllowed(this._canEdit, this._kiosk))
           ? this._editorRuntime ? this._renderMarkerDialog() : nothing : nothing,
           this._mode !== 'view' || deviceEditorAllowed(this._canEdit, this._kiosk))}

@@ -522,3 +522,5 @@ layout, построил модель, выбрал одно точное про
 навигация, `default_floor`, первое живое пространство; после того как начальный
 хеш использован, валидный выбор в том же маршруте сохраняется; план без
 пространств оставляет авторитет `null`.
+
+An address with both `type` and `object` is resolved by the plan editor after access and floor readiness. The current floor-only `#space=` path remains independent. Object links use the same draft and selection guards as ID search, and they restore the actual address while a discard decision is pending.

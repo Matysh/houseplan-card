@@ -13,21 +13,33 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 
 from .const import CONTENT_URL, DOMAIN, PLANS_DIR, PLANS_URL
+from .core.geometry_object_diagnostic import GeometryObjectDiagnostic
 from .store import HouseplanConfigEntry
 
 PLAN_UPGRADE_ISSUE = "plan_upgrade_failed"
 
 
-def report_plan_upgrade(hass: HomeAssistant, failure: str | None) -> None:
+def report_plan_upgrade(
+    hass: HomeAssistant, failure: str | None, diagnostic: GeometryObjectDiagnostic | None = None,
+) -> None:
     """Say why an old plan stayed unconverted, or clear it after a good start."""
     if failure is None:
         ir.async_delete_issue(hass, DOMAIN, PLAN_UPGRADE_ISSUE)
         return
     # A commit rejected before writing judged the plan itself, not the disk.
     reason = "source_invalid" if failure == "write_rejected" else failure
+    key = f"plan_upgrade_{reason}"
+    placeholders = None
+    if diagnostic is not None and reason == "source_invalid" and diagnostic.kind == "opening":
+        key = f"plan_upgrade_opening_{diagnostic.reason}"
+        placeholders = {
+            "space": diagnostic.space_title or diagnostic.space or "—", "id": diagnostic.id,
+            "host": diagnostic.host or "—", "room": diagnostic.room or "—",
+        }
     ir.async_create_issue(
         hass, DOMAIN, PLAN_UPGRADE_ISSUE, is_fixable=False,
-        severity=ir.IssueSeverity.ERROR, translation_key=f"plan_upgrade_{reason}",
+        severity=ir.IssueSeverity.ERROR, translation_key=key,
+        **({"translation_placeholders": placeholders} if placeholders is not None else {}),
     )
 
 

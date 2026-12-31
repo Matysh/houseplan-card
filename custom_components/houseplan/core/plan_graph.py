@@ -11,6 +11,7 @@ from dataclasses import dataclass as dataclass
 from fractions import Fraction as Fraction
 from typing import Any as Any
 
+from .geometry_object_diagnostic import object_diagnostic
 from .plan_graph_exact import ExactPoint as ExactPoint
 from .plan_graph_exact import GraphError as GraphError
 from .plan_graph_exact import cross as cross
@@ -263,7 +264,15 @@ def project_graph_space(base_space: dict, graph: dict, context: dict | None = No
         for field in ("x", "y", "w", "h", "open_to"):
             room.pop(field, None)
     if "openings" in out:
-        out["openings"] = [project_graph_opening(opening, index) for opening in out["openings"]]
+        projected = []
+        for opening in out["openings"]:
+            try:
+                projected.append(project_graph_opening(opening, index))
+            except GraphError as error:
+                if diagnostic := object_diagnostic("host_fault", "opening", opening, out):
+                    error.geometry_object = diagnostic
+                raise
+        out["openings"] = projected
     out.pop("open_spans", None)
     from .graph_validation_scope import current_graph_validation_scope
     scope = current_graph_validation_scope()
@@ -297,8 +306,14 @@ def verify_projection(space: dict, graph: dict | None = None) -> None:
     for actual, derived in zip(rooms, projected_rooms, strict=True):
         if actual.get("id") != derived["id"] or actual.get("poly") != derived["poly"] or actual.get("wall_ids") != derived["wall_ids"]:
             raise GraphError("projection_mismatch", code="plan_graph_projection_mismatch")
-    if space.get("openings", []) != expected.get("openings", []):
-        raise GraphError("opening_projection_mismatch", code="plan_graph_projection_mismatch")
+    actual_openings, projected_openings = space.get("openings", []), expected.get("openings", [])
+    if actual_openings != projected_openings:
+        error = GraphError("opening_projection_mismatch", code="plan_graph_projection_mismatch")
+        changed = next((row for row, projection in zip(actual_openings, projected_openings, strict=False)
+                        if row["id"] == projection["id"] and row != projection), None)
+        if changed and (diagnostic := object_diagnostic("host_fault", "opening", changed, space)):
+            error.geometry_object = diagnostic
+        raise error
     if scope is not None:
         scope.remember_projection(key)
 

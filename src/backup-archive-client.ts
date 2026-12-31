@@ -6,6 +6,7 @@ import type { I18nKey } from './i18n';
 import type { ToolsI18nKey } from './i18n/tools';
 import { planHostOf, type PlanHostProvider } from './ha-plan-host';
 import type { PlanHost, HouseplanHttpPath } from './plan-host';
+import { readPlanGeometryDiagnostic, type PlanGeometryDiagnostic } from './plan-object-reference';
 import { readHousePrefix } from './house-transfer-prefix';
 import type { DevItem } from './types';
 
@@ -28,6 +29,7 @@ export interface ArchiveExport extends ArchiveSummary { archive: true; token: st
 export interface BackupExportState {
   kind: 'full' | 'space' | 'house'; planOnly: boolean; busy: boolean; error: string; archive?: ArchiveExport;
   preparedJson?: LegacyExport;
+  diagnostic?: PlanGeometryDiagnostic;
 }
 interface TransferHost extends PlanHostProvider {
   isConnected: boolean;
@@ -59,8 +61,8 @@ export function withSpaceExportIcons(document: unknown, icons: ReadonlyMap<strin
   return entries.length ? { ...space, static_device_icons: Object.fromEntries(entries) } : document;
 }
 
-function transferError(code: string): Error & { code: string } {
-  return Object.assign(new Error(code), { code });
+function transferError(code: string, response?: unknown): Error & { code: string } {
+  return Object.assign(new Error(code), { code, geometry_object: readPlanGeometryDiagnostic(response) });
 }
 
 export class BackupArchiveClient {
@@ -130,7 +132,7 @@ export class BackupArchiveClient {
     if (kind === 'house' && this.host._haHouseTransferApi !== 1) return;
     if (!state || state.busy) return;
     this.cancelExport();
-    this.host._backupExportDialog = { ...state, kind, planOnly: !c.installationBackup, archive: undefined, preparedJson: undefined, error: '' };
+    this.host._backupExportDialog = { ...state, kind, planOnly: !c.installationBackup, archive: undefined, preparedJson: undefined, diagnostic: undefined, error: '' };
   }
 
   private async fetch(path: HouseplanHttpPath, init: RequestInit, owner: TransferOwner): Promise<Response> {
@@ -172,7 +174,7 @@ export class BackupArchiveClient {
       const fallback = response.status === 413 ? 'zip_limit' : zip ? 'zip_invalid' : 'invalid_format';
       const data = await response.json().catch(() => { throw transferError(fallback); }) as PreviewReply & { error?: string };
       if (!this.current(owner)) throw transferError('context-changed');
-      if (!response.ok || data.error) throw transferError(data.error || fallback);
+      if (!response.ok || data.error) throw transferError(data.error || fallback, data);
       if ((house && data.preview.kind !== 'house') || (!house && data.preview.kind === 'house')
         || (data.preview.kind === 'space' || data.preview.kind === 'house' ? !owner.port.capabilities.planTransfer : !owner.port.capabilities.installationBackup)) {
         this.discard(data.token, owner);
@@ -203,7 +205,7 @@ export class BackupArchiveClient {
     const controller = new AbortController();
     this.exportAbort = controller;
     const owns = () => this.exportEpoch === epoch && host.isConnected && !!host._backupExportDialog && this.current(owner);
-    host._backupExportDialog = { ...state, busy: true, error: '' };
+    host._backupExportDialog = { ...state, busy: true, diagnostic: undefined, error: '' };
     try {
       await this.cleanup;
       if (!owns()) return;
@@ -239,7 +241,7 @@ export class BackupArchiveClient {
         }, owner);
         if (!response.ok) {
           const error = await response.json().catch(() => ({})) as { error?: string };
-          throw transferError(error.error || (response.status === 413 ? 'zip_limit' : 'zip_invalid'));
+          throw transferError(error.error || (response.status === 413 ? 'zip_limit' : 'zip_invalid'), error);
         }
         if (response.headers.get('content-type')?.split(';')[0] !== 'application/zip') throw transferError('zip_invalid');
         blob = await response.blob();
@@ -264,7 +266,7 @@ export class BackupArchiveClient {
       if (owns()) {
         if (this.exportToken) this.discard(this.exportToken, owner);
         this.exportToken = undefined;
-        host._backupExportDialog = { ...state, archive: undefined, preparedJson: undefined, busy: false, error: errorText(error) };
+        host._backupExportDialog = { ...state, archive: undefined, preparedJson: undefined, busy: false, diagnostic: readPlanGeometryDiagnostic(error), error: errorText(error) };
       }
     }
   }
