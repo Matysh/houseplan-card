@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 
 from ..constants import CANVAS_LIMIT
 from ..graph_host_continuity import GraphHostContinuity
@@ -13,16 +14,63 @@ from ..plan_graph_exact import (
     encode_point,
     parse_decimal,
 )
-from ..validation import opening_fits_host_interval
+from ..validation import opening_fits_host_interval, opening_host_intervals_overlap
 
 
-def _fit_source_rounding(length: float, span: float, along: float) -> float:
-    # Correct only overhang already accepted in the source coordinates. Scaling it
-    # would otherwise turn valid rounding into an invalid stored opening.
-    available = 2 * min(along, span - along)
-    if available < length and opening_fits_host_interval(length, span, along):
-        return available
-    return length
+@dataclass(frozen=True)
+class _OpeningInterval:
+    index: int
+    length: float
+    along: float
+
+    @property
+    def start(self) -> float:
+        return self.along - self.length / 2
+
+    @property
+    def end(self) -> float:
+        return self.along + self.length / 2
+
+
+def _fit_source_rounding(span: float, intervals: list[_OpeningInterval]) -> dict[int, float]:
+    # Correct only overhang already accepted in the source coordinates.
+    # A rejected run is left for the usual validation to diagnose.
+    limits = {}
+    previous = None
+    for interval in sorted(intervals, key=lambda item: item.start):
+        if not opening_fits_host_interval(interval.length, span, interval.along):
+            return {}
+        limits[interval.index] = min(interval.length, 2 * min(interval.along, span - interval.along))
+        if previous is not None and previous.end > interval.start:
+            excess = previous.end - interval.start
+            if (opening_host_intervals_overlap(interval.start, interval.end, previous.start, previous.end)
+                    or excess >= min(previous.length, interval.length)):
+                return {}
+            # Take half the overlap off each adjacent end while the centres
+            # stay fixed. Multiple contacts use the strictest width cap.
+            for item in (previous, interval):
+                limits[item.index] = min(limits[item.index], item.length - excess)
+        if previous is None or interval.end > previous.end:
+            previous = interval
+    return limits
+
+
+def _opening_length_limits(space: dict) -> dict[int, float]:
+    runs: dict[tuple, tuple[float, list[_OpeningInterval]]] = {}
+    continuity = None
+    for index, opening in enumerate(space.get("openings", [])):
+        length, host = opening["length"], opening.get("host")
+        if not host or type(length) not in (int, float) or not 0 < length <= CANVAS_LIMIT:
+            continue
+        if continuity is None:
+            continuity = GraphHostContinuity(space)
+        if (run := continuity.interval(host)) is not None:
+            identity, span, along = run
+            runs.setdefault(identity, (span, []))[1].append(_OpeningInterval(index, length, along))
+    limits = {}
+    for span, intervals in runs.values():
+        limits.update(_fit_source_rounding(span, intervals))
+    return limits
 
 
 def scale_structure(space: dict, factor: float) -> None:
@@ -63,19 +111,11 @@ def scale_structure(space: dict, factor: float) -> None:
     if "openings" in space:
         base["openings"] = space["openings"]
     candidate = project_graph_space(base, {**graph, "nodes": nodes})["space"]
-    continuity = None
-    for opening in candidate.get("openings", []):
-        length = opening["length"]
-        opening["length"] = scaled(length)
-        host = opening.get("host")
-        if not host:
+    limits = _opening_length_limits(space) if factor > 1 else {}
+    for index, opening in enumerate(candidate.get("openings", [])):
+        opening["length"] = scaled(limits.get(index, opening["length"]))
+        if not opening.get("host"):
             opening["x"], opening["y"] = scaled(opening["x"]), scaled(opening["y"])
-        elif factor > 1:
-            if continuity is None:
-                continuity = GraphHostContinuity(space)
-            if (interval := continuity.interval(host)) is not None:
-                _, span, along = interval
-                opening["length"] = scaled(_fit_source_rounding(length, span, along))
     if "wall_columns" in space:
         candidate["wall_columns"] = [
             {**column, "center": [scaled(value) for value in column["center"]]}

@@ -2200,6 +2200,10 @@ def opening_fits_host_interval(length: float, span: float, along: float) -> bool
     return not (length > span or along - length / 2 < -1e-9 or along + length / 2 > span + 1e-9)
 
 
+def opening_host_intervals_overlap(lo: float, hi: float, other_lo: float, other_hi: float) -> bool:
+    return max(lo, other_lo) < min(hi, other_hi) - 1e-9
+
+
 def _reserve_host_interval(
     opening: dict, span: float, along: float, occupied: list[tuple[float, float]],
     *, fit: str, overlap: str,
@@ -2210,7 +2214,7 @@ def _reserve_host_interval(
     lo, hi = along - length / 2, along + length / 2
     for old_lo, old_hi in occupied:
         charge_work()
-        if max(lo, old_lo) < min(hi, old_hi) - 1e-9:
+        if opening_host_intervals_overlap(lo, hi, old_lo, old_hi):
             return overlap
     occupied.append((lo, hi))
     return None

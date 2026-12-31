@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Ceiling light models with an empty floor height hang from the space’s configured wall height in 3D. [#2134](https://github.com/Matysh/houseplan-card/issues/2134)
-- Keep windows flush with wall ends when converting historical plans to centimetres, and log the opening ID and reason if host validation rejects an upgrade. [#2137](https://github.com/Matysh/houseplan-card/issues/2137)
+- Preserve openings at wall ends and touching openings when converting historical plans to centimetres. Log the opening ID and reason if host validation rejects an upgrade. [#2137](https://github.com/Matysh/houseplan-card/issues/2137)
 - Keep the neighbouring wall solid in 3D when a wall with a door or window next to the junction lowers. [#2132](https://github.com/Matysh/houseplan-card/issues/2132)
 - Furniture and imported 3D models use the same Width, Depth and Height labels in their properties. [#2131](https://github.com/Matysh/houseplan-card/issues/2131)
 - Update the browser checks that the full v2.3.0-beta.6 run found stale, run five software 3D checks without a neighbour, and give a mutation shard 4 h 40 min. [#2129](https://github.com/Matysh/houseplan-card/issues/2129)
