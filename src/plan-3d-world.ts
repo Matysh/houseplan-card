@@ -2387,7 +2387,7 @@ export class Plan3dWorld {
       this.light.reflections.sceneChanged([sectionHeight, physical.walls, physical.wallHeightFootprints,
         physical.floor, physical.openings, this.wells.outlines, paper, top.color, side.color, top.opacity, side.opacity,
         display.hideOpenings, display.openingAccent3d?.c, display.openingAccent3d?.a,
-        this.architecturalFinishes?.key, input.modelAssetRevision, ...(staticPanels === panels ? staticKeys : panels.map(panelKey))]);
+        this.architecturalFinishes?.key, input.modelAssetRevision], staticPanels === panels ? staticKeys : panels.map(panelKey));
     }
     if (!same(this.openingKey, openingKey)) {
       const cut=this.cut;

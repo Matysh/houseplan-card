@@ -146,7 +146,10 @@ export class RoomReflections {
     return undefined;
   }
   floor(id:string){return this.rooms.find(room=>room.id===id);}
-  sceneChanged(input: readonly unknown[]): void {
+  sceneChanged(structure: readonly unknown[], openings: readonly string[]): void {
+    // Openings are sorted for drawing in the current view. Capture identity
+    // uses their world-space geometry regardless of that draw order.
+    const input = [...structure, ...[...openings].sort()];
     if (this.sceneInputs.length === input.length && this.sceneInputs.every((value, index) => value === input[index])) return;
     this.sceneInputs = input;
     const key = JSON.stringify(input);

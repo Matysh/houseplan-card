@@ -252,7 +252,7 @@ test('#2145 room probes omit overlays, stay cached during camera motion, and rel
     { id: 'right', geometry: [[[[100, 0], [200, 0], [200, 100], [100, 100]]]] },
   ];
   mirrors.configure(rooms, [], 100);
-  mirrors.sceneChanged([{ walls: [['north']] }, 'door:closed']);
+  mirrors.sceneChanged([{ walls: [['north']] }], ['door:closed', 'window:closed']);
   const scene = new Scene();
   const overlay = new Mesh(new PlaneGeometry(), new MeshStandardMaterial());
   const floor = new Mesh(new PlaneGeometry(), new MeshStandardMaterial());
@@ -286,11 +286,11 @@ test('#2145 room probes omit overlays, stay cached during camera motion, and rel
   assert.equal(target, null);
   assert.deepEqual(renderer.clippingPlanes, []);
   mirrors.configure(rooms, [], 100);
-  mirrors.sceneChanged([{ walls: [['north']] }, 'door:closed']);
+  mirrors.sceneChanged([{ walls: [['north']] }], ['window:closed', 'door:closed']);
   mirrors.render(renderer, scene, [overlay]);
   assert.equal(faces, 6);
   assert.equal(room.map.value, map);
-  mirrors.sceneChanged([{ walls: [['north']] }, 'door:open']);
+  mirrors.sceneChanged([{ walls: [['north']] }], ['window:closed', 'door:open']);
   mirrors.render(renderer, scene, [overlay]);
   assert.equal(faces, 12);
   mirrors.sky([.8, .9, 1]);
