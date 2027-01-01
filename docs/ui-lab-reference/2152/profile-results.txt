@@ -1,0 +1,12 @@
+PASS profile separate-id [1.35,2543.54167,1032.08333]
+PASS profile return [1.89,2543.54167,1032.08333]
+PASS profile double-tap [1.35,2543.54167,1032.08333]
+PASS profile double-tap-reload [1.35,2543.54167,1032.08333]
+PASS profile changed-defaults
+PASS profile locked [1.6,2543.54167,1032.08333]
+PASS profile unlocked [1.6,2543.54167,1032.08333]
+PASS profile carousel [1.6,2543.54167,1032.08333]
+PASS profile idle-reload [2.24,2543.54167,1032.08333]
+PASS profile idle-expired [1.6,2543.54167,1032.08333]
+PASS profile expired-while-away [1.6,2543.54167,1032.08333]
+PASS profile changed-centering

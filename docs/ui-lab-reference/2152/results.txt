@@ -1,0 +1,22 @@
+screen-iso moved {"space":"lab_lamps","projection":"iso","scope":true,"profile":1,"locked":false,"rotation":90,"cam":[13908.87555,8460.17119,-2410.84308,4680.16517,-993.2722,4051.1695,1.91238,0.61497,6.26932,9.0352],"stored":true}
+PASS screen-iso reload [13908.87555,8460.17119,-2410.84308,4680.16517,-993.2722,4051.1695,1.91238,0.61497,6.26932,9.0352]
+main-iso moved {"space":"lab_lamps","projection":"iso","scope":true,"profile":null,"locked":false,"rotation":0,"cam":[2207.27836,7293.8218,12135.44306,-3417.428,-934.70492,4102.52989,0.07231,0.60618,4.11461,6.55662],"stored":true}
+PASS main-iso reload [2207.27836,7293.8218,12135.44306,-3417.428,-934.70492,4102.52989,0.07231,0.60618,4.11461,6.55662]
+card-iso moved {"space":"lab_lamps","projection":"iso","scope":true,"profile":null,"locked":false,"rotation":0,"cam":[-1247.29381,7293.80272,12021.88611,-6871.98736,-934.70527,3988.99122,-0.2138,0.60618,4.20033,6.55662],"stored":true}
+PASS card-iso reload [-1247.29381,7293.80272,12021.88611,-6871.98736,-934.70527,3988.99122,-0.2138,0.60618,4.20033,6.55662]
+PASS screen-iso restart [13908.87555,8460.17119,-2410.84308,4680.16517,-993.2722,4051.1695,1.91238,0.61497,6.26932,9.0352]
+PASS screen-iso profile-fit [1.35,1940.92694,1340.80661]
+PASS screen-iso reload-after-fit [1.35,1940.92694,1340.80661]
+PASS main-iso restart [2207.27836,7293.8218,12135.44306,-3417.428,-934.70492,4102.52989,0.07231,0.60618,4.11461,6.55662]
+PASS card-iso restart [-1247.29381,7293.80272,12021.88611,-6871.98736,-934.70527,3988.99122,-0.2138,0.60618,4.20033,6.55662]
+screen-flat moved {"space":"lab_lamps","projection":"flat","scope":true,"profile":1,"locked":false,"rotation":90,"cam":[1.89,2684.88037,1138.08736],"stored":true}
+PASS screen-flat reload [1.89,2684.88037,1138.08736]
+main-flat moved {"space":"lab_lamps","projection":"flat","scope":true,"profile":null,"locked":false,"rotation":0,"cam":[1.4,2344.94637,1164.4802],"stored":true}
+PASS main-flat reload [1.4,2344.94637,1164.4802]
+card-flat moved {"space":"lab_lamps","projection":"flat","scope":true,"profile":null,"locked":false,"rotation":0,"cam":[1.4,2239.44262,1167.23847],"stored":true}
+PASS card-flat reload [1.4,2239.44262,1167.23847]
+PASS screen-flat restart [1.89,2684.88037,1138.08736]
+PASS screen-flat profile-fit [1.35,2543.54167,1032.08333]
+PASS screen-flat reload-after-fit [1.35,2543.54167,1032.08333]
+PASS main-flat restart [1.4,2344.94637,1164.4802]
+PASS card-flat restart [1.4,2239.44262,1167.23847]
