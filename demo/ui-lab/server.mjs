@@ -98,7 +98,7 @@ export function createLabServer(options = {}) {
   if (furniture) {
     furniture = withWallTracks(furniture);
     furniture = { ...furniture, manifest: withLampMetadata(furniture.manifest) };
-    if (!config.privateDataset) fixtureBytes = Buffer.from(JSON.stringify(withLampScene(fixture, furniture.manifest)));
+    if (options.lamps && !config.privateDataset) fixtureBytes = Buffer.from(JSON.stringify(withLampScene(fixture, furniture.manifest)));
   }
   provenance.datasetId += `-lamps-${digest(fixtureBytes).slice(0, 8)}`;
   const furnitureReply = furniture && jsonReply(catalogSnapshot(furniture));
@@ -170,7 +170,7 @@ export function createLabServer(options = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const options = parseOptions(process.argv.slice(2));
-    if (options.help) console.log('node demo/ui-lab/server.mjs [--port 8891] [--ha-cache DIR] [--furniture-cache DIR] [--fixture FILE] [--assets DIR] [--theme FILE] [--overrides DIR]\nLoopback only; no HA connection. Private input paths stay local.');
+    if (options.help) console.log('node demo/ui-lab/server.mjs [--port 8891] [--ha-cache DIR] [--furniture-cache DIR] [--lamps] [--fixture FILE] [--assets DIR] [--theme FILE] [--overrides DIR]\nLoopback only; no HA connection. Private input paths stay local.');
     else {
       const server = createLabServer({ ...options, requireFurniture: true });
       server.on('error', error => { console.error(`UI Lab could not listen: ${error.code || 'server error'}`); process.exitCode = 1; });

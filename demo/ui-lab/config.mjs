@@ -16,6 +16,7 @@ export function parseOptions(argv, { prepare = false } = {}) {
     : ['port', 'ha-cache', 'furniture-cache', 'fixture', 'assets', 'theme', 'overrides'];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--help' || argv[i] === '-h') { options.help = true; continue; }
+    if (!prepare && argv[i] === '--lamps') { options.lamps = true; continue; }
     const match = /^(--[^=]+)(?:=(.*))?$/.exec(argv[i]);
     const name = match?.[1]?.slice(2);
     if (!names.includes(name)) throw new Error(`Unknown UI Lab option: ${argv[i]}`);

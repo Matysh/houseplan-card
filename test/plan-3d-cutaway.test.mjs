@@ -474,6 +474,9 @@ test('#1777 2nd floor stairs: the taller wall spans the offset T and the adjacen
   const {union}=await import('polyclip-ts');
   const canonical=projectViewPlanPair(config, {}).config;
   const rawSpace=canonical.spaces.find(s=>s.title==='2nd floor');
+  // #1777 needs the original 140 cm section below the 200 cm return.
+  // The furnished #2159 scene now uses full-height 270 cm walls.
+  rawSpace.settings.wall_section_height_cm=140;
   const returnId='lab_object_2092';
   rawSpace.plan_graph.edges.find(w=>w.id===returnId).props={height_cm:200};
   const space=spaceModels(canonical).find(s=>s.id===rawSpace.id);

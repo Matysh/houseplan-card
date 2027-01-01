@@ -141,6 +141,8 @@ test('default scene supplies its own assets/theme, explicit fixtures do not inhe
   assert.equal(defaults.assets, join(input.labRoot, 'default-plan/assets'));
   assert.equal(defaults.theme, join(input.labRoot, 'default-plan/theme.css'));
   assert.equal(defaults.privateDataset, false);
+  assert.equal(parseOptions([]).lamps, undefined);
+  assert.equal(parseOptions(['--lamps']).lamps, true);
   const explicit = resolveOptions({ ...input, fixture: join(input.labRoot, 'fixture.json') });
   assert.equal(explicit.privateDataset, true);
   assert.equal(explicit.assets, undefined);

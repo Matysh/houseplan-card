@@ -165,7 +165,10 @@ test('default two-floor scene is portable, self-contained and uses demonstration
   const scene = JSON.parse(data);
   assert.deepEqual(scene.config.spaces.map(s => s.title), ['Ground floor', '2nd floor']);
   assert.equal(scene.config.spaces.reduce((count, s) => count + s.rooms.length, 0), 16);
-  assert.equal(scene.config.markers.length, 195);
+  assert.equal(scene.config.markers.length, 196);
+  assert.equal(Object.keys(scene.layout).length, 159);
+  assert.deepEqual(scene.config.spaces.map(s => s.decor.length), [33, 19]);
+  assert.deepEqual(scene.config.spaces.map(s => s.openings.length), [15, 14]);
   assert.ok(Object.keys(scene.devices).every(id => id.startsWith('lab_')));
   assert.ok(Object.keys(scene.entities).every(id => /^[a-z_]+\.lab_/.test(id)));
   assert.ok(scene.config.markers.every(m => m.binding === 'virtual' || /^(device:lab_|entity:[a-z_]+\.lab_)/.test(m.binding)));
@@ -176,14 +179,30 @@ test('default two-floor scene is portable, self-contained and uses demonstration
       else assert.ok(scene.states[target] || scene.entities[target], `unresolved controlled entity ${target}`);
     }
   }
-  assert.doesNotMatch(data, /https?:\/\/|0x[0-9a-f]{16}|192\.168\.|access_token|api_key/i);
+  assert.equal(scene.zigbee, undefined);
+  assert.equal(scene.hostConfig, undefined);
+  for (const [id, device] of Object.entries(scene.devices)) {
+    assert.deepEqual(device.identifiers, [['demo', id]]);
+    assert.deepEqual(device.connections, []);
+  }
+  assert.doesNotMatch(data, /https?:\/\/|0x[0-9a-f]{16}|192\.168\.|access_token|api_key|\+\d{10,}|\s[a-f\d]{12}\b|"latitude"|"longitude"/i);
   for (const [id, entity] of Object.entries(scene.entities)) {
     assert.equal(entity.entity_id, id);
     if (entity.device_id) assert.ok(scene.devices[entity.device_id], id);
   }
   for (const position of Object.values(scene.layout)) assert.ok(scene.config.spaces.some(s => s.id === position.s));
+  const extensions = new Map([['image/png', 'png'], ['image/jpeg', 'jpg'], ['model/gltf-binary', 'glb']]);
+  const referenced = new Set(scene.config.spaces.flatMap(s => [
+    ...s.decor.map(item => item.asset_id), s.settings.background_images.all, s.settings.background_images.night,
+  ]).filter(Boolean));
+  assert.equal(referenced.size, 4);
+  assert.deepEqual(new Set(scene.assets.map(asset => asset.asset_id)), referenced);
   for (const asset of scene.assets) {
-    const bytes = await readFile(new URL(`../demo/ui-lab/default-plan/assets/${asset.asset_id}.png`, import.meta.url));
+    assert.ok(extensions.has(asset.mime));
+    const file = `${asset.asset_id}.${extensions.get(asset.mime)}`;
+    assert.equal(asset.url, '/api/houseplan/content/assets/_/' + file);
+    const bytes = await readFile(new URL(`../demo/ui-lab/default-plan/assets/${file}`, import.meta.url));
+    assert.equal(bytes.length, asset.bytes);
     const { createHash } = await import('node:crypto');
     assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.asset_id);
   }

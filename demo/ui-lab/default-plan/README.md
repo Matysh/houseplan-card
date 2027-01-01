@@ -1,16 +1,16 @@
 # Default two-floor UI Lab scene
 
-Owner-approved on 2026-11-24 in #1554. The source is the currently deployed
-UI Lab session, not the original backup archive. Geometry, room labels,
-appearance, furniture, openings and device positions are retained.
+Owner-approved scene for #2159, replacing the earlier snapshot from #1554.
+Ground floor opens first. The two floors contain 16 rooms, 29 openings,
+52 decor objects, surface finishes, lighting and 159 layout entries.
 
-All registry/entity/device identities are demonstration IDs. Only presentation
-metadata and fixed offline states are included; no live HA endpoint, credentials,
-network identifiers, device URLs, documents or diagnostic registry dumps are
-bundled. The PNG has its text/EXIF metadata removed, with unchanged pixels and a
-new content hash. `theme.css` supplies the agreed amber palette for the scene.
+The registry and offline readings use demo identities. The fixture
+omits host coordinates, radio topology and network identifiers. The assets directory
+contains two GLB models, a JPEG background and a PNG underlay indexed by
+SHA-256 in the fixture. The amber palette is in `theme.css`.
 
-`npm run ui-lab` loads this directory automatically. Explicit `--fixture`,
+`npm run ui-lab` loads this directory automatically. Use
+`npm run ui-lab -- --lamps` for the extra lighting scene. Explicit `--fixture`,
 `--assets` and `--theme` inputs remain supported. An explicit fixture does not
 inherit these assets or this theme unless requested. `../fixture.json` remains
 the small synthetic contract fixture used by the existing browser smoke.
