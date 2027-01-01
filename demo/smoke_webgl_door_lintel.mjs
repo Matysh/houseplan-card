@@ -97,7 +97,10 @@ try {
       const host = card._plan3dHost;
       let marble = !glossy;
       if (glossy) host?.world.scene.traverseVisible(({ material }) => {
-        if (material?.isMeshStandardMaterial && material.roughness === .26 && material.userData.finishMap) marble = true;
+        // #2145 uses a scanned marble finish with a separate clearcoat.
+        if (material?.isMeshPhysicalMaterial && material.userData.hpFinish === 'stone'
+          && material.map?.name === 'Marble012' && material.clearcoat > 0
+          && material.normalMap && material.roughnessMap) marble = true;
       });
       return marble && !!host?.viewport.painted && (lit.length > 0) === active
         && (!lit.some(source=>source.ribbon) || card._plan3dHost.world.light.ledShadows.uniforms.uHpShadowsReady.value);

@@ -81,8 +81,15 @@ const metrics=()=>panel.evaluate(panel=>{
  const p=panel.getBoundingClientRect();
  const box=el=>{const r=el.getBoundingClientRect();return [r.x-p.x,r.y-p.y,r.width,r.height];};
  const shown=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
- return {title:panel.querySelector('.hp-prop-title')?.textContent.trim(),panel:box(panel),
-  groups:[...panel.querySelectorAll('.hp-prop-group')].filter(shown).map(section=>({
+ const groups=[...panel.querySelectorAll('.hp-prop-group')].filter(shown);
+ const objectIdentity=groups.flatMap((section,index)=>{
+  const input=section.querySelector('[data-field="plan-object-id"]');
+  if(!input)return [];
+  const copy=section.querySelector('[data-action="plan-object-copy-link"]');
+  return [{id:input.value,readonly:input.readOnly,copy:!!copy&&!copy.disabled&&shown(copy),last:index===groups.length-1}];
+ });
+ return {title:panel.querySelector('.hp-prop-title')?.textContent.trim(),panel:box(panel),objectIdentity,
+  groups:groups.filter(section=>!section.querySelector('[data-field="plan-object-id"]')).map(section=>({
    title:section.querySelector('summary')?.textContent.trim(),box:box(section),
    fields:[...section.querySelectorAll('[data-property]')].filter(shown).map(f=>[f.dataset.property,box(f)]),
    hints:[...section.querySelectorAll('.hp-prop-hint')].filter(shown).map(f=>[f.textContent.trim(),box(f)]),
@@ -117,6 +124,10 @@ try{
    const expected=scenarios.scenes[scene],actual=await metrics(),prefix=name+'_'+scene;
    out[prefix+'_selected']=actual.title===expected.title;
    out[prefix+'_panel']=near(actual.panel,expected.panel);
+   // #2139 adds a separate block with the fixture object's ID and its link.
+   const expectedIdentity=['wall','window','door','contour'].includes(scene)
+    ? [{id:scene,readonly:true,copy:true,last:true}] : [];
+   out[prefix+'_object_identity']=same(actual.objectIdentity)===same(expectedIdentity);
    out[prefix+'_sections']=actual.groups.length===expected.groups.length&&actual.groups.every((g,i)=>g.title===expected.groups[i].title&&near(g.box,expected.groups[i].box));
    out[prefix+'_fields']=actual.groups.length===expected.groups.length&&actual.groups.every((g,i)=>namedRows(g.fields,expected.groups[i].fields));
    out[prefix+'_hints']=actual.groups.length===expected.groups.length&&actual.groups.every((g,i)=>namedRows(g.hints,expected.groups[i].hints));

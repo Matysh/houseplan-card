@@ -21,7 +21,8 @@ for (const [emitter, wallHeight] of cases) {
         poly: [[.1,.1],[.9,.1],[.9,.9],[.1,.9]] }];
       space.openings = []; space.decor = []; space.wall_columns = [];
       space.partitions = !wallHeight ? [] : [{ id: 'low-wall', a: [.5,.25], b: [.5,.75], cm: 20, height_cm: wallHeight }];
-      space.settings = { ...space.settings, fill_mode: 'custom', custom_fill: { c: '#252a34', a: 1 }, glow_enabled: true, wall_section_height_cm: 140 };
+      space.settings = { ...space.settings, fill_mode: 'custom', custom_fill: { c: '#252a34', a: 1 },
+        glow_enabled: true, wall_section_height_cm: 140, time_lighting_3d: false, constant_light_3d: 'day' };
       fixture.config.settings.glow_radius_cm = 1000;
       fixture.config.settings.known_devices = ['lamp'];
       fixture.config.settings.new_device_ids = [];
