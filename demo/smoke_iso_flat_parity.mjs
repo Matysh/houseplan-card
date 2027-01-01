@@ -227,6 +227,16 @@ if(!screenOnly) {
       out.freeWarmRoundtrip=free.free&&free.pose.length===7&&[fromFlat,fromEditor]
         .every(frame=>frame.free&&close(frame.pose,free.pose,1e-7)&&frame.zoom===free.zoom&&equal(frame.stored,free.stored));
       await rotate(page);
+      await iso(page,false);
+      await fit(page);
+      const flatCamera = await snapshot(page);
+      await iso(page,true);
+      for (let turn=0;turn<3;turn++) await rotate(page);
+      const isoCamera = await snapshot(page);
+      await iso(page,false);
+      const reopenedFlat = await snapshot(page);
+      out.manualFlatCameraKeepsItsAngle = ((Math.round(isoCamera.rotation / 90) * 90) % 360) !== flatCamera.rotation
+        && reopenedFlat.rotation === flatCamera.rotation && close(reopenedFlat.worldCenter,flatCamera.worldCenter);
     }
     if(!roundtripOnly) {
     await page.evaluate(()=>window.__hpTest.setServerConfig(cfg=>{

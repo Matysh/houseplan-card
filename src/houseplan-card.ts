@@ -10347,6 +10347,10 @@ export class HouseplanCard extends LitElement {
       return;
     }
     if (profile?.idle) this._kioskCarousel.interact();
+    // A manually chosen crop owns its angle, even if the user only panned
+    // or zoomed. A later rotation in the other projection cannot change it.
+    if (!this._kiosk && this._viewRotation[projection].get(this._space) === undefined)
+      this._viewRotation[projection].set(this._space, this._rotationForProjection(projection));
     this._cardViewport.set(this._space, projection, {
       ...(profile && { profile: { basis: profile.basis, lastActivity: Date.now() } }),
       zoom: this._zoom, center: [view.x + view.w / 2, view.y + view.h / 2], showFar: this._showFar, pose,
