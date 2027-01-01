@@ -674,7 +674,16 @@ test('#2146 a driver without parallel links gets one reflection program per turn
 
 test('#2147 the ceiling glow is measured by a rectangle that no wall enters', async () => {
   const { RoomProbe, RoomReflections, bindReflection } = await import('../test-build/finishes/room-probes.js');
-  const clear = polygons => new RoomProbe('room', polygons, 30).clear.toArray().map(v => +v.toFixed(3));
+  const eyeIsCentered = probe => {
+    // No corner can hide a part of the glow from the center of a clear rectangle.
+    assert.deepEqual([probe.center.x, probe.center.z], [probe.clear.x, probe.clear.y]);
+    assert.ok(probe.contains(probe.center.x, probe.center.z));
+  };
+  const clear = polygons => {
+    const probe = new RoomProbe('room', polygons, 30);
+    eyeIsCentered(probe);
+    return probe.clear.toArray().map(v => +v.toFixed(3));
+  };
   const box = (x, z, X, Z) => [[x, z], [X, z], [X, Z], [x, Z]];
   const glow = ([x, z, w, d], [px, pz]) => 3.2 * Math.exp(-3 * (((px - x) / w) ** 2 + ((pz - z) / d) ** 2));
   const along = ring => ring.flatMap(([x, z], i) => {
@@ -689,6 +698,8 @@ test('#2147 the ceiling glow is measured by a rectangle that no wall enters', as
   const rooms = {
     cut: [[cut]], narrow: [[narrow]],
     courtyard: [[box(0, 0, 100, 100), box(30, 30, 70, 70)]],
+    corridor: [[[[0, 0], [45, 0], [45, 45], [100, 45], [100, 55], [45, 55], [45, 100], [0, 100]]]],
+    partition: [[box(0, 0, 100, 100), box(20, 48, 90, 52)]],
     turned: [[[[50, 0], [100, 50], [50, 100], [0, 50]]]],
     round: [[Array.from({ length: 64 }, (_, i) => [50 + 50 * Math.cos(i * Math.PI / 32), 50 + 50 * Math.sin(i * Math.PI / 32)])]],
   };
@@ -706,5 +717,6 @@ test('#2147 the ceiling glow is measured by a rectangle that no wall enters', as
   bindReflection(shader, probe);
   reflections.configure([{ id: 'room', geometry: [[cut]] }], [], 30);
   assert.equal(reflections.floor('room'), probe);
+  eyeIsCentered(probe);
   assert.deepEqual(shader.uniforms.hpRoomClear.value.toArray(), [50, 30, 50, 30], 'bound materials follow a new layout');
 });

@@ -50,7 +50,8 @@ export class RoomProbe {
     this.updatePlanes();
     this.center.addVectors(this.low,this.high).multiplyScalar(.5);
     this.center.y=.55*height;
-    // Keep the eye out of courtyards and the missing corner of an L-shaped room.
+    if(this.measureClear()){this.center.x=this.clear.x;this.center.z=this.clear.y;return;}
+    // A sliver thinner than the grid: keep the eye inside it, with a tiny glow.
     if(!this.contains(this.center.x,this.center.z)){
       let best=Infinity;
       for(let i=1;i<16;i++)for(let j=1;j<16;j++){
@@ -59,11 +60,13 @@ export class RoomProbe {
         if(d<best && this.contains(x,z)){this.center.x=x;this.center.z=z;best=d;}
       }
     }
-    this.measureClear();
+    this.clear.set(this.center.x,this.center.z,1e-3,1e-3);
   }
   /** No wall stands inside this rectangle, so a glow that fades at its sides
-   * has faded at every wall: outer, inner, slanted or around a courtyard. */
-  private measureClear(): void {
+   * has faded at every wall: outer, inner, slanted, free-standing or around a
+   * courtyard. Seen from its center no corner hides a part of the glow, so the
+   * capture eye belongs there too. False when nothing fits the grid. */
+  private measureClear(): boolean {
     const rings=this.polygons.flat(), points=rings.flat();
     const xs=gridLines(this.low.x,this.high.x,points.map(p=>p[0])), zs=gridLines(this.low.z,this.high.z,points.map(p=>p[1]));
     const edges=rings.flatMap(ring=>ring.map((a,i)=>[a,ring[(i+1)%ring.length]]));
@@ -84,8 +87,7 @@ export class RoomProbe {
         }
       }
     }
-    // A sliver thinner than the grid keeps a tiny glow at the eye.
-    if(!best)this.clear.set(this.center.x,this.center.z,1e-3,1e-3);
+    return best>0;
   }
   updatePlanes(): void {
     // Include the inside face of the room's boundary walls and their reveals.
