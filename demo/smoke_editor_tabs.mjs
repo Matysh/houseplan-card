@@ -409,7 +409,7 @@ const res = await page.evaluate(async () => {
 });
 // значения зафиксированы прогоном на v1.43.1 и сверены с кодом (audit T1)
 checkAll(res, {
-  "labels": ["Plan editor", "Device editor", "Background editor", "Paint"],
-  "visibleShortLabels": ["Plan", "Devices", "Background", "Paint"],
+  "labels": ["Plan editor", "Device editor", "Interior editor", "Finishes"],
+  "visibleShortLabels": ["Plan", "Devices", "Interior", "Finishes"],
 });
 await finish(browser, res);

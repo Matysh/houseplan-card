@@ -543,7 +543,7 @@ const SAME_AS_ENGLISH = {
     'toast.error', 'rules.icon_ph', 'space.label_co2', 'roomcard.co2_label', 'decor.color',
     'gs.unit_m', 'gs.unit_ft', 'wallthick.unit_cm', 'wallthick.unit_in', 'run.script',
     'gs.about_version', 'gs.optimize_live_names', 'common.no', 'opening.features.width_auto',
-    'opening.features.width_fixed',
+    'opening.features.width_fixed', 'mode.decor_short', // Interior is the same noun in Spanish.
   ],
   tr: [
     'mode.plan_short', 'roof.cm', 'snap.mm', 'snap.m', 'opening.info_named',

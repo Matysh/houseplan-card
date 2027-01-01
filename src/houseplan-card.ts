@@ -1985,7 +1985,7 @@ export class HouseplanCard extends LitElement {
       viewOr: (base) => card._viewOr(base),
       planControlsVisual: (visual) => card._modePlanControlsVisual(visual),
       requestModeSceneUpdate: () => card._requestModeSceneUpdate(),
-      saveZoom: () => card._saveZoom(),
+      saveZoom: () => card._saveModeViewport(),
       warmPatch: (patch) => card._warmPatch(patch),
       requestUpdate: () => card.requestUpdate(),
       cancelModeTransition: (commitTarget) => card._cancelModeTransition(commitTarget),
@@ -2337,7 +2337,7 @@ export class HouseplanCard extends LitElement {
     } else {
       this._view = null;
     }
-    this._saveZoom();
+    this._saveModeViewport();
     this.requestUpdate();
   }
 
@@ -6312,7 +6312,9 @@ export class HouseplanCard extends LitElement {
   }
   /** One patchable seam shared by trusted manual and guarded automatic reload. */
   private _reloadDocument(automatic = false): void {
-    if (this._kiosk && !this._hasScreenProfile && this._mode === 'view' && this._view
+    // Keep the selected floor on an in-place reload. A profiled screen
+    // restores its camera from the validated viewport record, never this memo.
+    if (this._kiosk && this._mode === 'view' && this._view
         && nonCarouselKiosk(this._kioskCycle, this._hasFixedFloor, this._model.length)) {
       let saved = false;
       try { saved = saveKioskViewport(this.ownerDocument.defaultView?.sessionStorage ?? null,
@@ -9641,7 +9643,7 @@ export class HouseplanCard extends LitElement {
     flat: new CardRotationPreference(() => this.ownerDocument.defaultView?.localStorage),
     iso: new CardRotationPreference(() => this.ownerDocument.defaultView?.localStorage),
   };
-  private _profileViewport?: { key: string; basis: string; enabled: boolean; idle: number; space: string };
+  private _profileViewport?: { key: string; scope: string; basis: string; enabled: boolean; idle: number; space: string };
   private _configureProfileViewport(address: string[] | null): void {
     const screen = this._externalScreen;
     const space = this._space;
@@ -9655,9 +9657,13 @@ export class HouseplanCard extends LitElement {
       screen.summary, this._viewOverride, this._requestedPlanRotation]);
     const enabled = !this._cameraLocked && !this._effectiveCycle;
     const idle = (screen.idle ?? 0) * 1000;
-    const key = JSON.stringify([address, space, projection, basis, enabled, idle]);
+    const scope = JSON.stringify([address, space, projection]);
+    const key = JSON.stringify([scope, basis, enabled, idle]);
     if (this._profileViewport?.key === key) return;
-    this._profileViewport = { key, basis, enabled, idle, space };
+    // At the existing reference let the summary enter or leave through its
+    // normal animation. A new context or an obsolete manual camera must fit.
+    const needsFit = this._profileViewport?.scope !== scope || !this._screenAtReference;
+    this._profileViewport = { key, scope, basis, enabled, idle, space };
     this._cardViewport.configure(address);
     this._cardViewportCarouselSpace = undefined;
     if (!enabled) for (const floor of this._model) {
@@ -9665,7 +9671,7 @@ export class HouseplanCard extends LitElement {
       this._cardViewport.clear(floor.id, 'iso');
     }
     const saved = enabled ? this._cardViewport.openProfile(space, projection, basis, idle, enabled) : null;
-    this._screenReferencePending = true;
+    this._screenReferencePending ||= needsFit;
     this._screenRecoveredCamera = false;
     this._screenRestoreZoom = saved?.zoom ?? null;
     this._screenFitRequest = null;
@@ -9746,7 +9752,11 @@ export class HouseplanCard extends LitElement {
       ?? (validPlanRotation(authored) ? authored : devicePlanRotation.get(this._space, legacyAngle, this._kiosk));
   }
   private _rotationForProjection(projection: PlanProjection): PlanRotation {
-    const remembered = !this._kiosk && this._mode === 'view' ? this._viewRotation[projection].get(this._space) : undefined;
+    const alternate = projection === 'flat' ? 'iso' : 'flat';
+    // Until the target view has a manual angle, keep the current orientation
+    // across projection and editor handoffs as before.
+    const remembered = this._kiosk ? undefined
+      : this._viewRotation[projection].get(this._space) ?? this._viewRotation[alternate].get(this._space);
     const rotation = remembered ?? this._requestedPlanRotation;
     if (validFlatPlanRotation(rotation)) return rotation;
     return projection === 'iso' && this._spaceDisplayForRender().showBorders ? rotation : flatPlanRotation(rotation);
@@ -9760,7 +9770,7 @@ export class HouseplanCard extends LitElement {
     return camera ? isoViewTurn(camera) : this._rotation;
   }
   private _rememberPlanRotation(rotation: PlanRotation): void {
-    if (this._mode === 'view' && !this._kiosk) {
+    if (!this._kiosk && this._cardViewport.addressed) {
       this._configureCardRotation();
       this._viewRotation[this._renderProjection].set(this._space, rotation);
       this._isoProjectionSnapshot = null;
@@ -10282,12 +10292,25 @@ export class HouseplanCard extends LitElement {
     if (!moved && this._cardViewport.addressed && !this._cameraTransition.active) this._saveZoom();
   }
 
+  private _editorCameraChangedFor?: string;
+
+  private _saveModeViewport(): void {
+    if (this._mode !== 'view') return;
+    const manual = this._editorCameraChangedFor === this._space;
+    this._editorCameraChangedFor = undefined;
+    if (manual || !this._cardViewport.addressed) this._saveZoom();
+  }
+
   /** Save only settled View input, never a placeholder or editor frame. */
   private _saveZoom(): void {
     if(this._plan3dHost?.freeCamera)return;
-    // Intermediate editor gestures are session-only. Exiting commits the
-    // current floor's working camera as the new View preference (#1207).
-    if (this._mode !== 'view' || this._hasScreenProfile && !this._profileViewport?.enabled) return;
+    // An editor gesture can be carried back into View, but the act of
+    // changing modes is not itself a manual camera change.
+    if (this._mode !== 'view') {
+      this._editorCameraChangedFor = this._space;
+      return;
+    }
+    if (this._hasScreenProfile && !this._profileViewport?.enabled) return;
     // While a floor is being prepared the zoom is relative to a temporary
     // square, not to the plan. That number is nobody's preference.
     if (this._floorPreparation?.pending && !this._floorPreparation.fit) return;
@@ -10402,7 +10425,7 @@ export class HouseplanCard extends LitElement {
     this._resumeCameraHover();
   }
 
-  /** Restore the panel or dashboard camera, falling back to legacy zoom. */
+  /** Restore the saved viewport or use the saved zoom with a centered frame. */
   private _restoreZoom(carousel = false): void {
     const sequence = ++this._zoomRestoreSequence;
     if (carousel && this._cardViewport.addressed) this._cardViewportCarouselSpace = this._space;
