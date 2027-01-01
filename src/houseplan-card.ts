@@ -4483,6 +4483,24 @@ export class HouseplanCard extends LitElement {
     this._viewFrame = target; this._viewFrameSpace = this._space;
   }
 
+  private _restoreOpeningPerspective(scene: IsoRenderScene, size: readonly [number, number]): void {
+    if (!scene.camera.perspective || this._warmCameraAdopted || this._usesScreenCamera || this._recoveryViewport
+      || this._floorRestoreZoom === true || this._modeTransitionBusy
+      || (this._viewFrameSpace === this._space && this._viewFrame?.plane?.perspective)
+      || (this._loadOk && !this._booting && this._continuity.hasCompleteFrame)) return;
+    const saved = this._savedCardViewport('iso');
+    if (!saved || saved.pose) return;
+    const fit = fitView(this._baseVb('iso', scene), size[0] / size[1]);
+    const zoom = this._boundedZoom(saved.zoom);
+    const camera = this._centerSavedViewport({
+      zoom, viewBox: { x: fit.x, y: fit.y, w: fit.w / zoom, h: fit.h / zoom },
+    }, fit, saved.center);
+    // The persistent centre is already in this presentation. Never decode
+    // it using a temporary Flat camera or a provisional fit packet.
+    this._view = camera.viewBox; this._zoom = camera.zoom;
+    this._viewPlaneKnown = false;
+  }
+
   /** Re-read the normalized zoom after retaining screen width on a new plane. */
   private _rezoom(): void {
     const v = this._view;
@@ -14816,11 +14834,10 @@ export class HouseplanCard extends LitElement {
 
   private _syncFloorPreviewCamera(): void {
     const svg = this.renderRoot.querySelector<SVGSVGElement>('[data-hp-cache-preview]');
-    if (!svg) return;
-    // Warm viewport adoption can follow Lit's template evaluation. Pending
-    // frames deliberately skip the live-layer writer, so update only this
-    // anonymous passive viewport without another render/fit or live targets.
-    this._adoptViewPlane(this._presentedViewPlane());
+    if (!svg || this._presentedPreviewFit?.projection !== 'flat') return;
+    // Warm viewport adoption can follow Lit's template evaluation. Update
+    // the visible 2D preview without refitting or touching any live layers.
+    this._adoptViewPlane(null);
     const view = this._viewOr(this._baseVb());
     const value = `${view.x} ${view.y} ${view.w} ${view.h}`;
     if (svg.getAttribute('viewBox') !== value) svg.setAttribute('viewBox', value);
@@ -14871,12 +14888,13 @@ export class HouseplanCard extends LitElement {
     if (!failed && this._floorSwitch?.phase === 'waiting') this._floorSwitch.showStatus = true;
     const preview = this._floorPreparation?.preview || null;
     const base = preview?.fit.base || [0, 0, NORM_W, NORM_W];
-    if (preview) this._adoptViewPlane(this._presentedViewPlane(preview.fit.projection));
+    // A warm memo can be re-encoded for the fit packet because it carries
+    // its source frame. A cold saved 3D camera has no measured source frame.
+    if (preview && (preview.fit.projection === 'flat' || this._warmCameraAdopted))
+      this._adoptViewPlane(this._presentedViewPlane(preview.fit.projection));
     const view = this._viewOr(base);
     const disp = this._spaceDisplayForRender();
     const dayCycle = this._dayCycleState();
-    // L1 remains a fit/camera hint in 2.5D, not a material-complete scene.
-    // Do not flash its anonymous silhouette before the current floor is ready.
     const visiblePreview = !failed && !this._floorSwitch && !this._startupFloor?.awaitsLive && this._desiredProjection === 'flat'
       && preview?.fit.projection === 'flat' ? preview : null;
     return this._renderPreparedFloorFrame(html`
@@ -15151,8 +15169,9 @@ export class HouseplanCard extends LitElement {
       * (this._mode === 'view' ? this._effectiveKioskScale.icon : 1);
     this._lampTagRadius = contactBaseDiameter * this._lampTagScale / 2;
     let isoScene = iso ? this._renderIsoScene : null;
-    this._adoptViewPlane(isoScene?.camera ?? null);
     const pendingFit = this._instantProjectionFit, stageSize = this._lastValidStageSize;
+    if (isoScene && !pendingFit && stageSize) this._restoreOpeningPerspective(isoScene, stageSize);
+    this._adoptViewPlane(isoScene?.camera ?? null);
     if (pendingFit) {
       if (pendingFit.space !== space.id || pendingFit.authority !== this.planHost.authorityKey
           || pendingFit.projection !== this._desiredProjection

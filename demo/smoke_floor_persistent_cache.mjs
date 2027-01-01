@@ -28,7 +28,7 @@ page.on('worker', worker => worker.on('close', () => {}));
 page.on('console', message => { if (message.type() === 'error') console.log('BROWSER', message.text()); });
 await page.exposeFunction('__breakFloorWorkerAsset', async () => { await page.route('**/floor-worker-*.js', route => route.abort());return true; });
 try {
-  const result = await page.evaluate(async ({ fixture, expectedArea, expectedChanged, contact }) => {
+  const result = await page.evaluate(async ({ fixture, expectedArea, expectedChanged, contact, isometric }) => {
     window.__card?.remove?.(); localStorage.clear();
     const databases = await indexedDB.databases();
     for (const db of databases) if (db.name === 'houseplan-derived-floors-v1') await new Promise(resolve => {
@@ -43,7 +43,7 @@ try {
       }
     };
     let freshPairGate, delay = 0, source = fixture, writes = 0, activeUser = 'cache-fixture';
-    const mount = async () => {
+    const mount = async (floor) => {
       window.__cacheCard?.remove();
       const card = document.createElement('houseplan-card'); window.__cacheCard = card;
       const hass = { language: 'en', locale: { language: 'en' },
@@ -63,7 +63,7 @@ try {
           return { ok: true };
         }, callService: async () => { writes++; }, localize: () => null,
         formatEntityState: state => state.state, config: { unit_system: { length: 'km' } } };
-      card.hass = hass; card.setConfig({ type: 'custom:houseplan-card', title: 'Cache fixture', icon_size: 3.4 });
+      card.hass = hass; card.setConfig({ type: 'custom:houseplan-card', title: 'Cache fixture', icon_size: 3.4, ...(floor ? { floor } : {}) });
       // Re-create the same logical Lovelace slot on every cold mount.
       const dashboard = document.createElement('hui-masonry-view');
       dashboard.style.display = 'block';
@@ -331,18 +331,30 @@ try {
       if(idbDescriptor)Object.defineProperty(window,'indexedDB',idbDescriptor);else delete window.indexedDB;
     }
     await window.__breakFloorWorkerAsset();
-    card=await mount();await settle(card);
+    card=await mount(isometric ? fixture.config.spaces[0].id : undefined);await settle(card);
     const missingAsset=card._floorPreparation.diagnostic.scheduler;
     card.requestUpdate();await until(()=>card._floorPreparation.diagnostic.store.writes>0,'cold document seed');
-    return { cold, disk, warm, cachedBeforeFresh, sameFit, diskBuilds, projection, isoBuilds, quarterTurnBuilds, hasDiskWallBase,
+    let savedCamera = null;
+    if (projection === 'iso') {
+      await until(() => card._renderProjection === 'iso'
+        && !!card._viewFrame?.plane?.perspective && card._cardViewport.addressed, 'live perspective and card address');
+      const {x, y, w, h} = card._view;
+      const stage = card._stageEl;
+      // Use the ordinary card viewport preference with an off-centre, non-free camera.
+      card._applyView(1.3, x + w * .57, y + h * .62, [stage.clientWidth, stage.clientHeight]);
+      card._saveZoom();
+      savedCamera = card._cardViewport.get(card._space, 'iso');
+      if (!savedCamera || savedCamera.pose) throw Error('Expected a saved non-free 3D camera');
+    }
+    return { cold, disk, warm, cachedBeforeFresh, sameFit, diskBuilds, projection, isoBuilds, quarterTurnBuilds, hasDiskWallBase, savedCamera,
       preview, summary, authority, corruptionRecovered, degraded, missingAsset, publicationSource, memoryReturned, canonicalOnlyInView, sameDiskDevice, sameWarmDevice, noDeviceWritesFromCache: writes === savedWrites, current: card._space, first: source.config.spaces[0].id };
-  }, { fixture, expectedArea, expectedChanged, contact });
+  }, { fixture, expectedArea, expectedChanged, contact, isometric });
   // A real new document retires warmBoot's JS memo as well as the card. Merely
   // remounting in the same document cannot prove the cold SWR contract.
   await page.unroute('**/floor-worker-*.js');
   await page.goto(new URL('/demo.html?panel-cold=1',page.url()).href,{waitUntil:'domcontentloaded'});
   await page.evaluate(async()=>{await import('/assets/houseplan-card.js');await customElements.whenDefined('houseplan-card');});
-  result.coldDocument=await page.evaluate(async ({fixture, paintTimeoutMs})=>{
+  result.coldDocument=await page.evaluate(async ({fixture, paintTimeoutMs, savedCamera})=>{
     window.__card?.remove();
     const card=document.createElement('houseplan-card');let writes=0;
     const start=performance.now();let freshPair=0;
@@ -363,7 +375,18 @@ try {
         if(message.type==='config/entity_registry/list')return Object.values(fixture.entities);
         if(/houseplan\/.*(?:set|save|delete)/.test(message.type))writes++;return{ok:true};},callService:async()=>{writes++;},localize:()=>null,
       formatEntityState:state=>state.state,config:{unit_system:{length:'km'}}};
-    card.setConfig({type:'custom:houseplan-card',title:'Cache fixture',icon_size:3.4});document.getElementById('host').replaceChildren(card);
+    let isoPreviewSeen = false;
+    const renderPending = card._renderPendingFloor;
+    card._renderPendingFloor = function () {
+      isoPreviewSeen ||= this._floorPreparation?.preview?.fit.projection === 'iso';
+      return renderPending.call(this);
+    };
+    card.setConfig({type:'custom:houseplan-card',title:'Cache fixture',icon_size:3.4,...(savedCamera ? {floor:fixture.config.spaces[0].id} : {})});
+    const dashboard = document.createElement('hui-masonry-view');
+    dashboard.style.display = 'block';
+    dashboard.cards = [card];
+    dashboard.append(card);
+    document.getElementById('host').replaceChildren(dashboard);
     const until=async (label,predicate)=>{
       const deadline=performance.now()+paintTimeoutMs;
       while(!predicate()){
@@ -371,27 +394,49 @@ try {
         await new Promise(resolve=>setTimeout(resolve,10));
       }
     };
+    const measureCamera = () => {
+      const {x, y, w, h} = card._view;
+      return {zoom: card._zoom, center: [x + w / 2, y + h / 2], free: !!card._plan3dHost.freeCamera};
+    };
     try {
       await until('cached frame',()=>card._floorPreparation?.diagnostic.firstCachedFullFrame>0);
       const cachedBeforeFresh = freshPair === 0;
       const early=performance.now(),visible=!card._loadOk&&!card._booting&&!card._bootFading
         &&!!card.renderRoot.querySelector('.dev')&&getComputedStyle(card.renderRoot.querySelector('.zoomwrap')).visibility==='visible';
       const phases=structuredClone(card._floorPreparation.diagnostic);
+      const cachedCamera = savedCamera ? measureCamera() : null;
       let startupReappeared = false;
       releaseFreshPair();
       await until('authoritative frame',()=>{
         startupReappeared ||= !!card.renderRoot.querySelector('[data-hp-startup-pending],[data-hp-startup-finish]');
         return card._loadOk&&card._floorPreparation.diagnostic.readyCurrentFrame>0;
       });
+      let restoredCamera = null;
+      if (savedCamera) {
+        await until('live perspective', () => card._viewFrame?.plane?.perspective
+          && card._renderProjection === 'iso' && !!card.renderRoot.querySelector('canvas[data-hp-plan-3d-ready]'));
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        restoredCamera = measureCamera();
+      }
       return {visible,startupReappeared,beforeFresh:cachedBeforeFresh&&freshPair>0,
-        mountToCached:early-start,mountToFresh:freshPair-start,phases,noWrites:writes===0};
+        mountToCached:early-start,mountToFresh:freshPair-start,phases,noWrites:writes===0,isoPreviewSeen,cachedCamera,restoredCamera};
     } finally { card.remove(); releaseFreshPair(); }
-  },{fixture,paintTimeoutMs:isometric?SOFTWARE_3D_FLOOR_TIMEOUT_MS:15_000});
+  },{fixture,paintTimeoutMs:isometric?SOFTWARE_3D_FLOOR_TIMEOUT_MS:15_000,savedCamera:result.savedCamera});
   console.log(JSON.stringify(result, null, 2));
   check('native worker used, not degraded', result.cold.scheduler.workerJobs > 0 && result.cold.scheduler.fallbackJobs === 0);
   check('disk hit before fresh pair includes devices', result.cachedBeforeFresh);
   check('a new document visibly paints cached full before the fresh pair without write authority', result.coldDocument.visible&&result.coldDocument.beforeFresh&&result.coldDocument.noWrites);
   check('confirming the cached floor does not re-enter startup presentation', !result.coldDocument.startupReappeared);
+  if (isometric) {
+    const {savedCamera} = result;
+    const {isoPreviewSeen, cachedCamera, restoredCamera} = result.coldDocument;
+    const matchesSavedCamera = camera => !!savedCamera && !!camera && !camera.free
+      && Math.abs(camera.zoom - savedCamera.zoom) < .001
+      && camera.center.every((value, index) => Math.abs(value - savedCamera.center[index]) < .03);
+    check('the cold 3D document reads the ISO preview and paints the saved non-free camera', isoPreviewSeen
+      && result.coldDocument.phases.diskHits > 0 && matchesSavedCamera(cachedCamera));
+    check('the authoritative 3D frame keeps the saved non-free camera', matchesSavedCamera(restoredCamera));
+  }
   check('disk hit bypasses real structural consumers', ['wallUnion','physicalBodies','innerContour','cleanFloor','roomFloorPaint','lightBarrier']
     .every(key => result.diskBuilds[key] === 0));
   check('saved fit equals full frame', result.sameFit);

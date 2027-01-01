@@ -13,7 +13,7 @@ function visit(node){if(ts.isMethodDeclaration(node)&&['_renderPendingFloor','_r
 visit(source);assert.equal(methods.length,5);
 const code=ts.transpileModule(`export class Fixture { ${methods.join('\n')} }`,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
 function harness(projection,dayCycle,hasPreview=true){
-  const exports={},calls={environment:[],preview:0},moon={kind:'moon'},space={moon:true};
+  const exports={},calls={environment:[],preview:0,adoptedPlanes:[]},moon={kind:'moon'},space={moon:true};
   new Function('exports','html','nothing','ref','styleMap','NORM_W','renderFloorPreview','renderDayCycleEnvironment','moonLayer',code)(
     exports,html,nothing,ref,x=>x,1000,()=>{calls.preview++;return html`<path></path>`;},
     (...args)=>{calls.environment.push(args);return nothing;},(owner,settings)=>{assert.equal(settings,space);return moon;});
@@ -21,7 +21,7 @@ function harness(projection,dayCycle,hasPreview=true){
   Object.assign(card,{_desiredProjection:projection,_mode:'view',_editorSessions:{},_modeTransitionVisual:null,_containerOwnedHeight:false,_kiosk:false,_hdrH:80,_startupStatusMotion:{track(){}},
     _floorPreparation:{preview:hasPreview?{fit:{base:[0,0,1000,1000],projection}}:null},
     _spatial:{recovering:false,statusVisible:false},
-    _presentedViewPlane:p=>p,_adoptViewPlane(){},_viewOr:()=>({x:0,y:0,w:1000,h:1000}),
+    _presentedViewPlane:p=>p === 'iso' ? {rotDeg:35} : null,_adoptViewPlane(plane){calls.adoptedPlanes.push(plane);},_viewOr:()=>({x:0,y:0,w:1000,h:1000}),
     _spaceModel:()=>({bg:null}),_spaceDisplayForRender:()=>({wallFill:{c:'#fff'}}),_stageBg:()=>'#1b2d50',
     _dayCycleState:()=>dayCycle,_sunSpace:()=>space,_moonSkyState:()=>null,_t:x=>x,_renderPreparedFloorFrame:x=>x,
     planHost:{capabilities:{summary:false}}});
@@ -40,10 +40,16 @@ test('#1490 ISO fit data stays available but its simplified silhouette never pai
   const h=harness('iso',null);const fit=h.card._floorPreparation.preview.fit;
   h.card._renderPendingFloor();assert.equal(h.calls.preview,0);
   assert.equal(h.card._floorPreparation.preview.fit,fit);
+  assert.deepEqual(h.calls.adoptedPlanes,[]);
+  h.card._warmCameraAdopted = true;
+  h.card._renderPendingFloor();
+  assert.deepEqual(h.calls.adoptedPlanes,[{rotDeg:35}]);
+  assert.equal(h.calls.preview,0);
 });
 test('#1490 Flat keeps its passive preview; static background stays a stage style',()=>{
   const h=harness('flat',null);const result=h.card._renderPendingFloor();
   assert.equal(h.calls.preview,1);
+  assert.deepEqual(h.calls.adoptedPlanes,[null]);
   assert.ok(result.values.some(value=>value?.background==='#1b2d50'));
 });
 test('#1520 cold SVG and numeric silhouette never compete for the same pending stage',()=>{
