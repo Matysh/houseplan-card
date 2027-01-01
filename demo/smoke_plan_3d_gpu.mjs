@@ -761,8 +761,15 @@ try {
     const markerIcon = pixel(canvas, 150, 145), markerBody = pixel(canvas, 136, 145);
     const markerHit = lit.pick(.75, .725);
     const fullPixels = canvas.width * canvas.height;
-    lit.drawMs = 100;
-    lit.present({ scene: world.scene, camera, motion: true }, true);
+    // Feed the cadence at the point where successful paints are recorded.
+    // The test still paints each real WebGL frame and samples native picking.
+    const cadence = lit.motionResolution;
+    const record = cadence.painted;
+    let tick = 0;
+    cadence.painted = () => record.call(cadence, tick += 1000 / 35);
+    try {
+      for (let frame = 0; frame < 8; frame++) lit.present({ scene: world.scene, camera, motion: true }, true);
+    } finally { cadence.painted = record; }
     const motionPixels = canvas.width * canvas.height, motionHit = lit.pick(.75, .725);
     lit.present({ scene: world.scene, camera }, true);
     const settledPixels = canvas.width * canvas.height;

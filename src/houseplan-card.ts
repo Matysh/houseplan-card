@@ -15433,8 +15433,8 @@ export class HouseplanCard extends LitElement {
     this._floorPassive = !failed;
     if (!failed && this._floorSwitch?.phase === 'waiting') this._floorSwitch.showStatus = true;
     // Keep the canvas (and its resident scenes) mounted until the new floor is ready.
-    if (!failed && this._floorSwitch?.phase === 'waiting' && this._plan3dHost
-        && this._desiredProjection === 'iso' && this._loadOk && this.planHost.environment.permissions.read
+    if (!failed && this._floorSwitch?.phase === 'waiting' && this._floorSwitch.retained3d
+        && this._canRetainFloorCopy() && this._loadOk && this.planHost.environment.permissions.read
         && this._floorSwitch.authority === this.planHost.authorityKey) {
       this._floorHolding = true;
       return this._renderPreparedFloorFrame(noChange);
