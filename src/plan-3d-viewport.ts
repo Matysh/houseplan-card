@@ -689,6 +689,16 @@ export class Plan3dViewport {
       && !this.refinement && !this.reveal.active;
   }
 
+  hasCompleteCopyOf(scene: Scene): boolean {
+    return this.keepsFullPixels && !this.blocked && !this.recoveryPending && this.painted?.scene === scene;
+  }
+
+  pauseRefinement(): void {
+    this.stopRefinement();
+    this.releaseLinks?.();
+    this.releaseLinks = undefined;
+  }
+
   /** Render into disposable pixels using the document's renderer. A parked
    * world does not register as a viewport, nor can it publish a visible frame. */
   async prepareFloor(frame: Plan3dFrame, gate: () => Promise<void>, current: () => boolean): Promise<boolean> {

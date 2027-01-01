@@ -170,6 +170,7 @@ export class Plan3dHost {
     this.zigbeeRoutes?.group.removeFromParent();
 
     const old = this.world;
+    this.viewport.pauseRefinement();
     const resident = next.floorId ? this.parked.get(next.floorId) : undefined;
     const cached = resident && this.inputs.get(resident);
     if (next.floorId) this.parked.delete(next.floorId);
@@ -182,7 +183,7 @@ export class Plan3dHost {
     this.world.addViewOverlay(this.captions.group);
     if (this.zigbeeRoutes) this.world.addViewOverlay(this.zigbeeRoutes.group);
     if (valid && prev.floorId && prev.floorGeometry && next.floorId && prev.floorId !== next.floorId
-        && this.viewport.settledForPreparation && !old.loading && !old.effectsPending) {
+        && this.viewport.hasCompleteCopyOf(old.scene) && !old.loading) {
       this.keepParked(prev.floorId, old);
     } else old.dispose();
     return true;

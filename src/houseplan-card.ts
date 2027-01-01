@@ -2539,7 +2539,7 @@ export class HouseplanCard extends LitElement {
     this._restoreZoom(carousel);
     ensureModelViews(this, this._spaceDisplayForRender().hideDecor ? []
       : this._decorList.filter(item => item.kind === 'model3d'), this._space);
-    if (this._mode === 'view' && !this._floorHasPresentedFrame()) {
+    if (this._mode === 'view' && (this._canRetainFloorCopy() || !this._floorHasPresentedFrame())) {
       this._slide = '';
       clearTimeout(this._slideTimer);
       this._slideTimer = undefined;
@@ -2606,9 +2606,13 @@ export class HouseplanCard extends LitElement {
       || modelViewsReady(this, this._decorList.filter(item => item.kind === 'model3d'), this._space);
   }
 
-  private _startFloorSwitch(node: HTMLElement | null, opacity: number): void {
-    const retained3d = this._desiredProjection === 'iso' && this._plan3dHost?.keepsFullPixels === true
+  private _canRetainFloorCopy(): boolean {
+    return this._desiredProjection === 'iso' && this._plan3dHost?.keepsFullPixels === true
       && !this._plan3dHost.outputBlocked;
+  }
+
+  private _startFloorSwitch(node: HTMLElement | null, opacity: number): void {
+    const retained3d = this._canRetainFloorCopy();
     const floor: FloorSwitchPresentation = { floor: this._space, authority: this.planHost.authorityKey,
       phase: 'waiting', retained3d };
     this._floorSwitch = floor;
