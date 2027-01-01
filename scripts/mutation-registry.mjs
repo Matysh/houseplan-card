@@ -1927,8 +1927,8 @@ const MUTANT_DEFINITIONS = [
     guard: compiledNodeSmoke('smoke_editor_guides_lifecycle'),
     because: '#893 AC3: actual queued native input and previously painted frames cross the shared mounted lifecycle delivery; retired tails must produce no layout/history/service/DOM effects.',
     patches: [{ file: 'src/houseplan-card.ts',
-      find: "    if (signal.kind === 'hidden') {\n      for (const runtime of this._activityRt.values()) clearTimeout(runtime.timer);\n      this._activityRt.clear();\n      this._vacHistory.suspend();\n      this._abandonViewInput();\n      this._cancelDeviceDrag();",
-      replace: "    if (signal.kind === 'hidden') {\n      for (const runtime of this._activityRt.values()) clearTimeout(runtime.timer);\n      this._activityRt.clear();\n      this._vacHistory.suspend();\n      this._abandonViewInput();\n      // mutant: unfinished device preview survives background" }],
+      find: "    if (signal.kind === 'hidden') {\n      this._flushDepartingViewport();\n      for (const runtime of this._activityRt.values()) clearTimeout(runtime.timer);\n      this._activityRt.clear();\n      this._vacHistory.suspend();\n      this._abandonViewInput();\n      this._cancelDeviceDrag();",
+      replace: "    if (signal.kind === 'hidden') {\n      this._flushDepartingViewport();\n      for (const runtime of this._activityRt.values()) clearTimeout(runtime.timer);\n      this._activityRt.clear();\n      this._vacHistory.suspend();\n      this._abandonViewInput();\n      // mutant: unfinished device preview survives background" }],
   },
   {
     id: 'space-device-drag-survives-navigation',
@@ -15153,10 +15153,10 @@ const MUTANT_DEFINITIONS = [
     patches: [{
       file: 'src/houseplan-card.ts',
       find: '    this._renderIsoScene = null;\n'
-        + "    if ((this._modeProjectionSource ?? this._desiredProjection) !== 'iso'",
+        + "    if (requested !== 'iso'",
       replace: '    this._renderIsoScene = null;\n'
         + "    if (this._mode === 'view' && this._isoEnabled && !this._spaceDisplayForRender().showBorders) this._isoSource();\n"
-        + "    if ((this._modeProjectionSource ?? this._desiredProjection) !== 'iso'",
+        + "    if (requested !== 'iso'",
     }],
   },
   {
