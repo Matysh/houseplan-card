@@ -87,8 +87,13 @@ test('#2152 profile cameras survive without an idle limit and expire on the orig
   writer.set('ground', 'flat', snapshot);
   writer.set('ground', 'iso', {...snapshot, pose});
   writer.set('upstairs', 'flat', snapshot);
+  const future = {...snapshot, profile: {...snapshot.profile, lastActivity: Date.now() + 60_000}};
+  writer.set('clock-skew', 'flat', future);
+  writer.set('clock-skew-with-idle', 'flat', future);
   const reopened = new CardViewportPreference(access);
   reopened.configure(address);
+  assert.deepEqual(reopened.openProfile('clock-skew', 'flat', snapshot.profile.basis, 0, true), future);
+  assert.equal(reopened.openProfile('clock-skew-with-idle', 'flat', snapshot.profile.basis, 30_000, true), null);
   t.mock.timers.tick(29_999);
   assert.deepEqual(reopened.openProfile('ground', 'flat', snapshot.profile.basis, 30_000, true), snapshot);
   t.mock.timers.tick(1);

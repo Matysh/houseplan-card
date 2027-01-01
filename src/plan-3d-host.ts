@@ -103,7 +103,7 @@ export class Plan3dHost {
   private navigationOnly = true;
   private returnFrame = 0;
   private returnPending?: () => void;
-  private returning?: { from: FreeCameraState; to: FreeCameraState; done: () => void };
+  private returning?: { from: FreeCameraState; to: FreeCameraState; done: () => void; preset: boolean };
   private orbitSamples: OrbitSample[] = [];
   private coasting = false;
   private readonly ray = new Raycaster();
@@ -133,6 +133,7 @@ export class Plan3dHost {
   private readonly visibilityChanged = () => {
     this.startupGeometry?.visibilityChanged();
     if (!this.canvas.ownerDocument.hidden) return;
+    this.flushPendingPose();
     this.cancelCameraDraw();
     this.cancelAnimation();
     this.zigbeeRoutes?.hide();
@@ -296,8 +297,25 @@ export class Plan3dHost {
   }
 
   flushPendingPose(): void {
-    if (!this.saveFreePose || !this.free || this.returning || this.returnPending) return;
-    this.freeNavigation?.settled?.(this.free.state());
+    if (this.returnPending || this.returning?.preset) {
+      // The selected angle is already stored. Clear the obsolete free pose
+      // before a new card can restore it over that preset.
+      this.cancelReturn();
+      if (this.freeNavigation) delete this.freeNavigation.pose;
+      this.free = undefined;
+      this.saveFreePose = false;
+      this.freeNavigation?.settled?.();
+      return;
+    }
+    const free = this.free;
+    if (!this.saveFreePose || !free) return;
+    const motion = this.returning;
+    const pose = motion?.to ?? free.state();
+    this.cancelReturn();
+    if (motion) free.interpolate(motion.from, motion.to, 1, pose.aspect);
+    if (this.freeNavigation) this.freeNavigation.pose = pose;
+    this.saveFreePose = false;
+    this.freeNavigation?.settled?.(pose);
   }
 
   settleGesture(): void {
@@ -372,15 +390,15 @@ export class Plan3dHost {
       presentation.cameraHeight??presentation.sectionHeight,crop);
     const destination=new Plan3dFreeCamera(target,RENDER_UNITS_PER_CM,
       presentation.content,box.width/box.height);
-    this.animateFreeTo(destination.state(),()=>{this.resetFree();done();});
+    this.animateFreeTo(destination.state(),()=>{this.resetFree();done();},true,true);
   }
 
   /** One interruptible pose animation for fit commands and camera restoration. */
-  private animateFreeTo(to:FreeCameraState,done:()=>void,animate=true): void {
+  private animateFreeTo(to:FreeCameraState,done:()=>void,animate=true,preset=false): void {
     const free=this.free;if(!free)return;
     const win=this.canvas.ownerDocument.defaultView;
     win?.clearTimeout(this.settle);
-    const motion=this.returning={from:free.state(),to,done};
+    const motion=this.returning={from:free.state(),to,done,preset};
     const paint=(progress:number)=>{
       const size=this.viewport.layoutSize();
       free.interpolate(motion.from,motion.to,progress,size.width/size.height);

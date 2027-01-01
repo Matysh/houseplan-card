@@ -4226,6 +4226,14 @@ export class HouseplanCard extends LitElement {
     });
   }
 
+  private _flushDepartingViewport(): void {
+    if (!this._cardViewport.addressed || this._modeTransitionBusy) return;
+    const navigation = this._navigation3d;
+    const free = navigation?.freeCamera;
+    navigation?.flushPendingPose();
+    if (this._viewportGestureDirty && !free) this._saveZoom();
+  }
+
   private _pageVisibility = (signal: PageVisibilitySignal): void => {
     if (this._routeDepartureHandled && signal.kind !== 'hidden') return;
     if (this._desiredProjection === 'iso' && signal.kind !== 'hidden')
@@ -4234,6 +4242,7 @@ export class HouseplanCard extends LitElement {
     this._viewRuntimes.visibility(signal.kind === 'hidden');
     this._dayCycleVisibility(signal); this._summary?.visibility(signal.kind);
     if (signal.kind === 'hidden') {
+      this._flushDepartingViewport();
       for (const runtime of this._activityRt.values()) clearTimeout(runtime.timer);
       this._activityRt.clear();
       this._vacHistory.suspend();
@@ -4304,11 +4313,7 @@ export class HouseplanCard extends LitElement {
   });
   /** #813: a window that loses focus mid-press may never deliver its release. */
   private readonly _onWindowBlur = (event: Event): void => {
-    // A reload can beat the last full-quality WebGL frame or pointer release.
-    if (event.type === 'pagehide' && this._cardViewport.addressed && !this._modeTransitionBusy) {
-      this._navigation3d?.flushPendingPose();
-      if (this._viewportGestureDirty && !this._navigation3d?.freeCamera) this._saveZoom();
-    }
+    if (event.type === 'pagehide') this._flushDepartingViewport();
     this._kioskNavigation.reset();
     ++this._viewDeviceMenuRequest;
     if (this._furnTouchPending) this._editorRuntime?._clearFurniturePreview();
@@ -5063,6 +5068,7 @@ export class HouseplanCard extends LitElement {
   private _buttonTabFocusRelease: (() => void) | null = null;
 
   public disconnectedCallback(): void {
+    this._flushDepartingViewport();
     this._spatial.dispose();
     this._spatial.resetPresentation();
     clearModelViews(this);
@@ -9354,8 +9360,16 @@ export class HouseplanCard extends LitElement {
     if (this._isoProjectionSnapshot) return this._isoProjectionSnapshot;
     const finish = (value: 'flat' | 'iso') => this._isoProjectionSnapshot = value;
     const fallback = () => { if (this._renderProjection === 'iso') { this._cancelCameraTransition(false); this._view = null;  } return finish('flat'); };
+    const requested = this._modeProjectionSource ?? this._desiredProjection;
+    if (!this._modeProjectionSource && this._renderProjection !== requested && this._hasIndependentViewCamera()) {
+      const viewport = this._savedCardViewport(requested);
+      if (viewport && viewport.showFar !== this._showFar) {
+        this._showFar = viewport.showFar;
+        this._frame = null;
+      }
+    }
     this._renderIsoScene = null;
-    if ((this._modeProjectionSource ?? this._desiredProjection) !== 'iso' || !this._model.length || !this._isoSceneRuntime)
+    if (requested !== 'iso' || !this._model.length || !this._isoSceneRuntime)
       return finish('flat');
     if (this._needsFurnitureVolume) {
       void FURNITURE_VOLUME_RUNTIME.ensure(this._furnitureVolumeObserver);
@@ -9698,8 +9712,8 @@ export class HouseplanCard extends LitElement {
     // The main panel has one stable placement per installation and user.
     // Its camera must not be shared with a dashboard slot or an external screen.
     if (this.panelHost) {
-      const main = scope && !this._kiosk ? [scope, 'main-panel'] : null;
-      this._configureViewRotation(main);
+      const main = scope ? [scope, this._kiosk ? 'main-kiosk' : 'main-panel'] : null;
+      this._configureViewRotation(this._kiosk ? null : main);
       if (profile !== undefined) this._configureProfileViewport(scope ? [scope, 'screen', String(profile)] : null);
       else this._cardViewport.configure(main);
       return;
@@ -9775,14 +9789,15 @@ export class HouseplanCard extends LitElement {
       this._viewRotation[this._renderProjection].set(this._space, rotation);
       this._isoProjectionSnapshot = null;
       this.requestUpdate();
-    } else if (this.panelHost) {
-      devicePlanRotation.set(this._space, rotation);
-      window.dispatchEvent(new Event(PLAN_ROTATION_EVENT));
-    } else {
+    } else if (!this.panelHost) {
       this._configureCardRotation();
       this._cardRotation.set(this._space, rotation);
       this._isoProjectionSnapshot = null;
       this.requestUpdate();
+    }
+    if (this.panelHost) {
+      devicePlanRotation.set(this._space, rotation);
+      window.dispatchEvent(new Event(PLAN_ROTATION_EVENT));
     }
   }
   private readonly _rotationMotion = new PlanRotationMotion({

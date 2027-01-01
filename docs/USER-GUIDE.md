@@ -79,7 +79,7 @@
 
 ### The everyday workflow
 
-&emsp;&emsp;Draw architecture in **Plan**, arrange live markers in **Devices**, add furniture and annotations in **Background**, then return to **View**. These are three editors of one plan, not separate files. Leaving an editor is not a substitute for saving an open settings dialog; accepted canvas operations normally save as you finish them.
+&emsp;&emsp;Draw architecture in **Plan**, arrange live markers in **Devices**, add furniture and annotations in **Interior**, then return to **View**. These are three editors of one plan, not separate files. Leaving an editor is not a substitute for saving an open settings dialog; accepted canvas operations normally save as you finish them.
 
 ![Main screen: spaces, editors and live devices.](images/guide-v2.0.0/en/view.png)
 
@@ -157,7 +157,7 @@ lovelace:
 
 &emsp;&emsp;A lone `houseplan-card.js` is not a supported install.
 
-&emsp;&emsp;The ordinary View does not download editor code. The first opening of Plan, Device or Background may therefore take a brief moment. If that internal module cannot be loaded after one retry, the plan stays in View; no half-open editor is kept. After a network failure the card invites you to check the connection and press again — the next press starts a fresh download.
+&emsp;&emsp;The ordinary View does not download editor code. The first opening of Plan, Devices or Interior may therefore take a brief moment. If that internal module cannot be loaded after one retry, the plan stays in View; no half-open editor is kept. After a network failure the card invites you to check the connection and press again — the next press starts a fresh download.
 
 &emsp;&emsp;Only when the tab holds code from another build does the advice ask for a page refresh instead. A fully stale proxy-cached `houseplan-card.js` no longer leaves an empty card after an update: it shows a panel asking to reload the page.
 
@@ -208,7 +208,7 @@ lovelace:
 1. Add a space with **+**, or import Home Assistant floors.
 2. Upload SVG/PNG/JPG/WebP, reuse an uploaded plan, or choose no image.
 3. Check your preferred measurement units. The plan keeps the same physical size in metric and imperial units.
-   Use **Snap step** beside zoom in Plan, Devices or Background to choose how far
+   Use **Snap step** beside zoom in Plan, Devices or Interior to choose how far
    to move or draw (1 mm to 1 m, or 1/16 inch to 3 feet). The default is 1 cm
    or 1 inch. This browser remembers the choice for your user across spaces,
    separately for metric and imperial units. Zoom may hide some grid dots;
@@ -219,7 +219,7 @@ lovelace:
 5. Name the room and bind it to an HA area, or use **No area**.
 6. Add wall thickness and openings if needed.
 7. In Device, position auto-discovered markers and choose their actions.
-8. In Background, align the plan image and add labels, lines or furniture.
+8. In Interior, align the plan image and add labels, lines or furniture.
 9. Return to View and confirm live values and actions.
 
 ![Creating the first space with synthetic data](images/guide-v2.0.0/en/space-create.png)
@@ -253,7 +253,7 @@ New **Current space** exports retain resolved MDI icons for static copies on imp
 
 &emsp;&emsp;The empty screen and the HA floor selection dialog link to the [plan converter](https://houseplan.tech/convert/). It supports Sweet Home 3D (.sh3d) and Easy Floorplan (YAML / JSON). The link opens a new tab and preserves your selected floors. This information is also available without editing rights or the storage integration. It returns when the last space is deleted; creating or restoring a space removes the empty-screen hint.
 
-&emsp;&emsp;A space may represent a floor, garden, garage or separate structure. It stores its image, geometry, Background layer and display overrides.
+&emsp;&emsp;A space may represent a floor, garden, garage or separate structure. It stores its image, geometry, decorative layer and display overrides.
 
 &emsp;&emsp;The name **New space** is already selected when you create a space manually. Keep it or type another name. If you clear the name, the required-field message appears when you leave the field.
 
@@ -263,7 +263,7 @@ New **Current space** exports retain resolved MDI icons for static copies on imp
 
 | Choice | Use it when | Behaviour |
 |---|---|---|
-| Image | You already have a drawing or photo | SVG, PNG, JPG or WebP; proportions are preserved and Background can move, scale or rotate it later |
+| Image | You already have a drawing or photo | SVG, PNG, JPG or WebP; proportions are preserved and Interior can move, scale or rotate it later |
 | Previously uploaded file | A plan is reused or already stored on the server | Pick it from the server list; a file used by a space cannot be deleted |
 | No image | You will draw directly in House Plan | The paper follows room contours; borders and names start enabled |
 | Import HA floors | Home Assistant already has a floor registry | A wizard creates spaces in order and lets you skip any floor |
@@ -356,12 +356,12 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;View is the state with no editor open. Close the active editor to return to it. Escape first cancels the current dialog, popover, drag, selection or tool; press it again after the editor is neutral to return to View.
 
-| Mode | Devices | Geometry | Background/openings |
+| Mode | Devices | Geometry | Decor and openings |
 |---|---|---|---|
 | View | Live and actionable | Read-only; room hover shows summary | Visible according to space settings |
 | Plan | Dimmed and inert; pointer goes to plan tools | Rooms, walls, columns and openings editable | Openings always visible |
 | Device | Draggable; wide click selects Properties, narrow click opens settings | Read-only background | Read-only background |
-| Background | Dimmed and inert | Dimmed | Background objects editable |
+| Interior | Dimmed and inert | Dimmed | Decor editable |
 | Kiosk | Actionable as in View | Read-only | Read-only; no editors |
 | Static card | Live states, values and alarms as in View (`live_states`), no tooltips or more-info | Render only | Render only; not interactive |
 
@@ -383,7 +383,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;Help, Devices, Icon rules and Print share the settings appearance, with one scrolling body and accessible header/footer actions. Accepted closing animates; reduced motion disables it. A failed Save or Continue editing keeps the live form and draft. Focus returns to the opener without a flashing ring; the next Tab restores ordinary keyboard focus styling.
 
-&emsp;&emsp;The Background trash tool is **Delete**. Another tool activates with one press after Shapes, Furniture or Image; pressing the canvas only dismisses a palette. Confirmation, cancellation and Undo/Redo are unchanged. The global palette defines preset scales; apply a preset to rooms in the space or room settings.
+&emsp;&emsp;The Interior trash tool is **Delete**. Another tool activates with one press after Shapes, Furniture or Image; pressing the canvas only dismisses a palette. Confirmation, cancellation and Undo/Redo are unchanged. The global palette defines preset scales; apply a preset to rooms in the space or room settings.
 
 ### Zoom when switching editors
 
@@ -393,13 +393,13 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Editor properties panel
 
-&emsp;&emsp;At a card width of 1024 px or more, Plan, Devices and Background show a persistent **Properties** column. Click an object to edit its position, dimensions and appearance. Grey fields are unavailable; locked fields are computed. Contour endpoints move only through node dragging. Opening width keeps its centre; its gap measures to the nearest opening edge from the physical corner/end marked on the plan, not from a guessed centreline endpoint.
+&emsp;&emsp;At a card width of 1024 px or more, Plan, Devices and Interior show a persistent **Properties** column. Click an object to edit its position, dimensions and appearance. Grey fields are unavailable; locked fields are computed. Contour endpoints move only through node dragging. Opening width keeps its centre; its gap measures to the nearest opening edge from the physical corner/end marked on the plan, not from a guessed centreline endpoint.
 
 &emsp;&emsp;While nothing is selected, a sketch of the active editor appears below the hint. It is purely decorative and disappears when you select an object.
 
 &emsp;&emsp;The full-height right column keeps every section expanded and fits its content. The shared A/B endpoint explanation lives beside Position. Windows offer the room/outside direction; doors keep their hinge choice. Selection retains frames and handles without extra object captions. Wall A/B, room names and your text remain visible.
 
-&emsp;&emsp;**Rooms** contains Merge, Split, Resize and Delete. Background's **Shapes** menu contains Line, Rectangle and Ellipse. Undo and Redo are icon buttons immediately before Close in every editor. Hover or keyboard focus opens delayed help; `Esc` dismisses it. Background dims stairs together with the walls.
+&emsp;&emsp;**Rooms** contains Merge, Split, Resize and Delete. Interior’s **Shapes** menu contains Line, Rectangle and Ellipse. Undo and Redo are icon buttons immediately before Close in every editor. Hover or keyboard focus opens delayed help; `Esc` dismisses it. Interior dims stairs together with the walls.
 
 &emsp;&emsp;`Enter` or leaving a field applies one change; `Esc` cancels the draft. Invalid input or a failed save keeps the selection and explains the problem. Text uses `Enter` for a newline and `Ctrl/Cmd+Enter` to apply; **Insert HA variable** inserts an entity state or attribute at the captured caret. Images have a local aspect ratio lock.
 
@@ -431,15 +431,15 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Navigation, zoom and input
 
-&emsp;&emsp;The two rotate buttons beside the zoom controls turn the plan by 90° in either direction, in View and the editors. The choice belongs to this browser and this space; it survives reload and takes priority over the card's optional `rotation` (`0`, `90`, `180`, `270`, clockwise). Without usable browser storage it still works until reload.
+&emsp;&emsp;The two rotate buttons beside the zoom controls turn the plan by 90° in either direction, in View and the editors. Chosen angles persist in this browser by placement, space and projection. An explicit local choice takes precedence over the card’s configured default. Without usable browser storage, the current card keeps the choice until reload.
 
 &emsp;&emsp;A kiosk has no header controls and uses only its card value. The same setting is available in both Lovelace card editors; invalid values show an editor error and are treated as zero when resolving the card default.
 
-&emsp;&emsp;Geometry, furniture, decor text, sunlight and custom icon angles follow the plan. Ordinary device icons, room readings and editor measurements remain screen-facing; a right value badge stays on the right. Pan, pinch, wheel and arrow-key nudges keep their screen directions. **Fit all** includes the turned bounds. The Static card and PDF use the effective orientation.
+&emsp;&emsp;Geometry, furniture, decor text, sunlight and custom icon angles follow the plan. Ordinary device icons, room readings and editor measurements remain screen-facing; a right value badge stays on the right. Pan, pinch, wheel and arrow-key nudges keep their screen directions. **Fit all** includes the turned bounds. The static card follows the last angle explicitly selected on the main panel, projected to the nearest quarter turn. A screen profile with an inherited angle also follows the main panel. A PDF uses the orientation of its source view.
 
 &emsp;&emsp;Rotation never changes saved coordinates or other browsers' choices.
 
-&emsp;&emsp;The canvas is effectively infinite: objects may be drawn outside the original plan square. **Fit all** frames the actual content. In an editor, double-click or double-tap a free spot on the canvas to fit the plan without leaving the editor. Use **Select** in Plan and Background. In Devices, finish drawing the LED strip first. The View and kiosk touch gestures below are supported; editor touch is best effort, so use a desktop for precise drawing, Resize, keyboard modifiers and double-click properties.
+&emsp;&emsp;The canvas is effectively infinite: objects may be drawn outside the original plan square. **Fit all** frames the actual content. In an editor, double-click or double-tap a free spot on the canvas to fit the plan without leaving the editor. Use **Select** in Plan and Interior. In Devices, finish drawing the LED strip first. The View and kiosk touch gestures below are supported; editor touch is best effort, so use a desktop for precise drawing, Resize, keyboard modifiers and double-click properties.
 
 &emsp;&emsp;In View and the editors, repeat the double-click or double-tap while the plan is still fitted to return to the previous zoom and centre. Panning, zooming, using the **Fit all** button or changing spaces clears that return point.
 
@@ -463,8 +463,8 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 - fitting a room uses its visible floor and walls, but not markers, labels,
   Glow, sun rays, backdrop or decor. Manual pan/zoom and **Fit all** release the
   fitted-room hold on the next resize;
-- each space keeps its own local View viewport. Editor pan/zoom is a working
-  view and does not replace it;
+- the browser keeps separate View cameras for each placement, space and
+  projection. Opening or closing an editor without a camera gesture does not change the stored view;
 - a hint appears when objects lie far away from the main plan;
 - a kiosk space swipe starts only in the inner 48 CSS px of an edge with a
   neighbouring space, points inward and stays strongly horizontal. Elsewhere,
@@ -472,7 +472,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
   profile's view the gesture pans. Any manual kiosk
   operation pauses auto-cycle for 60 seconds;
 - `Shift` keeps positional grid snapping. For room walls it locks the current
-  segment to the nearest 45° direction; in Background it creates a square or
+  segment to the nearest 45° direction; in Interior it creates a square or
   circle, allows independent axes for ordinary decor, unlocks furniture
   proportions and snaps furniture rotation to 45°. On the compass it enables
   a 15° step.
@@ -484,10 +484,10 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 | Active **Walls** chain | Finishes accepted segments as independent walls and keeps the tool active | Removes the last accepted point and segment | — |
 | Unfinished Split | Removes the last point or leaves the tool | Removes the unfinished point first | — |
 | Any other Plan tool | Cancels the current gesture or selection | Undoes the last named geometry command | Redoes it |
-| Background | Cancels unfinished drawing or restores the state from before the active move/resize/rotate | Undoes the last named decor/backdrop command | Redoes it |
+| Interior | Cancels unfinished drawing or restores the state from before the active move/resize/rotate | Undoes the last named decor/backdrop command | Redoes it |
 | Text field | Closes the top dialog | Browser text undo | Browser text redo |
 
-&emsp;&emsp;Plan and Background share one 50-command geometry history. Both toolbars have **Undo** and **Redo**, whose tooltip names the next command. The history lasts for the current card session and resets safely when a newer external plan revision arrives.
+&emsp;&emsp;Plan and Interior share one 50-command geometry history. Both toolbars have **Undo** and **Redo**, whose tooltip names the next command. The history lasts for the current card session and resets safely when a newer external plan revision arrives.
 
 &emsp;&emsp;When an operation cannot be undone or redone, the history is not erased and one press never applies the next operation. If this card is pinned to a different space, the operation stays in the history: open a card with access to that space or remove the fixed-floor setting and try again. A temporary failure shows “This operation is not available right now.
 
@@ -576,7 +576,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 | Card | Setting | Result |
 |---|---|---|
 | Plan | Name and source | Draw manually or choose an image. Changing source does not delete uploaded files |
-| Plan | Decorative layer | Hides decor in View; Background still shows it for editing |
+| Plan | Decorative layer | Hides decor in View; Interior still shows it for editing |
 | 3D settings | Device icon shadows | On by default; turn this off to hide shadows below device icons and opening-lock icons in this space only. Furniture, room labels, 2D and lighting are unchanged. |
 | Walls and fill | Show room borders, including doors and windows | Controls outlines and opening symbols together; sensors, physical bodies and light calculations remain |
 | Walls and fill | Zero-thickness walls | Dashed passes artificial light and sunlight; Solid blocks them even if its outline is hidden |
@@ -1540,7 +1540,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;Marker LQI uses the same continuous red-to-green scale as before the package update; the room fill gradient and the displayed number are unchanged.
 
-&emsp;&emsp;Interactive View/kiosk and Device-editor markers have at least a 44×44 CSS px target. Enter and Space reuse the exact current click and confirmation path; Plan, Background, preview and the read-only static card add no tab stop. In the full View, Tab focus also opens the same device tooltip as mouse hover; moving to the next control closes or moves it.
+&emsp;&emsp;Interactive View/kiosk and Device-editor markers have at least a 44×44 CSS px target. Enter and Space reuse the exact current click and confirmation path; Plan, Interior, preview and the read-only static card add no tab stop. In the full View, Tab focus also opens the same device tooltip as mouse hover; moving to the next control closes or moves it.
 
 &emsp;&emsp;The active space is exposed as the current item of the named space navigation. The static card remains non-interactive.
 
@@ -1580,7 +1580,7 @@ If you remove a marker and the target has no remaining placement, its signal is 
 
 ## 11. Interior editor
 
-&emsp;&emsp;Use Background to work with the plan image, labels, furniture and other images. These help you decorate the plan; walls and HA devices are edited separately.
+&emsp;&emsp;Use Interior to work with the plan image, labels, furniture and other images. These help you decorate the plan; walls and HA devices are edited separately.
 
 <a id="14-background-editor"></a>
 
@@ -1624,7 +1624,7 @@ If you remove a marker and the target has no remaining placement, its signal is 
 
 ### Calibrate a drawing
 
-Choose **Background → Backdrop → Set distance**. Mark the two ends of a
+Choose **Interior → Backdrop → Set distance**. Mark the two ends of a
 known dimension on the image. Pick the end that should stay fixed first.
 The points ignore the snap step, so zoom in to place them accurately.
 Enter the real length in metres (for example, 3.85) or feet. Check the
@@ -1699,7 +1699,7 @@ Boiler: {climate.boiler:hvac_action}
 
 &emsp;&emsp;Images use the same smooth handles, mirroring and `Shift`-45° rotation as furniture, but never snap to a wall. Their complete rectangle is selectable, including transparent pixels.
 
-&emsp;&emsp;Deleting or replacing a placed image leaves the reusable file in the palette. The palette deletes a file only after all placed copies in all spaces are gone. If a file is missing or fails its integrity check, View hides it; Background shows a crossed placeholder that can be selected and repaired with Replace. Exports still keep that image object without embedding the absent file.
+&emsp;&emsp;Deleting or replacing a placed image leaves the reusable file in the palette. The palette deletes a file only after all placed copies in all spaces are gone. If a file is missing or fails its integrity check, View hides it; Interior shows a crossed placeholder that can be selected and repaired with Replace. Exports still keep that image object without embedding the absent file.
 
 &emsp;&emsp;A later import shows the existing missing-content confirmation and, once confirmed, keeps the same repairable placeholder instead of rejecting the whole plan.
 
@@ -1901,7 +1901,7 @@ cycle: 0
 
 &emsp;&emsp;Unpinned `custom:houseplan-card` instances may still use different `default_floor` values. That option is only the initial/fallback choice; the last selected space, a valid `#space=` link or normal navigation may replace it. If the saved id no longer exists, runtime still opens the first valid space and the visual card editor shows the raw missing id with an inline warning until a valid choice is made.
 
-- configuration, rooms, Background and device layout are shared server data;
+- configuration, rooms, decor and device layout are shared server data;
 - `floor` always determines which space this card shows, while `default_floor`
   is only an initial/fallback choice for an unpinned card;
 - current mode, selected space, zoom/pan and kiosk sizing are local;
@@ -2018,17 +2018,19 @@ cycle: 30
 
 &emsp;&emsp;If WebGL 2 is unavailable or the 3D scene cannot recover, House Plan shows the interactive 2D plan in the current session without reloading the page or changing your saved preference. Hiding wall borders also uses 2D. The shared 3D setting is off by default.
 
-### Paint 3D surfaces
+<a id="paint-3d-surfaces"></a>
 
-&emsp;&emsp;Open **Paint** next to **Background**. Select a room floor, wall face, column, window, door or piece of furniture directly on the 3D plan. For a door or window, start with **Overall color**. Apply a material to the whole opening or open a section to change just that part. To repeat the finish, enable **Apply to all doors in this space** or **Apply to all windows in this space**. The preview shows the scope before you save. On catalog furniture and stairs, select the part whose color you want to change.
+### 3D finishes
 
-&emsp;&emsp;Pick a material to start with its color, pattern and sheen. Enter physical dimensions for tile and repeating images. Square starts at 30 × 30 cm in straight rows, and Subway starts at 20 × 10 cm with alternate rows offset by half a tile. All five brick finishes use a 25 × 6.5 cm face plus the joint. Satin and glossy surfaces reflect their room in 3D View. If you have an image in the Background gallery, you can reuse it. Choose how an image fits a flat surface, or **Tile** to repeat it. **Use space settings** brings a surface back to its default appearance.
+&emsp;&emsp;Open **Finishes** next to **Interior**. Select a room floor, wall face, column, window, door or piece of furniture directly on the 3D plan. For a door or window, start with **Overall color**. Apply a material to the whole opening or open a section to change just that part. To repeat the finish, enable **Apply to all doors in this space** or **Apply to all windows in this space**. The preview shows the scope before you save. On catalog furniture and stairs, select the part whose color you want to change.
+
+&emsp;&emsp;Pick a material to start with its color, pattern and sheen. Enter physical dimensions for tile and repeating images. Square starts at 30 × 30 cm in straight rows, and Subway starts at 20 × 10 cm with alternate rows offset by half a tile. All five brick finishes use a 25 × 6.5 cm face plus the joint. Satin and glossy surfaces reflect their room in 3D View. If you have an image in the Interior gallery, you can reuse it. Choose how an image fits a flat surface, or **Tile** to repeat it. **Use space settings** brings a surface back to its default appearance.
 
 &emsp;&emsp;The preview uses even daylight. Moving the camera leaves the selection and draft in place. Press **Save** to keep your changes or **Cancel** to see the last saved appearance. If another client saved the plan first, you can keep your draft open or discard it and load the newer plan.
 
-&emsp;&emsp;Use **Recently used colors** and **Recent materials** to reuse a swatch in this browser. If you select another surface or close Paint with a draft open, choose **Save**, **Discard changes**, or **Keep editing**. Paint keeps the current 3D camera while it saves and prepares the same floor.
+&emsp;&emsp;Use **Recently used colors** and **Recent materials** to reuse a swatch in this browser. If you select another surface or close Finishes with a draft open, choose **Save**, **Discard changes**, or **Keep editing**. Finishes keeps the current 3D camera while it saves and prepares the same floor.
 
-![The finish preview and material settings in Paint.](images/paint-1779/desktop-floor.png)
+![The finish preview and material settings in Finishes.](images/paint-1779/desktop-floor.png)
 
 ### Room fills and light
 
@@ -2295,7 +2297,7 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 
 &emsp;&emsp;In the device's **Vacuum** settings, **Cleaning history preview** lets you choose a real past cleanup and press **Show**. Picking another row alone does not change the displayed path. A filled Show button and **On plan** date identify the cleanup actually shown. **Hide from plan**, or **Hide** in the plan banner, returns the latest live path. Saving settings is unnecessary; no command is sent to the robot and other screens are unaffected.
 
-&emsp;&emsp;Closing the dialog keeps the preview, including a Show still loading. There is no automatic timer. Reloading the page, changing space or robot, a confirmed new cleanup, or losing the source/calibration/editing permission ends it. History is available in View and the Devices editor to House Plan writers outside kiosk; Plan and Background do not add a history surface.
+&emsp;&emsp;Closing the dialog keeps the preview, including a Show still loading. There is no automatic timer. Reloading the page, changing space or robot, a confirmed new cleanup, or losing the source/calibration/editing permission ends it. History is available in View and the Devices editor to House Plan writers outside kiosk; Plan and Interior do not add a history surface.
 
 &emsp;&emsp;The first supported contract is Dreame Vacuum/Tasshack 2.0.2's public history. The integration must expose real records and numeric historical paths, and House Plan must be able to verify their original map against saved calibration. Missing calibration, another floor, interrupted or empty paths and unsupported integrations have distinct guidance. Dates follow HA timezone; seconds and a UTC offset distinguish colliding times.
 
@@ -2338,7 +2340,7 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 
 &emsp;&emsp;SVG opens in a browser without HA. Editors lacking SVG foreignObject support may omit HTML labels/markers; plan geometry remains vector. The following describes the unchanged PDF mode.
 
-&emsp;&emsp;Users with House Plan editing permission can press the printer button between **General settings** and **Help & feedback** to download the current space as a clean one-page A4 plan. The sheet always includes walls, partitions, columns and openings, but excludes devices, live states, Glow, sunlight, room colours, vacuum trails and Zigbee topology. The dialog can add dimensions and clean floor areas, room names, Background-editor decor and the space backdrop.
+&emsp;&emsp;Users with House Plan editing permission can press the printer button between **General settings** and **Help & feedback** to download the current space as a clean one-page A4 plan. The sheet always includes walls, partitions, columns and openings, but excludes devices, live states, Glow, sunlight, room colours, vacuum trails and Zigbee topology. The dialog can add dimensions and clean floor areas, room names, Interior decor and the space backdrop.
 
 &emsp;&emsp;Its choices are remembered in this browser.
 
@@ -2522,7 +2524,7 @@ After a stable update, Home Assistant administrators can open **What’s new** f
 
 | Data | Location |
 |---|---|
-| Spaces, geometry, Background and marker settings | HA storage `houseplan.config` |
+| Spaces, geometry, decor and marker settings | HA storage `houseplan.config` |
 | Marker and room-card positions | HA storage `houseplan.layout` |
 | Plan files | `config/houseplan/plans` |
 | Marker attachments | `config/houseplan/files` |
@@ -2580,7 +2582,7 @@ After a stable update, Home Assistant administrators can open **What’s new** f
 | Icon rules use regular expressions | First matching rule wins and invalid expressions are rejected |
 | LED strips are not cut by walls | A thickened wall does not edit a strip: parts inside the wall do not glow, «Optimize plans» shows how many strips pass through walls |
 
-&emsp;&emsp;Storage guards allow up to 50 spaces, 400 rooms per space, 2,000 markers, 500 openings, 1,000 Background items and bounded wall/physical-object catalogues per space. The configuration package is limited to 2 MB.
+&emsp;&emsp;Storage guards allow up to 50 spaces, 400 rooms per space, 2,000 markers, 500 openings, 1,000 decor items and bounded wall/physical-object catalogues per space. The configuration package is limited to 2 MB.
 
 ### Card does not load
 

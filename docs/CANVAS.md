@@ -942,9 +942,11 @@ All mode-transition viewport states remain canonical, including intermediate
 frames. The presentation renderer derives their current scale from that same
 canonical viewport rather than a terminal zoom value.
 
-The per-browser `houseplan_card_rotation_v1` map stores one choice per space,
-with a shared memory fallback and guarded reads/writes. Outside kiosk the
-priority is device choice, card `rotation`, zero. Kiosk ignores device choices.
+View remembers camera and rotation separately by placement, space and
+projection. The initial angle falls back to existing card and device
+preferences. Each explicit rotation on the main panel also updates
+`houseplan_card_rotation_v1` for the static card and screen profiles that
+inherit the panel angle. Dashboard cards keep their own rotation.
 Quarter turns swap the fit dimensions; no repeated transform is accumulated.
 SVG geometry has one plane transform and HTML screen-facing roots use the same
 point helper. The #1081 grid keeps its existing exposure/refresh budget, with

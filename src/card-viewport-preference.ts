@@ -82,7 +82,7 @@ export class CardViewportPreference {
       if (!row) continue;
       const at = row.profile?.lastActivity;
       if (!enabled || row.profile?.basis !== basis || typeof at !== 'number' || !Number.isSafeInteger(at)
-          || at > Date.now() || (idleMs > 0 && at + idleMs <= Date.now())) this.clear(space, mode);
+          || (idleMs > 0 && (at > Date.now() || at + idleMs <= Date.now()))) this.clear(space, mode);
     }
     return enabled ? this.get(space, projection) : null;
   }
