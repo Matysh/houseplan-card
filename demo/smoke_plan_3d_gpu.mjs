@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { rollup } from 'rollup';
@@ -136,6 +138,65 @@ try {
       const forced = await frame([room], { ink: '#eeeeee', paper: '#101010' });
       const reset = await frame([]);
       return { plain, finish, state, forced, reset };
+    })();
+    const reflectionBoundary = await (async () => {
+      const probeCanvas = document.createElement('canvas');
+      probeCanvas.style.cssText = 'position:fixed;left:0;top:205px';
+      document.body.append(probeCanvas);
+      let resolvePaint;
+      const view = new Plan3dViewport(probeCanvas, () => { throw Error('Reflection boundary view failed'); }, () => resolvePaint());
+      const plan = new Plan3dWorld(document, .005);
+      const eye = camera.clone();
+      const colors = ['#d8281e', '#2855dc'];
+      const cubes = colors.map(color => {
+        const face = document.createElement('canvas');
+        face.width = face.height = 32;
+        const drawing = face.getContext('2d');
+        drawing.fillStyle = color;
+        drawing.fillRect(0, 0, 32, 32);
+        const cube = new T.CubeTexture(Array(6).fill(face));
+        cube.colorSpace = T.SRGBColorSpace;
+        cube.generateMipmaps = true;
+        cube.minFilter = T.LinearMipmapLinearFilter;
+        cube.needsUpdate = true;
+        return cube;
+      });
+      const opening = buildIsoOpeningBasis({ id: 'threshold', sourceIndex: 0, type: 'door', x: 0, y: 0,
+        angle: 90, length: 60, flipH: false, flipV: false, face: { ox: -12, oy: 0, cm: 100, side: 1 } }, 80);
+      const half = opening.face.depth * .5;
+      const room = (id, sign, threshold) => {
+        const edge = threshold ? half : 0;
+        const ring = [[90, -90], [edge, -90], [edge, -30], [0, -30], [0, 30], [edge, 30], [edge, 90], [90, 90], [90, -90]]
+          .map(([x, y]) => [sign * x, y]);
+        return { id, color: '#808080', opacity: .8, geometry: [[ring]], finish: { material: 'paint', gloss: 'gloss', color: '#808080' } };
+      };
+      const measure = async threshold => {
+        const rooms = [room('west', -1, threshold), room('east', 1, threshold)];
+        const walls = threshold ? [-90, 30].map(z => [[[-half, z], [half, z], [half, z + 60], [-half, z + 60]]]) : [];
+        plan.present({ ...input, lights: [], rooms,
+          physical: { ...input.physical, walls, wallHeight: 80, openings: threshold ? [opening] : [] } });
+        if (!await plan.ready()) throw Error('Reflection floor was not ready');
+        const reflections = plan.light.reflections;
+        // Fixed test captures isolate the actual floor material, cube sampling
+        // and shader blend from video-driver timing and incidental scene light.
+        reflections.setLightingTransition(true);
+        const west = reflections.floor('west'), east = reflections.floor('east');
+        west.map.value = cubes[0]; west.enabled.value = 1;
+        east.map.value = west === east ? cubes[0] : cubes[1]; east.enabled.value = 1;
+        await new Promise(resolve => {
+          resolvePaint = resolve;
+          view.present({ scene: plan.scene, camera: eye, complete: true });
+        });
+        return { sameProbe: west === east, samples: Array.from({ length: 61 }, (_, i) => pixel(probeCanvas, 70 + i, 100)),
+          screenshot: probeCanvas.toDataURL('image/png').split(',')[1] };
+      };
+      try { return { virtual: await measure(false), threshold: await measure(true) }; }
+      finally {
+        view.dispose();
+        plan.dispose();
+        for (const texture of cubes) texture.dispose();
+        probeCanvas.remove();
+      }
     })();
     const paintedWalls = await (async () => {
       const wall = { a: [-60, 0], b: [60, 0], cm: 10,
@@ -1005,7 +1066,7 @@ try {
     const deadline = performance.now() + 6500;
     while (cards.some(card => !card.failures()) && performance.now() < deadline)
       await new Promise(resolve => requestAnimationFrame(resolve));
-    return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paintedFloor, paintedWalls, paperHeight, windowJamb, transparentIntersection, largeRadius, ledReceivers, fallbackBelowFloor, fallbackAboveFloor, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
+    return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paintedFloor, reflectionBoundary, paintedWalls, paperHeight, windowJamb, transparentIntersection, largeRadius, ledReceivers, fallbackBelowFloor, fallbackAboveFloor, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
       invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, floorLayers, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, furnitureOcclusion, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, settingSun, disabledSun, retainedLamp, configuredRibbon,
@@ -1014,6 +1075,24 @@ try {
     for (const message of [...new Set([...errors, ...warnings])].slice(0, 12)) console.error(message);
     throw error;
   });
+  const { virtual, threshold } = evidence.reflectionBoundary;
+  const reflectionOutput = process.env.HOUSEPLAN_REFLECTION_EVIDENCE;
+  if (reflectionOutput) {
+    mkdirSync(reflectionOutput, { recursive: true });
+    for (const [name, result] of Object.entries(evidence.reflectionBoundary))
+      writeFileSync(join(reflectionOutput, `reflection-${name}.png`), Buffer.from(result.screenshot, 'base64'));
+    writeFileSync(join(reflectionOutput, 'reflection-samples.json'), JSON.stringify({ virtual: virtual.samples, threshold: threshold.samples }));
+  }
+  const tone = ([r, , b]) => r - b;
+  assert.equal(virtual.sameProbe, true, 'the virtual boundary has one probe');
+  assert.equal(threshold.sameProbe, false, 'a real masonry wall keeps two probes');
+  const virtualLine = virtual.samples.map(tone), thresholdLine = threshold.samples.map(tone);
+  assert.ok(Math.abs(virtualLine[29] - virtualLine[30]) <= 3, 'no abrupt edge along the virtual boundary');
+  assert.ok(thresholdLine[0] > thresholdLine[30] + 4 && thresholdLine[60] < thresholdLine[30] - 4,
+    'threshold transitions from the warm probe to the cool one: ' + JSON.stringify(thresholdLine));
+  const blend = thresholdLine.slice(19, 42);
+  assert.ok(blend.every((sample, index) => !index || Math.abs(sample - blend[index - 1]) <= 3),
+    'both halves of the threshold join with a continuous colour ramp: ' + JSON.stringify(blend));
   assert.deepEqual(errors, []);
   assert.deepEqual(evidence.furnitureOcclusion.opaque, ['imported', 'stock'].map(kind => ({
     kind, behind: Array.from({ length: 2 }, () => ({ matchesModel: true, hit: null })),

@@ -373,10 +373,9 @@ class Plan3dOutput {
     if (this.shaderFailure) throw new Plan3dRenderError(this.shaderFailure);
   }
 
-  /** A startup capture is a separate world with its own material variants.
-   * Submit them after binding the environment map, before any synchronous
-   * shader queries. Never hold renderer state across an idle boundary. */
-  async prepareIdleSnapshot(frame: Plan3dFrame, current: () => boolean, gate: () => Promise<void>): Promise<boolean> {
+  /** Link a background floor's material variants once the environment map
+   * is bound. Never hold renderer state across an idle boundary. */
+  async linkPreparedFloor(frame: Plan3dFrame, current: () => boolean, gate: () => Promise<void>): Promise<boolean> {
     const renderer = this.renderer;
     if (!renderer || this.unavailable || !current()) return false;
     if (REVISION !== '187' || !renderer.extensions.has('KHR_parallel_shader_compile')) return true;
@@ -394,7 +393,7 @@ class Plan3dOutput {
     return valid();
   }
 
-  compileFirstFrame(frame: Plan3dFrame, current: () => boolean, foreground = true): Promise<unknown> | undefined {
+  compileFirstFrame(frame: Plan3dFrame, current: () => boolean): Promise<unknown> | undefined {
     if (REVISION !== '187') return undefined;
     const renderer = this.rendererFor({ width: 1, height: 1 });
     if (!renderer.extensions.has('KHR_parallel_shader_compile')) return undefined;
@@ -404,7 +403,7 @@ class Plan3dOutput {
       // Link the linear cube-target variants alongside the visible scene.
       // No depth reveal will request another paint on floors without shadows.
       const light = plan3dSceneLight(frame.scene);
-      const linkProbes = foreground && frame.complete !== false && !frame.motion && !light?.depthWanted;
+      const linkProbes = frame.complete !== false && !frame.motion && !light?.depthWanted;
       if (linkProbes) light?.releaseDepth();
       preparePlan3dColorScene(frame.scene, frame.camera, renderer, linkProbes);
       // Do not call render or inspect link status on the main thread. The
@@ -715,7 +714,7 @@ export class Plan3dViewport {
       light?.releaseDepth();
     } finally { depth?.release(); }
     await gate();
-    if (!await this.output.prepareIdleSnapshot(frame, valid, gate)) return false;
+    if (!await this.output.linkPreparedFloor(frame, valid, gate)) return false;
     const canvas = this.canvas.ownerDocument.createElement('canvas');
     const context = canvas.getContext('2d');
     if (!context) return false;

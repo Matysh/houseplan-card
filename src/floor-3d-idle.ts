@@ -4,7 +4,7 @@ const POLL = 150;
 
 /** Gates optional work on this document. Navigation never waits on the gate. */
 export class Floor3dIdle {
-  private work?: AbortController;
+  private work?: { owner: AbortController; current: () => boolean };
   private initialQuiet?: number;
   private resumeAt = 0;
   private attempted = '';
@@ -14,12 +14,13 @@ export class Floor3dIdle {
 
   update(key: string, active: () => boolean, settled: () => boolean, visible: () => boolean,
     prepare: (gate: () => Promise<void>, current: () => boolean) => Promise<void>): void {
-    if (this.key === key || !this.win.requestIdleCallback) return;
+    if (!this.win.requestIdleCallback || (this.key === key && this.work?.current())) return;
     this.cancel();
-    this.key = key;
-    if (!key || this.attempted === key) return;
-    const owner = this.work = new AbortController();
+    if (!key || this.attempted === key || !active()) return;
+    const owner = new AbortController();
     const current = () => !owner.signal.aborted && active();
+    const work = this.work = { owner, current };
+    this.key = key;
     const permitted = () => visible() && settled() && this.win.performance.now() >= this.resumeAt;
     const wait = (time: number): Promise<void> => new Promise(resolve => {
       if (!current()) { resolve(); return; }
@@ -50,15 +51,21 @@ export class Floor3dIdle {
             this.initialQuiet ??= now;
             if (now - this.initialQuiet >= INITIAL_QUIET) {
               await gate();
-              this.attempted = key;
               await prepare(gate, current);
+              if (current()) this.attempted = key;
               break;
             }
           }
           await wait(POLL);
         }
       } catch { /* Optional preparation never owns an error in the visible view. */ }
-      finally { if (this.work === owner) this.work = undefined; }
+      finally {
+        if (this.work === work) {
+          this.work = undefined;
+          this.initialQuiet = undefined;
+          this.key = '';
+        }
+      }
     })();
   }
 
@@ -68,7 +75,7 @@ export class Floor3dIdle {
   }
 
   cancel(): void {
-    this.work?.abort();
+    this.work?.owner.abort();
     this.work = undefined;
     this.initialQuiet = undefined;
     this.key = '';

@@ -102,16 +102,22 @@ export class Plan3dHost {
     this.parked.get(id)?.dispose();
     this.parked.delete(id);
     this.parked.set(id, world);
-    const navigator = this.canvas.ownerDocument.defaultView?.navigator as (Navigator & {deviceMemory?: number}) | undefined;
-    const limit = (navigator?.deviceMemory ?? 4) <= 4 ? 1 : 3;
-    while (this.parked.size > limit) {
+    while (this.parked.size > this.parkedLimit) {
       const oldest = this.parked.keys().next().value!;
       this.parked.get(oldest)?.dispose();
       this.parked.delete(oldest);
     }
   }
 
-  hasResidentFloor(id: string): boolean { return this.parked.has(id); }
+  private get parkedLimit(): number {
+    const navigator = this.canvas.ownerDocument.defaultView?.navigator as (Navigator & { deviceMemory?: number }) | undefined;
+    return (navigator?.deviceMemory ?? 4) <= 4 ? 1 : 3;
+  }
+
+  canPrepareFloor(id: string): boolean {
+    return !this.disposed && !this.outputBlocked && id !== this.presentation?.floorId
+      && !this.parked.has(id) && this.parked.size < this.parkedLimit;
+  }
   get settledForPreparation(): boolean {
     return !this.disposed && !this.routesMoving && !this.world.loading
       && !this.world.effectsPending
@@ -121,7 +127,7 @@ export class Plan3dHost {
   /** A prospective floor uses the same scene builder, shaders and renderer as View. */
   async prepareFloor(input: Plan3dPresentation, gate: () => Promise<void>, current: () => boolean): Promise<boolean> {
     const id = input.floorId;
-    if (!id || id === this.presentation?.floorId || this.parked.has(id) || !current()) return false;
+    if (!id || !this.canPrepareFloor(id) || !current()) return false;
     const world = this.allocateWorld();
     let retained = false;
     try {
@@ -133,7 +139,7 @@ export class Plan3dHost {
       if (!await world.ready()) return false;
       const camera = plan3dCamera(input.preset, input.bounds, input.content, input.cameraHeight ?? input.sectionHeight, input.bounds);
       if (!await this.viewport.prepareFloor({ scene: world.scene, camera, complete: true }, gate, current)) return false;
-      if (!current() || this.parked.has(id) || this.presentation?.floorId === id) return false;
+      if (!current() || !this.canPrepareFloor(id)) return false;
       this.inputs.set(world, input);
       this.keepParked(id, world);
       retained = true;
@@ -668,20 +674,16 @@ export class Plan3dHost {
       this.startupGeometry.submit(() => {
         this.startupGeometry = undefined;
         // A camera-only update can replace the crop while the plan is held.
-        this.presentNow(presentation, this.crop ?? crop, markers, outlines, stamp, true, true);
+        this.presentNow(presentation, this.crop ?? crop, markers, outlines, stamp, true, true, true);
       });
       return;
     }
     this.presentNow(presentation, crop, markers, outlines, stamp, changed, sceneChanged);
   }
 
-  private presentNow(...args: Parameters<Plan3dHost['assemblePresentation']>): void {
-    this.assemblePresentation(...args);
-  }
-
-  private assemblePresentation(presentation: Plan3dPresentation, crop: ViewRect, markers: readonly Plan3dMarker[],
+  private presentNow(presentation: Plan3dPresentation, crop: ViewRect, markers: readonly Plan3dMarker[],
     outlines: readonly Plan3dOutline[], stamp: string | undefined, changed: true | ReadonlySet<HTMLElement>,
-    sceneChanged: boolean): void {
+    sceneChanged: boolean, deferDraw = false): void {
     try {
       if (this.switchWorld(presentation)) sceneChanged = changed = true;
       if (sceneChanged || !this.presentation) {
@@ -738,7 +740,8 @@ export class Plan3dHost {
       this.beginReturn();
       // The first complete paint still goes through the normal viewport
       // and shader gate, after committing geometry for the latest request.
-      this.draw(true);
+      if (deferDraw) this.queueCameraDraw(false);
+      else this.draw(true);
     } catch (error) {
       this.fail(plan3dFailurePhase(error, 'resource'));
     }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Floor3dIdle } from '../test-build/floor-3d-idle.js';
 
 function setup() {
-  let now = 0, id = 0, visible = true, settled = true;
+  let now = 0, id = 0, visible = true, settled = true, active = true;
   const jobs = new Map(), phases = [];
   const schedule = (fn, delay) => { jobs.set(++id, { fn, at: now + delay }); return id; };
   const cancel = id => { jobs.delete(id); };
@@ -18,8 +18,9 @@ function setup() {
     runner, phases,
     hide(value) { visible = !value; },
     ready(value) { settled = value; },
+    active(value) { active = value; },
     start(key, midway) {
-      runner.update(key, () => true, () => settled, () => visible, async (gate, current) => {
+      runner.update(key, () => active, () => settled, () => visible, async (gate, current) => {
         phases.push([key, 'start', now]);
         await midway?.();
         await gate();
@@ -71,4 +72,32 @@ test('#2160 edits and floor changes retire pending work and input/hidden state p
   await advance(6900);
   assert.deepEqual(phases.map(phase => phase.slice(0, 2)), [['ground', 'start'], ['upper', 'start'], ['upper', 'done']]);
   assert.ok(phases[1][2] >= 12300);
+});
+
+
+test('#2160 cancelling an in-flight floor on opening an editor allows the same floor to prepare on return', async () => {
+  const { phases, runner, start, advance } = setup();
+  start('ground', () => runner.cancel());
+  await advance(5300);
+  assert.deepEqual(phases.map(p => p[1]), ['start']);
+  start('ground');
+  await advance(5400);
+  assert.deepEqual(phases.map(p => p[1]), ['start', 'start', 'done']);
+  start('ground');
+  await advance(5400);
+  assert.equal(phases.length, 3, 'a successful job is not repeated for the same selection');
+});
+
+test('#2160 a retired input record can be replaced without changing floor or epoch', async () => {
+  const { phases, active, start, advance } = setup();
+  start('ground');
+  await advance(3000);
+  active(false);
+  await advance(300);
+  active(true);
+  start('ground');
+  await advance(4800);
+  assert.deepEqual(phases, []);
+  await advance(400);
+  assert.deepEqual(phases.map(p => p[1]), ['start', 'done']);
 });

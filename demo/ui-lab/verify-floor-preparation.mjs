@@ -19,8 +19,27 @@ const select = id => page.evaluate(id => {
   window.__lab.card.shadowRoot.querySelector('[data-hp="space-tab"][data-space="' + id + '"]').click();
 }, id);
 try {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { configurable: true, value: 4 }));
   await page.goto(url.href);
   await wait('lab_ground');
+  await page.evaluate(() => {
+    const host = window.__lab.card._plan3dHost, prepare = host.prepareFloor.bind(host);
+    host.prepareFloor = async (...args) => {
+      host.prepareFloor = prepare;
+      await new Promise(resolve => { window.releaseFloorPreparation = resolve; });
+      const result = await prepare(...args);
+      window.interruptedPreparation = result;
+      return result;
+    };
+  });
+  await page.waitForFunction(() => typeof window.releaseFloorPreparation === 'function', undefined, { timeout: 90000 });
+  await page.locator('houseplan-card [data-hp="mode-tab"][data-mode="paint"]').click();
+  await page.waitForFunction(() => window.__lab.card._editorSessions.session && !window.__lab.card._floor3dIdle?.work);
+  await page.evaluate(() => window.releaseFloorPreparation());
+  await page.waitForFunction(() => window.interruptedPreparation === false);
+  assert.equal(await page.evaluate(() => window.__lab.card._plan3dHost.parked.size), 0);
+  await page.locator('houseplan-card [data-mode="paint"] + .editor-close-slot [data-hp="editor-close"]').click();
+  await page.waitForFunction(() => !window.__lab.card._editorSessions.session);
   await page.waitForFunction(() => window.__lab.card._plan3dHost?.parked.has('lab_upper'), undefined, { timeout: 90_000 });
   await page.evaluate(() => {
     const host = window.__lab.card._plan3dHost;
@@ -28,6 +47,7 @@ try {
     window.startRenderer = host.viewport.output.renderer;
     window.ground = host.world;
     window.upper = host.parked.get('lab_upper');
+    if (host.canPrepareFloor('third-floor')) throw new Error('preparation would evict a complete floor');
     if (!window.upper.labModels.group.children.length || window.upper.effectsPending)
       throw new Error('incomplete parked physical scene');
   });
@@ -91,7 +111,7 @@ try {
   await select('lab_upper');
   await wait('lab_upper');
   assert.deepEqual(faults, []);
-  console.log(JSON.stringify({ result, rapidSelection: 'lab_ground', contextRestored: recovered,
+  console.log(JSON.stringify({ result, rapidSelection: 'lab_ground', editorCancelledAndResumed: true, contextRestored: recovered,
     workers: workers.map(worker => worker.pathname) }));
 } finally {
   await browser.close();

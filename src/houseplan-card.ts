@@ -2663,7 +2663,8 @@ export class HouseplanCard extends LitElement {
     const env = this.planHost.environment;
     const allowed = () => this.isConnected && this._mode === 'view' && !this._kiosk && !this._hasFixedFloor
       && this._loadOk && this._renderProjection === 'iso' && this._desiredProjection === 'iso'
-      && !this._spaceDialog && this.planHost.environment.connected && this.planHost.environment.permissions.read;
+      && !this._spaceDialog && !this._editorSessions.session && !this._editorSessions.opening
+      && this.planHost.environment.connected && this.planHost.environment.permissions.read;
     if (!win?.requestIdleCallback || !host || !runtime || !config || !iso || !allowed() || config.spaces.length < 2) {
       this._floor3dIdle?.cancel();
       return;
@@ -2686,7 +2687,7 @@ export class HouseplanCard extends LitElement {
       () => host.settledForPreparation && !this._floorSwitch && !this._modeTransitionBusy
         && !this._startupPending && !this._cameraGestureActive && !this._pointers.size && this._floorModelsReady(),
       () => !this.ownerDocument.hidden, async (gate, live) => {
-        if (host.hasResidentFloor(target.id)) return;
+        if (!host.canPrepareFloor(target.id)) return;
         annotateSpaceGraphOpeningRuns(target);
         let memo = this._floorPrepareMemo.get(target);
         if (!memo || memo.model !== target || memo.epoch !== epoch) {

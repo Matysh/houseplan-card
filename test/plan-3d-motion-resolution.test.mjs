@@ -58,3 +58,18 @@ test('#2160 outliers and pauses do not degrade quality, minimum is 50% and rest 
   quality.reset();
   assert.equal(quality.scale, 1);
 });
+
+test('#2160 consecutive quarter-second paints make a probe, an isolated pause does not', () => {
+  const { run } = setup();
+  assert.equal(run(4, 3), .5);
+  assert.equal(run(8, 12), .5, 'keep the lower raster when slow hardware renders it faster');
+});
+
+test('#2160 a cadence with no buffer-size gain remembers its retry delay across gestures', () => {
+  const { quality, run } = setup();
+  assert.ok(run(30, 6) < 1);
+  assert.equal(run(30, 24), 1);
+  quality.reset();
+  assert.equal(run(30, 45), 1);
+  assert.ok(run(30, 58) < 1);
+});
