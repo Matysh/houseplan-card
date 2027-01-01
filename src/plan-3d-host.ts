@@ -4,6 +4,7 @@ import { plan3dCamera, plan3dFloorFrustum, plan3dPaintBounds, plan3dPointAtHeigh
 import { Plan3dFreeCamera, type FreeCameraState, type Plan3dNavigation } from './plan-3d-free-camera';
 import { orbitCoastStep, orbitReleaseVelocity, type OrbitSample } from './plan-3d-inertia';
 import { RENDER_UNITS_PER_CM } from './physical-coordinates';
+import { LED_HIT_MIN_CSS_PX } from './led-strip-geometry';
 import { plan3dLedTubeAxis, Plan3dWorld, type Plan3dContactShadow, type Plan3dOutline, type Plan3dRoomHover, type Plan3dWorldInput } from './plan-3d-world';
 import { Plan3dViewport, type Plan3dFrame, type Plan3dOutputEvent } from './plan-3d-viewport';
 import { Plan3dStartupGeometry } from './plan-3d-startup-geometry';
@@ -940,20 +941,20 @@ export class Plan3dHost {
     });
   }
 
-  /** Project the same sloping centre line as the mesh. Allow a small
-   * screen-space margin, but never activate a hidden section of tube. */
-  pickRibbon(clientX: number, clientY: number, margin = 6, hover = false): string | undefined {
+  /** Project the same sloping centre line as the mesh and check its visibility. */
+  pickRibbon(clientX: number, clientY: number, { touch = false, hover = false } = {}): string | undefined {
     const ribbons = this.presentation?.world.ribbons;
     if (!ribbons?.length || !this.canvas.hasAttribute('data-hp-plan-3d-ready')) return;
     const box = this.canvas.getBoundingClientRect();
     const x = clientX - box.left, y = clientY - box.top;
-    const frame = this.viewport.interactiveFrame(x / box.width, y / box.height);
+    const u = x / box.width, v = y / box.height;
+    const frame = this.viewport.interactiveFrame(u, v);
     if (!frame) return;
-    const exact = hover ? undefined : this.exactPick(x / box.width, y / box.height);
+    const exact = hover ? undefined : this.exactPick(u, v);
     if (exact && !exact.startsWith('stair:')) return ribbons.some(r => r.owner === exact) ? exact : undefined;
-    if (exact === null) return;
+    const margin = touch ? LED_HIT_MIN_CSS_PX : 16;
     let best = margin * margin;
-    let nearest: { id: string; u: number; v: number } | undefined;
+    let nearest: { id: string; u: number; v: number; depth: number } | undefined;
     for (const r of ribbons) {
       if (!r.owner) continue;
       const points = r.levels && r.anchors ? r.anchors : r.path.points;
@@ -961,7 +962,7 @@ export class Plan3dHost {
       const project = (i: number) => {
         const p = new Vector3(points[i][0], r.levels?.[i] ?? axis, points[i][1]).project(frame.camera);
         if (p.z < -1 || p.z > 1) return;
-        return { x: (1 + p.x) * box.width / 2, y: (1 - p.y) * box.height / 2 };
+        return { x: (1 + p.x) * box.width / 2, y: (1 - p.y) * box.height / 2, depth: p.z };
       };
       if (points.length < 2) continue;
       let a = project(0);
@@ -974,20 +975,19 @@ export class Plan3dHost {
           const d = (x-px)**2 + (y-py)**2;
           if (d <= best) {
             best = d;
-            nearest = { id: r.owner, u: px / box.width, v: py / box.height };
+            nearest = { id: r.owner, u: px / box.width, v: py / box.height, depth: a.depth + (b.depth - a.depth) * t };
           }
         }
         a = b;
       }
     }
     if (!nearest) return;
-    if (hover) {
-      const hit = this.exactPick(x / box.width, y / box.height);
-      if (hit === nearest.id) return hit;
-      if (hit === null || (hit && !hit.startsWith('stair:'))) return;
-    }
-    if (this.viewport.pick(nearest.u, nearest.v) === nearest.id) return nearest.id;
-    return;
+    const hit = hover ? this.exactPick(u, v) : exact;
+    if (hit && !hit.startsWith('stair:')) return ribbons.some(r => r.owner === hit) ? hit : undefined;
+    if (this.viewport.pick(nearest.u, nearest.v) !== nearest.id) return;
+    // A solid pixel shrinks the hit area only if its geometry is in front of the strip.
+    if (hit === null && this.viewport.pick(u, v, nearest.depth) === null) return;
+    return nearest.id;
   }
 
   pick(clientX: number, clientY: number): string | undefined {

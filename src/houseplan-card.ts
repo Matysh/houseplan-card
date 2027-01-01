@@ -8771,15 +8771,19 @@ export class HouseplanCard extends LitElement {
   private _nativeDeviceForAction(ev: Event, fallback: DevItem): DevItem | undefined {
     if (!(ev instanceof MouseEvent) || ev.type === 'click' && ev.detail === 0
       || !this._nativeDeviceTarget(ev.currentTarget)) return fallback;
-    return this._nativeDeviceAt(ev.clientX, ev.clientY);
+    return this._nativeDeviceAt(ev.clientX, ev.clientY, (ev as PointerEvent).pointerType === 'touch');
   }
 
-  private _nativeDeviceAt(x: number, y: number): DevItem | undefined {
-    const id = this._plan3dHost?.pickRibbon(x, y) ?? this._plan3dHost?.pick(x, y);
+  private _nativeDeviceAt(x: number, y: number, touch = false): DevItem | undefined {
+    const id = this._plan3dHost?.pickRibbon(x, y, { touch }) ?? this._plan3dHost?.pick(x, y);
     return id ? this._renderDevices.find(device => device.id === id && device.space === this._space) : undefined;
   }
 
   private _showDeviceTip(ev: PointerEvent | WheelEvent, d: DevItem): void {
+    // In live 3D the SVG strip proxy remains for keyboard and pointer press;
+    // scene hover follows the painted tube instead of the flat SVG path.
+    if (ev.currentTarget instanceof Element && ev.currentTarget.matches('.led-hit')
+      && this._nativeDeviceTarget(ev.currentTarget)) return;
     if (this._liveRt) this._liveRt.devicePointerTip(ev, d);
     else this._viewRuntimes.withLive(runtime => runtime.devicePointerTip(ev, d));
   }
@@ -10630,7 +10634,7 @@ export class HouseplanCard extends LitElement {
     if (this._navigation3d && !this._nativeHoverPointer) this._gestureHover = null;
     if (this._mode === 'view' && this._plan3dPresentation && !this._pointers.has(ev.pointerId)) {
       const stripId = sceneInput && ev.pointerType === 'mouse' && !this._cameraGestureActive
-        && this._plan3dHost?.pickRibbon(ev.clientX, ev.clientY, 6, true);
+        && this._plan3dHost?.pickRibbon(ev.clientX, ev.clientY, { hover: true });
       const strip = stripId && this._renderDevices.find(d => d.id === stripId && d.space === this._space && !d.hidden);
       if (strip) {
         this._clearSpatialRoomHover();
@@ -16802,7 +16806,7 @@ export class HouseplanCard extends LitElement {
     if (control && !control.matches('[data-hp="room-area-link"]')) return;
     if (this._plan3dPresentation?.world.ribbons?.length) {
       const touch = (event as PointerEvent).pointerType === 'touch';
-      const id = this._plan3dHost?.pickRibbon(event.clientX, event.clientY, touch ? 12 : 6);
+      const id = this._plan3dHost?.pickRibbon(event.clientX, event.clientY, { touch });
       const strip = id && this._renderDevices.find(d => d.id === id && d.space === this._space && !d.hidden);
       if (strip) {
         this._clickDevice(event, strip, true);

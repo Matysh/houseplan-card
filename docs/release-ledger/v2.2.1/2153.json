@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2153,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "The previous stable used narrow 3D picking margins and rejected the margin over any solid pixel, including a floor behind the strip.",
+  "summary": {
+    "en": "LED strips are easier to switch on and off in 3D with a mouse or touch.",
+    "ru": "В 3D стало проще включать и выключать LED-ленты мышью и на сенсорном экране."
+  }
+}
