@@ -2,6 +2,7 @@
 import { StockInstances } from './plan-3d-stock-instances';
 import { stockShadowGeometry } from './stock-shadow-geometry';
 import { prepareStockModelShadows } from './stock-model-shadow';
+import { keepModelPreviews, readModelPreviews } from './model-preview-cache';
 import { LabModelAmbient } from './lab-model-ambient';
 import { resolveSurface } from './furniture-patterns';
 import { patternTexture } from './furniture-pattern-texture';
@@ -232,7 +233,7 @@ async function batchModelGeometry({ scene, parser }: GLTF): Promise<number> {
 }
 
 export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer, thumbnailOnly = false,
-  previews = true, stockCacheScope?: string): Promise<LoadedModelAsset> {
+  previews = true, cacheScope?: string): Promise<LoadedModelAsset> {
   const loaderBytes = modelLoaderBytes(bytes);
   const manager = new LoadingManager();
   // GLTFLoader makes object URLs for the buffer-view PNGs/JPEGs. It never gets
@@ -248,8 +249,15 @@ export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer
   scene.updateMatrixWorld(true);
   const asset: LoadedModelAsset = { record, scene, size: modelSize(record), min: record.model.min };
   try {
-    if (previews) renderModelPreviews(asset, thumbnailOnly);
-    else if (record.contactShadows) await prepareStockModelShadows(asset, stockCacheScope);
+    if (previews) {
+      const kept = !thumbnailOnly && cacheScope ? await readModelPreviews(cacheScope, asset) : undefined;
+      if (kept) Object.assign(asset, kept);
+      else {
+        renderModelPreviews(asset, thumbnailOnly);
+        if (!thumbnailOnly && cacheScope) keepModelPreviews(cacheScope, asset);
+      }
+    }
+    else if (record.contactShadows) await prepareStockModelShadows(asset, cacheScope);
   } catch { /* The model remains available when the preview context is unavailable. */ }
   return asset;
 }

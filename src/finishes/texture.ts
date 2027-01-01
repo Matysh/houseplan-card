@@ -67,10 +67,11 @@ export function drawFinishTile(document: Document, finish: SurfaceFinish, image?
   side = 256): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = side;
-  const ctx = canvas.getContext('2d');
+  const sample = sampleFor(finish);
+  // A readback from a GPU canvas waits for every shader the page is linking.
+  const ctx = canvas.getContext('2d', { willReadFrequently: !!sample });
   if (!ctx) return canvas;
   block(ctx, finish.color ?? '#e8e4de', 0, 0, side, side);
-  const sample = sampleFor(finish);
   switch (finish.material) {
     case 'tile':
       if (finish.variant === 'hexagon') drawHexagons(ctx, finish, side);

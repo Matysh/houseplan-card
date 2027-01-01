@@ -743,6 +743,9 @@ export class Plan3dLightField {
   // A shader can consume depth data even when no atlas is currently bound.
   // Never downgrade an already lit world just because the last lamp faded.
   private depthProgram = false;
+  // A first open with no cached programs shows the plan before the exact
+  // shadows are linked. Every receiver keeps its direct variant until then.
+  private heldDepth = false;
   private reducedShadows = false;
   // Point lights need the same obstacle tests but no segment or panel search.
   // Like depth, enable that search once per world, never per toggle or fade frame.
@@ -893,7 +896,7 @@ export class Plan3dLightField {
     this.shadows.setSources(usable, reducedPointShadowIds);
     this.ledShadows.setSources(usable, undefined, reduced ? LED_SHADOW_REDUCED_PROBES_PER_STRIP : undefined);
     this.setLedReceiverPolicy(usable);
-    const addDepth = !this.depthProgram && (this.shadows.active || this.ledShadows.active);
+    const addDepth = !this.depthProgram && !this.heldDepth && (this.shadows.active || this.ledShadows.active);
     const addExtended = !this.extendedEmitters && usable.some(s =>
       !s.sun && (s.ribbon || s.surfaces?.length || s.points.length > 1));
     const addWindowOptics = !this.windowOptics && usable.some(s => s.sun && (s.haze !== undefined || s.fog !== undefined || s.lunar));
@@ -1100,14 +1103,53 @@ export class Plan3dLightField {
     this.windowOptics = live.windowOptics;
   }
 
-  /** Submit the exact receiver variants after the first dark frame. Compile
-   * on temporary materials so a camera move during linking can still paint
-   * with the live direct programs. Never render or allocate a depth atlas. */
+  /** The variants a lit daytime plan draws with, for a scene without lights. */
+  assumeLitVariants(depth: boolean): void {
+    this.depthProgram = depth;
+    this.extendedEmitters = this.windowOptics = true;
+  }
+
+  get depthHeld(): boolean { return this.heldDepth; }
+  get depthWanted(): boolean { return this.shadows.active || this.ledShadows.active; }
+
+  holdDepth(): void {
+    if (this.heldDepth) return;
+    this.heldDepth = true;
+    this.switchDepth(false);
+  }
+
+  releaseDepth(): void {
+    if (!this.heldDepth) return;
+    this.heldDepth = false;
+    this.switchDepth(this.depthWanted);
+  }
+
+  private switchDepth(depth: boolean): void {
+    if (this.depthProgram === depth) return;
+    this.depthProgram = depth;
+    for (const material of this.materials) material.needsUpdate = true;
+  }
+
+  /** Submit the exact receiver variants after the first dark frame. */
   warmDepth(renderer: WebGLRenderer, scene: Scene, camera: Camera, retain: () => void): void {
-    if (this.depthProgram) return;
+    const release = this.linkDepth(renderer, scene, camera);
+    retain();
+    release();
+  }
+
+  /** Compile the exact receivers on temporary materials, so a camera move
+   * during linking can still paint with the live direct programs. Never
+   * render or allocate a depth atlas. The programs live until the returned
+   * release, unless something else holds them. */
+  linkDepth(renderer: WebGLRenderer, scene: Scene, camera: Camera): () => void {
+    if (this.depthProgram) return () => {};
     const preview = new Scene();
-    const seen = new Set<WebGLProgram>();
+    const seen = new Map<WebGLProgram, Set<boolean>>();
     const copies: (MeshBasicMaterial | MeshStandardMaterial)[] = [];
+    const release = () => {
+      for (const copy of copies) copy.dispose();
+      for (const object of preview.children) if (object instanceof InstancedMesh) object.dispose();
+    };
     try {
       scene.traverseVisible(object => {
         if (!(object instanceof Mesh) || !camera.layers.test(object.layers)) return;
@@ -1116,8 +1158,12 @@ export class Plan3dLightField {
           const { currentProgram } = renderer.properties.get(source) as
             { currentProgram?: { program: WebGLProgram } };
           const program = currentProgram?.program;
-          if (!program || seen.has(program)) continue;
-          seen.add(program);
+          // Models and finishes can share a direct program and still need
+          // different exact ones with reduced point shadows.
+          const model = this.modelShadowReceivers.has(source), receivers = program && seen.get(program);
+          if (!program || receivers?.has(model)) continue;
+          if (receivers) receivers.add(model);
+          else seen.set(program, new Set([model]));
           const copy = source.clone();
           copies.push(copy);
           copy.customProgramCacheKey = source.customProgramCacheKey;
@@ -1126,16 +1172,17 @@ export class Plan3dLightField {
             ? new InstancedMesh(object.geometry, copy, 1) : new Mesh(object.geometry, copy));
         }
       });
-      if (!copies.length) return;
+      if (!copies.length) return release;
       // r187 compile submits links synchronously. Do not query their status
       // or wait on the driver. Output retains only its bounded program refs.
       this.depthProgram = true;
       renderer.compile(preview, camera);
-      retain();
+      return release;
+    } catch (error) {
+      release();
+      throw error;
     } finally {
       this.depthProgram = false;
-      for (const copy of copies) copy.dispose();
-      for (const object of preview.children) if (object instanceof InstancedMesh) object.dispose();
     }
   }
 
@@ -1144,14 +1191,18 @@ export class Plan3dLightField {
     const physical = 'isMeshStandardMaterial' in material;
     const modelReceiver = this.modelShadowReceivers.has(material);
     const pbrWallFinish = physical && shadeSides;
+    // A room capture is a small blurred cube and needs another program for
+    // every material. Give it the cheap receiver, not a second exact set.
+    const exact = () => this.depthProgram && !this.reflections.capturing;
     material.onBeforeCompile = shader => {
+      const depth = exact();
       Object.assign(shader.uniforms, this.uniforms);
       const lighting = (pbrWallFinish ? '#define HP_PBR_WALL_FINISH\n' : '')
         + (finishClearcoat ? '#define HP_FINISH_CLEARCOAT\n' : '')
         + (this.extendedEmitters ? '#define HP_EXTENDED_EMITTERS\n' : '')
         + (this.windowOptics ? '#define HP_WINDOW_OPTICS\n' : '')
-        + (modelReceiver && this.depthProgram && this.reducedShadows ? '#define HP_REDUCED_MODEL_POINT_SHADOWS\n' : '')
-        + (this.depthProgram ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '') + LIGHT_GLSL;
+        + (modelReceiver && depth && this.reducedShadows ? '#define HP_REDUCED_MODEL_POINT_SHADOWS\n' : '')
+        + (depth ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '') + LIGHT_GLSL;
       shader.uniforms.uHpSideShade = { value: shadeSides ? 1 : 0 };
       shader.uniforms.uHpFloorPaint = { value: floorPaint };
       shader.uniforms.uHpGlassReceiver = { value: glass };
@@ -1165,10 +1216,10 @@ export class Plan3dLightField {
           #endif
           vHpWorld = (hpModel * vec4(transformed, 1.0)).xyz;
           vHpNormal = transpose(inverse(mat3(hpModel))) * normal;`);
-      const { hpSpiralDepth: depth, hpSpiralStep: step, hpSpiralFloor: floor } = material.userData;
-      const falloff = depth ? 'outgoingLight *= 1.0 - 0.88 * clamp(-vHpWorld.y / uHpSpiralDepth, 0.0, 1.0);\n' : '';
-      if (depth) {
-        shader.uniforms.uHpSpiralDepth = { value: depth };
+      const { hpSpiralDepth: fade, hpSpiralStep: step, hpSpiralFloor: floor } = material.userData;
+      const falloff = fade ? 'outgoingLight *= 1.0 - 0.88 * clamp(-vHpWorld.y / uHpSpiralDepth, 0.0, 1.0);\n' : '';
+      if (fade) {
+        shader.uniforms.uHpSpiralDepth = { value: fade };
         shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHpSpiralDepth;');
       }
       if (physical) {
@@ -1226,7 +1277,7 @@ export class Plan3dLightField {
           + (grain ? grainShader(grain) : '') + '\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
-      pbrWallFinish ? 'wall-finish' : '', finishClearcoat ? 'finish-clearcoat' : '', this.depthProgram ? 'depth' : 'direct', modelReceiver && this.depthProgram && this.reducedShadows ? 'reduced-point' : '',
+      pbrWallFinish ? 'wall-finish' : '', finishClearcoat ? 'finish-clearcoat' : '', exact() ? 'depth' : 'direct', modelReceiver && exact() && this.reducedShadows ? 'reduced-point' : '',
       this.extendedEmitters ? 'extended' : 'point', this.windowOptics ? 'sky-rays' : '', grain ?? '',
       material.userData.hpSpiralDepth ? 'spiral' : '', material.userData.hpSpiralStep ? 'steps' : '',
       material.userData.hpSpiralFloor ? 'floor' : ''].join(':');

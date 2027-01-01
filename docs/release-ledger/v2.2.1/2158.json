@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2158,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "After an update the first 3D frame waited for every exact-shadow shader, and room reflections compiled as many again.",
+  "summary": {
+    "ru": "План в 3D быстрее появляется после обновления и в новом браузере: сначала виден дом, затем плавно проявляются точные тени.",
+    "en": "A 3D plan appears sooner after an update or in a new browser: the home shows first, then exact shadows fade in."
+  }
+}

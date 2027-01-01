@@ -456,7 +456,7 @@ export class Plan3dHost {
   constructor(readonly canvas: HTMLCanvasElement, readonly view: SVGSVGElement,
     normalOffset: number, private readonly onFailure: (phase: Plan3dFailurePhase) => void,
     onPaint: (markers: ReadonlySet<string>, outlines: ReadonlySet<string>, complete: boolean, stamp?: string) => void,
-    onOutput?: (event: Plan3dOutputEvent) => void) {
+    onOutput?: (event: Plan3dOutputEvent) => void, onRefine?: (pending: boolean) => void) {
     const document = canvas.ownerDocument;
     this.world = new Plan3dWorld(document, normalOffset, () => this.draw());
     this.captions = new Plan3dCaptionLayer(document);
@@ -489,7 +489,7 @@ export class Plan3dHost {
           this.cancelCameraDraw();
         }
         onOutput?.(event);
-      });
+      }, onRefine);
     } catch (error) {
       this.captions.dispose();
       this.world.dispose();

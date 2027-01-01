@@ -163,6 +163,8 @@ export class CardPlan3d {
   private generation = 0;
   private recovery?: Recovery;
   entering = false;
+  /** The plan is on screen and its exact shadows are still being prepared. */
+  refining = false;
 
   constructor(private readonly port: CardPlan3dPort) {}
 
@@ -414,6 +416,7 @@ export class CardPlan3d {
   }
 
   private disposeHost(): void {
+    this.refining = false;
     this.finishStartup();
     this.host?.canvas.ownerDocument.fonts?.removeEventListener('loadingdone', this.fontsChanged);
     this.authored?.dispose();
@@ -595,6 +598,10 @@ export class CardPlan3d {
         }, (event) => {
           if (!host) openingEvent = event;
           else if (this.host === host) this.onOutput(event);
+        }, (pending) => {
+          if (this.host !== host || this.refining === pending) return;
+          this.refining = pending;
+          if (this.port.connected()) this.port.redraw();
         });
         this.host = host;
         const stage = canvas.closest('.stage');

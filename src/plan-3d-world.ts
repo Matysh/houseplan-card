@@ -341,12 +341,42 @@ function lineInk(geometry: BufferGeometry, color: string, opacity: number): Line
   return mesh;
 }
 
-/** Common direct-light variants for masonry, floor paint, furniture and
- * device ink. Three generates the programs from the ordinary material
- * factories, so the real scene can pick them up from its own renderer. */
+/** One exact receiver plus the unlit ink. Its link tells whether this browser
+ * already has the plan's programs. */
+export function plan3dProbeShaderScene(document: Document): { scene: Scene; probe: Scene; dispose(): void } {
+  const scene = new Scene(), probe = new Scene();
+  const light = new Plan3dLightField(document, 0);
+  light.assumeLitVariants(true);
+  const plate = new PlaneGeometry(1, 1);
+  const map = new Texture();
+  const solid = { side: DoubleSide, forceSinglePass: true, toneMapped: false };
+  const receiver = light.material({ side: DoubleSide, forceSinglePass: true }, true, false, false, 'wall');
+  const materials = [
+    new MeshBasicMaterial(solid),
+    new MeshBasicMaterial({ ...solid, transparent: true, depthWrite: false }),
+    new MeshBasicMaterial({ toneMapped: false }),
+    new MeshBasicMaterial({ map, toneMapped: false }),
+    new MeshBasicMaterial({ map, transparent: true, toneMapped: false }),
+  ];
+  for (const material of materials) scene.add(new Mesh(plate, material));
+  probe.add(new Mesh(plate, receiver));
+  const edge = lineInk(plate, '#000', .3);
+  scene.add(edge);
+  return { scene, probe, dispose() {
+    for (const material of [...materials, receiver, edge.material]) material.dispose();
+    plate.dispose();
+    map.dispose();
+    light.dispose();
+  } };
+}
+
+/** Direct-light variants of the first cold frame: masonry, floor paint,
+ * furniture and device ink. Three generates the programs from the ordinary
+ * material factories, so the real scene picks them up from its renderer. */
 export function plan3dStartupShaderScene(document: Document): { scene: Scene; dispose(): void } {
   const scene = new Scene();
   const light = new Plan3dLightField(document, 0);
+  light.assumeLitVariants(false);
   const plate = new PlaneGeometry(1, 1);
   const colored = plate.clone().setAttribute('color', new Float32BufferAttribute(Array(12).fill(1), 3));
   const alpha = plate.clone().setAttribute('color', new Float32BufferAttribute(Array(16).fill(1), 4));
@@ -362,18 +392,10 @@ export function plan3dStartupShaderScene(document: Document): { scene: Scene; di
     [light.material({ map, transparent: true, depthWrite: false }, false, true), plate],
     [light.material({ ...solid, vertexColors: true }), colored],
     [light.material({ ...solid, map, vertexColors: true }), alpha],
-    [new MeshBasicMaterial({ ...solid, toneMapped: false }), plate],
-    [new MeshBasicMaterial({ ...transparent, toneMapped: false }), plate],
-    [new MeshBasicMaterial({ toneMapped: false }), plate],
-    [new MeshBasicMaterial({ map, toneMapped: false }), plate],
-    [new MeshBasicMaterial({ map, transparent: true, toneMapped: false }), plate],
   ];
   for (const [material, geometry] of materials) scene.add(new Mesh(geometry, material));
-  const edge = lineInk(plate, '#000', .3);
-  scene.add(edge);
   return { scene, dispose() {
     for (const [material] of materials) material.dispose();
-    edge.material.dispose();
     plate.dispose();
     colored.dispose();
     alpha.dispose();
@@ -770,7 +792,8 @@ export class Plan3dWorld {
         }
       }
       this.labModels.prepareAmbient(_renderer);
-      if (!this.snapshot && !this.paintPick && !this.furnitureLoading && !this.cutMoving && !this.gatesMoving) {
+      if (!this.snapshot && !this.paintPick && !this.furnitureLoading && !this.cutMoving && !this.gatesMoving
+          && !this.light.depthHeld) {
         this.light.reflections.render(_renderer, this.scene,
           [this.viewOverlays, this.ground, this.architecture], this.changed, () => {
             this.labModels.instances.prepare();

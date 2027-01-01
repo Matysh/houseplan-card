@@ -103,13 +103,14 @@ try {
       const reflections = host?.world.light.reflections;
       if (!reflections?.floor('room') || reflections.revision <= previous) return false;
       host.presentZigbeeRoutes([{ origin: 'c', target: 'probe', direction: 'toward-neighbor', color: '#18ff28' }]);
-      return host.world.scene.getObjectByName('zigbee-routes')?.visible
-        && window.__reflectionContents.view.has('routes');
-    }, previous, { timeout: 30000 });
-    await page.evaluate(() => {
+      if (!host.world.scene.getObjectByName('zigbee-routes')?.visible
+        || !window.__reflectionContents.view.has('routes')) return false;
+      // Release the probe in the same turn: a frame of a light fade between
+      // two calls from the test could hide the route again.
       window.__reflectionContents.hold = false;
-      window.__card._plan3dHost.draw();
-    });
+      host.draw();
+      return true;
+    }, previous, { timeout: 30000 });
     await page.waitForFunction(previous => {
       const reflections = window.__card._plan3dHost?.world.light.reflections;
       const probe = reflections?.floor('room');

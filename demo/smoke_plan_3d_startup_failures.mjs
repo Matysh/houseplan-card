@@ -114,9 +114,9 @@ try {
             clock.setTimeout = (callback, ms) => setTimeout(callback, ms / 5);
           }
           const compile = output.compileFirstFrame.bind(output);
-          output.compileFirstFrame = frame => {
+          output.compileFirstFrame = (...args) => {
             window.__startupLinkAt ??= performance.now();
-            return compile(frame);
+            return compile(...args);
           };
           const incomplete = () => window.__startupFault === 'first-frame' ||
             window.__startupFault === 'slow-shaders' && window.__slowTicks < 4;

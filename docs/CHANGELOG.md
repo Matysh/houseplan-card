@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show a 3D plan several seconds sooner when the browser has to prepare its shaders, for example after an update. Exact shadows fade in a moment later, with the loading indicator visible until then. [#2158](https://github.com/Matysh/houseplan-card/issues/2158)
+
 - Keep device badges, room labels and Zigbee routes out of room reflections in 3D. [#2157](https://github.com/Matysh/houseplan-card/issues/2157)
 
 - Prevent room zoom when a tap or click switches a visible LED strip in 3D. [#2155](https://github.com/Matysh/houseplan-card/issues/2155)

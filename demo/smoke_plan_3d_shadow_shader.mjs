@@ -328,14 +328,18 @@ try {
     const atlasWorld = () => new Plan3dWorld(document, .005, undefined, neutralGrain);
     const floor = atlasWorld();
     const startup = plan3dStartupShaderScene(document);
-    const cap = floor.light.material({}, true);
-    const side = floor.light.material({}, true, false, false, 'wall');
+    // Startup links what a plan with sun and lamps draws before its shadows.
+    const lit = atlasWorld();
+    lit.light.assumeLitVariants(false);
+    const cap = lit.light.material({}, true);
+    const side = lit.light.material({}, true, false, false, 'wall');
     const prepared = new Set(startup.scene.children.map(mesh => mesh.material.customProgramCacheKey()));
     const warmWalls = cap.customProgramCacheKey() !== side.customProgramCacheKey()
       && [cap, side].every(material => prepared.has(material.customProgramCacheKey()));
     cap.dispose();
     side.dispose();
     startup.dispose();
+    lit.dispose();
     const viewportCanvas = document.createElement('canvas');
     // Keep repeated pixel reads on one canvas backend from the first paint.
     viewportCanvas.getContext('2d',{willReadFrequently:true});

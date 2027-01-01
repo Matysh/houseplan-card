@@ -247,7 +247,8 @@ its first draw. The same CPU color preparation as for a paint makes the
 camera-dependent batches available for compilation; it runs no GPU depth
 passes and does not publish an intermediate frame (#2029).
 At most one unfinished program pass is owned per viewport;
-a newer scene must pass preparation before it can paint. Intermediate asset
+a newer scene must pass preparation before it can paint. A complete scene does
+not wait for the links of an intermediate one. Intermediate asset
 frames may submit links but are not drawn on this path. Submission and visible
 linking spend the shared 30-second startup work allowance before consuming the
 ordinary 12-second visible wait; a stuck driver cannot wait indefinitely.
@@ -255,10 +256,22 @@ Hidden time spends neither allowance. Actual draws still own resource and
 shader error diagnostics. Renderers without parallel linking keep the native
 first-frame path.
 
+Exact shadow programs take a second or more each when the browser has no
+cached copy: after an update, in a new browser or after the cache was cleared.
+Startup links one of them as a probe. If it is still unfinished after 400 ms,
+the first frame uses the cheaper direct programs without exact shadows or room
+reflections (#2158). The exact ones then link on temporary materials while the
+loading status stays visible. When they are ready and the camera is still, the
+display canvas crossfades to the exact picture; reduced motion switches at
+once. Reflections start afterwards. With cached programs the first frame is
+exact from the start. Renderers without parallel linking never take this path.
+
 Room reflections need their own programs, because a capture renders into a
 linear target with clipping planes. The room paints first. Those programs link
 between paints, all at once with parallel linking and one per turn without it,
-and the capture starts when they are ready (#2146).
+and the capture starts when they are ready (#2146). A capture always uses the
+direct programs: exact shadows are not visible in its small blurred cube and
+would double the expensive shader work (#2158).
 
 The document pauses canvas paints while hidden. On return, the host samples
 the current light transitions before repainting. An unfinished transition

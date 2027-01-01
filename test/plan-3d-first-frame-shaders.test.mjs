@@ -13,16 +13,17 @@ test('only the latest complete frame may paint after its own links have finished
   const wake = () => wakes++;
 
   assert.equal(gate.wait(interim, () => draft.promise, wake), true);
-  assert.equal(gate.wait(old, unexpected, wake), true);
+  assert.equal(gate.wait(interim, unexpected, wake), true);
+  assert.equal(gate.wait(old, () => retired.promise, wake), true, 'a complete frame does not queue behind a hidden one');
   draft.resolve(); await draft.promise;
+  assert.equal(wakes, 0, 'superseded links wake nobody');
   assert.equal(gate.wait(interim, unexpected, wake), true, 'the hidden interim frame never has to paint');
-  assert.equal(gate.wait(old, () => retired.promise, wake), true);
   assert.equal(gate.wait(next, unexpected, wake), true, 'superseding while pending does not pile up work');
   retired.resolve(); await retired.promise;
   assert.equal(gate.wait(next, () => current.promise, wake), true, 'retired links do not certify new materials');
   current.resolve(); await current.promise;
   assert.equal(gate.wait(next, unexpected, wake), false);
-  assert.equal(wakes, 3);
+  assert.equal(wakes, 2);
 });
 
 test('losing a context invalidates pending work even when its frame is reused', async () => {

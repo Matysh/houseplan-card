@@ -16130,6 +16130,8 @@ export class HouseplanCard extends LitElement {
           ${this._floorSwitch ? nothing
             : this._spatial.recovering ? this._spatial.statusVisible ? this._startupStatus() : nothing
             : this._renderStartupFloor(this._startupPending)}
+          ${iso && this._spatial.refining && !this._floorSwitch && !this._spatial.recovering && !this._startupPending && !this._bootFading
+            ? this._startupStatus() : nothing}
           ${this._spatial.failure?.space === this._space && this._desiredProjection === 'iso' && !iso && !this._startupPending
             ? html`<div class="plan-3d-fallback hpf-loading-pill" role="status"
                 data-hp-3d-failure=${this._spatial.failure.phase ?? nothing}>
