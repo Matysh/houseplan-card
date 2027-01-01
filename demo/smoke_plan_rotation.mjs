@@ -266,19 +266,19 @@ try {
   check('eight ISO steps preserve the logical orientation and canonical camera', isoAfter.rotation === 90
     && JSON.stringify(isoAfter.camera) === JSON.stringify(isoInitial.camera));
 
-  // The editor uses a temporary Flat quarter. An accepted setting update
-  // while in ordinary View keeps the quarter on return to 2.5D.
-  for (const [isoAngle, flatAngle] of [[135,180],[225,270],[315,0],[45,90]]) {
+  // Both projections retain their own orientation after the user chose it.
+  for (const isoAngle of [135,180,225,270,315,0,45,90]) {
+    const flatAngle = 90;
     await rotate();
     check('direct ISO camera before Flat ' + isoAngle, (await snapshot()).rotation === isoAngle);
     await page.evaluate(() => window.__hpTest.setMode('plan')); await wait();
-    check('editor displays the nearest Flat orientation ' + isoAngle, (await snapshot()).rotation === flatAngle);
+    check('editor uses the Flat orientation ' + isoAngle, (await snapshot()).rotation === flatAngle);
     await page.evaluate(() => window.__hpTest.setMode('view')); await wait();
     check('editor keeps ISO choice ' + isoAngle, (await snapshot()).rotation === isoAngle);
     await page.evaluate(() => window.__hpTest.setVolumetricView(false)); await wait();
-    check('accepted Flat setting rounds orientation ' + isoAngle, (await snapshot()).rotation === flatAngle);
+    check('Flat keeps its own orientation ' + isoAngle, (await snapshot()).rotation === flatAngle);
     await page.evaluate(() => window.__hpTest.setVolumetricView(true)); await wait();
-    check('return to ISO starts at the already rounded angle ' + isoAngle, (await snapshot()).rotation === flatAngle);
+    check('return to ISO restores its independent angle ' + isoAngle, (await snapshot()).rotation === isoAngle);
   }
   const switchSpace = async id => { await page.evaluate(space => window.__hpTest.switchSpace(space), id); await wait(); };
   const toggleIso = async enabled => { await page.evaluate(on => window.__hpTest.setVolumetricView(on), enabled); await wait(); };
@@ -320,6 +320,32 @@ try {
   check('kiosk ignores the device choice and has no rotation controls', await page.locator('#rotation-kiosk .stage').getAttribute('data-hp-plan-rotation') === '180'
     && await page.locator('#rotation-kiosk [data-hp="rotate-right"]').count() === 0);
   check('static card follows the effective per-space choice', await page.locator('#rotation-static .hp-static-stage').getAttribute('data-hp-plan-rotation') === '90');
+  await page.evaluate(async () => {
+    await window.__hpTest.setServerConfig(config => {
+      config.settings.external_screens = {version:3,next_id:2,screens:[{
+        id:1,space:'f1',lock_camera:false,cycle:0,idle:0,
+        default_view:{view:'flat',rotation:null,zoom:1,summary:'hide'},space_views:{},
+      }]};
+      return config;
+    });
+    const main = window.__card, profile = document.createElement('houseplan-card');
+    profile.id = 'rotation-profile';
+    profile.panelHost = true;
+    profile.setConfig({type:'custom:houseplan-card'});
+    profile.hass = main.hass;
+    profile.routeKiosk = {enabled:true,position:null,profile:1,overrides:{}};
+    document.getElementById('host').append(profile);
+  });
+  const inheritedStage = page.locator('#rotation-profile .stage');
+  await inheritedStage.waitFor({state:'attached'});
+  await rotate();
+  await page.waitForFunction(() => {
+    const staticCard = document.getElementById('rotation-static'), profile = document.getElementById('rotation-profile');
+    return [staticCard?.renderRoot.querySelector('.hp-static-stage'),profile?.renderRoot.querySelector('.stage')]
+      .every(stage => stage?.getAttribute('data-hp-plan-rotation') === '180');
+  });
+  check('an already mounted static card and an inherited screen profile follow the new angle', true);
+  await rotate('left');
   const configEditors = await page.evaluate(async () => {
     const output = [];
     for (const [tag,type] of [['houseplan-card','full'],['houseplan-space-card','static']]) {

@@ -278,6 +278,30 @@ if (!hiddenOnly && !screenOnly) {
     const reopenedFlat = await snapshot(page);
     out.manualFlatCameraKeepsItsAngle = ((Math.round(isoCamera.rotation / 90) * 90) % 360) !== flatCamera.rotation
       && reopenedFlat.rotation === flatCamera.rotation && close(reopenedFlat.worldCenter,flatCamera.worldCenter);
+    await page.evaluate(() => window.__hpTest.setServerConfig(config => {
+      const floor = config.spaces.find(space => space.id === 'f1'), room = floor.rooms[0];
+      const width = Math.max(...room.poly.map(([x]) => x)) - Math.min(...room.poly.map(([x]) => x));
+      floor.rooms.push({id:'far-room',name:'Far room',area:null,
+        poly:room.poly.map(([x,y]) => [x + 20*width,y + 20*width])});
+    }));
+    await settled(page);
+    await page.waitForFunction(() => window.__card._outliers > 0);
+    const near = await page.evaluate(() => {
+      const card = window.__card, saved = card._savedCardViewport('flat');
+      card._cardViewport.set(card._space, 'iso', {...saved, zoom:1, showFar:true, pose:undefined});
+      return card._baseVb('flat');
+    });
+    await iso(page,true);
+    const far = await page.evaluate(() => {
+      const card = window.__card;
+      return card._showFar && card._baseVb('iso')[2];
+    });
+    await iso(page,false);
+    out.eachProjectionRestoresItsOutlierFrame = far > near[2] * 2 && await page.evaluate(base => {
+      const card = window.__card;
+      return card._outliers > 0 && !card._savedCardViewport('flat')?.showFar
+        && card._savedCardViewport('iso')?.showFar && JSON.stringify(card._baseVb('flat')) === JSON.stringify(base);
+    }, near);
     await finish(browser);
   } catch (error) {
     await browser.close();

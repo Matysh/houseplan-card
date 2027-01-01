@@ -75,6 +75,22 @@ try {
   cases.portraitKeepsFloorFitted = await sample('portrait');
   await page.evaluate(() => window.__openFitPanel('/houseplan?hpkiosk=1&hpspace=2', 1.8));
   cases.coldKioskUsesSavedScalar = await sample('saved-zoom', 1.8);
+  const card = page.locator('houseplan-panel houseplan-card');
+  const box = await card.locator('.stage').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0,-140);
+  await page.waitForFunction(() => {
+    const current = document.querySelector('houseplan-panel').shadowRoot.querySelector('houseplan-card');
+    return current._savedCardViewport()?.zoom > 1.9 && !current._cameraTransition.active;
+  });
+  const kioskZoom = await card.evaluate(current => current._zoom);
+  await page.evaluate(() => window.__openFitPanel('/houseplan#space=garden'));
+  await sample('ordinary-panel-after-kiosk');
+  cases.bareKioskDoesNotWriteTheMainPanelZoom = await card.evaluate(current => !current._savedCardViewport()
+    && Math.abs(current._zoom - 1.8) < .001);
+  await page.evaluate(() => window.__openFitPanel('/houseplan?hpkiosk=1&hpspace=2'));
+  await sample('bare-kiosk-again');
+  cases.bareKioskRestoresItsOwnCamera = Math.abs(await card.evaluate(current => current._zoom) - kioskZoom) < .001;
   console.log(JSON.stringify(measurements));
   checkAll(cases);
   await finish(browser);

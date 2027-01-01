@@ -431,7 +431,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Navigation, zoom and input
 
-&emsp;&emsp;The two rotate buttons beside the zoom controls turn the plan by 90° in either direction, in View and the editors. Chosen angles persist in this browser by placement, space and projection. An explicit local choice takes precedence over the card’s configured default. Without usable browser storage, the current card keeps the choice until reload.
+&emsp;&emsp;The two rotate buttons beside the zoom controls turn the flat plan by 90° in either direction. In 3D they select one of eight viewpoints. Chosen angles persist in this browser by placement, space and projection. An explicit local choice takes precedence over the card’s configured default. Without usable browser storage, the current card keeps the choice until reload.
 
 &emsp;&emsp;A kiosk has no header controls and uses only its card value. The same setting is available in both Lovelace card editors; invalid values show an editor error and are treated as zero when resolving the card default.
 
