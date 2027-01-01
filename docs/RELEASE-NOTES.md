@@ -1,21 +1,25 @@
-<!-- release: v2.3.0-beta.7 -->
+<!-- release: v2.3.0-beta.8 -->
 
-## House Plan 2.3.0 beta 7
+## House Plan 2.3.0 beta 8
 
 ### Русский
 
-- В «Покраске» доступны 20 встроенных фактур. В 3D видны рельеф отделки и отражения комнаты на глянцевых поверхностях. [#2145](https://github.com/Matysh/houseplan-card/issues/2145)
-- В редакторе плана можно задать высоту прохода. В «Покраске» можно оформить дверь или окно целиком или по частям и сохранить изменения без скачка камеры. [#2144](https://github.com/Matysh/houseplan-card/issues/2144)
-- Масштаб и сдвиг кадра сохраняют высоту ближайших стен в 3D. В профиле внешнего экрана можно выбрать облегчённые тени, сохранив свет от всех ламп и LED-лент. [#2141](https://github.com/Matysh/houseplan-card/issues/2141) [#2142](https://github.com/Matysh/houseplan-card/issues/2142)
-- Стены, перегородки и проёмы можно искать по ID и открывать их свойства по прямой ссылке. [#2139](https://github.com/Matysh/houseplan-card/issues/2139)
+- В 3D проще включать и выключать LED-ленты мышью и на сенсорном экране. Зона нажатия вокруг видимой ленты стала шире. [#2153](https://github.com/Matysh/houseplan-card/issues/2153)
 
-[Технический журнал изменений](https://github.com/Matysh/houseplan-card/blob/v2.3.0-beta.7/docs/CHANGELOG.ru.md)
+- В панели редакторов теперь «План», «Устройства», «Интерьер» и «Отделка». Открытая панель свойств сохраняет положение при переключении редакторов. ID стен и проёмов можно выделить, ссылку можно скопировать. [#2152](https://github.com/Matysh/houseplan-card/issues/2152)
+- Основная панель, карточки Lovelace и внешние экраны запоминают свои ракурсы в 2D и 3D. Внешний экран возвращается к виду профиля по команде «Вписать всё» или после заданного простоя. [#2152](https://github.com/Matysh/houseplan-card/issues/2152)
+- На глянцевых полах в 3D виден мягкий блик вместо бледного пятна. Комната появляется до готовности отражений, а рельеф материала используется повторно для разных цветов. [#2147](https://github.com/Matysh/houseplan-card/issues/2147) [#2146](https://github.com/Matysh/houseplan-card/issues/2146)
+- При открытии 3D из кэша сохраняются центр и масштаб камеры. Обновлены проверки и визуальные эталоны по итогам прогона beta.7. [#2149](https://github.com/Matysh/houseplan-card/issues/2149) [#2150](https://github.com/Matysh/houseplan-card/issues/2150) [#2151](https://github.com/Matysh/houseplan-card/issues/2151)
+
+[Технический журнал изменений](https://github.com/Matysh/houseplan-card/blob/v2.3.0-beta.8/docs/CHANGELOG.ru.md)
 
 ### English
 
-- Paint includes 20 built-in textures. In 3D, surface texture has depth and glossy finishes reflect the room. [#2145](https://github.com/Matysh/houseplan-card/issues/2145)
-- Set passage height in Plan. In Paint, finish a whole door or window or paint its parts separately, then save without a camera jump. [#2144](https://github.com/Matysh/houseplan-card/issues/2144)
-- Foreground walls keep their height during 3D zoom and pan. Choose reduced shadows in an external screen profile while all lamps and LED strips keep lighting the plan. [#2141](https://github.com/Matysh/houseplan-card/issues/2141) [#2142](https://github.com/Matysh/houseplan-card/issues/2142)
-- Find walls, partitions and openings by ID and open their properties from a direct link. [#2139](https://github.com/Matysh/houseplan-card/issues/2139)
+- Visible LED strips in 3D have a larger click and tap area, so they are easier to switch on and off. [#2153](https://github.com/Matysh/houseplan-card/issues/2153)
 
-[Technical changelog](https://github.com/Matysh/houseplan-card/blob/v2.3.0-beta.7/docs/CHANGELOG.md)
+- The editor toolbar now shows Plan, Devices, Interior and Finishes. The open properties panel stays in place when switching editors. Wall and opening IDs can be selected and their links copied. [#2152](https://github.com/Matysh/houseplan-card/issues/2152)
+- The main panel, Lovelace cards and external screens remember their own 2D and 3D viewpoints. Fit all and the configured idle timeout return an external screen to its profile view. [#2152](https://github.com/Matysh/houseplan-card/issues/2152)
+- Glossy floors show a soft highlight in 3D and retain their color. Rooms appear while reflections are still loading, and different colors of the same material share its relief. [#2147](https://github.com/Matysh/houseplan-card/issues/2147) [#2146](https://github.com/Matysh/houseplan-card/issues/2146)
+- Opening 3D from cache keeps the camera centered at the same scale. Browser checks and visual references from the beta.7 audit were updated. [#2149](https://github.com/Matysh/houseplan-card/issues/2149) [#2150](https://github.com/Matysh/houseplan-card/issues/2150) [#2151](https://github.com/Matysh/houseplan-card/issues/2151)
+
+[Technical changelog](https://github.com/Matysh/houseplan-card/blob/v2.3.0-beta.8/docs/CHANGELOG.md)
