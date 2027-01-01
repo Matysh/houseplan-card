@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.3.0-beta.8 — 2027-01-01
+
 - Switch between Plan, Devices, Interior and Finishes without moving the open properties panel. The panel, dashboard cards and screen profiles remember their own 2D and 3D viewpoints in the browser. [#2152](https://github.com/Matysh/houseplan-card/issues/2152)
 
 - Update five approved visual references from the v2.3.0-beta.7 stable audit. [#2151](https://github.com/Matysh/houseplan-card/issues/2151)
