@@ -301,7 +301,7 @@ try {
   if (await paint.isVisible()) await paint.tap();
   else {
     await header.locator('[data-hp="header-actions-trigger"]').tap();
-    await mobile.page.getByRole('menuitem', { name: 'Paint', exact: true }).tap();
+    await mobile.page.getByRole('menuitem', { name: 'Finishes', exact: true }).tap();
   }
   const panel = mobile.page.locator('houseplan-card [data-hp="paint-panel"][data-compact]');
   await panel.waitFor();
