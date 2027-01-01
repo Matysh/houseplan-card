@@ -116,7 +116,11 @@ test('#1454 an explicit mode supersedes warm restoration before waiting for floo
   find(source);const output=ts.transpileModule(`export class Fixture { ${declaration} }`,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
   const exports={};new Function('exports',output)(exports);const card=new exports.Fixture();
   let retries=0;
-  Object.assign(card,{_editorSessions:{deferMode:()=>false},_pendingNavMode:'devices',_canEdit:true,_loadOk:false,_ensureFloorPreparation:()=>false,_retryFloorPreparation(){retries++;},
+  const retired=[];
+  Object.assign(card,{_editorSessions:{deferMode:()=>false},_pendingNavMode:'devices',_space:'floor',_canEdit:true,_loadOk:false,
+    _retirePendingWarmObjectAddress(space){retired.push(space);},
+    _ensureFloorPreparation(){assert.deepEqual(retired,['floor'],'retire the stale link before waiting');return false;},
+    _retryFloorPreparation(){retries++;},
     _cancelPendingWarmMode(){this._pendingNavMode=null;}});
   card._setMode('plan',false);assert.equal(card._pendingNavMode,null);
   assert.equal(retries,1,'only the user request has the retry option');

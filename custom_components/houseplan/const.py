@@ -165,7 +165,7 @@ from .core.constants import (
     SUPPORT_RELAY_URL as SUPPORT_RELAY_URL,
 )
 
-VERSION = '2.3.0-beta.6'
+VERSION = '2.3.0-beta.7'
 INSTALL_VERSION_KEY = "installed_at_version"
 
 # Same codes as the frontend registry. The relay's support_wire_schema.py is a

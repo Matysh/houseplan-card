@@ -23,13 +23,22 @@ test('#512 AC1: a non-empty string override replaces the displayed version; anyt
   }
 });
 
-test('#512: every DOM/request use of the version goes through the seam; cache-busting and the console banner keep the literal', () => {
+test('#512: displayed versions use the seam; technical version checks keep the literal', () => {
   const card = readFileSync(new URL('../src/houseplan-card.ts', import.meta.url), 'utf8');
   const editor = readFileSync(new URL('../src/houseplan-editor-runtime.ts', import.meta.url), 'utf8');
   const bare = (text) => text.split('\n').filter((line) => line.includes('CARD_VERSION') && !line.includes('displayVersion(CARD_VERSION)'));
+  const installedVersionChecks = [
+    String.raw`    if (this.panelHost && /^\d+\.\d+\.\d+$/.test(CARD_VERSION))`,
+    String.raw`    if (!/^\d+\.\d+\.\d+$/.test(CARD_VERSION) || !this.isConnected || !this.panelHost`,
+    '      version: CARD_VERSION, authority, canEdit: this._canEdit,',
+    "      request: connected ? operation => source.callWS({ type: 'houseplan/release_notice', version: CARD_VERSION, operation }) : undefined,",
+  ];
   const cardBare = bare(card);
+  assert.deepEqual(cardBare.filter(line => installedVersionChecks.includes(line)), installedVersionChecks,
+    'stable release notice eligibility and requests use the installed version');
   assert.equal(cardBare.filter((line) => /const CARD_VERSION = '/.test(line)).length, 1);
   for (const line of cardBare) {
+    if (installedVersionChecks.includes(line)) continue;
     assert.match(line, /const CARD_VERSION = '|hp_retry|^export \{ CARD_VERSION \};$/, `card: bare CARD_VERSION outside the seam: ${line.trim()}`);
   }
   const entry = readFileSync(new URL('../src/houseplan-ha-card-entry.ts', import.meta.url), 'utf8');
