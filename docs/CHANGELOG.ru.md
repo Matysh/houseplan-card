@@ -12,6 +12,8 @@
 
 - Касание или клик по видимой LED-ленте в 3D больше не приближает комнату. [#2155](https://github.com/Matysh/houseplan-card/issues/2155)
 
+- При первом открытии панели в Home Assistant проверять видимое поле плана в 2D или готовый холст WebGL в 3D. [#2154](https://github.com/Matysh/houseplan-card/issues/2154)
+
 ## v2.3.0-beta.8 — 2027-01-01
 
 - В 3D стало проще нажимать на LED-ленты мышью и на сенсорном экране, в том числе когда за лентой виден пол. [#2153](https://github.com/Matysh/houseplan-card/issues/2153)
