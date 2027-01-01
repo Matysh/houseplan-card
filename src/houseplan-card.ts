@@ -11284,7 +11284,9 @@ export class HouseplanCard extends LitElement {
     return hit?.startsWith('stair:') ? hit.slice(6) : undefined;
   }
 
-  private _planGestureOwner(event: { clientX: number; clientY: number; composedPath(): readonly unknown[] }) {
+  private _planGestureOwner(event: {
+    clientX: number; clientY: number; pointerType: string; composedPath(): readonly unknown[];
+  }) {
     const path = event.composedPath();
     if (this._mode !== 'view') {
       if (!sceneGestureFromPath(path)) return { kind: 'interactive' } as const;
@@ -11296,8 +11298,9 @@ export class HouseplanCard extends LitElement {
     }
     if (!this._plan3dPresentation) return planGestureOwnerFromPath(path);
     if (this._nativeStairAt(event)) return { kind: 'interactive' } as const;
-    // A lamp body has no DOM control of its own, so the room under it would take the same tap.
-    if (sceneGestureFromPath(path) && this._lampAt(event)) return { kind: 'interactive' } as const;
+    // Native lamps and the expanded ribbon target can sit over a room without a DOM control.
+    if (sceneGestureFromPath(path) && (this._lampAt(event) || this._nativeRibbonDeviceAt(event)))
+      return { kind: 'interactive' } as const;
     return planGestureOwnerAtSection(path, () => {
       const point = this._plan3dHost?.pointOnSection(event.clientX, event.clientY);
       const space = point && this._spaceModel();
@@ -16796,6 +16799,15 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._renderVacFit(view);
   }
 
+  private _nativeRibbonDeviceAt(event: {
+    clientX: number; clientY: number; pointerType: string;
+  }): DevItem | undefined {
+    if (!this._plan3dPresentation?.world.ribbons?.length) return;
+    const touch = event.pointerType === 'touch';
+    const id = this._plan3dHost?.pickRibbon(event.clientX, event.clientY, { touch });
+    return id ? this._renderDevices.find(d => d.id === id && d.space === this._space && !d.hidden) : undefined;
+  }
+
   private _clickNativePlanMarker(event: MouseEvent): void {
     if (this._editorSessions.session || this._mode !== 'view' || !event.detail || this._suppressClick || this._holdFired
       || !this.planHost.environment.permissions.read) return;
@@ -16804,14 +16816,10 @@ export class HouseplanCard extends LitElement {
     // The projected room link has a larger invisible hit area. A visible
     // stair beneath that margin still belongs to the linked flight.
     if (control && !control.matches('[data-hp="room-area-link"]')) return;
-    if (this._plan3dPresentation?.world.ribbons?.length) {
-      const touch = (event as PointerEvent).pointerType === 'touch';
-      const id = this._plan3dHost?.pickRibbon(event.clientX, event.clientY, { touch });
-      const strip = id && this._renderDevices.find(d => d.id === id && d.space === this._space && !d.hidden);
-      if (strip) {
-        this._clickDevice(event, strip, true);
-        return;
-      }
+    const strip = this._nativeRibbonDeviceAt(event as PointerEvent);
+    if (strip) {
+      this._clickDevice(event, strip, true);
+      return;
     }
     const lamp = !control && this._lampAt(event);
     if (lamp) { this._clickDevice(event, lamp, true); return; }

@@ -141,6 +141,20 @@ const nativePicks = async () => {
       reachable:beside && h.pickRibbon(beside.x,beside.y,{touch}),
     };
   },touch);
+  await page.evaluate(() => {
+    const card = window.__card;
+    window.__ribbonCameraFits = [];
+    const fitRoom = card._fitRoom.bind(card);
+    const fitAll = card._toggleDoubleFit.bind(card);
+    card._fitRoom = room => {
+      window.__ribbonCameraFits.push({ room });
+      return fitRoom(room);
+    };
+    card._toggleDoubleFit = () => {
+      window.__ribbonCameraFits.push({ all: true });
+      return fitAll();
+    };
+  });
   for (const touch of [false,true]) {
     if (touch) {
       await page.setViewportSize({width:700,height:900});
@@ -163,12 +177,23 @@ const nativePicks = async () => {
       await page.mouse.move(targets.beside.x,targets.beside.y);
       await page.locator('houseplan-card .stage[data-ribbon-hover]').waitFor({timeout:5000});
     }
-    const before = await page.evaluate(()=>window.__serviceCalls.length);
-    await click(targets.beside);
-    await page.waitForFunction(count=>window.__serviceCalls.length > count,before,{timeout:5000});
-    const calls = await page.evaluate(count=>window.__serviceCalls.slice(count),before);
-    assert.deepEqual(calls.map(([domain,,data])=>[domain,data.entity_id]),
-      [['light','light.reachable_led']], 'an off-strip click or tap toggles the LED once');
+    for (const taps of touch ? [1, 2] : [1]) {
+      const before = await page.evaluate(() => ({
+        calls: window.__serviceCalls.length, fits: window.__ribbonCameraFits.length,
+      }));
+      for (let tap = 0; tap < taps; tap++) await click(targets.beside);
+      await page.waitForFunction(count => window.__serviceCalls.length >= count,
+        before.calls + taps, { timeout: 5000 });
+      // Room fit is delayed by the 350 ms window for a second tap.
+      await page.waitForTimeout(450);
+      const result = await page.evaluate(({ calls, fits }) => ({
+        calls: window.__serviceCalls.slice(calls).map(([domain,,data]) => [domain, data.entity_id]),
+        fits: window.__ribbonCameraFits.slice(fits),
+      }), before);
+      assert.deepEqual(result.calls, Array.from({ length: taps }, () => ['light', 'light.reachable_led']),
+        'each off-strip click or tap toggles the LED once');
+      assert.deepEqual(result.fits, [], '#2155: an off-strip LED action must not move the camera');
+    }
   }
 
 };

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prevent room zoom when a tap or click switches a visible LED strip in 3D. [#2155](https://github.com/Matysh/houseplan-card/issues/2155)
+
 ## v2.3.0-beta.8 — 2027-01-01
 
 - Make LED strips easier to tap and click in 3D, including over a floor behind the strip. [#2153](https://github.com/Matysh/houseplan-card/issues/2153)

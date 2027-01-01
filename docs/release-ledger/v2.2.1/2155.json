@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 2155,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "rationale": "The expanded 3D LED target introduced by #2153 can be mistaken for a room tap in the 2.3.0 beta line.",
+  "summary": {
+    "en": "Switching a 3D LED strip no longer zooms into its room.",
+    "ru": "Переключение LED-ленты в 3D больше не приближает комнату."
+  }
+}
