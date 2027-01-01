@@ -644,8 +644,6 @@
   "gs.furniture_invalid": "Impossible de vérifier le paquet.",
   "gs.furniture_ready": "Le catalogue de meubles {version} est installé.",
   "room.basics": "Général",
-  "space.device_shadows_3d": "Ombres des icônes des appareils",
-  "space.device_shadows_3d.help": "Afficher les ombres sous les icônes des appareils dans la vue 3D de cet espace.",
   "room.name_required": "Saisissez le nom de la pièce.",
   "room.preview": "Aperçu du libellé",
   "room.preview_hidden": "Les libellés des pièces sont désactivés dans cet espace.",

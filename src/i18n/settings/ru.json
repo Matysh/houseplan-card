@@ -644,8 +644,6 @@
   "space.default_opening_height.help": "Для проёмов без индивидуального значения. Пустое поле возвращает исходную высоту. Влияет только на 3D.",
   "space.default_opening_height.help.aria": "Подсказка: высота проёмов по умолчанию",
   "room.basics": "Основное",
-  "space.device_shadows_3d": "Тени иконок устройств",
-  "space.device_shadows_3d.help": "На тени мебели и подписей комнат не влияет.",
   "room.name_required": "Введите название комнаты.",
   "room.preview": "Пример подписи",
   "room.preview_hidden": "Подписи комнат выключены в настройках пространства.",

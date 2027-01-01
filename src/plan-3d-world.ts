@@ -1,3 +1,4 @@
+import { samePlan3dValues } from './plan-3d-dom-changes';
 import { resolveFinish } from './finishes/catalog';
 import type { PaintVisualSelection, PaintVisualTarget } from './finishes/editor';
 import type { PaintOutline } from './finishes/outline';
@@ -595,16 +596,16 @@ export function plan3dSceneLight(scene: Scene): Plan3dLightField | undefined {
   return lightFields.get(scene);
 }
 
-const colorPreparers = new WeakMap<Scene, (camera: Camera, renderer: WebGLRenderer) => void>();
+const colorPreparers = new WeakMap<Scene, (camera: Camera, renderer: WebGLRenderer, linkProbes: boolean) => void>();
 
-export function preparePlan3dColorScene(scene: Scene, camera: Camera, renderer: WebGLRenderer): void {
+export function preparePlan3dColorScene(scene: Scene, camera: Camera, renderer: WebGLRenderer, linkProbes = false): void {
   const prepare = colorPreparers.get(scene);
   if (!prepare) return;
   // Three updates the transforms before calling onBeforeRender, but its
   // compile traversal does neither. Use the same view to assemble the batches.
   if (scene.matrixWorldAutoUpdate) scene.updateMatrixWorld();
   if (!camera.parent && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld();
-  prepare(camera, renderer);
+  prepare(camera, renderer, linkProbes);
 }
 
 const modelFallbacks = new WeakMap<Scene, () => boolean>();
@@ -767,10 +768,11 @@ export class Plan3dWorld {
       this.contacts, this.roomHover, this.markers.group, this.markerGlass);
     this.scene.add(this.ground, this.joinedCut, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor,
       this.stairRimBacking, this.floorInk, this.wallBase, this.ribbons, this.furnitureBatches.group);
-    colorPreparers.set(this.scene, (camera, renderer) => {
+    colorPreparers.set(this.scene, (camera, renderer, linkProbes) => {
       // The environment map selects another program. Assign it before the
       // links are submitted, or the first draw waits for them (#2136).
       this.prepareModelMaterials(renderer);
+      if (linkProbes) this.prepareReflections(renderer, true);
       this.prepareColorScene(camera);
     });
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
@@ -794,21 +796,28 @@ export class Plan3dWorld {
       this.labModels.prepareAmbient(_renderer);
       if (!this.snapshot && !this.paintPick && !this.furnitureLoading && !this.cutMoving && !this.gatesMoving
           && !this.light.depthHeld) {
-        this.light.reflections.render(_renderer, this.scene,
-          [this.viewOverlays, this.ground, this.architecture], this.changed, () => {
-            this.labModels.instances.prepare();
-            // The main-view batches can carry copies of the device outlines.
-            // Draw the physical originals from the probe's own viewpoint.
-            const restoreFurniture = this.furnitureBatches.suspend();
-            const restoreTransparency = this.transparency.suspend();
-            return () => {
-              restoreTransparency?.();
-              restoreFurniture?.();
-            };
-          });
+        this.prepareReflections(_renderer);
       }
       this.prepareColorScene(camera);
     };
+  }
+
+  cameraMoving = false;
+
+  private prepareReflections(renderer: WebGLRenderer, linkOnly = false): void {
+    if (this.cameraMoving || this.snapshot || this.paintPick || this.furnitureLoading) return;
+    this.light.reflections.render(renderer, this.scene,
+      [this.viewOverlays, this.ground, this.architecture], this.changed, () => {
+        this.labModels.instances.prepare();
+        // The main-view batches can carry copies of the device outlines.
+        // Draw the physical originals from the probe's own viewpoint.
+        const restoreFurniture = this.furnitureBatches.suspend();
+        const restoreTransparency = this.transparency.suspend();
+        return () => {
+          restoreTransparency?.();
+          restoreFurniture?.();
+        };
+      }, linkOnly);
   }
 
   /** Information and editing ink paint in View but are absent from room captures. */
@@ -851,20 +860,8 @@ export class Plan3dWorld {
     return this.markers.screenCoreSilhouettes(ids, camera, box);
   }
 
-  /** One bounded floor texture, not one transparent GPU object per badge.
-   * It changes with world positions, not with the view or light intensity. */
-  presentContacts(floor: unknown, box: ViewRect, markers: readonly Plan3dMarker[], labels: readonly Plan3dContactShadow[]): void {
-    const dots: Plan3dContactShadow[] = [...labels];
-    for (const { center, diameter, faces, contactShadow } of markers) {
-      // A floor-bound moving puck must not join this static floor texture.
-      if (contactShadow === false) continue;
-      for (const face of faces) {
-        const angle = face.angle ?? 0, c = Math.cos(angle), s = Math.sin(angle);
-        const dx = (face.left + face.right) * diameter / 2, dy = (face.top + face.bottom) * diameter / 2;
-        dots.push([center[0] + c * dx - s * dy, center[1] + s * dx + c * dy,
-          (face.right - face.left + .42) * diameter, (face.bottom - face.top + .42) * diameter, .28, angle]);
-      }
-    }
+  /** Furniture and room labels share one bounded floor texture. */
+  presentContacts(floor: unknown, box: ViewRect, dots: readonly Plan3dContactShadow[]): void {
     const { x, y, w, h } = box;
     const modelShadows=this.labModels.shadows;
     const key = [floor, this.wells, x, y, w, h, this.labModels.shadowKey];
@@ -898,7 +895,7 @@ export class Plan3dWorld {
         context.filter=`blur(${Math.max(.75,blurCm*sh.unit*density)}px)`;context.globalAlpha=alpha;
         context.drawImage(mask,-sh.w/2,-sh.h/2,sh.w,sh.h);
       };
-      // Same floor/depth stratum as device and room-label shadows. There is
+      // Same floor/depth stratum as room-label shadows. There is
       // no screen-space displacement, so panning/turning cannot detach it.
       const lift=Math.min(1,sh.elevation/15);
       paint(sh.mask,4+Math.min(sh.elevation,240)*.055,.14+.12*lift);
@@ -1024,6 +1021,8 @@ export class Plan3dWorld {
     this.labModels.setGlow(lights);
   }
 
+  get effectsPending(): boolean { return this.light.reflections.pending || this.light.ledShadows.pending; }
+
   get loading(): boolean { return this.backdropLoading || this.floorInkLoading || this.furnitureLoading; }
 
   private material(paint: Paint): MeshBasicMaterial {
@@ -1059,7 +1058,14 @@ export class Plan3dWorld {
     if (meshes.length) target.add(...meshes);
   }
 
-  private updateArchitectureFinishes(input: Plan3dWorldInput, height: number): void {
+  // A hidden floor can wait for its finish modules before building the walls once.
+  async primeFinishes(input: Plan3dWorldInput): Promise<void> {
+    if (this.architecturalFinishes || input.contrastColors || !input.architectureFinish) return;
+    if (!this.architectureFinishReady) this.updateArchitectureFinishes(input, 0, true);
+    await this.architectureFinishReady;
+  }
+
+  private updateArchitectureFinishes(input: Plan3dWorldInput, height: number, prepareOnly = false): void {
     this.finishInput = input;
     const finishes = input.contrastColors ? undefined : input.architectureFinish;
     const runtime = this.architecturalFinishes;
@@ -1070,6 +1076,7 @@ export class Plan3dWorld {
           if (this.floorFinishDisposed || !this.finishInput) return;
           const repaint = () => {
             if (!this.finishInput || this.floorFinishDisposed) return;
+            if (this.assembling) { this.refreshFinishes = true; return; }
             this.structureKey = [];
             this.present(this.finishInput);
             this.changed?.();
@@ -1079,11 +1086,11 @@ export class Plan3dWorld {
           const outline = new PaintOutline();
           this.addViewOverlay(outline.group);
           this.architecturalFinishes = { classes, materials, outline };
-          repaint();
+          if (!prepareOnly) repaint();
         }, () => { this.architectureFinishReady = undefined; });
       return;
     }
-    const key = finishes ? JSON.stringify([height, finishes]) : undefined;
+    const key = finishes ? JSON.stringify([height, this.light.reflections.layoutRevision, finishes]) : undefined;
     if (runtime.key === key) return;
     if (runtime.scope !== finishes?.scope) runtime.materials.dispose();
     runtime.key = key;
@@ -1251,8 +1258,12 @@ export class Plan3dWorld {
       if (!batch) batches.set(key, batch = { paint, faces: [], id, part });
       batch.faces.push(face);
     }
+    // A single leaf shares its cut plane. Batch its opaque finish faces before
+    // clipping, keeping panes sortable and individual paint targets intact.
+    const finishes = panel && !this.paintPick && coatings && coated.length > 1
+      ? coatings.materials.batch(coated) : coated;
     return [...batches.values()].map(({ paint, faces, id, part }) =>
-      mark(this.mesh(planFaceMesh(faces), [paint]), id, part)).concat(translucent, coated);
+      mark(this.mesh(planFaceMesh(faces), [paint]), id, part)).concat(translucent, finishes);
   }
 
   private wallMeshes(walls: readonly Polygon[], shell: ReturnType<typeof plan3dWallShell>, height: number,
@@ -2001,6 +2012,10 @@ export class Plan3dWorld {
   private updateFloorInk(input: Plan3dFloorInk | undefined): void {
     const key = input ? [this.wells, ...input.key] : [];
     if (same(key, this.floorInkKey)) return;
+    if (this.floorInkTexture && key[0] === this.floorInkKey[0] && samePlan3dValues(key, this.floorInkKey)) {
+      this.floorInkKey = key;
+      return;
+    }
     this.floorInkKey = key;
     this.cancelFloorDetail();
     this.floorInkWork?.controller.abort();
@@ -2308,12 +2323,31 @@ export class Plan3dWorld {
   }
 
   present(input: Plan3dWorldInput, time = 0, animateGates = false): void {
+    // Visible worlds are committed synchronously, with no intermediate paints.
+    for (const _stage of this.assemble(input, time, animateGates, false)) { /* drain */ }
+  }
+
+  private assembling = false;
+  private refreshFinishes = false;
+
+  *assembleHidden(input: Plan3dWorldInput, time = 0, animateGates = false): Generator<void> {
+    this.assembling = true;
+    try {
+      do {
+        this.refreshFinishes = false;
+        yield* this.assemble(input, time, animateGates, true);
+        if (this.refreshFinishes) { this.structureKey = []; yield; }
+      } while (this.refreshFinishes);
+    } finally { this.assembling = false; }
+  }
+
+  private *assemble(input: Plan3dWorldInput, time: number, animateGates: boolean, split: boolean): Generator<void> {
     const { physical, display, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
     const basis = CANONICAL_VIEW_BASIS;
     const sectionHeight = physical.wallHeight ?? sceneWallSectionHeight(basis);
     if (!this.paintPick && input.paintPick) this.light.reflections.invalidate();
     this.paintPick = input.paintPick === true;
-    if (!this.snapshot) this.light.reflections.configure(input.rooms, physical.floor, sectionHeight);
+    if (!this.snapshot) this.light.reflections.configure(input.rooms, physical.floor, sectionHeight, physical.openings);
     this.updateArchitectureFinishes(input, sectionHeight);
     if (this.roofWindows.present(input.roofWindows ?? [], sectionHeight, display.color)) this.light.reflections.mark();
     const paper = contrastColors?.paper ?? input.paper;
@@ -2329,6 +2363,7 @@ export class Plan3dWorld {
       this.wells = new StairWells(outlines);
       if (input.backdrop) this.backdropKey = undefined;
     }
+    if (split) yield;
     const previousModels = this.labModels.shadowKey;
     const models = input.modelShapes ?? [];
     const spirals = (input.stairs ?? []).filter(({ catalog, volume }) => catalog && volume.descending);
@@ -2345,12 +2380,14 @@ export class Plan3dWorld {
       this.light.reflections.mark();
     }
     this.labModels.setAlerts(new Map(Object.entries(input.lampAlerts ?? {})), !!input.lampStill);
+    if (split) yield;
     this.updateBackdrop(input.backdrop);
     this.updateFloorInk(input.floorInk);
     this.updateWallBase(input.wallBase, display);
     const rooms = contrastColors ? [] : outlines.length
       ? input.rooms.map(room => ({ ...room, geometry: this.wells.cut(room.geometry) })) : input.rooms;
     this.updateRoomFinishes(rooms);
+    if (split) yield;
     this.updateRooms(rooms);
     this.updateRibbons(input.ribbons ?? [], sectionHeight);
     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
@@ -2397,6 +2434,7 @@ export class Plan3dWorld {
         caps: plan3dWallCaps(shell.bands, shell.varied).flatMap(cap => cap.polygons.map(wall => horizontal(wall, cap.high))),
         sides: plan3dCladWallSides(shell.bands, surfaces).map(side => [side]),
       } : undefined;
+      if (split) yield;
       const masonry = this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 },
         lowWallHeights, undefined, { physical, hidden: display.hideOpenings });
       const meshes = [
@@ -2441,10 +2479,12 @@ export class Plan3dWorld {
       this.replace(this.architecture, edges);
       this.structureKey = structureKey;
     }
+    if (split) yield;
     this.updateFloor(this.structure.children[0] as Mesh, this.wells.cut(physical.floor), floor, contrastColors ? [] : input.rooms);
     this.updateStairRimBacking(input.stairs ?? [], physical.floor, this.stairRimMasonry, floor, side,
       contrastColors ? [] : input.rooms);
 
+    if (split) yield;
     const staticPanels = this.liftingGates.size || panels.some(panel => panel.lift)
       ? panels.filter(panel => !panel.lift) : panels;
     const panelKey = (panel: IsoOpeningPanel) => JSON.stringify(
@@ -2486,6 +2526,7 @@ export class Plan3dWorld {
       }
       this.openingKey = openingKey;
     }
+    if (split) yield;
     this.furnitureLoading = furniture.some(item => !item.fallback)
       && (input.furnitureVolumeState ?? FURNITURE_VOLUME_RUNTIME.state()) === 'pending';
     const furnitureKey = [decorWidth, decorHeight, visualScale, input.furnitureVolumeState,

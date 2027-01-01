@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2160,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "The 3D View reuses finished floors and prepares the next one during idle time. It keeps camera movement responsive and corrects reflections and icon shadows.",
+  "summary": {
+    "ru": "Повторное открытие этажей в 3D быстрее, камера плавнее при включённом освещении. Блики проходят через открытые границы комнат, а значки устройств больше не оставляют контактных теней.",
+    "en": "Reuse 3D floors for faster switching, keep camera movement responsive and smooth reflections across open room boundaries. Device icons no longer cast contact shadows."
+  }
+}

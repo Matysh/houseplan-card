@@ -37,6 +37,16 @@ const arrivalClock: ArrivalClock = {
   clearTimeout: timer => clearTimeout(timer),
 };
 
+export function physicalStairItems(config: Parameters<typeof isoWallSectionHeightCm>[0] & { stairs?: unknown } | null,
+  style: { color: string; opacity: number }) {
+  const section = renderLengthFromCm(isoWallSectionHeightCm(config ?? undefined));
+  return stairList(config?.stairs).flatMap(stair => {
+    const volume = physicalStairVolume(stair, section);
+    const paint = stairVisualStyle(stair, style);
+    return volume ? [{ id: stair.id, volume, color: paint.color, finishes: stairFinishes(stair) }] : [];
+  });
+}
+
 /** Eager, read-only stair surface. All editing stays in the lazy editor graph. */
 export class StairViewRuntime {
   private press: ViewPress | null = null;
@@ -124,12 +134,7 @@ export class StairViewRuntime {
   }
 
   public physicalItems() {
-    return this.stairs.flatMap(stair => {
-      const volume = physicalStairVolume(stair,
-        renderLengthFromCm(isoWallSectionHeightCm(this.owner._curSpaceCfg as Parameters<typeof isoWallSectionHeightCm>[0])));
-      const style = stairVisualStyle(stair, this.owner._decorStyle);
-      return volume ? [{ id: stair.id, volume, color: style.color, finishes:stairFinishes(stair) }] : [];
-    });
+    return physicalStairItems(this.owner._curSpaceCfg as Parameters<typeof physicalStairItems>[0], this.owner._decorStyle);
   }
 
   public renderLayer(volumes?: ReadonlyMap<string, StairVolume>, part: 'flat' | 'volume' = 'flat'): TemplateResult {

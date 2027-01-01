@@ -644,8 +644,6 @@
   "space.default_opening_height.help": "Se usa en aberturas sin valor individual. Déjalo vacío para recuperar la altura original. Solo se aplica en 3D.",
   "space.default_opening_height.help.aria": "Ayuda: alturas predeterminadas de aberturas",
   "room.basics": "Datos básicos",
-  "space.device_shadows_3d": "Sombras de los iconos de dispositivos",
-  "space.device_shadows_3d.help": "Mostrar sombras bajo los iconos de los dispositivos de este espacio en 3D.",
   "room.name_required": "Escribe el nombre de la habitación.",
   "room.preview": "Vista previa de la etiqueta",
   "room.preview_hidden": "Las etiquetas de las habitaciones están desactivadas en este espacio.",

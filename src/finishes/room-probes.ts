@@ -1,3 +1,5 @@
+import type { IsoOpeningBasis } from '../iso-openings';
+import { reflectionZones, type Threshold } from './reflection-zones';
 import { CubeCamera, Group, InstancedMesh, LinearMipmapLinearFilter, Mesh, Plane, Vector3, Vector4, WebGLCubeRenderTarget,
   type Material, type Object3D, type Scene, type WebGLRenderer, type BufferGeometry, type MeshStandardMaterial, type PerspectiveCamera } from 'three';
 
@@ -100,49 +102,73 @@ export class RoomProbe {
   contains(x:number,z:number){return this.polygons.some(([r,...holes])=>inside(r,x,z)&&!holes.some(h=>inside(h,x,z)));}
   release(){this.target?.dispose();this.target=undefined;this.map.value=null;this.enabled.value=0;this.stamp=-1;}
 }
-const bindings=new WeakMap<Material,RoomProbe>();
-export function linkProbe(material:Material,probe:RoomProbe){bindings.set(material,probe);}
-export function bindReflection(shader:Parameters<MeshStandardMaterial['onBeforeCompile']>[0],p:RoomProbe){
+export interface ProbeTransition {from:RoomProbe;to:RoomProbe;plane:Vector4}
+const bindings=new WeakMap<Material,RoomProbe[] >();
+export function linkProbe(material:Material,probe:RoomProbe,other?:RoomProbe){bindings.set(material,other?[probe,other]:[probe]);}
+export function bindReflection(shader:Parameters<MeshStandardMaterial['onBeforeCompile']>[0],p:RoomProbe, transition?:ProbeTransition){
   Object.assign(shader.uniforms,{hpRoomCube:p.map,hpRoomWeight:p.enabled,hpRoomEye:{value:p.center},
     hpRoomMin:{value:p.low},hpRoomMax:{value:p.high},hpRoomClear:{value:p.clear}});
+  if (transition) {
+    const q=transition.to;
+    Object.assign(shader.uniforms,{hpNextCube:q.map,hpNextWeight:q.enabled,hpNextEye:{value:q.center},
+      hpNextMin:{value:q.low},hpNextMax:{value:q.high},hpNextClear:{value:q.clear},hpThreshold:{value:transition.plane}});
+  }
   shader.fragmentShader=shader.fragmentShader
     .replace('#include <common>',`#include <common>
       uniform samplerCube hpRoomCube;
       uniform float hpRoomWeight;
       uniform vec3 hpRoomMin,hpRoomMax,hpRoomEye;
-      uniform vec4 hpRoomClear;`)
-    .replace('#include <opaque_fragment>',`
-      if(hpRoomWeight>0.0 && roughnessFactor<.72){
-        // Parallax-correct the room capture against the enclosure in world coordinates.
-        vec3 ray=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);
+      uniform vec4 hpRoomClear;
+      ${transition?`
+      uniform samplerCube hpNextCube;
+      uniform float hpNextWeight;
+      uniform vec3 hpNextMin,hpNextMax,hpNextEye;
+      uniform vec4 hpNextClear,hpThreshold;`:''}
+      vec3 hpRoomSample(samplerCube probeCube, vec3 probeMin, vec3 probeMax, vec3 probeEye,
+                        vec4 probeClear, vec3 world, vec3 ray, float rough) {
         vec3 side=step(vec3(0.),ray);
-        vec3 origin=clamp(vHpWorld,hpRoomMin+.01,hpRoomMax-.01);
-        vec3 t=(mix(hpRoomMin,hpRoomMax,side)-origin)/((2.*side-1.)*max(abs(ray),vec3(.00001)));
-        vec3 lookup=origin+ray*min(t.x,min(t.y,t.z))-hpRoomEye;
-        float blur=clamp(roughnessFactor*10.-.25,0.,6.);
+        vec3 origin=clamp(world,probeMin+.01,probeMax-.01);
+        vec3 t=(mix(probeMin,probeMax,side)-origin)/((2.*side-1.)*max(abs(ray),vec3(.00001)));
+        vec3 lookup=origin+ray*min(t.x,min(t.y,t.z))-probeEye;
+        float blur=clamp(rough*10.-.25,0.,6.);
         // Four texels across a face: a picture or a door cannot tint the whole glow.
-        float far=log2(float(textureSize(hpRoomCube,0).x)*.25);
-        vec4 walls=textureLod(hpRoomCube,vec3(1.,0.,0.),far)+textureLod(hpRoomCube,vec3(-1.,0.,0.),far)
-          +textureLod(hpRoomCube,vec3(0.,0.,1.),far)+textureLod(hpRoomCube,vec3(0.,0.,-1.),far);
+        float far=log2(float(textureSize(probeCube,0).x)*.25);
+        vec4 walls=textureLod(probeCube,vec3(1.,0.,0.),far)+textureLod(probeCube,vec3(-1.,0.,0.),far)
+          +textureLod(probeCube,vec3(0.,0.,1.),far)+textureLod(probeCube,vec3(0.,0.,-1.),far);
         vec3 fill=walls.rgb/max(walls.a,.01);
         // The plan is open from above. A ceiling lit like the walls gives a floor
         // seen from above a soft glow there.
         if(ray.y>0. && t.y<=min(t.x,t.z)){
-          vec2 away=(lookup.xz+hpRoomEye.xz-hpRoomClear.xy)/hpRoomClear.zw;
+          vec2 away=(lookup.xz+probeEye.xz-probeClear.xy)/probeClear.zw;
           float glow=3.2*exp(-3.*dot(away,away));
           // Pale walls are bright already. Keep the floor color under their glow.
           float peak=max(fill.r,max(fill.g,fill.b));
           fill*=1.+glow/(1.+6.*pow(peak,4.));
         }
         // The capture is transparent wherever it met no surface.
-        vec4 seen=textureLod(hpRoomCube,lookup,blur);
+        vec4 seen=textureLod(probeCube,lookup,blur);
         vec3 room=seen.rgb+fill*(1.-min(seen.a,1.));
+        return room;
+      }`)
+    .replace('#include <opaque_fragment>',`
+      if(${transition?'max(hpRoomWeight,hpNextWeight)':'hpRoomWeight'}>0.0 && roughnessFactor<.72){
+        vec3 ray=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);
+        vec3 room=hpRoomSample(hpRoomCube,hpRoomMin,hpRoomMax,hpRoomEye,hpRoomClear,vHpWorld,ray,roughnessFactor);
+        float weight=hpRoomWeight;
+        ${transition?`
+        // Both half-thresholds use the same signed distance and probe order,
+        // even while the two captures become ready on different frames.
+        float distanceToAxis=dot(vHpWorld.xz,hpThreshold.xy)+hpThreshold.z;
+        float blend=smoothstep(-hpThreshold.w,hpThreshold.w,distanceToAxis);
+        vec3 adjacent=hpRoomSample(hpNextCube,hpNextMin,hpNextMax,hpNextEye,hpNextClear,vHpWorld,ray,roughnessFactor);
+        weight=mix(hpRoomWeight,hpNextWeight,blend);
+        room=mix(room*hpRoomWeight,adjacent*hpNextWeight,blend)/max(weight,.00001);`:''}
         float grazing=pow(1.-saturate(dot(geometryViewDir,geometryNormal)),4.);
         float sheen=(1.-smoothstep(.07,.67,roughnessFactor));
         // Outside facades must never show the contents of the room behind them.
         vec3 facing=normalize(vHpNormal)*(gl_FrontFacing?1.:-1.);
         float insideRoom=step(-.01,dot(hpRoomEye-vHpWorld,facing));
-        float mirror=min(.78,mix(.2+.5*grazing,.65+.3*grazing,metalnessFactor)*insideRoom*sheen)*hpRoomWeight;
+        float mirror=min(.78,mix(.2+.5*grazing,.65+.3*grazing,metalnessFactor)*insideRoom*sheen)*weight;
         // Metal shows the room itself. Other finishes keep their color under the reflection.
         outgoingLight=mix(outgoingLight*(1.-.5*mirror)+room*mirror,mix(outgoingLight,room,mirror),metalnessFactor);
       }
@@ -244,6 +270,10 @@ export class RoomReflections {
   private layout='';
   private sources: readonly ReflectionRoom[] = [];
   private height = -1;
+  private openings?: readonly IsoOpeningBasis[];
+  private owner = new Map<string,string>();
+  thresholds: readonly Threshold[] = [];
+  layoutRevision = 0;
   private sceneInputs: readonly unknown[] = [];
   private sceneKey = "";
   private skyKey='';
@@ -255,21 +285,28 @@ export class RoomReflections {
   }
   private revision=0;
   private dirty=false;
+  get pending(): boolean { return this.dirty || this.capturing; }
   private lightingTransition = false;
   capturing=false;
-  configure(rooms: readonly ReflectionRoom[], floor:unknown, height:number){
+  configure(rooms: readonly ReflectionRoom[], floor:unknown, height:number, openings?: readonly IsoOpeningBasis[]){
     const shapes=rooms.length?rooms:[{id:'floor',geometry:floor}];
-    if (this.height === height && this.sources.length === shapes.length && shapes.every((room, index) =>
+    if (this.openings === openings && this.height === height && this.sources.length === shapes.length && shapes.every((room, index) =>
       room.id === this.sources[index].id && room.geometry === this.sources[index].geometry)) return;
     this.height = height;
     this.sources = shapes;
-    const layout=JSON.stringify([height,shapes.map(r=>[r.id,r.geometry])]);
+    this.openings = openings;
+    const layout=JSON.stringify([height,shapes.map(r=>[r.id,r.geometry]),openings?.map(o=>[o.id,o.type,o.axis,o.face])]);
     if(this.layout===layout)return;
     this.layout=layout;
     this.invalidate();
     const previous=this.rooms;
     this.rooms=[];
-    for(const room of shapes){
+    const valid=shapes.filter(room=>(room.geometry as Ring[][])?.[0]?.[0]?.length);
+    const groups=openings && reflectionZones(valid,openings);
+    this.owner=groups?.owner ?? new Map();
+    this.thresholds=groups?.thresholds ?? [];
+    this.layoutRevision++;
+    for(const room of groups?.zones ?? valid){
       const shape=room.geometry as Ring[][];
       if(!shape?.[0]?.[0]?.length)continue;
       const next=new RoomProbe(room.id,shape,height);
@@ -297,7 +334,17 @@ export class RoomReflections {
     }
     return undefined;
   }
-  floor(id:string){return this.rooms.find(room=>room.id===id);}
+  floor(id:string){
+    const zone=this.owner.get(id) ?? id;
+    return this.rooms.find(room=>room.id===zone);
+  }
+  transition(t:Threshold): ProbeTransition | undefined {
+    const a=this.floor(t.left), b=this.floor(t.right);
+    if (!a || !b || a===b) return;
+    const {axis:{center:[x,z],normal:[nx,nz]},face:{depth}}=t.opening;
+    const positive=a.contains(x+nx*depth*.25,z+nz*depth*.25);
+    return {from:positive?b:a,to:positive?a:b,plane:new Vector4(nx,nz,-x*nx-z*nz,depth*.5)};
+  }
   sceneChanged(structure: readonly unknown[], openings: readonly string[]): void {
     // Openings are sorted for drawing in the current view. Capture identity
     // uses their world-space geometry regardless of that draw order.
@@ -315,15 +362,15 @@ export class RoomReflections {
   mark(){this.revision++;this.dirty=true;}
   invalidate(){this.programs.reset();this.rooms.forEach(r=>r.release());this.mark();}
   render(renderer: WebGLRenderer, scene: Scene, omit: (Object3D | undefined)[],
-    repaint?: () => void, prepareCapture?: () => (() => void) | void): void {
+    repaint?: () => void, prepareCapture?: () => (() => void) | void, linkOnly = false): void {
     if (!this.dirty || this.capturing || this.lightingTransition) return;
-    this.dirty=false;
+    if (!linkOnly) this.dirty=false;
     const active=new Set<RoomProbe>();
     scene.traverseVisible(obj=>{
       if(!(obj instanceof Mesh))return;
       for(const m of Array.isArray(obj.material)?obj.material:[obj.material]){
         const probe=bindings.get(m);
-        if(probe&&m.visible)active.add(probe);
+        if(probe&&m.visible)for(const p of probe)active.add(p);
       }
     });
     for(const r of this.rooms)if(!active.has(r)&&r.target)r.release();
@@ -332,7 +379,7 @@ export class RoomReflections {
     const background=scene.background, hidden=omit.filter((o):o is Object3D=>!!o?.visible);
     const target=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel();
     const auto = renderer.autoClear, clip = renderer.clippingPlanes, xr = renderer.xr.enabled;
-    if (repaint && this.programs.pending(renderer, repaint)) {
+    if (!linkOnly && repaint && this.programs.pending(renderer, repaint)) {
       this.dirty = true;
       return;
     }
@@ -352,9 +399,11 @@ export class RoomReflections {
         renderer.clippingPlanes = [...clip, ...r.boundsPlanes];
         const camera = new CubeCamera(.5, Math.max(1, r.low.distanceTo(r.high) * 2), r.target);
         camera.position.copy(r.center);
-        if (repaint) {
+        if (repaint || linkOnly) {
           renderer.setRenderTarget(r.target);
           this.programs.submit(renderer, scene, camera.children[0] as PerspectiveCamera);
+          // Never capture or stamp a probe during the shader-only pass.
+          if (linkOnly || !repaint) return;
           waiting = this.programs.pending(renderer, repaint);
           if (waiting) break;
         }

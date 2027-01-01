@@ -47,7 +47,7 @@ export interface LightModelHost {
   _lampSectionHeightCm: number;
   _furnitureCatalog: LightCatalog & {
     revision: string;
-    models(): Map<string, { model?: { min: readonly number[]; max: readonly number[] } }>;
+    models(): ReadonlyMap<string, { model?: { min: readonly number[]; max: readonly number[] } }>;
     preview(value: string | DecorFurniture): string | undefined;
   };
   renderRoot: ParentNode;
@@ -83,6 +83,43 @@ export interface LampInput {
 
 export const reducedMotion = (): boolean => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+export function plan3dLampScene(input: {
+  space: SpaceModel | undefined;
+  decor: DecorShape[];
+  catalog: LightModelHost['_furnitureCatalog'];
+  loaded(model: string): boolean;
+  decorHeight: number;
+  unitsPerCm: number;
+  sectionHeight: number;
+}) {
+  const { space, decor, catalog, decorHeight, sectionHeight } = input;
+  const linked = lightModelsByMarker(space, decor);
+  const fixtures = new Map<string, Fixture>();
+  const carriers = new Set<string>();
+  const sizeOf = (item: DecorFurniture) => lampSize(item, decor, catalog, NORM_W, decorHeight, sectionHeight);
+  for (const [marker, item] of linked) {
+    const entry = catalog.variant(item), size = entry?.light && sizeOf(item);
+    const bounds = entry && catalog.models().get(entry.model)?.model;
+    const place = size && bounds && modelToPlan({ ...item, height_cm: size.height, elevation_cm: size.elevation },
+      { min: bounds.min, size: bounds.max.map((value, axis) => value - bounds.min[axis]) }, NORM_W, decorHeight, input.unitsPerCm);
+    if (!entry?.light || !size || !place) continue;
+    if (size.support) carriers.add(size.support);
+    fixtures.set(marker, { item, light: entry.light, size, shown: input.loaded(entry.model), emission: fixtureEmission(entry.light, place) });
+  }
+  return { linked, fixtures, carriers,
+    carries: (id: string) => carriers.has(id),
+    placed: (item: DecorFurniture) => {
+      const size = (item.elevation_auto || item.light) && sizeOf(item);
+      return size ? { ...item, height_cm: size.height, elevation_cm: size.elevation } : item;
+    },
+  };
+}
+
+export function plan3dFixtureLight(fixture: Fixture) {
+  const { surfaces, source, beam } = fixture.emission;
+  return { surfaces, height: source[1], beam, owner: fixture.item.light!.marker };
+}
+
 export class LightModelView {
   private cache: { key: unknown[]; linked: Map<string, DecorFurniture>; fixtures: Map<string, Fixture>; carriers: Set<string> } | null = null;
 
@@ -93,16 +130,10 @@ export class LightModelView {
     const { host } = this, assets = host._lampAssets(), space = host._spaceModel(), decor = host._decorList;
     const key = [space, decor, host._furnitureCatalog.revision, assets.revision, host._space, host._lampSectionHeightCm, FURNITURE_VOLUME_RUNTIME.state()];
     if (this.cache && key.every((value, i) => value === this.cache!.key[i])) return this.cache;
-    const linked = lightModelsByMarker(space, decor), fixtures = new Map<string, Fixture>(), carriers = new Set<string>();
-    // The tops of built-in tables come with their volumes.
-    if (linked.size) void FURNITURE_VOLUME_RUNTIME.ensure(host);
-    for (const [marker, item] of linked) {
-      const entry = host._furnitureCatalog.variant(item), size = entry?.light && this.size(item), place = size && this.place(item, size);
-      if (!entry?.light || !size || !place) continue;
-      if (size.support) carriers.add(size.support);
-      fixtures.set(marker, { item, light: entry.light, size, shown: assets.has(entry.model), emission: fixtureEmission(entry.light, place) });
-    }
-    return this.cache = { key, linked, fixtures, carriers };
+    if (lightModelsByMarker(space, decor).size) void FURNITURE_VOLUME_RUNTIME.ensure(host);
+    const result = plan3dLampScene({ space, decor, catalog: host._furnitureCatalog, loaded: assets.has,
+      decorHeight: host._decorH, unitsPerCm: host._lampUnit, sectionHeight: host._lampSectionHeightCm });
+    return this.cache = { key, ...result };
   }
   /** Lamps with catalog light. A linked model without it is drawn, but its icon keeps the light and the input. */
   get fixtures(): ReadonlyMap<string, Fixture> { return this.scene.fixtures; }
@@ -269,8 +300,7 @@ export class LightModelView {
   }
   /** Lighting follows the choice, not the download: the icon that waits for a GLB keeps the same source. */
   light(fixture: Fixture) {
-    const { surfaces, source, beam } = fixture.emission;
-    return { surfaces, height: source[1], beam, owner: fixture.item.light!.marker };
+    return plan3dFixtureLight(fixture);
   }
 }
 

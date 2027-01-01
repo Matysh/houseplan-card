@@ -644,8 +644,6 @@
   "gs.furniture_invalid": "Das Paket konnte nicht überprüft werden.",
   "gs.furniture_ready": "Möbelkatalog {version} ist installiert.",
   "room.basics": "Allgemein",
-  "space.device_shadows_3d": "Schatten der Gerätesymbole",
-  "space.device_shadows_3d.help": "Schatten unter Gerätesymbolen in der 3D-Ansicht dieses Bereichs anzeigen.",
   "room.name_required": "Gib einen Raumnamen ein.",
   "room.preview": "Vorschau der Beschriftung",
   "room.preview_hidden": "Raumbeschriftungen sind in diesem Bereich ausgeschaltet.",

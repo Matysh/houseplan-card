@@ -1,3 +1,5 @@
+import { Floor3dIdle } from './floor-3d-idle';
+import { roofFits } from './roof-window-geometry';
 import { capturePointer } from './capture-pointer';
 import { stairFinishes, type Stair } from './stairs';
 import { EditorSessions, samePlanCamera, type EditorSessionsHost, type PlanCameraBookmark } from './editor-session';
@@ -19,7 +21,7 @@ import { renderAgentEditEntry, renderAgentEditReview, renderAgentFloorDialog,
 import { RoofWindowRuntime, type RoofWindowHost } from './roof-windows';
 import { architecturalFloorTone } from './iso-architectural-tone';
 import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewFailures, modelViewsReady, resumeModelViews,
-  visibleModelShapes, MODEL_WAIT_MS } from './model-assets';
+  prepareFloorModels, visibleModelShapes, MODEL_WAIT_MS } from './model-assets';
 import { FurnitureCatalogClient } from './furniture-catalog';
 import { furnitureCatalogAboutStyles, renderFurnitureCatalogAbout } from './furniture-catalog-about';
 import { ReleaseNoticePlacement, releaseNoticeStyles, renderReleaseNotice, type NoticeAction } from './release-notice';
@@ -421,10 +423,10 @@ import {
 } from './ha-binding-status';
 import type { DecorFurniture, DecorModel3d, DecorShape, DecorStyle } from './editors/decor/types';
 import type { PropertiesPlanPreview } from './editors/properties/editor';
-import { StairViewRuntime, type StairViewHostPort } from './stairs-view';
+import { physicalStairItems, StairViewRuntime, type StairViewHostPort } from './stairs-view';
 import { cleanFloorForRoom, type CleanFloorResult } from './clean-floor';
 import {
-  cleanFloorFingerprint, floorGeometryKeyReader, floorPoolEntry, openingWallIndexKey, physicalBodiesKey, sunGeometryKey, sunRoomSettingsKey, wallUnionKey,
+  cleanFloorFingerprint, physicalFloorFingerprint, floorGeometryKeyReader, floorPoolEntry, openingWallIndexKey, physicalBodiesKey, sunGeometryKey, sunRoomSettingsKey, wallUnionKey,
   wallUnionPoolEntry, writeWallUnionPool, WALL_UNION_POOL_LIMIT, type FloorKeySource, type SunWindow,
 } from './floor-geometry-key';
 import {
@@ -579,7 +581,73 @@ type WallThickHit = {
 type RoomFillFrame = {
   byRoom: Map<RoomCfg, ResolvedRoomFill | null>;
   byId: Map<string, ResolvedRoomFill | null>;
-};
+}
+
+function floorLightOverpass(space: SpaceModel, cut: number) {
+  const heights = new Map<string, number>(), axes: number[][] = [];
+  for (const [kind, segments] of [['wall', space.wall_segments], ['partition', space.partitions]] as const) {
+    for (const segment of segments ?? []) {
+      const height = (segment.height_cm ?? Infinity) * RENDER_UNITS_PER_CM;
+      if (!(segment.cm > 0 && height >= 0 && height < cut)) continue;
+      heights.set(kind + ':' + segment.id, height);
+      axes.push([...segment.a, ...segment.b]);
+    }
+  }
+  return heights.size ? { heights, axes, cut } : undefined;
+}
+
+function projectPlan3dRooms(space: SpaceModel, display: SpaceDisplay, fills: RoomFillFrame['byRoom'],
+  geometryOf: (id: string, room: RoomCfg) => unknown,
+  finishImage: import('./finishes/scene').FinishImageOf,
+  finishOf?: (id: string, room: RoomCfg) => import('./surface-finish').SurfaceFinish | undefined): import('./plan-3d-world').Plan3dRoom[] {
+  return space.rooms.flatMap((room, index) => {
+    const color = fills.get(room), id = room.id || '#' + index;
+    const finish = finishOf ? finishOf(id, room) : room.finish?.floor;
+    if (!color && !finish && !finishOf) return [];
+    const geometry = geometryOf(id, room);
+    if (!geometry) return [];
+    const custom = roomFillModeOf(display.fill, room) === 'custom';
+    return [{ id, geometry,
+      color: color ? architecturalFloorTone(color.color, display.wallFill.c, custom) : display.wallFill.c,
+      opacity: color?.opacity ?? 0, ...(finish && { finish, finishImage: finishImage(finish), custom }) }];
+  });
+}
+
+function projectPlan3dLights(space: SpaceModel, display: SpaceDisplay, devices: readonly DevItem[], section: number,
+  sources: readonly PlanLightFieldSource[], fixture: (id: string) => ReturnType<typeof import('./light-model-runtime').plan3dFixtureLight> | undefined,
+  emissionHeight: typeof import('./marker-height').lampEmissionHeight): Plan3dLight[] {
+  const rooms = sources.length ? space.rooms.flatMap(room => {
+    const poly = roomPoly(room);
+    return poly ? [{ room, poly }] : [];
+  }) : [];
+  const wallClip = rooms.every(({ room }) => roomGlowOf(display.glow, room)) ? null : rooms.flatMap(entry =>
+    roomGlowOf(display.glow, entry.room) ? [[entry.poly, ...islandsOf(entry.poly,
+      rooms.filter(other => other !== entry).map(other => other.poly))]
+      .map(points => 'M ' + points.map(point => point.join(' ')).join(' L ') + ' Z').join(' ')] : []);
+  const heights = new Map<string, number>();
+  if (sources.length) for (const device of devices) {
+    if (device.space !== space.id || device.marker?.height_cm == null) continue;
+    heights.set(`${space.id}|${device.id}`, emissionHeight(device.marker.height_cm, RENDER_UNITS_PER_CM, section));
+  }
+  return sources.map(({ ribbon, ...source }) => ({
+    ...source, id: source.key, points: source.points.map(([x, y]) => [x, y]), wallClip,
+    ribbon: !!ribbon, levels: ribbon?.levels, automaticRibbon: ribbon?.automatic,
+    height: ribbon?.height ?? heights.get(source.key) ?? section,
+    ...fixture(source.key.slice(space.id.length + 1)),
+  } as Plan3dLight));
+}
+
+function projectPlan3dSun(source: import('./plan-3d-sky').WindowSource, beams: readonly import('./iso-sun').IsoSunLight[],
+  fading: boolean): Plan3dLight[] {
+  return beams.map(beam => ({
+    id: `sun:${beam.openingId}:${beam.roomId}:${beam.interval}`, points: [beam.a, beam.b], height: 0,
+    radius: Math.max(1, beam.top), color: source.color, intensity: fading ? 0 : source.intensity,
+    haze: source.haze, fog: source.fog, lunar: source.lunar,
+    visible: beam.receiverPaths,
+    sun: { inward: beam.normal, direction: beam.direction, bottom: beam.bottom, top: beam.top },
+  }));
+}
+;
 
 const fireEvent = (node: EventTarget, type: string, detail?: unknown) => {
   const ev = new Event(type, { bubbles: true, composed: true }) as any;
@@ -2573,9 +2641,245 @@ export class HouseplanCard extends LitElement {
     if (floor.statusFrame !== undefined) cancelAnimationFrame(floor.statusFrame);
   }
 
+  private _floor3dIdle?: Floor3dIdle;
+  private _floor3dIdleScope?: { host: NonNullable<HouseplanCard['_plan3dHost']>; authority: object };
+
+  private _syncFloor3dPreparation(): void {
+    const win = this.ownerDocument.defaultView, host = this._plan3dHost;
+    const runtime = this._floorPreparation, iso = this._isoSceneRuntime, config = this._renderCfg;
+    const env = this.planHost.environment;
+    const allowed = () => this.isConnected && this._mode === 'view' && !this._kiosk && !this._hasFixedFloor
+      && this._loadOk && this._renderProjection === 'iso' && this._desiredProjection === 'iso'
+      && !this._spaceDialog && this.planHost.environment.connected && this.planHost.environment.permissions.read;
+    if (!win?.requestIdleCallback || !host || !runtime || !config || !iso || !allowed() || config.spaces.length < 2) {
+      this._floor3dIdle?.cancel();
+      return;
+    }
+    const floor = this._space, epoch = this._cfgEpoch, authority = this.planHost.authorityKey, connection = env.connectionRevision;
+    const index = config.spaces.findIndex(raw => raw.id === floor);
+    const target = config.spaces[index + 1] ?? config.spaces[index - 1];
+    const space = this._spaceModelById(target?.id);
+    if (index < 0 || !target || !space || !spaceDisplayOf(target, this._settings).showBorders) return;
+    const key = JSON.stringify([epoch, connection, floor, target.id]);
+    const current = () => allowed() && this._cfgEpoch === epoch && this._space === floor && this._renderCfg === config
+      && this.planHost.authorityKey === authority && this.planHost.environment.connectionRevision === connection
+      && host === this._plan3dHost && runtime === this._floorPreparation && !host.outputBlocked;
+    if (this._floor3dIdleScope?.host !== host || this._floor3dIdleScope.authority !== authority) {
+      this._floor3dIdle?.cancel();
+      this._floor3dIdle = new Floor3dIdle(win);
+      this._floor3dIdleScope = { host, authority };
+    }
+    this._floor3dIdle?.update(key, current,
+      () => host.settledForPreparation && !this._floorSwitch && !this._modeTransitionBusy
+        && !this._startupPending && !this._cameraGestureActive && !this._pointers.size && this._floorModelsReady(),
+      () => !this.ownerDocument.hidden, async (gate, live) => {
+        if (host.hasResidentFloor(target.id)) return;
+        annotateSpaceGraphOpeningRuns(target);
+        let memo = this._floorPrepareMemo.get(target);
+        if (!memo || memo.model !== target || memo.epoch !== epoch) {
+          memo = { model: target, epoch, keys: floorCacheKeys(target, target) };
+          this._floorPrepareMemo.set(target, memo);
+        }
+        const geometry = memo.keys.geometry + '|iso|' + memo.keys.iso;
+        // The ordinary reader compares model and current records. The
+        // destination's model is its own current record once selected.
+        const input = { raw: target, projection: 'iso' as const,
+          floorKey: target.id + '|' + physicalFloorFingerprint(target),
+          cleanKey: target.id + '|' + cleanFloorFingerprint(target) };
+        const frame = await runtime.warmGeometry(input, geometry, live);
+        if (!frame?.iso) return;
+        await gate();
+        await this._prepareFloorWorld(host, runtime, iso, space, target, input, geometry, frame, gate, live);
+      });
+  }
+
+  private async _prepareFloorWorld(host: NonNullable<HouseplanCard['_plan3dHost']>, runtime: FloorCacheRuntime,
+    iso: NonNullable<HouseplanCard['_isoSceneRuntime']>, space: SpaceModel, raw: ServerConfig['spaces'][number],
+    input: import('./floor-geometry-frame').FloorGeometryInput, geometry: string, frame: FloorGeometryFrame,
+    gate: () => Promise<void>, current: () => boolean): Promise<void> {
+    const saved = frame.iso!;
+    const display = spaceDisplayOf(raw, this._settings);
+    const lighting = lightingSpaceOf(raw.settings, this._settings), palette = fillColorsOf(this._settings, lighting);
+    const openings = geometryOpenings(raw, space, RENDER_UNITS_PER_CM, NORM_W);
+    const section = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, raw);
+    const authority = this.planHost.authorityKey, connection = this.planHost.environment.connectionRevision, epoch = this._cfgEpoch;
+    const [x, y, w, h] = space.vb;
+    const content = { x, y, w, h };
+    const physical = saved.value.physical;
+    const scene = iso.resolveIsoScene({
+      cache: new Map([[saved.key, iso.restoreIsoCache(saved.value)]]),
+      source: { key: saved.key, wallHeight: section, build: () => physical },
+      liveFrame: content, rotation: 0,
+    });
+    const readOpening = (id: string) => this._renderOpeningEntityAvailable(id) ? this._renderPlanHass.states[id] : null;
+    const transmission = (opening: RenderOpening) => openingTransmissionIntervals(opening, readOpening,
+      opening.rlen / CANONICAL_VIEW_BASIS.sceneUnitsPerCm);
+    const glowInput = resolveLightBarrierRevision({
+      closedDoorPlacement: 'iso-volume', rawSpaceConfig: raw, space, openings,
+      openingAmount: opening => this._openingAmt(opening), openingIntervals: transmission,
+      geometryFingerprint: this._liveRt?.geometry(raw),
+    });
+    const overpass = floorLightOverpass(space, section);
+    if (overpass) glowInput.fingerprint += '|3d-low:' + JSON.stringify([section, [...overpass.heights]]);
+    const lightScene = await runtime.warmLight(input, geometry, glowInput, current, overpass);
+    if (!lightScene) return;
+    await gate();
+    const decor = display.hideDecor ? [] : (raw.decor ?? []) as DecorShape[];
+    const customShapes = decor.filter(shape => shape.kind === 'model3d');
+    const custom = await prepareFloorModels(this, customShapes, gate, current);
+    try {
+      await gate();
+      const sectionCm = isoWallSectionHeightCm(raw);
+      const effectiveLamps = decor.some(shape => shape.kind === 'furniture' && shape.light);
+      const lampModule = effectiveLamps ? await import('./light-model-runtime') : null;
+      await gate();
+      const lampInput = { space, decor, catalog: this._furnitureCatalog, decorHeight: this._decorH,
+        unitsPerCm: this._lampUnit, sectionHeight: sectionCm };
+      const lamps = lampModule?.plan3dLampScene({ ...lampInput, loaded: () => true }) ?? null;
+      const stairs = physicalStairItems(raw, decorStyleFromSettings(raw, DEFAULT_DECOR_STYLE));
+      const furniture: import('./plan-3d-world').Plan3dFurniture[] = [];
+      const stock: StockFurnitureModel[] = [];
+      const enabled = ISO_LAB_FURNITURE && !display.hideDecor;
+      if (enabled) {
+        this._projectFurniture3d(decor, decor, lamps, lamps?.fixtures ?? new Map(), furniture, stock, sectionCm);
+      }
+      this._projectSpiralModels(stairs, stock);
+      const models = this._furnitureCatalog.pickModels(stock, custom.shapes, custom.assets);
+      const catalog = await prepareFloorModels(this._stockModelHost, models, gate, current, this._furnitureCatalog.models());
+      try {
+        await gate();
+        const stockIds = new Set(catalog.shapes.map(shape => shape.id));
+        const latestLamps = lampModule?.plan3dLampScene({ ...lampInput, loaded: id => catalog.assets.has(id) });
+        const { lights, ribbons, sky, aperturesEnabled } = await this._prepareFloorLights(
+          iso, space, raw, openings, physical, display, lighting, palette, lightScene, latestLamps?.fixtures,
+          lampModule?.plan3dFixtureLight, gate,
+        );
+        await gate();
+        const fills = this._resolvedRoomFills(space, display, false, palette);
+        const clean = new Map(frame.clean);
+        const zero = resolveZeroWalls(raw, space, NORM_W, this._gridPitch * .02);
+        const inner = new Map(frame.inner);
+        const cutsKey = zero.contour.map(cut => cut.join(',')).join(';');
+        const roomGeometry = (id: string) => {
+          const prepared = frame.floorPaint.value.get(id)?.geometry;
+          if (prepared) return prepared;
+          const floor = clean.get(`${frame.cleanKey}|${id}`);
+          return floor?.geom ?? (floor && [[floor.floor]]);
+        };
+        const rooms = projectPlan3dRooms(space, display, fills.byRoom, roomGeometry, this._finishImageSource);
+        const wallBase = display.transparentWalls3d && (display.opacity > 0 || display.wallFill.a > 0)
+          && (display.opacity < 1 || display.wallFill.a < 1) ? saved.wallBase.value : null;
+        const windows = display.hideOpenings ? [] : ((raw.roof_windows ?? []) as import('./roof-window-geometry').RoofWindow[]).filter(window => {
+          const room = space.rooms.find(room => window.room_id === room.id);
+          return room && roofFits(window, inner.get(`${frame.floorKey}|${room.id}|${cutsKey}`) ?? roomPoly(room) ?? [], frame.bodies.all);
+        });
+        const pointShadowIds = this._externalScreen.reduced_shadows === true
+          ? iso.reducedPointShadowIds(lights, space.rooms.flatMap(room => { const poly = roomPoly(room); return poly ? [poly] : []; }))
+          : undefined;
+        await host.prepareFloor({
+          floorId: space.id, floorEpoch: epoch, floorAuthority: authority, floorConnection: connection, floorGeometry: geometry,
+          preset: isoCameraFor(0), bounds: iso.isoWorldBounds(scene, content), content, sectionHeight: section,
+          cameraHeight: scene.cameraHeight, lightScope: [authority, scene.key, space.id].join('|'), aperturesEnabled,
+          world: {
+            sky, physical, display, visualScale: 5 * CANONICAL_VIEW_BASIS.canonicalToScene,
+            paper: this._isoFirstFrame.paperColor, contrastColors: this._planContrastColors,
+            backdrop: space.bg ? { url: this._display(space.bg.href), x: space.bg.x, y: space.bg.y,
+              w: space.bg.w, h: space.bg.h, angle: space.bg.angle ?? 0, opacity: space.bg.opacity ?? 1 } : undefined,
+            wallBase: wallBase && { paths: wallBase.paths, bounds: content }, roofWindows: windows,
+            panels: iso.resolveIsoOpeningPanels(iso.resolveIsoDecorationLayers(display), scene, openings, opening => this._openingAmt(opening),
+              opening => resolveOpeningVisual(opening, readOpening, this._openingAmt(opening))),
+            rooms, architectureFinish: architectureFinishScene(space, openings, this._finishImageSource),
+            furniture: furniture.filter(item => !stockIds.has(item.record.id)),
+            furnitureVolumeState: enabled && furniture.length ? FURNITURE_VOLUME_RUNTIME.state() : undefined,
+            stairs: stairs.map(item => ({ ...item, catalog: !!item.volume.helix && stockIds.has('stair:' + item.id) })),
+            decorWidth: NORM_W, decorHeight: this._decorH, modelShapes: [...custom.shapes, ...catalog.shapes],
+            modelAssets: new Map([...custom.assets, ...catalog.assets]), ribbons, lights, pointShadowIds,
+            lampStill: this._reducedMotion,
+          },
+        }, gate, current);
+      } finally { catalog.release(); }
+    } finally { custom.release(); }
+  }
+
+  private readonly _finishImageSource = (finish: import('./surface-finish').SurfaceFinish | undefined) => {
+    const asset = finish?.image && this._decorAssets.get(finish.image.asset_id);
+    const url = asset && this._display(asset.url);
+    return asset && url ? { id: asset.asset_id, url, width: asset.width, height: asset.height } : undefined;
+  };
+
+  private async _prepareFloorLights(iso: NonNullable<HouseplanCard['_isoSceneRuntime']>, space: SpaceModel,
+    raw: ServerConfig['spaces'][number], openings: RenderOpening[], physical: IsoRenderScene['physical'],
+    display: SpaceDisplay, lighting: ReturnType<typeof lightingSpaceOf>, palette: FillColors, scene: LightBarrierScene,
+    fixtures: ReadonlyMap<string, import('./light-model-runtime').Fixture> | undefined,
+    fixtureLight: typeof import('./light-model-runtime').plan3dFixtureLight | undefined, gate: () => Promise<void>) {
+    const hass = this._renderPlanHass, devices = this._renderDevices, virtualLights = this._virtualLights;
+    const base = palette.glow_light, radius = Number(lighting.glow_radius_cm);
+    const polygons = space.rooms.flatMap(room => { const poly = roomPoly(room); return poly ? [{ room, poly }] : []; });
+    const enabled = polygons.filter(({ room }) => roomGlowOf(display.glow, room));
+    const receivers = lightReceiverBounds(scene, polygons);
+    const leds = ledStripsByMarker(space);
+    const sources: PlanLightFieldSource[] = [];
+    if (enabled.length) for (const candidate of resolveGlowCandidates({
+      hass, devices, virtualLights, spaceId: space.id, defaultColor: base.c, paletteAlpha: base.a,
+      defaultRadiusUnits: (Number.isFinite(radius) && radius > 0 ? radius : 300) * this._lampUnit,
+      position: device => this._pos(device),
+    })) {
+      const { appearance, key, pos } = candidate;
+      if (!appearance || leds.has(key.slice(space.id.length + 1)) || glowSourceInOpaqueBody(pos, scene)) continue;
+      await gate();
+      const clip = buildGlowClipGeometry({ spaceId: space.id, source: pos, scene, polygons,
+        radius: lightSweepRadius(receivers, pos.x, pos.y) });
+      sources.push({ key, radius: candidate.radius, color: appearance.c, intensity: appearance.intensity, receivers,
+        points: [[pos.x, pos.y]], visible: clip?.lit ?? [], wallVisible: clip?.transport ?? [],
+        lowWalls: scene.lowWalls, entering: false, leaving: false });
+    }
+    let ribbons: ReturnType<typeof import('./led-strip-runtime').plan3dLedRibbons> | undefined;
+    if (space.led_strips?.length) {
+      await gate();
+      const led = await import('./led-strip-runtime');
+      await led.prepareLedField(space.id);
+      await gate();
+      const port: import('./led-strip-runtime').LedProjectionHost = {
+        _renderDevices: devices, _renderPlanHass: hass, _virtualLights: virtualLights, _fillColors: palette,
+        _mode: 'view', _showAll: false, _curSpaceCfg: raw, _config: this._config,
+        _lightBarriers: () => scene, _pointInRoom: (point, room) => this._pointInRoom(point, room), requestUpdate() {},
+      };
+      try {
+        led.renderLedFieldFor(port, space, display.glow, source => sources.push(source));
+        ribbons = led.plan3dLedRibbons(port, space, display.glow);
+      } finally { led.releaseLed(port); }
+    }
+    await gate();
+    const section = physical.wallHeight ?? sceneWallSectionHeight(CANONICAL_VIEW_BASIS, raw);
+    const lights = projectPlan3dLights(space, display, devices, section, sources, id => {
+      const fixture = fixtures?.get(id);
+      return fixture && fixtureLight?.(fixture);
+    }, iso.lampEmissionHeight);
+    const sky = iso.planSky(hass, hass?.config, this._settings?.summary_panel?.weather, new Date(),
+      lighting.time_lighting_3d !== false, lighting.constant_light_3d as import('./plan-3d-sky').ConstantLight3d | undefined, this._previousEnvironment?.states);
+    const north = northDegOf({}, lighting), sun = sky.source;
+    const aperturesEnabled = sunRaysOn({}, lighting) && north !== null;
+    if (sun && north !== null && aperturesEnabled && raysVisible(sun.elevation)) {
+      const windows = solarWindowOpenings(openings, opening => openingTransmissionIntervals(opening,
+        id => this._renderOpeningEntityAvailable(id) ? hass.states[id] : null, opening.rlen / this._lampUnit));
+      const zeroWalls = resolveZeroWalls(raw, space, NORM_W, this._gridPitch * .02);
+      const beams = iso.computeIsoSunLights({
+        rooms: this._sunRooms(space), windows, azimuth: sun.azimuth, elevation: sun.elevation, northDeg: north,
+        wallHeight: section, zeroWalls,
+        sillHeightByOpening: Object.fromEntries(physical.openings.map(o => [o.id, o.windowProfile?.glassBottom ?? 0])),
+        aperturesByOpening: Object.fromEntries(physical.openings.filter(o => o.sections).map(o => [o.id, iso.isoOpeningSectionApertures(o)])),
+        topHeightByOpening: Object.fromEntries(physical.openings.map(o => [o.id, o.hiddenByCut ? 0 : o.apertureTop])),
+        wallDepthByOpening: Object.fromEntries(physical.openings.map(o => [o.id, o.face.depth])),
+      });
+      lights.push(...projectPlan3dSun(sun, beams, false));
+    }
+    return { lights, ribbons, sky: sky.ambient, aperturesEnabled };
+  }
+
   private _syncFloorSwitch(): void {
+    this._syncFloor3dPreparation();
     const floor = this._floorSwitch;
-    if (floor?.phase === 'leaving') return;
+    if (floor?.phase === 'leaving' || (floor && this._floorHolding)) return;
     if (floor) this._releaseLeavingFloor(floor);
     this._syncPresentedFloorScope();
     const key = this._floorPreparation?.preparedGeometryKey;
@@ -5068,6 +5372,8 @@ export class HouseplanCard extends LitElement {
   private _buttonTabFocusRelease: (() => void) | null = null;
 
   public disconnectedCallback(): void {
+    this._floor3dIdle?.cancel();
+    this._floor3dIdle = this._floor3dIdleScope = undefined;
     this._flushDepartingViewport();
     this._spatial.dispose();
     this._spatial.resetPresentation();
@@ -8284,13 +8590,73 @@ export class HouseplanCard extends LitElement {
   public readonly _lampUnit = CANONICAL_VIEW_BASIS.sceneUnitsPerCm;
   public get _lampSectionHeightCm(): number { return isoWallSectionHeightCm(this._curSpaceCfg); }
 
-  private _placed3dFurniture(item: DecorFurniture, lamps: import('./light-model-runtime').LightModelView | null): DecorFurniture {
+  private _placed3dFurniture(item: DecorFurniture,
+    lamps: Pick<import('./light-model-runtime').LightModelView, 'placed'> | null,
+    sectionHeight = this._lampSectionHeightCm): DecorFurniture {
     if (lamps && (item.light || item.elevation_auto)) return lamps.placed(item);
     const entry = this._furnitureCatalog.variant(item);
     if (entry?.light?.mount !== 'ceiling') return item;
     const height = item.height_cm ?? entry.height;
-    return { ...item, height_cm: height, elevation_cm: item.elevation_cm ?? ceilingLampElevation(this._lampSectionHeightCm, height) };
+    return { ...item, height_cm: height, elevation_cm: item.elevation_cm ?? ceilingLampElevation(sectionHeight, height) };
   }
+  private _projectFurniture3d(shown: readonly DecorShape[], decor: DecorShape[],
+    lamps: Pick<import('./light-model-runtime').LightModelView, 'placed' | 'carries'> | null,
+    fixtures: ReadonlyMap<string, import('./light-model-runtime').Fixture>,
+    furniture3d: import('./plan-3d-world').Plan3dFurniture[], stock: StockFurnitureModel[],
+    sectionHeight: number, preview?: (item: DecorFurniture) => DecorFurniture): void {
+    for (const source of shown) {
+      // While the lamp chunk loads, a body without its device would take no input and shade its own icon.
+      if (source.kind !== 'furniture' || source.light && !lamps && !preview) continue;
+      const object = preview?.(source) ?? source;
+      const item = this._placed3dFurniture(object, lamps, sectionHeight);
+      const cabinet = item.tv_cabinet_id ? tvCabinet(decor, item) : undefined;
+      const liftCm = cabinet ? tvCabinetSurfaceCm() : 0;
+      const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
+      const style = this._decorResolvedStyle(item);
+      const description = this._furnitureCatalog.variant(shape);
+      const parts = this._furnitureCatalog.fallback(shape);
+      const fallback = description && parts ? { parts, height: description.height, elevation: description.elevation } : undefined;
+      const fallbackShape = (shape.symbol === 'tv' || shape.symbol === 'tv_wall')
+        ? {...shape, height_cm: this._furnitureCatalog.renderedVerticalSize(shape, description).height} : shape;
+      const waiting = fixtures.get(item.light?.marker ?? '');
+      // Its icon stands in for the body. A box here would also swallow the light inside it.
+      if (!waiting || waiting.shown || waiting.item.id !== item.id) furniture3d.push({ record: item, cabinet, shape: fallbackShape, liftCm, color: style.color, opacity: .65, fallback });
+      if (description && style.opacity > 0) {
+        const size = this._furnitureCatalog.renderedVerticalSize(shape, description);
+        stock.push({ id: item.id, kind: 'model3d', asset_id: description.model, name: item.symbol,
+          x: shape.x, y: shape.y, w: shape.w, h: shape.h, angle: shape.angle,
+          flip_h: shape.flip_h, flip_v: shape.flip_v, height_cm: size.height,
+          elevation_cm: size.elevation + (shape.elevation_cm == null ? liftCm * FURNITURE_NOMINAL_CM_SCALE : 0),
+          material_colors: shape.material_colors, material_patterns: shape.material_patterns, material_modes: shape.material_modes,
+          exactShadow: lamps?.carries(item.id) || undefined,
+          fixture: fixtures.get(item.light?.marker ?? '')?.item.id === item.id
+            ? { marker: item.light!.marker, glow: fixtures.get(item.light!.marker)!.light.glow } : undefined,
+          stock: { opacity: style.opacity, finishes: description.finishes } });
+      }
+    }
+  }
+
+  private _projectSpiralModels(stairs3d: ReturnType<typeof physicalStairItems>, stock: StockFurnitureModel[]): void {
+      for (const { id, volume, finishes } of stairs3d) {
+        if (!volume.helix) continue;
+        const { cx, cy, radius, angle, sign } = volume.helix;
+        // The catalog GLB ascends counterclockwise from the positive X axis.
+        // To descend, enter at its upper end, keeping the railing upright.
+        const flip_v = (sign === 1) !== !!volume.descending;
+        const railing = volume.railing ?? 'none';
+        const description = this._furnitureCatalog.variant({ symbol: 'stairs_spiral', railing, flip_v: sign === 1 });
+        if (!description) continue;
+        const height = volume.height / CANONICAL_VIEW_BASIS.sceneUnitsPerCm;
+        stock.push({ id: 'stair:' + id, kind: 'model3d', asset_id: description.model, name: 'stairs_spiral',
+          x: (cx - radius) / NORM_W, y: (cy - radius) / this._decorH,
+          w: 2 * radius / NORM_W, h: 2 * radius / this._decorH, angle: angle * 180 / Math.PI,
+          flip_v, height_cm: height, elevation_cm: volume.descending ? -height : 0,
+          material_colors: finishes ? { 'furn.body': finishes.frame, 'furn.tread': finishes.tread,
+            'furn.hardware': finishes.posts, 'furn.trim': finishes.handrail } : undefined,
+          stock: { opacity: 1, finishes: description.finishes, spiral: volume.descending ? 'down' : 'up' } });
+      }
+  }
+
   /** The lamp body under a 3D pointer. A chandelier is mostly gaps, so a near miss counts:
    * hover, tap and room zoom all ask here and cannot disagree. Another device always wins. */
   private _lampAt(event: { clientX: number; clientY: number }): DevItem | undefined {
@@ -10241,6 +10607,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _onWheel(ev: WheelEvent): void {
+    this._floor3dIdle?.input();
     if (!sceneGestureFromPath(ev.composedPath())) return;
     if (this._cameraLocked) {
       // A trackpad pinch must not zoom the browser page instead; a wheel may scroll the dashboard.
@@ -10625,6 +10992,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _stagePointerMove(ev: PointerEvent): void {
+    this._floor3dIdle?.input();
     this._roofWindows.hover(ev);
     const path = ev.composedPath();
     const sceneInput = sceneGestureFromPath(path);
@@ -12917,7 +13285,7 @@ export class HouseplanCard extends LitElement {
    * thick-wall opening tunnels consume the same object, so a live HA tick can
    * never update one without the other or drift in palette semantics.
    */
-  private _resolvedRoomFills(space: SpaceModel, disp: SpaceDisplay, staticOnly = false): RoomFillFrame {
+  private _resolvedRoomFills(space: SpaceModel, disp: SpaceDisplay, staticOnly = false, palette = this._fillColors): RoomFillFrame {
     const byRoom = new Map<RoomCfg, ResolvedRoomFill | null>();
     const byId = new Map<string, ResolvedRoomFill | null>();
     for (const room of space.rooms) {
@@ -12943,7 +13311,7 @@ export class HouseplanCard extends LitElement {
         !staticOnly && mode === 'temp' ? this._roomTemp(room) : null,
         tempRange.min,
         tempRange.max,
-        this._fillColors,
+        palette,
         customFill,
       );
       byRoom.set(room, resolved);
@@ -12979,7 +13347,6 @@ export class HouseplanCard extends LitElement {
       opacity: dialog.roomOpacity,
       ...spaceDraftAppearanceOf(dialog,this._curSpaceCfg,this._settings),
       openingAccent3d: dialog.openingAccent3d,
-      deviceShadows3d: dialog.deviceShadows3d,
       fill: dialog.fillMode,
       customFill: dialog.customFill ? customFillOf(dialog.customFill) : DEFAULT_CUSTOM_FILL,
       glow: dialog.glowEnabled,
@@ -14495,19 +14862,7 @@ export class HouseplanCard extends LitElement {
   private _resolveLightBarriers(space: SpaceModel) {
     const raw = this._curSpaceCfg;
     const cut = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, raw);
-    const heights = new Map<string, number>(), axes: number[][] = [];
-    if (this._renderProjection === 'iso' && this._renderIsoScene) {
-      for (const [kind, segments] of [['wall', space.wall_segments], ['partition', space.partitions]] as const) {
-        for (const segment of segments ?? []) {
-          const height = (segment.height_cm ?? Infinity) * RENDER_UNITS_PER_CM;
-          if (!(segment.cm > 0 && height >= 0 && height < cut)) continue;
-          heights.set(kind + ':' + segment.id, height);
-          // Model segments and room polygons already share the same plan units.
-          axes.push([...segment.a, ...segment.b]);
-        }
-      }
-    }
-    const overpass = heights.size ? { heights, axes, cut } : undefined;
+    const overpass = this._renderProjection === 'iso' && this._renderIsoScene ? floorLightOverpass(space, cut) : undefined;
     const revision = resolveLightBarrierRevision({
       closedDoorPlacement: this._renderProjection === 'iso' && !!this._renderIsoScene
         && this._spaceDisplayForRender().showBorders ? 'iso-volume' : 'flat',
@@ -14519,7 +14874,7 @@ export class HouseplanCard extends LitElement {
         eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / CANONICAL_VIEW_BASIS.sceneUnitsPerCm),
       geometryFingerprint: this._liveRt?.geometry(raw), // #850: once per record, epoch and scale
     });
-    if (overpass) revision.fingerprint += '|3d-low:' + JSON.stringify([cut, [...heights]]);
+    if (overpass) revision.fingerprint += '|3d-low:' + JSON.stringify([cut, [...overpass.heights]]);
     const cacheKey = `${space.id}|${revision.fingerprint}`;
     const pooled = lruRead(this._lightBarrierPool, cacheKey);
     if (pooled.hit) {
@@ -15063,6 +15418,13 @@ export class HouseplanCard extends LitElement {
     const failed = !!this._floorPreparation?.failed;
     this._floorPassive = !failed;
     if (!failed && this._floorSwitch?.phase === 'waiting') this._floorSwitch.showStatus = true;
+    // Keep the canvas (and its resident scenes) mounted until the new floor is ready.
+    if (!failed && this._floorSwitch?.phase === 'waiting' && this._plan3dHost
+        && this._desiredProjection === 'iso' && this._loadOk && this.planHost.environment.permissions.read
+        && this._floorSwitch.authority === this.planHost.authorityKey) {
+      this._floorHolding = true;
+      return this._renderPreparedFloorFrame(noChange);
+    }
     const preview = this._floorPreparation?.preview || null;
     const base = preview?.fit.base || [0, 0, NORM_W, NORM_W];
     // A warm memo can be re-encoded for the fit packet because it carries
@@ -15385,36 +15747,8 @@ export class HouseplanCard extends LitElement {
           this._ledRt(space)?.renderLedFieldFor(this as never, space, disp.glow, source => currentWallLights.push(source));
         }
         if (useFurnitureVolume) {
-          for (const source of this._shownDecor(disp.hideDecor)) {
-            // While the lamp chunk loads, a body without its device would take no input and shade its own icon.
-            if (source.kind !== 'furniture' || source.light && !lamps && !sessionScene) continue;
-            const object = sessionScene?.object(source, 'decor') ?? source;
-            const item = this._placed3dFurniture(object, lamps);
-            const cabinet = item.tv_cabinet_id ? tvCabinet(this._decorList, item) : undefined;
-            const liftCm = cabinet ? tvCabinetSurfaceCm() : 0;
-            const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
-            const style = this._decorResolvedStyle(item);
-            const description = this._furnitureCatalog.variant(shape);
-            const parts = this._furnitureCatalog.fallback(shape);
-            const fallback = description && parts ? { parts, height: description.height, elevation: description.elevation } : undefined;
-            const fallbackShape = (shape.symbol === 'tv' || shape.symbol === 'tv_wall')
-              ? {...shape, height_cm: this._furnitureCatalog.renderedVerticalSize(shape, description).height} : shape;
-            const waiting = fixtures.get(item.light?.marker ?? '');
-            // Its icon stands in for the body. A box here would also swallow the light inside it.
-            if (!waiting || waiting.shown || waiting.item.id !== item.id) furniture3d.push({ record: item, cabinet, shape: fallbackShape, liftCm, color: style.color, opacity: .65, fallback });
-            if (description && style.opacity > 0) {
-              const size = this._furnitureCatalog.renderedVerticalSize(shape, description);
-              stock.push({ id: item.id, kind: 'model3d', asset_id: description.model, name: item.symbol,
-                x: shape.x, y: shape.y, w: shape.w, h: shape.h, angle: shape.angle,
-                flip_h: shape.flip_h, flip_v: shape.flip_v, height_cm: size.height,
-                elevation_cm: size.elevation + (shape.elevation_cm == null ? liftCm * FURNITURE_NOMINAL_CM_SCALE : 0),
-                material_colors: shape.material_colors, material_patterns: shape.material_patterns, material_modes: shape.material_modes,
-                exactShadow: lamps?.carries(item.id) || undefined,
-                fixture: fixtures.get(item.light?.marker ?? '')?.item.id === item.id
-                  ? { marker: item.light!.marker, glow: fixtures.get(item.light!.marker)!.light.glow } : undefined,
-                stock: { opacity: style.opacity, finishes: description.finishes } });
-            }
-          }
+          this._projectFurniture3d(this._shownDecor(disp.hideDecor), this._decorList, lamps, fixtures,
+            furniture3d, stock, this._lampSectionHeightCm, sessionScene && (item => sessionScene.object(item, 'decor')));
         }
         stairVolumes = this._stairsView.volumeItems(isoScene.camera);
         isoFrame = isoRuntime.preparePlan3dFrame({
@@ -15446,24 +15780,7 @@ export class HouseplanCard extends LitElement {
       const preview = sessionScene.object(source, 'stairs');
       return preview === source ? item : { ...item, finishes: stairFinishes(preview) };
     }) : [];
-    for (const { id, volume, finishes } of stairs3d) {
-      if (!volume.helix) continue;
-      const { cx, cy, radius, angle, sign } = volume.helix;
-      // The catalog GLB ascends counterclockwise from the positive X axis.
-      // To descend, enter at its upper end, keeping the railing upright.
-      const flip_v = (sign === 1) !== !!volume.descending;
-      const railing = volume.railing ?? 'none';
-      const description = this._furnitureCatalog.variant({ symbol: 'stairs_spiral', railing, flip_v: sign === 1 });
-      if (!description) continue;
-      const height = volume.height / CANONICAL_VIEW_BASIS.sceneUnitsPerCm;
-      stock.push({ id: 'stair:' + id, kind: 'model3d', asset_id: description.model, name: 'stairs_spiral',
-        x: (cx - radius) / NORM_W, y: (cy - radius) / this._decorH,
-        w: 2 * radius / NORM_W, h: 2 * radius / this._decorH, angle: angle * 180 / Math.PI,
-        flip_v, height_cm: height, elevation_cm: volume.descending ? -height : 0,
-        material_colors: finishes ? { 'furn.body': finishes.frame, 'furn.tread': finishes.tread,
-          'furn.hardware': finishes.posts, 'furn.trim': finishes.handrail } : undefined,
-        stock: { opacity: 1, finishes: description.finishes, spiral: volume.descending ? 'down' : 'up' } });
-    }
+    this._projectSpiralModels(stairs3d, stock);
     const customAssets = loadedModelAssets(this);
     const customShapes = visibleModelShapes(this, models);
     const stockSelection = spatial && (!models.length || this._floorModelsReady())
@@ -15517,7 +15834,8 @@ export class HouseplanCard extends LitElement {
         // The resolver creates fresh arrays on every call, including a no-op
         // redraw. Key the captured ink by value so a frame-settle update
         // cannot repeatedly cancel the same in-flight decode.
-        const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, RENDER_UNITS_PER_CM, decor, disp.hideDecor, modelRevision(this),
+        const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, RENDER_UNITS_PER_CM, decor, disp.hideDecor,
+          ...decor.flatMap(shape => shape.kind === 'model3d' ? [shape.id, modelStatus(this, shape.id), customAssets.get(shape.asset_id)?.topView] : []),
           useFurnitureVolume, catalogueState, this._furnitureCatalog.revision, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
           ...decor.flatMap(shape => shape.kind === 'text' && !neutral ? [this._renderDeviceSnapshot?.facts.get(`decor:${space.id}:${shape.id}`)]
             : shape.kind === 'image' ? [this._display(this._decorAssets.get(shape.asset_id)?.url)] : [])];
@@ -15545,48 +15863,18 @@ export class HouseplanCard extends LitElement {
       };
       const cuts = this._openCuts(), union = this._wallUnionGeometry()?.roomGeom;
       const roomFloorPaint = this._roomFloorPaintFor(space, true);
-      const finishImageSource = (finish: import('./surface-finish').SurfaceFinish | undefined) => {
-        const asset = finish?.image && this._decorAssets.get(finish.image.asset_id);
-        const url = asset && this._display(asset.url);
-        return asset && url ? { id: asset.asset_id, url, width: asset.width, height: asset.height } : undefined;
-      };
-      const architectureFinish = architectureFinishScene(space, this._openingsR, finishImageSource, sessionScene);
-      const rooms3d = (fills: typeof roomFills) => space.rooms.flatMap((room, index) => {
-        const color = fills.byRoom.get(room);
-        const id = room.id || '#' + index;
-        const finish = sessionScene ? sessionScene.finish({ kind: 'floor', id }, room.finish?.floor) : room.finish?.floor;
-        if (!color && !finish && !sessionScene) return [];
-        let geometry: unknown = roomFloorPaint.get(id)?.geometry;
-        if (!geometry) {
-          const polygon = (room.id ? this._innerRoomContour(space, room.id, cuts, union) : null) ?? roomPoly(room);
-          if (!polygon) return [];
-          const floor = this._cleanFloor(room, polygon, space);
-          geometry = floor.geom ?? [[floor.floor]];
-        }
-        const custom = roomFillModeOf(disp.fill, room) === 'custom';
-        const finishImage = finishImageSource(finish);
-        return [{ id, geometry,
-          color: color ? architecturalFloorTone(color.color, disp.wallFill.c, custom) : disp.wallFill.c,
-          opacity: color?.opacity ?? 0, ...(finish && { finish, finishImage, custom }) }];
-      });
+      const architectureFinish = architectureFinishScene(space, this._openingsR, this._finishImageSource, sessionScene);
+      const rooms3d = (fills: RoomFillFrame) => projectPlan3dRooms(space, disp, fills.byRoom, (id, room) => {
+        const prepared = roomFloorPaint.get(id)?.geometry;
+        if (prepared) return prepared;
+        const polygon = (room.id ? this._innerRoomContour(space, room.id, cuts, union) : null) ?? roomPoly(room);
+        if (!polygon) return;
+        const floor = this._cleanFloor(room, polygon, space);
+        return floor.geom ?? [[floor.floor]];
+      }, this._finishImageSource, sessionScene ? (id, room) => sessionScene.finish({ kind: 'floor', id }, room.finish?.floor) : undefined);
       const paintedRoomInputs = rooms3d(roomFills);
       sessionScene?.roomsRendered(paintedRoomInputs);
-      const lightRooms = currentWallLights.length ? space.rooms.flatMap(room => {
-        const poly = roomPoly(room);
-        return poly ? [{ room, poly }] : [];
-      }) : [];
-      const wallClip = lightRooms.every(({ room }) => roomGlowOf(disp.glow, room)) ? null : lightRooms.flatMap(entry =>
-        roomGlowOf(disp.glow, entry.room) ? [ [entry.poly, ...islandsOf(entry.poly,
-          lightRooms.filter(other => other !== entry).map(other => other.poly))]
-          .map(points => 'M ' + points.map(point => point.join(' ')).join(' L ') + ' Z').join(' ') ] : []);
       const sectionHeight = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, this._curSpaceCfg);
-      // Resolve from the device even when its icon is hidden by a view filter.
-      const lampHeights = new Map<string, number>();
-      if (currentWallLights.length) for (const device of this._renderDevices) {
-        if (device.space !== space.id || device.marker?.height_cm == null) continue;
-        lampHeights.set(`${space.id}|${device.id}`,
-          isoRuntime.lampEmissionHeight(device.marker.height_cm, RENDER_UNITS_PER_CM, sectionHeight));
-      }
       const authority = this.planHost.authorityKey;
       const profile = this._profileViewport;
       const navigation = this._spatial.navigationFor(space.id, authority, this._kiosk,
@@ -15598,25 +15886,19 @@ export class HouseplanCard extends LitElement {
           },
         } : undefined, profile);
       if (this._cameraLocked) delete navigation.pose;
-      const lights: Plan3dLight[] = [...currentWallLights.map(({ ribbon, ...source }) => ({
-        ...source, id: source.key, points: source.points.map(([x, y]) => [x, y]), wallClip,
-        ribbon: !!ribbon, levels: ribbon?.levels, automaticRibbon: ribbon?.automatic,
-        height: ribbon?.height ?? lampHeights.get(source.key) ?? sectionHeight,
-        ...(lamp => lamp && lamps!.light(lamp))(fixtures.get(source.key.slice(space.id.length + 1))),
-      } as Plan3dLight)),
-      ...(windowSource ? sun3d.map(beam => ({
-        id: `sun:${beam.openingId}:${beam.roomId}:${beam.interval}`, points: [beam.a, beam.b], height: 0,
-        radius: Math.max(1,beam.top), color: windowSource.color,
-        intensity: this._sunOut ? 0 : windowSource.intensity,
-        haze: windowSource.haze, fog: windowSource.fog, lunar: windowSource.lunar,
-        visible: beam.receiverPaths,
-        sun: { inward: beam.normal, direction: beam.direction, bottom: beam.bottom, top: beam.top },
-      })) : [])];
+      const lights = projectPlan3dLights(space, disp, this._renderDevices, sectionHeight,
+        currentWallLights, id => {
+          const fixture = fixtures.get(id);
+          return fixture && lamps?.light(fixture);
+        }, isoRuntime.lampEmissionHeight);
+      if (windowSource) lights.push(...projectPlan3dSun(windowSource, sun3d, this._sunOut));
       const pointShadowIds = this._mode === 'view' && this._externalScreen.reduced_shadows === true
-        ? isoRuntime.reducedPointShadowIds(lights, lightRooms.map(({ poly }) => poly))
+        ? isoRuntime.reducedPointShadowIds(lights, currentWallLights.length
+          ? space.rooms.flatMap(room => { const poly = roomPoly(room); return poly ? [poly] : []; }) : [])
         : undefined;
       this._spatial.presentation = {
-        navigation,
+        floorId: space.id, floorEpoch: this._cfgEpoch, floorAuthority: authority, floorConnection: environment.connectionRevision,
+        floorGeometry: this._floorPreparation?.preparedGeometryKey, navigation,
         preset: isoCameraFor(this._rotationForProjection('iso')),
         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
         sectionHeight, cameraHeight: isoScene.cameraHeight,

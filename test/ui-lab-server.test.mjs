@@ -180,6 +180,7 @@ test('UI Lab serves actual bundle and authentic-loader shim without HA bootstrap
   assert.equal(JSON.parse((await http(server, '/ha-runtime.json')).body).modules.dialog, '2');
   assert.equal((await http(server, '/frontend_latest/core.js')).status, 404);
   assert.match(root.headers['content-security-policy'], /connect-src 'self' blob:;/);
+  assert.match(root.headers['content-security-policy'], /worker-src 'self';/);
   assert.match(root.headers['content-security-policy'], /frame-ancestors 'none';/);
   assert.equal(root.headers['cross-origin-resource-policy'], 'same-origin');
   assert.equal(root.headers['cache-control'], 'no-store');

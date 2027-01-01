@@ -1,3 +1,4 @@
+import { Plan3dMotionResolution } from './plan-3d-motion-resolution';
 import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoColorSpace, REVISION,
   Scene, SRGBColorSpace, WebGLRenderer, WebGLRenderTarget, type Material, type Object3D } from 'three';
 import { startupWebpFromCanvas } from './startup-floor-wire';
@@ -371,14 +372,40 @@ class Plan3dOutput {
     if (this.shaderFailure) throw new Plan3dRenderError(this.shaderFailure);
   }
 
-  compileFirstFrame(frame: Plan3dFrame, current: () => boolean): Promise<unknown> | undefined {
+  /** A startup capture is a separate world with its own material variants.
+   * Submit them after binding the environment map, before any synchronous
+   * shader queries. Never hold renderer state across an idle boundary. */
+  async prepareIdleSnapshot(frame: Plan3dFrame, current: () => boolean, gate: () => Promise<void>): Promise<boolean> {
+    const renderer = this.renderer;
+    if (!renderer || this.unavailable || !current()) return false;
+    if (REVISION !== '187' || !renderer.extensions.has('KHR_parallel_shader_compile')) return true;
+    const valid = () => current() && this.renderer === renderer && !this.unavailable;
+    preparePlan3dColorScene(frame.scene, frame.camera, renderer, true);
+    renderer.compile(frame.scene, frame.camera);
+    const deadline = performance.now() + 7500;
+    let waiting = unfinishedLinks(renderer);
+    while (waiting.length) {
+      if (performance.now() >= deadline) return false;
+      await gate();
+      if (!valid()) return false;
+      waiting = unfinishedLinks(renderer, waiting);
+    }
+    return valid();
+  }
+
+  compileFirstFrame(frame: Plan3dFrame, current: () => boolean, foreground = true): Promise<unknown> | undefined {
     if (REVISION !== '187') return undefined;
     const renderer = this.rendererFor({ width: 1, height: 1 });
     if (!renderer.extensions.has('KHR_parallel_shader_compile')) return undefined;
     const submit = (): Promise<unknown> => {
       // Camera-dependent color batches are created on demand. Submit their
       // programs with the rest of the scene, without running GPU depth passes.
-      preparePlan3dColorScene(frame.scene, frame.camera, renderer);
+      // Link the linear cube-target variants alongside the visible scene.
+      // No depth reveal will request another paint on floors without shadows.
+      const light = plan3dSceneLight(frame.scene);
+      const linkProbes = foreground && frame.complete !== false && !frame.motion && !light?.depthWanted;
+      if (linkProbes) light?.releaseDepth();
+      preparePlan3dColorScene(frame.scene, frame.camera, renderer, linkProbes);
       // Do not call render or inspect link status on the main thread. The
       // viewport will take a new turn when Three's completion polls finish.
       return renderer.compileAsync(frame.scene, frame.camera);
@@ -595,7 +622,7 @@ export class Plan3dViewport {
   private visible = true;
   private disposed = false;
   private drawMs = 0;
-  private motionScale = 1;
+  private readonly motionResolution = new Plan3dMotionResolution();
   private displayLost = false;
   private recoveryPending = false;
   private fullCopy = false;
@@ -653,6 +680,46 @@ export class Plan3dViewport {
 
   get blocked(): boolean { return this.output.unavailable || this.displayLost || !!this.context.isContextLost?.(); }
   get keepsFullPixels(): boolean { return this.fullCopy && !this.displayLost && !this.context.isContextLost?.(); }
+
+  get visibleForPreparation(): boolean { return this.visible && !this.canvas.ownerDocument.hidden; }
+  get settledForPreparation(): boolean {
+    return this.visibleForPreparation && this.keepsFullPixels && !this.blocked && !this.recoveryPending
+      && !!this.painted?.complete && !this.painted.motion && this.painted === this.frame
+      && !this.refinement && !this.reveal.active;
+  }
+
+  /** Render into disposable pixels using the document's renderer. A parked
+   * world does not register as a viewport, nor can it publish a visible frame. */
+  async prepareFloor(frame: Plan3dFrame, gate: () => Promise<void>, current: () => boolean): Promise<boolean> {
+    const valid = () => current() && !this.disposed && !this.blocked && !this.recoveryPending;
+    const light = plan3dSceneLight(frame.scene);
+    await gate();
+    if (!valid()) return false;
+    const depth = this.output.linkDepth(frame);
+    try {
+      for (let attempt = 0; depth && !depth.ready(); attempt++) {
+        if (attempt === 80 || !valid()) return false;
+        await gate();
+      }
+      light?.releaseDepth();
+    } finally { depth?.release(); }
+    await gate();
+    if (!await this.output.prepareIdleSnapshot(frame, valid, gate)) return false;
+    const canvas = this.canvas.ownerDocument.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (!context) return false;
+    const size = this.layoutSize();
+    const scale = Math.min(1, 512 / Math.max(1, size.width, size.height));
+    const pixels = { width: Math.max(1, Math.round(size.width * scale)), height: Math.max(1, Math.round(size.height * scale)) };
+    try {
+      for (let attempt = 0; attempt < 120; attempt++) {
+        await gate();
+        if (!valid() || !this.output.draw(frame, context, pixels)) return false;
+        if (!light?.ledShadows.pending && !light?.reflections.pending) return true;
+      }
+      return false;
+    } finally { canvas.width = canvas.height = 0; }
+  }
 
   /** Motion uses ResizeObserver's CSS dimensions, not a layout read after
    * changing the previous frame's overlays. Only startup needs a fallback. */
@@ -826,12 +893,7 @@ export class Plan3dViewport {
     // again for every texture and model that arrives only delays that one.
     if (!this.initialComplete && this.warmedUp && frame.complete === false) return;
     const window = this.canvas.ownerDocument.defaultView;
-    // Copying the shared WebGL backing store is synchronous. On a slow
-    // device reduce only raster resolution during motion, never the camera.
-    // Latch until the exact frame so adjacent samples don't resize the GPU
-    // surface back and forth. A fast view keeps the ordinary raster.
-    if (!frame.motion) this.motionScale = 1;
-    else if (this.drawMs > 36) this.motionScale = .5;
+    if (!frame.motion) this.motionResolution.reset();
     try {
       if (!this.initialComplete && this.firstFrameShaders.wait(frame, () => {
         const submission = window?.performance.now() ?? 0;
@@ -848,11 +910,15 @@ export class Plan3dViewport {
         this.output.queue(this);
       })) return;
       const start = window?.performance.now() ?? 0;
-      if (!this.output.draw(frame, this.context, this.pixelSize(this.motionScale), !this.initialComplete || this.recoveryPending)) {
+      if (!this.output.draw(frame, this.context, this.pixelSize(this.motionResolution.scale), !this.initialComplete || this.recoveryPending)) {
         if (this.context.isContextLost?.()) this.canvasLost();
         return;
       }
       this.drawMs = (window?.performance.now() ?? 0) - start;
+      if (frame.motion) {
+        const tick = this.canvas.ownerDocument.timeline.currentTime;
+        this.motionResolution.painted(typeof tick === 'number' ? tick : start);
+      }
       this.releaseLinks?.();
       this.releaseLinks = undefined;
       this.reveal.painted(frame.camera);
@@ -902,8 +968,9 @@ export class Plan3dViewport {
     }
   }
 
-  snapshot(frame: Plan3dFrame, size: Size): Promise<Blob | null> {
-    if (this.disposed || this.blocked || this.recoveryPending) return Promise.resolve(null);
+  async snapshot(frame: Plan3dFrame, size: Size, signal?: AbortSignal): Promise<Blob | null> {
+    const current = () => !this.disposed && !this.blocked && !this.recoveryPending && !signal?.aborted;
+    if (!current()) return null;
     const canvas = this.canvas.ownerDocument.createElement('canvas');
     const context = canvas.getContext('2d');
     if (!context) return Promise.resolve(null);

@@ -28,7 +28,6 @@ export interface Plan3dMarker {
   height: number;
   thickness?: number;
   opacity?: number;
-  contactShadow?: false;
   moving?: true;
   faces: readonly Plan3dMarkerFace[];
 }

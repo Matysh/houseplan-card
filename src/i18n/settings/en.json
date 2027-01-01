@@ -644,8 +644,6 @@
   "space.default_opening_height.help": "Used for openings without an individual value. Leave empty to restore the original height. Applies only to 3D.",
   "space.default_opening_height.help.aria": "Help: default opening heights",
   "room.basics": "Basics",
-  "space.device_shadows_3d": "Device icon shadows",
-  "space.device_shadows_3d.help": "Show shadows beneath device icons in this space in 3D.",
   "room.name_required": "Enter the room name.",
   "room.preview": "Label preview",
   "room.preview_hidden": "Room labels are turned off in this space.",

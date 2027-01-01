@@ -644,8 +644,6 @@
   "space.default_opening_height.help": "Kendi değeri olmayan açıklıklarda kullanılır. Orijinal yüksekliğe dönmek için boş bırakın. Yalnızca 3D için geçerlidir.",
   "space.default_opening_height.help.aria": "Yardım: varsayılan açıklık yükseklikleri",
   "room.basics": "Temel bilgiler",
-  "space.device_shadows_3d": "Cihaz simgesi gölgeleri",
-  "space.device_shadows_3d.help": "3B görünümde bu alandaki cihaz simgelerinin altında gölge göster.",
   "room.name_required": "Oda adını girin.",
   "room.preview": "Etiket önizlemesi",
   "room.preview_hidden": "Bu alanda oda etiketleri kapalı.",

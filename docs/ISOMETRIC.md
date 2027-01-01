@@ -185,12 +185,27 @@ High zoom can refine the glyph raster on visible device caps and room labels
 without moving scene objects. On a settled close-up, room labels can use a
 denser texture for the name and readings and regenerate their extruded edges
 from the same raster. Motion reuses the existing atlas, and normal zoom uses
-the original density. The soft device and label shadows are
-non-interactive floor paint and do not enter neutral previews.
-The per-space `device_shadows_3d` setting defaults to enabled. Setting it to
-`false` hides device icon contact shadows only; furniture and room-label
-shadows remain. The space 3D settings dialog previews this choice, with Save
-persisting it and Cancel restoring the saved appearance.
+the original density. Room-label shadows remain non-interactive floor paint.
+Device icons do not cast contact shadows. Old plans may still carry
+`device_shadows_3d`; the 3D View ignores it and saving the space's display
+settings drops the field. Models retain physical shadows.
+
+The 3D controller parks the last complete floor scenes by geometry, authority
+and connection. A view keeps at most one inactive scene when memory is unknown
+or at most 4 GB, and up to three otherwise. The visible canvas keeps its last
+painted floor while the chosen replacement is loading. Geometry, physical
+materials, lights, shadows and reflection probes of a neighbouring floor may
+prepare after five seconds of quiet. Preparation shares the document's WebGL
+renderer and pauses between stages when the visible View needs it. On selection,
+the card supplies current opening and device states, flat floor ink and labels
+before it reveals the new floor. The cache and its jobs are transient.
+
+A wheel step changes distance from the point under the pointer proportionally
+in overview and approaches a linear step close to the floor. During motion the
+3D viewport can reduce its raster, then try it at a higher density when the
+render cadence allows. It discards reductions that do not improve cadence, for
+example on a 50 Hz display already hitting every refresh. The next settled
+frame uses the full raster. Picking and reflection capture wait for that frame.
 
 Floor and wall light masks choose power-of-two tile sizes from their physical
 extent and source count, up to 512 texels per tile and a 2048-pixel atlas edge.

@@ -288,16 +288,16 @@ function stripePathForWidth(strip: LedStripModel, faces: FaceContext | null, t: 
   return value;
 }
 
-function ledHeight(host: LedCardHost, device: DevItem | null, diameter: number, override?:number|null) {
+function ledHeight(host: LedProjectionHost, device: DevItem | null, diameter: number, override?:number|null) {
   const basis = CANONICAL_VIEW_BASIS;
   return markerHeightGeometry(override ?? device?.marker?.height_cm, basis.sceneUnitsPerCm,
-    sceneWallSectionHeight(basis, (host as any)._curSpaceCfg), diameter, true);
+    sceneWallSectionHeight(basis, host._curSpaceCfg), diameter, true);
 }
 
 const tubeDiameter = renderLengthFromCm(2);
 
 // Match the light source to the tube axis, including points below the floor.
-function nodeAxis(host: LedCardHost, device: DevItem | null, diameter: number, cm?: number | null) {
+function nodeAxis(host: LedProjectionHost, device: DevItem | null, diameter: number, cm?: number | null) {
   if (cm != null && Number.isFinite(cm) && cm < 0) return renderLengthFromCm(cm) + tubeDiameter / 2;
   const placement = ledHeight(host, device, diameter, cm);
   return placement.level === 'auto' ? placement.top - tubeDiameter / 2
@@ -308,7 +308,7 @@ const axes = new WeakMap<LedStripModel, {
   faces: FaceContext | null; levels: number[]; axis: ReturnType<typeof stripAxis>;
 }>();
 
-function ledAxis(host: LedCardHost, view: LedStripe, frame: LedFrame) {
+function ledAxis(host: LedProjectionHost, view: LedStripe, frame: LedFrame) {
   const levels = view.strip.points.map((_,i) => nodeAxis(host,view.device,frame.d,view.strip.heights_cm?.[i]));
   const previous = axes.get(view.strip);
   if (previous?.faces === frame.faces && levels.every((height,i)=>height===previous.levels[i]))
@@ -318,7 +318,7 @@ function ledAxis(host: LedCardHost, view: LedStripe, frame: LedFrame) {
   return axis;
 }
 
-export function plan3dLedRibbons(host: LedCardHost, space: SpaceModel, spaceGlow: boolean) {
+export function plan3dLedRibbons(host: LedProjectionHost, space: SpaceModel, spaceGlow: boolean) {
   const frame = ledFrameFor(host, space, spaceGlow);
   return frame.stripes.flatMap(view => {
     const axis = ledAxis(host,view,frame);
@@ -592,6 +592,15 @@ export interface LedCardHost {
   requestUpdate(): void;
 }
 
+export type LedProjectionHost = Pick<LedCardHost, 'isConnected' | '_renderDevices' | '_renderPlanHass' | '_virtualLights'
+  | '_fillColors' | '_config' | '_mode' | '_showAll' | '_lightBarriers' | '_pointInRoom' | 'requestUpdate'>
+  & { _curSpaceCfg?: Parameters<typeof sceneWallSectionHeight>[1] };
+
+export async function prepareLedField(entry: string): Promise<void> {
+  ledField(entry, () => {});
+  await fieldLoading;
+}
+
 const frames = new WeakMap<object, { pass: unknown[]; key: unknown[]; frame: LedFrame }>();
 
 /** Disconnect (ТЗ §13.2, r1 M5): the frame and the field caches of this card are released. */
@@ -618,7 +627,7 @@ export function ledStats(owner: object): {
  * scene, mode, `icon_size`, the `glow_light` palette and the scale. A sensor
  * elsewhere on the plan is none of these, so its tick reuses the frame.
  */
-export function ledFrameFor(host: LedCardHost, space: SpaceModel, spaceGlow: boolean): LedFrame {
+export function ledFrameFor(host: LedProjectionHost, space: SpaceModel, spaceGlow: boolean): LedFrame {
   const polygons = space.rooms.flatMap((room) => {
     const poly = roomPoly(room);
     return poly ? [{ room, poly }] : [];
@@ -754,7 +763,7 @@ export function renderLedLayerFor(
     pointer-events=${passive ? 'none' : nothing}>${stripes}</g>` as unknown as TemplateResult;
 }
 
-export function renderLedFieldFor(host: LedCardHost, space: SpaceModel, spaceGlow: boolean,
+export function renderLedFieldFor(host: LedProjectionHost, space: SpaceModel, spaceGlow: boolean,
   capture?: (source: import('./plan-3d-light-field').PlanLightFieldSource) => void): TemplateResult {
   if (host.isConnected === false) return svg`` as unknown as TemplateResult;
   const frame = ledFrameFor(host, space, spaceGlow);

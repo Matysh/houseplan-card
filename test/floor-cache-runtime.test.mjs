@@ -313,3 +313,31 @@ test('#1454 a late light-only refresh cannot cross navigation or authority retir
   h.reads[1].resolve(null);await flush();h.jobs[2].resolve(await result(next.input));await flush();
   assert.deepEqual(h.hydrated,['A','B']);assert.equal(h.owner.pending,false);h.owner.dispose();
 });
+
+test('idle floor preparation retains geometry only, and navigation refreshes current lighting', async () => {
+  const authority = {}, a = selection('A', authority), b = selection('B', authority), h = harness(a);
+  await ready(h, a);
+  const idle = h.owner.warmGeometry(b.input, b.persistentKey, () => true);
+  assert.equal(h.jobs.at(-1).priority, 'summary');
+  h.jobs.at(-1).resolve(await result(b.input));
+  await idle;
+  assert.deepEqual(h.hydrated, ['A']);
+  h.set(b);
+  assert.equal(h.owner.ensure(), true);
+  assert.equal(h.owner.metrics.memoryHits, 1);
+  assert.deepEqual(h.hydrated, ['A', 'B']);
+  assert.equal(h.frames.at(-1).light, undefined);
+  assert.equal(h.jobs.at(-1).job.kind, 'light');
+  h.owner.dispose();
+});
+
+test('idle preparation cannot repopulate another session after invalidation', async () => {
+  const authority = {}, a = selection('A', authority), b = selection('B', authority), h = harness(a);
+  await ready(h, a);
+  const idle = h.owner.warmGeometry(b.input, b.persistentKey, () => true);
+  h.owner.invalidate();
+  h.jobs.at(-1).resolve(await result(b.input));
+  await idle;
+  assert.equal(h.owner.memory.has(b.persistentKey), false);
+  h.owner.dispose();
+});

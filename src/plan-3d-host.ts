@@ -1,3 +1,4 @@
+import { samePlan3dValues } from './plan-3d-dom-changes';
 import type { PaintWorldHit } from './finishes/picking';
 import { Box3, Frustum, Matrix4, Mesh, Raycaster, Vector2, Vector3, type Camera, type Object3D, type Scene } from 'three';
 import { plan3dCamera, plan3dFloorFrustum, plan3dPaintBounds, plan3dPointAtHeight } from './plan-3d-camera';
@@ -26,6 +27,11 @@ export const ZOOM_REST_MS = 400;
 const COLD_STAIR_DEFER_COUNT = 24;
 
 export interface Plan3dPresentation {
+  floorId?: string;
+  floorEpoch?: number;
+  floorGeometry?: string;
+  floorAuthority?: object;
+  floorConnection?: number;
   world: Plan3dWorldInput;
   preset: Readonly<IsoCamera>;
   bounds: ViewRect;
@@ -69,10 +75,147 @@ function projectBox(box: readonly number[], camera: Camera) {
   return out;
 }
 
+const assetIds = new WeakMap<object, number>();
+let assetSerial = 0;
 /** Joins the 3D camera to the viewport already used by House Plan gestures.
  * Updating viewBox only changes the crop. Existing geometry stays resident. */
 export class Plan3dHost {
-  private readonly world: Plan3dWorld;
+  private world: Plan3dWorld;
+  private readonly parked = new Map<string, Plan3dWorld>();
+  private readonly inputs = new WeakMap<Plan3dWorld, Plan3dPresentation>();
+  private readonly redrawWorld = () => { if (!this.disposed) this.draw(); };
+
+  private allocateWorld(): Plan3dWorld {
+    const world: Plan3dWorld = new Plan3dWorld(this.canvas.ownerDocument, this.normalOffset, () => {
+      if (this.world === world) this.redrawWorld();
+    });
+    return world;
+  }
+
+  private clearParked(): void {
+    for (const world of this.parked.values()) world.dispose();
+    this.parked.clear();
+  }
+
+  private keepParked(id: string, world: Plan3dWorld): void {
+    this.parked.get(id)?.dispose();
+    this.parked.delete(id);
+    this.parked.set(id, world);
+    const navigator = this.canvas.ownerDocument.defaultView?.navigator as (Navigator & {deviceMemory?: number}) | undefined;
+    const limit = (navigator?.deviceMemory ?? 4) <= 4 ? 1 : 3;
+    while (this.parked.size > limit) {
+      const oldest = this.parked.keys().next().value!;
+      this.parked.get(oldest)?.dispose();
+      this.parked.delete(oldest);
+    }
+  }
+
+  hasResidentFloor(id: string): boolean { return this.parked.has(id); }
+  get settledForPreparation(): boolean {
+    return !this.disposed && !this.routesMoving && !this.world.loading
+      && !this.world.effectsPending
+      && this.viewport.settledForPreparation;
+  }
+
+  /** A prospective floor uses the same scene builder, shaders and renderer as View. */
+  async prepareFloor(input: Plan3dPresentation, gate: () => Promise<void>, current: () => boolean): Promise<boolean> {
+    const id = input.floorId;
+    if (!id || id === this.presentation?.floorId || this.parked.has(id) || !current()) return false;
+    const world = this.allocateWorld();
+    let retained = false;
+    try {
+      await gate();
+      input = this.residentInput(input, world);
+      await world.primeFinishes(input.world);
+      await gate();
+      for (const _ of world.assembleHidden({ ...input.world, cameraCut: input.world.display.lowerWalls3d }, this.now())) await gate();
+      if (!await world.ready()) return false;
+      const camera = plan3dCamera(input.preset, input.bounds, input.content, input.cameraHeight ?? input.sectionHeight, input.bounds);
+      if (!await this.viewport.prepareFloor({ scene: world.scene, camera, complete: true }, gate, current)) return false;
+      if (!current() || this.parked.has(id) || this.presentation?.floorId === id) return false;
+      this.inputs.set(world, input);
+      this.keepParked(id, world);
+      retained = true;
+      return true;
+    } catch { return false; }
+    finally { if (!retained) world.dispose(); }
+  }
+
+  private compatibleFloor(left: Plan3dPresentation, right: Plan3dPresentation): boolean {
+    return left.floorEpoch === right.floorEpoch
+      && left.floorAuthority === right.floorAuthority && left.floorConnection === right.floorConnection;
+  }
+
+  private switchWorld(next: Plan3dPresentation): boolean {
+    const prev = this.presentation;
+    if (!prev) return false;
+    const valid = this.compatibleFloor(prev, next);
+    if (!valid) this.clearParked();
+    if (prev.floorId === next.floorId) return false;
+
+    this.cancelAnimation();
+    this.cancelCameraDraw();
+    this.cancelReturn();
+    const win = this.canvas.ownerDocument.defaultView;
+    win?.clearTimeout(this.settle);
+    win?.clearTimeout(this.zoomRest);
+    this.zooming = this.saveFreePose = false;
+    this.wheelRect = this.frame = this.lastExactPick = this.paintedMarkers = undefined;
+    this.markerFrame = '';
+    this.depthBounds.makeEmpty();
+    this.captionsDirty = this.dirtyProjection = true;
+    this.zigbeeRoutes?.hide();
+    this.captions.group.removeFromParent();
+    this.zigbeeRoutes?.group.removeFromParent();
+
+    const old = this.world;
+    const resident = next.floorId ? this.parked.get(next.floorId) : undefined;
+    const cached = resident && this.inputs.get(resident);
+    if (next.floorId) this.parked.delete(next.floorId);
+    if (cached && cached.floorGeometry && cached.floorGeometry === next.floorGeometry && this.compatibleFloor(cached, next)) {
+      this.world = resident!;
+    } else {
+      resident?.dispose();
+      this.world = this.allocateWorld();
+    }
+    this.world.addViewOverlay(this.captions.group);
+    if (this.zigbeeRoutes) this.world.addViewOverlay(this.zigbeeRoutes.group);
+    if (valid && prev.floorId && prev.floorGeometry && next.floorId && prev.floorId !== next.floorId
+        && this.viewport.settledForPreparation && !old.loading && !old.effectsPending) {
+      this.keepParked(prev.floorId, old);
+    } else old.dispose();
+    return true;
+  }
+
+  // Restored geometry packets get fresh JS identities. Preserve static mesh keys
+  // while still feeding live device, door, lighting and finish inputs every time.
+  private residentInput(next: Plan3dPresentation, world = this.world): Plan3dPresentation {
+    if (!next.floorId) return next;
+    const prev = this.inputs.get(world);
+    const input = { ...next.world };
+    if (prev && this.compatibleFloor(prev, next) && prev.floorGeometry && prev.floorGeometry === next.floorGeometry
+        && prev.lightScope && prev.lightScope === next.lightScope) {
+      const prior = prev.world;
+      input.physical = prior.physical;
+      if (samePlan3dValues(prior.stairs, input.stairs)) input.stairs = prior.stairs;
+      if (prior.rooms !== input.rooms && prior.rooms.length === input.rooms.length) {
+        input.rooms = input.rooms.map((room, i) => {
+          const geometry = prior.rooms[i].geometry;
+          return room.geometry !== geometry && JSON.stringify(room.geometry) === JSON.stringify(geometry)
+            ? { ...room, geometry } : room;
+        });
+      }
+    }
+    if (input.modelAssets) {
+      input.modelAssetRevision = JSON.stringify(Array.from(input.modelAssets, ([key, asset]) => {
+        if (!assetIds.has(asset)) assetIds.set(asset, ++assetSerial);
+        return [key, assetIds.get(asset)];
+      }).sort(([a],[b]) => String(a).localeCompare(String(b))));
+    }
+    const current = { ...next, world: input };
+    this.inputs.set(world, current);
+    return current;
+  }
   private readonly viewport: Plan3dViewport;
   private readonly captions: Plan3dCaptionLayer;
   private captionsDirty: true | ReadonlySet<HTMLElement> | undefined = true;
@@ -260,7 +403,10 @@ export class Plan3dHost {
     if(kind!=='orbit')this.orbitSamples=[];
     const free=this.startFree();if(!free)return false;
     const box=this.viewport.layoutSize();
-    if(kind==='orbit') { this.orbiting=true; this.holdRoutes(); free.orbit(a,b,box.width,box.height); }
+    // A changed pose invalidates the pick cache on every frame. Defer hover
+    // and Zigbee GPU reads until the full-quality pose has been painted.
+    this.holdRoutes();
+    if(kind==='orbit') { this.orbiting=true; free.orbit(a,b,box.width,box.height); }
     else if(kind==='pan') { this.held=true; free.pan(a,b,box.width,box.height); }
     else if(kind==='pinch') { this.held=true; free.pinch(a,x,y); }
     else free.dolly(a,x,y);
@@ -454,18 +600,18 @@ export class Plan3dHost {
   }
 
   constructor(readonly canvas: HTMLCanvasElement, readonly view: SVGSVGElement,
-    normalOffset: number, private readonly onFailure: (phase: Plan3dFailurePhase) => void,
+    private readonly normalOffset: number, private readonly onFailure: (phase: Plan3dFailurePhase) => void,
     onPaint: (markers: ReadonlySet<string>, outlines: ReadonlySet<string>, complete: boolean, stamp?: string) => void,
     onOutput?: (event: Plan3dOutputEvent) => void, onRefine?: (pending: boolean) => void) {
     const document = canvas.ownerDocument;
-    this.world = new Plan3dWorld(document, normalOffset, () => this.draw());
+    this.world = this.allocateWorld();
     this.captions = new Plan3dCaptionLayer(document);
     this.world.addViewOverlay(this.captions.group);
     try {
       this.viewport = new Plan3dViewport(canvas, phase => this.fail(phase), (frame) => {
         if (canvas.hasAttribute('data-hp-plan-3d-ready') || frame.complete)
           onPaint(this.markerIds, this.outlineMembers, !!frame.complete, frame.stamp);
-        if (canvas.hasAttribute('data-hp-plan-3d-ready')) this.routesPainted(frame.camera);
+        if (!frame.motion && canvas.hasAttribute('data-hp-plan-3d-ready')) this.routesPainted(frame.camera);
         if (frame.complete && !frame.motion && this.saveFreePose && this.free
             && !this.held && !this.orbiting && !this.coasting && !this.returning && !this.returnPending) {
           this.saveFreePose = false;
@@ -483,6 +629,7 @@ export class Plan3dHost {
       }, (event) => {
         if (event === 'webgl-lost') this.world.invalidatePhysicalShadows();
         if (event === 'webgl-lost' || event === 'canvas-lost') {
+          this.clearParked();
           this.zigbeeRoutes?.hide();
           this.routeSceneDirty = true;
           this.cancelAnimation();
@@ -519,18 +666,24 @@ export class Plan3dHost {
       this.startupGeometry.submit(() => {
         this.startupGeometry = undefined;
         // A camera-only update can replace the crop while the plan is held.
-        this.presentNow(presentation, this.crop ?? crop, markers, outlines, stamp, true, true, true);
+        this.presentNow(presentation, this.crop ?? crop, markers, outlines, stamp, true, true);
       });
       return;
     }
     this.presentNow(presentation, crop, markers, outlines, stamp, changed, sceneChanged);
   }
 
-  private presentNow(presentation: Plan3dPresentation, crop: ViewRect, markers: readonly Plan3dMarker[],
+  private presentNow(...args: Parameters<Plan3dHost['assemblePresentation']>): void {
+    this.assemblePresentation(...args);
+  }
+
+  private assemblePresentation(presentation: Plan3dPresentation, crop: ViewRect, markers: readonly Plan3dMarker[],
     outlines: readonly Plan3dOutline[], stamp: string | undefined, changed: true | ReadonlySet<HTMLElement>,
-    sceneChanged: boolean, deferDraw = false): void {
+    sceneChanged: boolean): void {
     try {
+      if (this.switchWorld(presentation)) sceneChanged = changed = true;
       if (sceneChanged || !this.presentation) {
+        presentation = this.residentInput(presentation);
         const now = this.now();
         this.light.set(presentation.world.lights, presentation.lightScope ?? '', now,
           presentation.animateLights === true, presentation.world.sky, presentation.aperturesEnabled);
@@ -540,14 +693,13 @@ export class Plan3dHost {
         const cameraCut = presentation.world.display.lowerWalls3d;
         const lighting = this.light.frame(now);
         this.world.setLightingTransition(lighting.active);
-        this.world.present({ ...presentation.world, cameraCut, lights: lighting.sources,
-          sky: this.light.skyAt(now) }, now, animateGates);
+        const input = { ...presentation.world, cameraCut, lights: lighting.sources, sky: this.light.skyAt(now) };
+        this.world.present(input, now, animateGates);
         this.world.presentRoomHover(presentation.world.roomHover, presentation.world.visualScale, presentation.sectionHeight);
       }
       this.world.presentOutlines(outlines, presentation.sectionHeight);
       const contrast = !!presentation.world.contrastColors;
       this.world.presentContacts(presentation.world.physical.floor, presentation.bounds,
-        contrast || presentation.world.display.deviceShadows3d === false ? [] : markers,
         contrast ? [] : presentation.labelShadows ?? []);
       this.outlineMembers = new Set(outlines.filter(outline => outline.outline).flatMap(outline => outline.members));
       this.presentation = presentation;
@@ -584,8 +736,7 @@ export class Plan3dHost {
       this.beginReturn();
       // The first complete paint still goes through the normal viewport
       // and shader gate, after committing geometry for the latest request.
-      if (deferDraw) this.queueCameraDraw(false);
-      else this.draw(true);
+      this.draw(true);
     } catch (error) {
       this.fail(plan3dFailurePhase(error, 'resource'));
     }
@@ -715,6 +866,7 @@ export class Plan3dHost {
         scene: this.world.scene, camera, motion: cameraOnly, sectionHeight: this.free && camera.position.y<sectionHeight ? 0 : sectionHeight,
         complete: !this.world.loading, stamp: cameraOnly ? undefined : this.stamp,
       };
+      this.world.cameraMoving = cameraOnly;
       this.viewport.present(this.frame, immediate);
       if(cameraOnly&&immediate&&this.free) {
         this.cameraFrameTimes.push(Math.round((this.now()-started)*10)/10);
@@ -746,7 +898,7 @@ export class Plan3dHost {
       // These hit targets have no moving DOM ink. Their pixels and pointer
       // ownership come from the painted camera; only keyboard focus needs
       // the DOM position while moving. Settle reprojects every target.
-      if (moving && (room || element.hasAttribute('data-hp-3d-native')) && !element.matches(':focus-within')) continue;
+      if (moving && (room || element.hasAttribute('data-hp-3d-native') || (element.classList.contains('lamp-target') && !element.childElementCount)) && !element.matches(':focus-within')) continue;
       const lampBox = element.dataset.hpLampBox?.split(',').map(Number);
       if (lampBox) {
         // #1778: the badge sits on the corner of the painted silhouette, never over the body.
@@ -1192,7 +1344,7 @@ export class Plan3dHost {
       if (!await world.ready() || this.disposed || signal.aborted) return { image: null };
       const { bounds, content, preset, cameraHeight = presentation.sectionHeight } = presentation;
       const camera = plan3dCamera(preset, bounds, content, cameraHeight, view);
-      const image = await this.viewport.snapshot({ scene: world.scene, camera }, { width: size[0], height: size[1] });
+      const image = await this.viewport.snapshot({ scene: world.scene, camera }, { width: size[0], height: size[1] }, signal);
       if (signal.aborted || this.disposed) return { image: null };
       if (!portable) return { image };
       const rect = plan3dPaintBounds(camera, view, snapshotBoxes(world.scene));
@@ -1202,7 +1354,7 @@ export class Plan3dHost {
       const scale = 1500 / Math.max(rect.w, rect.h);
       const full = await this.viewport.snapshot({
         scene: world.scene, camera: plan3dCamera(preset, bounds, content, cameraHeight, rect),
-      }, { width: Math.max(1, Math.round(rect.w * scale)), height: Math.max(1, Math.round(rect.h * scale)) });
+      }, { width: Math.max(1, Math.round(rect.w * scale)), height: Math.max(1, Math.round(rect.h * scale)) }, signal);
       if (signal.aborted || this.disposed) return { image: null };
       return { image, full: full ? { image: full, rect } : undefined };
     } finally {
@@ -1233,6 +1385,7 @@ export class Plan3dHost {
     this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-room-captions');
     this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-routes-moving');
     this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-overlay-motion');
+    this.clearParked();
     this.viewport.dispose();
     this.zigbeeRoutes?.dispose();
     this.captions.dispose();

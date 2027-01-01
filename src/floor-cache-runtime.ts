@@ -175,6 +175,41 @@ export class FloorCacheRuntime {
     return selection.scope ? { scope: selection.scope, floor: String(selection.input.raw.id), key: selection.persistentKey } : null;
   }
 
+  /** Idle, geometry-only preparation. No live light state or camera from the
+   * active floor can be adopted by a different floor. Navigation cancels it. */
+  async warmGeometry(input: FloorGeometryInput, persistentKey: string, current: () => boolean): Promise<FloorGeometryFrame | undefined> {
+    if (this.disposed || this.pending || !this.selected || !current()) return;
+    const cached = this.memory.get(persistentKey)?.frame;
+    if (isFloorGeometryFrame(cached, input)) return cached;
+    if (this.scheduler.stage || this.memory.size >= 8) return;
+    const generation = this.sequence;
+    try {
+      const result = await this.scheduler.run({ kind: 'geometry', input }, 'summary');
+      if (!result?.wire || this.disposed || generation !== this.sequence || !current()
+          || this.memory.has(persistentKey) || this.memory.size >= 8) return;
+      const frame = decodeGeometryValue(result.wire);
+      if (!isFloorGeometryFrame(frame, input)) return;
+      this.memory.set(persistentKey, { frame, wire: result.wire, payload: result.payload,
+        lightKey: '', light: undefined });
+      return frame;
+    } catch { /* Optional work. Normal selection will retry on demand. */ }
+  }
+
+  async warmLight(input: FloorGeometryInput, persistentKey: string, light: LightBarrierRevision,
+    current: () => boolean, overpass?: Extract<FloorJob, {kind: 'light'}>['overpass']): Promise<import('./glow-scene').LightBarrierScene | undefined> {
+    const entry = this.memory.get(persistentKey);
+    if (!entry || this.scheduler.stage || this.disposed || !current()) return;
+    const generation = this.sequence;
+    try {
+      const result = await this.scheduler.run({ kind: 'light', input, memory: entry.wire, light, overpass }, 'summary');
+      if (!result?.light || this.disposed || generation !== this.sequence || !current()) return;
+      const value = decodeGeometryValue(result.light) as import('./glow-scene').LightBarrierScene;
+      if (value?.fingerprint !== light.fingerprint) return;
+      if (!overpass) this.memory.set(persistentKey, { ...entry, light: value, lightKey: light.fingerprint });
+      return value;
+    } catch { return; }
+  }
+
   private async prepareGeometry(selection: Selection, disk: CachePayload | null): GeometryResult {
     const job: FloorJob = { kind: 'geometry', input: selection.input, disk, light: selection.light };
     if (selection.input.projection !== 'iso' || !selection.scope) return this.scheduler.runWithOutcome(job);

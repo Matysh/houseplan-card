@@ -436,9 +436,6 @@ function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:strin
         {value:'facade',label:st('space.lower_walls_3d.facade')},
         {value:'nearest',label:st('space.lower_walls_3d.nearest')}],
       onChange:v => set(port,{...d,lowerWalls3d:v === 'off' ? undefined : v})})});
-  const shadows = toggleRow({id:id('device-shadows-3d'), title:st('space.device_shadows_3d'),
-    caption:st('space.device_shadows_3d.help'), checked:d.deviceShadows3d,
-    onChange:v => set(port,{...d,deviceShadows3d:v})});
   const transparency = toggleRow({id:id('transparent-walls-3d'), title:st('space.transparent_walls_3d'),
     help:port.northControl ? shelp('space.transparent_walls_3d.help') : nothing,
     caption:port.northControl ? undefined : st('space.transparent_walls_3d.help'), checked:d.transparentWalls3d,
@@ -453,11 +450,11 @@ function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:strin
   const openingHeights = host._haOpeningHeightDefaultsApi === 1 ? defaults : [];
   const rows: FormSectionContent[] = port.northControl ? [
     html`${subsection({title:st('space.visibility')})}${wallVisibility}
-      ${shadows}${transparency}`,
+      ${transparency}`,
     html`<div class="hpf-space-pair">${heights}</div>`,
     html`${subsection({title:st('space.openings_group')})}${accent}
       ${openingHeights.length ? html`<div class="hpf-opening-heights">${openingHeights}</div>` : nothing}`,
-  ] : [...heights, wallVisibility, shadows, transparency, accent, ...openingHeights];
+  ] : [...heights, wallVisibility, transparency, accent, ...openingHeights];
   return formCard({id:'3d',title:st('space.section_3d'),body:spaceFormSections(port,rows)});
 }
 

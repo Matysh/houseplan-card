@@ -125,11 +125,8 @@ export class Plan3dFreeCamera {
   }
 
   dolly(amount:number,x:number,y:number): void {
-    const p=this.camera.position,distance=p.distanceTo(this.focus);
-    const outside=Math.hypot(Math.max(this.bounds.x-p.x,0,p.x-this.bounds.x-this.bounds.w),
-      Math.max(this.bounds.y-p.z,0,p.z-this.bounds.y-this.bounds.h));
-    const max=Math.max(150*this.cm,Math.min(Math.hypot(this.bounds.w,this.bounds.h)*.1,outside*.25));
-    this.moveAlongRay(x,y,amount,{ step: Math.max(25*this.cm,Math.min(max,distance*.15))*amount });
+    if (!Number.isFinite(amount) || !amount) return;
+    this.moveAlongRay(x,y,amount,{wheel:true});
   }
 
   pinch(scale:number,x:number,y:number): void {
@@ -139,13 +136,32 @@ export class Plan3dFreeCamera {
     this.moveAlongRay(x,y,Math.log(scale)/.15,{ scale });
   }
 
-  private moveAlongRay(x:number,y:number,amount:number,move:{step:number}|{scale:number}): void {
+  private moveAlongRay(x:number,y:number,amount:number,move:{wheel:true}|{scale:number}): void {
     const camera=this.camera,p=camera.position;
     const forward=camera.getWorldDirection(new Vector3()),distance=p.distanceTo(this.focus);
     const ray=new Vector3(x*2-1,1-y*2,.5).unproject(camera).sub(p).normalize();
     // Scale is inversely proportional to depth. Correct for an off-centre
     // ray so the point between the fingers stays put and ratios compose.
-    const step='step' in move ? move.step : Math.sign(amount)*Math.max(25*this.cm*Math.abs(amount),
+    let step:number;
+    if ('wheel' in move) {
+      // Follow the floor point under the pointer. The camera's saved orbit
+      // pivot may be above the floor, especially after panning.
+      const rise = Math.max(0,p.y-this.minimum);
+      const walking = 25*this.cm*amount;
+      const t = Math.min(1,rise/(140*this.cm));
+      const blend = t*t*(3-2*t);
+      const depth = distance/Math.max(.1,ray.dot(forward));
+      const down = Math.min(1,Math.max(0,(-ray.y-.12)/.18));
+      const anchor = depth + down*down*(3-2*down)*(p.y/Math.max(.12,-ray.y)-depth);
+      const ratio = Math.pow(1.13, -Math.max(-12,Math.min(12,amount)));
+      const proportional = anchor*(1-ratio);
+      const walkingMix = Math.min(1,Math.max(0,(rise-60*this.cm)/(80*this.cm)));
+      const weight = down*blend + (1-down)*walkingMix;
+      step = weight*proportional + (1-weight)*walking;
+      // Zooming out must also leave the walking plane directly under a
+      // top-down camera. Limit runaway scroll well beyond the overview.
+      if (step < 0) step = Math.max(step,-Math.max(0,Math.hypot(this.bounds.w,this.bounds.h)*100-distance));
+    } else step = Math.sign(amount)*Math.max(25*this.cm*Math.abs(amount),
       distance*Math.abs(1-1/move.scale)/ray.dot(forward));
     const delta=ray.multiplyScalar(step);
     delta.y=Math.max(delta.y,this.minimum-p.y);

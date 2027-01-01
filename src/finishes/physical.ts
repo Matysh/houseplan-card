@@ -5,7 +5,7 @@ import type { Plan3dLightField } from '../plan-3d-light-field';
 import type { SurfaceFinish } from '../surface-finish';
 import { canSetGloss } from './catalog';
 import { reliefs, type Relief } from './relief';
-import { linkProbe, bindReflection, type RoomProbe } from './room-probes';
+import { linkProbe, bindReflection, type ProbeTransition, type RoomProbe } from './room-probes';
 
 interface ReliefMaps { normalMap: DataTexture; roughnessMap: DataTexture; users: Set<Texture>; scanned: boolean }
 // One pair per relief, shared by its colors on walls and floors.
@@ -64,7 +64,7 @@ function trackFinish<T extends Material>(light: Plan3dLightField, material: T): 
   return material;
 }
 
-export function physicalFinish(light:Plan3dLightField, finish:SurfaceFinish, options:MeshStandardMaterialParameters, probe?: RoomProbe, shadeSides = false, floorPaint = false) {
+export function physicalFinish(light:Plan3dLightField, finish:SurfaceFinish, options:MeshStandardMaterialParameters, probe?: RoomProbe, shadeSides = false, floorPaint = false, transition?: ProbeTransition) {
   const gloss=canSetGloss(finish) ? finish.gloss : 'matte';
   const roughness=gloss==='gloss' ? .135 : gloss==='satin' ? .46 : .97;
   const metal=finish.material==='metal';
@@ -78,13 +78,13 @@ export function physicalFinish(light:Plan3dLightField, finish:SurfaceFinish, opt
     clearcoatNormalMap:params.normalMap??null}) : new MeshStandardMaterial(params);
   const material=light.physicalMaterial(source, shadeSides ? 'wall-finish' : 'finish');
   source.dispose();
-  if(probe) linkProbe(material,probe);
+  if(probe) linkProbe(material,probe,transition?.to);
   trackFinish(light, material);
   material.vertexColors=false;
   material.userData.hpFinish=finish.material;
   const compile=material.onBeforeCompile;
   const key=material.customProgramCacheKey;
-  material.customProgramCacheKey=()=>key()+':finish-v2'+(probe?':room':'');
+  material.customProgramCacheKey=()=>key()+':finish-v2'+(transition?':threshold':probe?':room':'');
   material.onBeforeCompile=(shader, renderer)=>{
     compile.call(material,shader,renderer);
     shader.fragmentShader=shader.fragmentShader
@@ -96,7 +96,7 @@ export function physicalFinish(light:Plan3dLightField, finish:SurfaceFinish, opt
         #if defined(USE_CLEARCOAT) && defined(USE_ROUGHNESSMAP)
           material.clearcoat *= 1.0 - texelRoughness.r;
         #endif`);
-    if(probe) bindReflection(shader,probe);
+    if(probe) bindReflection(shader,probe,transition);
   };
   return material;
 }

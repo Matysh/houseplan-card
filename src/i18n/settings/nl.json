@@ -644,8 +644,6 @@
   "space.default_opening_height.help": "Wordt gebruikt voor openingen zonder eigen waarde. Laat leeg om de oorspronkelijke hoogte te herstellen. Geldt alleen voor 3D.",
   "space.default_opening_height.help.aria": "Hulp: standaardhoogtes van openingen",
   "room.basics": "Algemeen",
-  "space.device_shadows_3d": "Schaduwen van apparaatpictogrammen",
-  "space.device_shadows_3d.help": "Toon in 3D schaduwen onder de apparaatpictogrammen in deze ruimte.",
   "room.name_required": "Vul de kamernaam in.",
   "room.preview": "Voorbeeld van het label",
   "room.preview_hidden": "Kamerlabels zijn uitgeschakeld in deze ruimte.",

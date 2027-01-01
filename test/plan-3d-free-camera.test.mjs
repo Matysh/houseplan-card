@@ -259,3 +259,23 @@ test('#1650: a lower cut uses automatic rendering without discarding the authore
     assert.equal(markerHeightDraftValid({...draft,heightTouched:true,heightText:'245'},false,limit),false);
   }
 });
+
+test('wheel scales the floor about the pointer at the same ratio on different floors and restores the view', () => {
+  for (const turn of [0,45,90,270]) for (const factor of [1,3]) {
+    const pose = make(turn).state();
+    pose.position = pose.position.map(v => v*factor);
+    const free = make(turn, pose);
+    const original = free.camera.clone();
+    const [x,y] = [.65,.72];
+    const anchor = plan3dPointAtHeight(original,x,y,0);
+    const p = new Vector3(anchor[0],0,anchor[1]);
+    const q = p.clone().add(new Vector3(1,0,0).applyQuaternion(original.quaternion));
+    const span = camera => q.clone().project(camera).x - p.clone().project(camera).x;
+    for (const step of [.5,.5]) { free.dolly(step,x,y); free.update(aspect); }
+    approximate(span(free.camera)/span(original),1.13);
+    approximate(p.clone().project(free.camera).x,2*x-1);
+    approximate(p.clone().project(free.camera).y,1-2*y);
+    free.dolly(-1,x,y); free.update(aspect);
+    sameScreenPoints(original,free.camera);
+  }
+});

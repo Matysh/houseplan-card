@@ -106,7 +106,7 @@ export class FloorCacheScheduler {
       // Speculative editor preparation must not defer an equally expensive
       // synchronous migration into another visible frame on worker failure.
       // The Plan endpoint uses its exact original fallback once.
-      if (task.job.kind === 'wall-node-topology') { finish({ outcome: 'limited', result: null }); return; }
+      if (task.job.kind === 'wall-node-topology' || ((task.job.kind === 'geometry' || task.job.kind === 'light') && task.priority === 'summary')) { finish({ outcome: 'limited', result: null }); return; }
       active.stage = 'fallback-load';
       this.metrics.fallbackJobs++;
       const time = Math.min(FALLBACK_MS, started + WORKER_MS + FALLBACK_MS - this.now());

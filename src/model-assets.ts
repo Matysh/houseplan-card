@@ -355,6 +355,44 @@ export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow, preview
   return request;
 }
 
+/** Preload bounded assets without replacing the active floor's visible records. */
+export async function prepareFloorModels(host: ModelAssetHost, shapes: readonly DecorModel3d[], gate: () => Promise<void>,
+  current: () => boolean, stock?: ReadonlyMap<string, ModelAssetRow>): Promise<{
+    shapes: DecorModel3d[];
+    assets: ReadonlyMap<string, LoadedModelAsset>;
+    release(): void;
+  }> {
+  const state = floor(host);
+  const ids = [...new Set(shapes.map(shape => shape.asset_id))];
+  if (!stock) {
+    for (let begin = 0; begin < ids.length; begin += DECOR_ASSET_RESOLVE_BATCH) {
+      const missing = ids.slice(begin, begin + DECOR_ASSET_RESOLVE_BATCH).filter(id => !state.resolve.has(id));
+      if (!missing.length) continue;
+      await gate();
+      const rows = readModelAssets(await host.planHost.content.resolveAssets(missing));
+      if (!current() || !ownsFloor(host, state)) throw new DOMException('Floor retired', 'AbortError');
+      for (const row of rows) state.resolve.set(row.asset_id, row);
+    }
+  }
+  const records = stock ?? state.resolve;
+  const budgets = modelBudget(shapes, records, stock ? STOCK_PACKET_LIMIT : 192);
+  const selected = shapes.filter(shape => budgets.get(shape.id) === 'pending');
+  const assets = new Map<string, LoadedModelAsset>();
+  const owners: Array<() => void> = [];
+  const release = () => { for (const drop of owners.splice(0)) drop(); };
+  try {
+    for (const id of new Set(selected.map(shape => shape.asset_id))) {
+      await gate();
+      const asset = await loadModelAsset(host, records.get(id)!, !stock);
+      if (!current() || !ownsFloor(host, state)) throw new DOMException('Floor retired', 'AbortError');
+      owners.push(ownModelAsset(asset));
+      assets.set(id, asset);
+      if (stock) state.resolve.set(id, records.get(id)!);
+    }
+    return { shapes: selected, assets, release };
+  } catch (error) { release(); throw error; }
+}
+
 export async function loadModelThumbnail(host: ModelAssetHost, row: ModelAssetRow): Promise<string | undefined> {
   const state = floor(host);
   const live = state.loaded.get(row.asset_id) ?? state.cached.get(row.asset_id)?.asset;

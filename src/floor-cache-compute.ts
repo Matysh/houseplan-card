@@ -45,10 +45,11 @@ async function computeFloorJobImpl(job: FloorJob, signal?: AbortSignal): Promise
   } catch { /* oversized/unsupported persistent shape: memory only */ }
   const space = spaceModels({ spaces: [job.input.raw] } as ServerConfig)[0];
   const unitsPerCm = RENDER_UNITS_PER_CM;
+  const overpass = job.kind === 'light' ? job.overpass : undefined;
   const light = job.light ? buildLightBarrierScene({ space, revision: job.light,
     walls: job.input.raw.walls || [], zeroWalls: resolveZeroWalls(job.input.raw, space, NORM_W, GRID_PITCH * .02),
     wallKeyPitch: GRID_STEP_N, coordScale: NORM_W,
-    sharedWallGeometry: frame.union.value,
+    sharedWallGeometry: overpass ? undefined : frame.union.value, overpass,
     physicalBodies: cuts => physicalBodyParts(space, unitsPerCm, GRID_PITCH * .0002, cuts).all,
   }) : undefined;
   if (job.kind === 'light') return { light: encodeGeometryValue(light), ms: performance.now() - started };

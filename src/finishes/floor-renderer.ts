@@ -1,3 +1,5 @@
+import { splitThresholds, type FloorPart, type Threshold } from './reflection-zones';
+import type { ProbeTransition } from './room-probes';
 import { pendingScans, textureSize } from './library';
 import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Group, Mesh,
   RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Material } from 'three';
@@ -41,6 +43,7 @@ export class RoomFinishLayer {
   private readonly images = new Map<string, { url: string; decoded?: HTMLImageElement; ready?: Promise<void> }>();
   private inputs: readonly RoomFinishInput[] = [];
   private scale = 1;
+  private strips = new Map<string,{geometry:unknown; thresholds:Threshold[]; parts:FloorPart[]}>();
 
   constructor(private readonly document: Document, private readonly light: Plan3dLightField,
     private readonly unitsPerCm: number, private readonly makeMesh: (geometry: unknown) => BufferGeometry,
@@ -79,16 +82,36 @@ export class RoomFinishLayer {
   private paint(): void {
     const liveTextures = new Set<string>();
     const liveRooms = new Set<string>();
+    const reflective=new Set(this.inputs.filter(input=>reflects(input.finish)).map(input=>input.id));
+    const thresholds=(this.light.reflections.thresholds ?? []).filter(t=>reflective.has(t.left)&&reflective.has(t.right));
+    const liveStrips=new Set<string>();
     this.covered.clear();
     for (const input of this.inputs) {
       const finish = resolveFinish(input.finish);
       if (!finish) continue;
       const image = input.image && this.images.get(input.image.id)?.decoded;
       if (finish.material === 'image' && !image) continue;
-      liveRooms.add(input.id);
       this.covered.add(input.id);
-      this.addFloor(input, finish, image, liveTextures);
+      const portals=thresholds.filter(t=>t.left===input.id||t.right===input.id);
+      let parts:FloorPart[]=[{geometry:input.geometry}];
+      if (portals.length) {
+        liveStrips.add(input.id);
+        const old=this.strips.get(input.id);
+        if (old && old.geometry===input.geometry && old.thresholds.length===portals.length &&
+            portals.every((t,i)=>t===old.thresholds[i])) parts=old.parts;
+        else {
+          parts=splitThresholds(input.geometry,portals);
+          this.strips.set(input.id,{geometry:input.geometry,thresholds:portals,parts});
+        }
+      }
+      for (const {geometry,threshold} of parts) {
+        const transition=threshold && this.light.reflections.transition(threshold);
+        const key=JSON.stringify([input.id,threshold?.opening.id]);
+        liveRooms.add(key);
+        this.addFloor(key,{...input,geometry}, finish, image, liveTextures,transition,input.geometry);
+      }
     }
+    for (const id of this.strips.keys()) if (!liveStrips.has(id)) this.strips.delete(id);
     for (const [id, floor] of this.floors) {
       if (liveRooms.has(id)) continue;
       this.remove(floor);
@@ -102,10 +125,10 @@ export class RoomFinishLayer {
     }
   }
 
-  private addFloor(input: RoomFinishInput, finish: NonNullable<ReturnType<typeof resolveFinish>>,
-    image: HTMLImageElement | undefined, liveTextures: Set<string>): void {
-    const signature = JSON.stringify([finish, input.image?.id, this.scale]);
-    const old = this.floors.get(input.id);
+  private addFloor(key:string, input: RoomFinishInput, finish: NonNullable<ReturnType<typeof resolveFinish>>,
+    image: HTMLImageElement | undefined, liveTextures: Set<string>, transition: ProbeTransition | undefined, fullGeometry: unknown): void {
+    const signature = JSON.stringify([finish, input.image?.id, this.scale, this.light.reflections.layoutRevision]);
+    const old = this.floors.get(key);
     if (old && old.input.geometry === input.geometry && old.key === signature) {
       const texture = old.mesh.material.userData.finishTextureKey;
       if (typeof texture === 'string') liveTextures.add(texture);
@@ -126,10 +149,17 @@ export class RoomFinishLayer {
       minX = Math.min(minX, x); minY = Math.min(minY, y);
       maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
     }
+    if (planar && input.geometry!==fullGeometry) {
+      // A fitted bitmap keeps its original frame across every cut.
+      for (const [x,z] of (fullGeometry as [number,number][][][]).flat(2)) {
+        const u=x*c+z*s, v=z*c-x*s;
+        minX=Math.min(minX,u); maxX=Math.max(maxX,u); minY=Math.min(minY,v); maxY=Math.max(maxY,v);
+      }
+    }
     const spanX = maxX - minX, spanZ = maxY - minY;
     if (!Number.isFinite(spanX) || !Number.isFinite(spanZ) || !(spanX > 0) || !(spanZ > 0)) {
       geometry.dispose();
-      this.floors.delete(input.id);
+      this.floors.delete(key);
       return;
     }
     const textureKey = finish.material === 'paint' ? undefined : JSON.stringify([
@@ -170,15 +200,15 @@ export class RoomFinishLayer {
     geometry.setAttribute('uv', new BufferAttribute(uv, 2));
     const parameters = { color: map ? '#ffffff' : finish.color, map: map || null, transparent: true,
       depthWrite: false, ...FLOOR_OFFSET };
-    const probe = reflects(finish) ? this.light.reflections.floor(input.id) : undefined;
-    const material = physicalFinish(this.light, finish, parameters, probe, false, true);
+    const probe = reflects(finish) ? transition?.from ?? this.light.reflections.floor(input.id) : undefined;
+    const material = physicalFinish(this.light, finish, parameters, probe, false, true, transition);
     material.userData.finishTextureKey = textureKey;
-    material.userData.floorBatchKey = JSON.stringify([textureKey, parameters.color, finish.material, finish.gloss, probe?.id]);
+    material.userData.floorBatchKey = JSON.stringify([textureKey, parameters.color, finish.material, finish.gloss, probe?.id, transition?.to.id, transition?.plane.toArray()]);
     const mesh = new Mesh(geometry, material);
     mesh.renderOrder = -2.5;
     mesh.userData.plan3dPick = { occludes: false };
     this.reshape = true;
-    this.floors.set(input.id, { input, key: signature, mesh });
+    this.floors.set(key, { input, key: signature, mesh });
   }
 
   private renderBatches(): void {

@@ -985,7 +985,7 @@ try {
     world.present({ ...input, paper: '#dddddd', lights: [] });
     await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
     const unshadowed = [pixel(canvas, 100, 100), pixel(canvas, 132, 100)];
-    world.presentContacts(input.physical.floor, { x: -100, y: -100, w: 200, h: 200 }, [], [[0, 0, 40, 32, .3]]);
+    world.presentContacts(input.physical.floor, { x: -100, y: -100, w: 200, h: 200 }, [[0, 0, 40, 32, .3]]);
     await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
     const shadowed = [pixel(canvas, 100, 100), pixel(canvas, 132, 100)];
     lit.dispose();

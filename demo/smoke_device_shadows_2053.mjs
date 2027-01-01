@@ -1,4 +1,4 @@
-// #2053: a live 3D frame follows the saved setting without replacing marker faces or room shadows.
+// Legacy plans cannot re-enable shadows on device icons.
 import assert from 'node:assert/strict';
 import { finish } from './serve.mjs';
 import { startIsoPaintScene } from './helpers/iso-paint-scene.mjs';
@@ -9,7 +9,7 @@ const { page, browser } = await startIsoPaintScene({
   configureFixture({ config }) {
     const space = config.spaces[0];
     space.settings = { ...space.settings, show_names: true, transparent_walls_3d: false };
-    delete space.settings.device_shadows_3d;
+    space.settings.device_shadows_3d = true;
   },
 });
 try {
@@ -24,9 +24,9 @@ try {
       contacts: world.paintedContactShadows.length,
     };
   });
-  assert.ok(view.markers.length > 0 && view.labels > 0 && view.contacts > view.labels);
+  assert.ok(view.markers.length > 0 && view.labels > 0 && view.contacts === view.labels);
   const dlg = page.locator('houseplan-card hp-dialog[data-kind="space"][settings-layout]');
-  for (const enabled of [false, true]) {
+  {
     await page.evaluate(async () => {
       const c = window.__isoPaint;
       c._openSpaceDialog('edit', c._space);
@@ -34,13 +34,12 @@ try {
     });
     await dlg.locator('[data-section-target="3d"]').click();
     const shadows = dlg.locator('#space-device-shadows-3d');
-    assert.equal(await shadows.isChecked(), !enabled);
-    await shadows.setChecked(enabled);
+    assert.equal(await shadows.count(), 0);
     await dlg.locator('[data-hp="dialog-confirm"]').click();
-    await page.waitForFunction(({ enabled, contacts, labels }) => {
+    await page.waitForFunction(({ labels }) => {
       const c = window.__isoPaint;
-      return !c._spaceDialog && c._plan3dHost?.world.paintedContactShadows.length === (enabled ? contacts : labels);
-    }, { enabled, ...view });
+      return !c._spaceDialog && c._plan3dHost?.world.paintedContactShadows.length === labels;
+    }, view);
     const frame = await page.evaluate(() => {
       const c = window.__isoPaint;
       const frame = c._plan3dPresentation;
@@ -54,11 +53,11 @@ try {
         labelsCorrect: JSON.stringify(world.paintedContactShadows.slice(0, frame.labelShadows.length)) === JSON.stringify(frame.labelShadows),
       };
     });
-    assert.equal(frame.saved, enabled ? undefined : false);
+    assert.equal(frame.saved, undefined);
     assert.deepEqual(frame.markers, view.markers);
     assert.ok(frame.labelsCorrect && frame.sameGeometry && frame.sameModelShadowKey);
   }
-  await finish(browser, { defaultOn: true, settingsSaveUpdatesFrame: true, otherShadowsAndGeometryKept: true });
+  await finish(browser, { legacyIgnored: true, switchRemoved: true, otherShadowsAndGeometryKept: true });
 } finally {
   await browser.close();
 }
