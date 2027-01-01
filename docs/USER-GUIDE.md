@@ -100,7 +100,7 @@
 | Wall | A room-contour or independent segment | Stable identity and thickness from 0 to 100 cm; zero-thickness appearance is selected per space |
 | Opening | Door, window, open passage or gate on a room wall or completed independent wall | Size, orientation where applicable, contact and optional lock |
 | Marker | A device shown on the plan | HA binding, room, action, presentation, light role and attachments |
-| Decor | Background-layer item | Line, shape, text, furniture or plan-image transform |
+| Decor | Interior item | Line, shape, text, furniture or plan-image transform |
 
 &emsp;&emsp;Current architecture uses a shared wall graph; room contours refer to its boundaries. Independent walls can remain outside a room. A wall chain creates no floor until a bounded face is accepted as a room.
 
