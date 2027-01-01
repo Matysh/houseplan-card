@@ -51,12 +51,6 @@ try {
       && host.captions.group.children.length > 0 && signal
       && room?.textContent.includes('Room') && room.textContent.includes('23.5');
   });
-  await page.waitForFunction(() => {
-    const host = window.__card._plan3dHost;
-    host.presentZigbeeRoutes([{ origin: 'c', target: 'probe', direction: 'toward-neighbor', color: '#18ff28' }]);
-    return host.world.scene.getObjectByName('zigbee-routes')?.visible;
-  });
-
   // Observe actual draws, including the capture cameras. Keep mesh hooks in
   // place across lighting updates and use one set of tags per render pass.
   await page.evaluate(async () => {
@@ -64,7 +58,16 @@ try {
     const renderer = card._plan3dHost.viewport.output.renderer;
     const original = renderer.render.bind(renderer);
     const marked = new WeakMap();
-    const seen = window.__reflectionContents = { capture: new Set(), view: new Set() };
+    const seen = window.__reflectionContents = {
+      capture: new Set(), view: new Set(), hold: true, routesOffered: false,
+    };
+    // A changed floor presentation can clear the hovered route. Hold the
+    // probe until that presentation has painted the test route again.
+    const probes = Object.getPrototypeOf(card._plan3dHost.world.light.reflections);
+    const renderProbe = probes.render;
+    probes.render = function (...args) {
+      if (!seen.hold) return renderProbe.apply(this, args);
+    };
     renderer.render = (scene, camera) => {
       const host = card._plan3dHost, world = host.world;
       const roots = {
@@ -73,6 +76,8 @@ try {
         walls: world.structure, openings: world.openings, furnishings: world.furniture,
         lampModel: world.labModels.group, fixtureAlerts: world.labModels.fixtureCoats, strip: world.ribbons,
       };
+      if (renderer.getRenderTarget()?.isWebGLCubeRenderTarget && roots.routes?.visible)
+        seen.routesOffered = true;
       for (const [label, group] of Object.entries(roots)) group?.traverse(object => {
         if (!object.isMesh || marked.has(object)) return;
         marked.set(object, label);
@@ -94,6 +99,18 @@ try {
   });
   const capture = async previous => {
     await page.waitForFunction(previous => {
+      const host = window.__card._plan3dHost;
+      const reflections = host?.world.light.reflections;
+      if (!reflections?.floor('room') || reflections.revision <= previous) return false;
+      host.presentZigbeeRoutes([{ origin: 'c', target: 'probe', direction: 'toward-neighbor', color: '#18ff28' }]);
+      return host.world.scene.getObjectByName('zigbee-routes')?.visible
+        && window.__reflectionContents.view.has('routes');
+    }, previous, { timeout: 30000 });
+    await page.evaluate(() => {
+      window.__reflectionContents.hold = false;
+      window.__card._plan3dHost.draw();
+    });
+    await page.waitForFunction(previous => {
       const reflections = window.__card._plan3dHost?.world.light.reflections;
       const probe = reflections?.floor('room');
       return probe?.target && probe.stamp > previous && probe.stamp === reflections.revision;
@@ -108,16 +125,20 @@ try {
           pixels.push(...pixel);
         }
       }
-      const { view, capture } = window.__reflectionContents;
-      return { stamp: probe.stamp, view: [...view], capture: [...capture], pixels };
+      const seen = window.__reflectionContents;
+      seen.hold = true;
+      return { stamp: probe.stamp, view: [...seen.view], capture: [...seen.capture],
+        routesOffered: seen.routesOffered, pixels };
     });
   };
   const clearDraws = () => page.evaluate(() => {
-    window.__reflectionContents.capture.clear();
-    const host = window.__card._plan3dHost;
-    host.presentZigbeeRoutes([{ origin: 'c', target: 'probe', direction: 'toward-neighbor', color: '#18ff28' }]);
+    const seen = window.__reflectionContents;
+    seen.capture.clear();
+    seen.view.clear();
+    seen.routesOffered = false;
   });
   const assertLayers = result => {
+    assert.ok(result.routesOffered, 'the active route is present when the probe renders');
     for (const label of ['captions', 'routes', 'markers']) {
       assert.ok(result.view.includes(label), `main view draws ${label}: ${result.view}`);
       assert.ok(!result.capture.includes(label), `room capture excludes ${label}: ${result.capture}`);
