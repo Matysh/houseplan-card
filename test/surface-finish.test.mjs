@@ -671,3 +671,40 @@ test('#2146 a driver without parallel links gets one reflection program per turn
   assert.deepEqual(visits, kinds, 'a linked material is not submitted again');
   reflections.invalidate();
 });
+
+test('#2147 the ceiling glow is measured by a rectangle that no wall enters', async () => {
+  const { RoomProbe, RoomReflections, bindReflection } = await import('../test-build/finishes/room-probes.js');
+  const clear = polygons => new RoomProbe('room', polygons, 30).clear.toArray().map(v => +v.toFixed(3));
+  const box = (x, z, X, Z) => [[x, z], [X, z], [X, Z], [x, Z]];
+  const glow = ([x, z, w, d], [px, pz]) => 3.2 * Math.exp(-3 * (((px - x) / w) ** 2 + ((pz - z) / d) ** 2));
+  const along = ring => ring.flatMap(([x, z], i) => {
+    const [X, Z] = ring[(i + 1) % ring.length];
+    return Array.from({ length: 41 }, (_, k) => [x + (X - x) * k / 40, z + (Z - z) * k / 40]);
+  });
+  // A rectangular room keeps the look chosen by the owner: its center and half sides.
+  assert.deepEqual(clear([[box(10, 20, 110, 80)]]), [60, 50, 50, 30]);
+  const cut = [[0, 0], [100, 0], [100, 60], [60, 60], [60, 100], [0, 100]];
+  const narrow = [[0, 0], [100, 0], [100, 30], [30, 30], [30, 100], [0, 100]];
+  assert.deepEqual(clear([[cut]]), [50, 30, 50, 30]);
+  const rooms = {
+    cut: [[cut]], narrow: [[narrow]],
+    courtyard: [[box(0, 0, 100, 100), box(30, 30, 70, 70)]],
+    turned: [[[[50, 0], [100, 50], [50, 100], [0, 50]]]],
+    round: [[Array.from({ length: 64 }, (_, i) => [50 + 50 * Math.cos(i * Math.PI / 32), 50 + 50 * Math.sin(i * Math.PI / 32)])]],
+  };
+  for (const [name, polygons] of Object.entries(rooms)) {
+    const area = clear(polygons);
+    assert.ok(area[2] * area[3] * 4 > 1500, `${name} has room for a glow: ${area}`);
+    for (const point of polygons.flat().flatMap(along)) {
+      assert.ok(glow(area, point) < .17, `${name}: the glow has faded at ${point}`);
+    }
+  }
+  const reflections = new RoomReflections();
+  reflections.configure([{ id: 'room', geometry: [[box(0, 0, 100, 100)]] }], [], 30);
+  const probe = reflections.floor('room');
+  const shader = { uniforms: {}, fragmentShader: '#include <common>\n#include <opaque_fragment>' };
+  bindReflection(shader, probe);
+  reflections.configure([{ id: 'room', geometry: [[cut]] }], [], 30);
+  assert.equal(reflections.floor('room'), probe);
+  assert.deepEqual(shader.uniforms.hpRoomClear.value.toArray(), [50, 30, 50, 30], 'bound materials follow a new layout');
+});

@@ -1,4 +1,4 @@
-import { CubeCamera, Group, InstancedMesh, LinearMipmapLinearFilter, Mesh, Plane, Vector3, WebGLCubeRenderTarget,
+import { CubeCamera, Group, InstancedMesh, LinearMipmapLinearFilter, Mesh, Plane, Vector3, Vector4, WebGLCubeRenderTarget,
   type Material, type Object3D, type Scene, type WebGLRenderer, type BufferGeometry, type MeshStandardMaterial, type PerspectiveCamera } from 'three';
 
 type Ring = [number,number][];
@@ -11,11 +11,28 @@ function inside(ring:Ring,x:number,z:number){
   }
   return hit;
 }
+function crosses([ax,az]:number[],[bx,bz]:number[],x0:number,x1:number,z0:number,z1:number){
+  let from=0,to=1;
+  for(const [start,delta,low,high] of [[ax,bx-ax,x0,x1],[az,bz-az,z0,z1]]){
+    if(!delta){if(start<=low||start>=high)return false;continue;}
+    const a=(low-start)/delta,b=(high-start)/delta;
+    from=Math.max(from,Math.min(a,b));to=Math.min(to,Math.max(a,b));
+  }
+  return from<to;
+}
+/** Vertex lines keep right-angled rooms exact, even ones serve slanted walls. */
+function gridLines(low:number,high:number,corners:number[]){
+  const gap=(high-low)*1e-4;
+  const even=Array.from({length:17},(_,i)=>low+(high-low)*i/16);
+  return [...even,...(corners.length>48?[]:corners)].sort((a,b)=>a-b).filter((v,i,all)=>!i||v-all[i-1]>gap);
+}
 
 export class RoomProbe {
   readonly low = new Vector3(Infinity,0,Infinity);
   readonly high = new Vector3(-Infinity,0,-Infinity);
   readonly center = new Vector3();
+  /** Center and half size, in plan x and z, of the largest clear rectangle. */
+  readonly clear = new Vector4();
   readonly map:{value: WebGLCubeRenderTarget['texture']|null}={value:null};
   readonly enabled={value:0};
   readonly boundsPlanes = [
@@ -42,6 +59,33 @@ export class RoomProbe {
         if(d<best && this.contains(x,z)){this.center.x=x;this.center.z=z;best=d;}
       }
     }
+    this.measureClear();
+  }
+  /** No wall stands inside this rectangle, so a glow that fades at its sides
+   * has faded at every wall: outer, inner, slanted or around a courtyard. */
+  private measureClear(): void {
+    const rings=this.polygons.flat(), points=rings.flat();
+    const xs=gridLines(this.low.x,this.high.x,points.map(p=>p[0])), zs=gridLines(this.low.z,this.high.z,points.map(p=>p[1]));
+    const edges=rings.flatMap(ring=>ring.map((a,i)=>[a,ring[(i+1)%ring.length]]));
+    const run=new Array<number>(xs.length-1).fill(0);
+    let best=0;
+    for(let j=0;j<zs.length-1;j++){
+      for(let i=0;i<run.length;i++){
+        const x0=xs[i],x1=xs[i+1],z0=zs[j],z1=zs[j+1],ex=(x1-x0)*1e-3,ez=(z1-z0)*1e-3;
+        const open=this.contains((x0+x1)/2,(z0+z1)/2)
+          && !edges.some(([a,b])=>crosses(a,b,x0+ex,x1-ex,z0+ez,z1-ez));
+        run[i]=open?run[i]+1:0;
+      }
+      for(let i=0;i<run.length;i++)for(let k=i,rows=run[i];k<run.length&&(rows=Math.min(rows,run[k]));k++){
+        const width=xs[k+1]-xs[i],depth=zs[j+1]-zs[j+1-rows];
+        if(width*depth>best*(1+1e-9)){
+          best=width*depth;
+          this.clear.set(xs[i]+width/2,zs[j+1]-depth/2,width/2,depth/2);
+        }
+      }
+    }
+    // A sliver thinner than the grid keeps a tiny glow at the eye.
+    if(!best)this.clear.set(this.center.x,this.center.z,1e-3,1e-3);
   }
   updatePlanes(): void {
     // Include the inside face of the room's boundary walls and their reveals.
@@ -58,12 +102,13 @@ const bindings=new WeakMap<Material,RoomProbe>();
 export function linkProbe(material:Material,probe:RoomProbe){bindings.set(material,probe);}
 export function bindReflection(shader:Parameters<MeshStandardMaterial['onBeforeCompile']>[0],p:RoomProbe){
   Object.assign(shader.uniforms,{hpRoomCube:p.map,hpRoomWeight:p.enabled,hpRoomEye:{value:p.center},
-    hpRoomMin:{value:p.low},hpRoomMax:{value:p.high}});
+    hpRoomMin:{value:p.low},hpRoomMax:{value:p.high},hpRoomClear:{value:p.clear}});
   shader.fragmentShader=shader.fragmentShader
     .replace('#include <common>',`#include <common>
       uniform samplerCube hpRoomCube;
       uniform float hpRoomWeight;
-      uniform vec3 hpRoomMin,hpRoomMax,hpRoomEye;`)
+      uniform vec3 hpRoomMin,hpRoomMax,hpRoomEye;
+      uniform vec4 hpRoomClear;`)
     .replace('#include <opaque_fragment>',`
       if(hpRoomWeight>0.0 && roughnessFactor<.72){
         // Parallax-correct the room capture against the enclosure in world coordinates.
@@ -81,9 +126,7 @@ export function bindReflection(shader:Parameters<MeshStandardMaterial['onBeforeC
         // The plan is open from above. A ceiling lit like the walls gives a floor
         // seen from above a soft glow there.
         if(ray.y>0. && t.y<=min(t.x,t.z)){
-          // The eye of an L-shaped room is off center. Fade out at the walls on each side.
-          vec2 reach=mix(hpRoomEye.xz-hpRoomMin.xz,hpRoomMax.xz-hpRoomEye.xz,step(vec2(0.),lookup.xz));
-          vec2 away=lookup.xz/max(reach,vec2(.01));
+          vec2 away=(lookup.xz+hpRoomEye.xz-hpRoomClear.xy)/hpRoomClear.zw;
           float glow=3.2*exp(-3.*dot(away,away));
           // Pale walls are bright already. Keep the floor color under their glow.
           float peak=max(fill.r,max(fill.g,fill.b));
@@ -230,7 +273,7 @@ export class RoomReflections {
       const next=new RoomProbe(room.id,shape,height);
       const old=previous.find(r=>r.id===room.id);
       if(old){
-        old.low.copy(next.low);old.high.copy(next.high);old.center.copy(next.center);
+        old.low.copy(next.low);old.high.copy(next.high);old.center.copy(next.center);old.clear.copy(next.clear);
         old.polygons=shape;
         old.updatePlanes();
       }
