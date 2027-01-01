@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Update object properties and lighting browser checks after the full v2.3.0-beta.7 audit. [#2150](https://github.com/Matysh/houseplan-card/issues/2150)
+- Keep the 3D camera centered and at the same scale when reopening from the browser cache. [#2149](https://github.com/Matysh/houseplan-card/issues/2149)
 
 - Show a room with glossy finishes before its reflections are ready, and keep one copy of surface relief for all colors of a material. [#2146](https://github.com/Matysh/houseplan-card/issues/2146)
 ## v2.3.0-beta.7 — 2026-12-31

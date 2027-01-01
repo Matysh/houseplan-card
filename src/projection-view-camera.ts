@@ -43,9 +43,16 @@ export function acceptedViewFrame(view: ViewRect | null, frame: ProjectionViewFr
  * has a physical-camera owner and must not be applied a second time here. */
 export function shouldRebaseViewFrame(from: ProjectionViewFrame, to: ProjectionViewFrame): boolean {
   if (!!from.plane !== !!to.plane) return true;
-  return from.rotation === to.rotation && (from.base.length !== to.base.length
+  if (from.rotation !== to.rotation) return false;
+  const fromLens = from.plane?.perspective, toLens = to.plane?.perspective;
+  // A cached preview uses the affine plane until the live 3D lens is ready.
+  // Its fit can be identical even though it represents a different floor point.
+  return fromLens?.rate !== toLens?.rate
+    || fromLens?.center[0] !== toLens?.center[0]
+    || fromLens?.center[1] !== toLens?.center[1]
+    || from.base.length !== to.base.length
     || from.base.some((value,index)=>value !== to.base[index])
-    || (['x','y','w','h'] as const).some(key=>from.display[key] !== to.display[key]));
+    || (['x','y','w','h'] as const).some(key=>from.display[key] !== to.display[key]);
 }
 
 export function presentedView(view: ViewRect, zoom: number, frame: ProjectionViewFrame): ViewRect {

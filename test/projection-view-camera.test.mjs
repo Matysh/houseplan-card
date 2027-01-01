@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 import {physicalViewCamera, canonicalPhysicalCamera,
   presentedView, shouldRebaseViewFrame, acceptedViewFrame, hasMeasuredViewSize, presentedViewPlane} from '../test-build/projection-view-camera.js';
-import {isoCameraFor, unprojectFloorPoint, projectedFrame} from '../test-build/iso-projection.js';
+import {isoCameraFor, isoPerspectiveCamera, unprojectFloorPoint, projectedFrame} from '../test-build/iso-projection.js';
 import {turnRect, turnPoint, inversePlanRotation} from '../test-build/view-frame.js';
 
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-8, `${a} != ${b}`);
@@ -138,6 +138,29 @@ test('#1451 provisional Flat fit becoming the prepared frame rebases the physica
     assert.equal(shouldRebaseViewFrame(from,{...to,rotation:rotation===90?270:90}),false,'rotation orbits rather than projection-rebases');
   }
 });
+test('A cached affine preview and a live perspective view preserve the same off-centre camera', () => {
+  const floor = { x: 200, y: 120, w: 1050, h: 760 };
+  const display = { x: -180, y: -70, w: 1520, h: 980 };
+  const plane = isoCameraFor(0);
+  const affine = { base: [display.x, display.y, display.w, display.h], display,
+    rotation: 0, plane, size: [780, 927] };
+  const live = { ...affine, plane: isoPerspectiveCamera(plane, floor) };
+  const flat = { ...affine, plane: null };
+  const wanted = { centerX: 810, centerY: 680, pixelsPerUnit: 0.71 };
+  const start = canonicalPhysicalCamera(wanted, live);
+
+  let frame = live;
+  let camera = start;
+  for (const target of [flat, affine, live, flat, affine, live]) {
+    assert.equal(shouldRebaseViewFrame(frame, target), true);
+    camera = canonicalPhysicalCamera(physicalViewCamera(camera.viewBox, camera.zoom, frame), target);
+    frame = target;
+  }
+  for (const axis of ['x', 'y', 'w', 'h']) close(camera.viewBox[axis], start.viewBox[axis]);
+  close(camera.zoom, start.zoom);
+  assert.equal(shouldRebaseViewFrame(live, structuredClone(live)), false);
+});
+
 for (const rotation of [0,90,180,270]) {
   const flatRect={x:63,y:146,w:742,h:613};
   // Deliberately asymmetric elevated bounds: the displayed/canonical centres
