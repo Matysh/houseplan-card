@@ -1,0 +1,2192 @@
+TAP version 13
+# Subtest: scene input refuses every screen surface and native editable path
+ok 1 - scene input refuses every screen surface and native editable path
+  ---
+  duration_ms: 1.6317
+  type: 'test'
+  ...
+# Subtest: surface bounds retain the full rectangle, including after stage resize
+ok 2 - surface bounds retain the full rectangle, including after stage resize
+  ---
+  duration_ms: 1.2615
+  type: 'test'
+  ...
+# Subtest: quick actions switch to the clear edge as the selection crosses the stage (\#1963)
+ok 3 - quick actions switch to the clear edge as the selection crosses the stage (\#1963)
+  ---
+  duration_ms: 1.98
+  type: 'test'
+  ...
+# Subtest: quick actions choose less overlap with a large selection; offstage content is ignored
+ok 4 - quick actions choose less overlap with a large selection; offstage content is ignored
+  ---
+  duration_ms: 0.7747
+  type: 'test'
+  ...
+# (node:16372) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: \#1409 pointer dwell uses the latest pending point and data, then holds its anchor
+ok 5 - \#1409 pointer dwell uses the latest pending point and data, then holds its anchor
+  ---
+  duration_ms: 6.2314
+  type: 'test'
+  ...
+# Subtest: \#1409 a short visit or an obsolete neighbour timer cannot show a tooltip
+ok 6 - \#1409 a short visit or an obsolete neighbour timer cannot show a tooltip
+  ---
+  duration_ms: 1.1013
+  type: 'test'
+  ...
+# Subtest: \#1409 pending pointer ownership is fenced by its mode, space, connection, modality and binding
+ok 7 - \#1409 pending pointer ownership is fenced by its mode, space, connection, modality and binding
+  ---
+  duration_ms: 1.3427
+  type: 'test'
+  ...
+# Subtest: \#1409 hard reset retires a pending lease even after returning to the same context
+ok 8 - \#1409 hard reset retires a pending lease even after returning to the same context
+  ---
+  duration_ms: 0.7431
+  type: 'test'
+  ...
+# Subtest: \#1409 visible keyboard focus is immediate and cancels a pending pointer claim
+ok 9 - \#1409 visible keyboard focus is immediate and cancels a pending pointer claim
+  ---
+  duration_ms: 1.6798
+  type: 'test'
+  ...
+# Subtest: \#1413 an ignored mouse boundary does not retire a valid keyboard tooltip
+ok 10 - \#1413 an ignored mouse boundary does not retire a valid keyboard tooltip
+  ---
+  duration_ms: 0.7432
+  type: 'test'
+  ...
+# Subtest: linking probe materials leaves the first capture pending and restores the color target
+ok 11 - linking probe materials leaves the first capture pending and restores the color target
+  ---
+  duration_ms: 16.4321
+  type: 'test'
+  ...
+# Subtest: \#1454 codec preserves references, Maps, bigint, hidden fields and exact area proofs
+ok 12 - \#1454 codec preserves references, Maps, bigint, hidden fields and exact area proofs
+  ---
+  duration_ms: 6.8056
+  type: 'test'
+  ...
+# Subtest: \#1454 codec refuses executable, cyclic, non-finite and malformed graphs before hydration
+ok 13 - \#1454 codec refuses executable, cyclic, non-finite and malformed graphs before hydration
+  ---
+  duration_ms: 1.4472
+  type: 'test'
+  ...
+# Subtest: \#1454 persistent keys include both model/current records and only their real dependencies
+ok 14 - \#1454 persistent keys include both model/current records and only their real dependencies
+  ---
+  duration_ms: 20.4894
+  type: 'test'
+  ...
+# Subtest: \#1454 direct graph recut and real room/area consumers retain exact semantic data after transport
+ok 15 - \#1454 direct graph recut and real room/area consumers retain exact semantic data after transport
+  ---
+  duration_ms: 906.2133
+  type: 'test'
+  ...
+# Subtest: \#1454 serializing a clean floor keeps stair subtraction lazy across hydration
+ok 16 - \#1454 serializing a clean floor keeps stair subtraction lazy across hydration
+  ---
+  duration_ms: 0.7777
+  type: 'test'
+  ...
+# Subtest: \#1454 prepared frame is a bounded lossless runtime-cache payload, including iso quarter turns
+ok 17 - \#1454 prepared frame is a bounded lossless runtime-cache payload, including iso quarter turns
+  ---
+  duration_ms: 995.1868
+  type: 'test'
+  ...
+# Subtest: \#1490 pending floors use the same day/night environment, without geometry work
+ok 18 - \#1490 pending floors use the same day/night environment, without geometry work
+  ---
+  duration_ms: 11.4813
+  type: 'test'
+  ...
+# Subtest: \#1490 ISO fit data stays available but its simplified silhouette never paints
+ok 19 - \#1490 ISO fit data stays available but its simplified silhouette never paints
+  ---
+  duration_ms: 1.9663
+  type: 'test'
+  ...
+# Subtest: \#1490 Flat keeps its passive preview; static background stays a stage style
+ok 20 - \#1490 Flat keeps its passive preview; static background stays a stage style
+  ---
+  duration_ms: 10.0417
+  type: 'test'
+  ...
+# Subtest: \#1520 cold SVG and numeric silhouette never compete for the same pending stage
+ok 21 - \#1520 cold SVG and numeric silhouette never compete for the same pending stage
+  ---
+  duration_ms: 2.8627
+  type: 'test'
+  ...
+# Subtest: \#1609 pending 3D restoration paints the background, not the neutral preview; the status is delayed
+ok 22 - \#1609 pending 3D restoration paints the background, not the neutral preview; the status is delayed
+  ---
+  duration_ms: 1.9929
+  type: 'test'
+  ...
+# Subtest: \#1454 passive SVG only accepts the bounded geometry vocabulary
+ok 23 - \#1454 passive SVG only accepts the bounded geometry vocabulary
+  ---
+  duration_ms: 6.8539
+  type: 'test'
+  ...
+# Subtest: \#1454 capture picks anonymous calculated extents, not the structurally typed runtime frame
+ok 24 - \#1454 capture picks anonymous calculated extents, not the structurally typed runtime frame
+  ---
+  duration_ms: 1.9097
+  type: 'test'
+  ...
+# Subtest: \#1454 an accepted painted admin View can consume its editor intent while optimistic data cannot publish
+ok 25 - \#1454 an accepted painted admin View can consume its editor intent while optimistic data cannot publish
+  ---
+  duration_ms: 2.2138
+  type: 'test'
+  ...
+# Subtest: \#1454 retired authority cannot consume an editor intent after the paint await
+ok 26 - \#1454 retired authority cannot consume an editor intent after the paint await
+  ---
+  duration_ms: 0.8449
+  type: 'test'
+  ...
+# Subtest: \#1595 a changed fit retargets the existing paint wait without another Lit commit
+ok 27 - \#1595 a changed fit retargets the existing paint wait without another Lit commit
+  ---
+  duration_ms: 0.5486
+  type: 'test'
+  ...
+# Subtest: \#1521 a failed preparation cannot consume the queued editor request before a successful retry
+ok 28 - \#1521 a failed preparation cannot consume the queued editor request before a successful retry
+  ---
+  duration_ms: 0.575
+  type: 'test'
+  ...
+# Subtest: \#1454 a fresh read-only answer discards a previously queued direct editor command
+ok 29 - \#1454 a fresh read-only answer discards a previously queued direct editor command
+  ---
+  duration_ms: 0.384
+  type: 'test'
+  ...
+# Subtest: \#1469 a pending ISO first frame blocks preview publication before and after the paint await
+ok 30 - \#1469 a pending ISO first frame blocks preview publication before and after the paint await
+  ---
+  duration_ms: 0.8087
+  type: 'test'
+  ...
+# Subtest: \#1454 warm resume defers the whole synchronous tool transaction until geometry is ready
+ok 31 - \#1454 warm resume defers the whole synchronous tool transaction until geometry is ready
+  ---
+  duration_ms: 31.1412
+  type: 'test'
+  ...
+# Subtest: \#1454 a newer navigation retires the deferred warm transaction
+ok 32 - \#1454 a newer navigation retires the deferred warm transaction
+  ---
+  duration_ms: 20.7437
+  type: 'test'
+  ...
+# Subtest: \#1454 a denied or replaced owner cannot resume a warm editor and releases its old refit hold
+ok 33 - \#1454 a denied or replaced owner cannot resume a warm editor and releases its old refit hold
+  ---
+  duration_ms: 60.5244
+  type: 'test'
+  ...
+# Subtest: \#1454 an explicit mode supersedes warm restoration before waiting for floor work
+ok 34 - \#1454 an explicit mode supersedes warm restoration before waiting for floor work
+  ---
+  duration_ms: 21.531
+  type: 'test'
+  ...
+# Subtest: \#1454 passive SVG follows an adopted camera without refitting, live writes or an update loop
+ok 35 - \#1454 passive SVG follows an adopted camera without refitting, live writes or an update loop
+  ---
+  duration_ms: 16.6257
+  type: 'test'
+  ...
+# Subtest: \#1454 a first instance restores its scoped early View without waiting for a fresh pair
+ok 36 - \#1454 a first instance restores its scoped early View without waiting for a fresh pair
+  ---
+  duration_ms: 27.191
+  type: 'test'
+  ...
+# Subtest: \#1848 a pre-transition hint cannot initialize geometry or grant server storage
+ok 37 - \#1848 a pre-transition hint cannot initialize geometry or grant server storage
+  ---
+  duration_ms: 26.964
+  type: 'test'
+  ...
+# Subtest: \#1454 a previously complete foreign owner cannot re-seed quarantined targets from its scoped hint
+ok 38 - \#1454 a previously complete foreign owner cannot re-seed quarantined targets from its scoped hint
+  ---
+  duration_ms: 15.4428
+  type: 'test'
+  ...
+# Subtest: \#1454 the same complete owner retains scoped-hint restoration rather than a blanket loaded gate
+ok 39 - \#1454 the same complete owner retains scoped-hint restoration rather than a blanket loaded gate
+  ---
+  duration_ms: 17.0545
+  type: 'test'
+  ...
+# Subtest: \#1454 silent light completion repaints without refitting or restoring the ready camera
+ok 40 - \#1454 silent light completion repaints without refitting or restoring the ready camera
+  ---
+  duration_ms: 20.0516
+  type: 'test'
+  ...
+# Subtest: \#1454 ready View consumes retained light during background refresh, never a synchronous recut
+ok 41 - \#1454 ready View consumes retained light during background refresh, never a synchronous recut
+  ---
+  duration_ms: 24.5742
+  type: 'test'
+  ...
+# Subtest: \#1514 concurrent 3D cards share only the encoded job within the same account scope
+ok 42 - \#1514 concurrent 3D cards share only the encoded job within the same account scope
+  ---
+  duration_ms: 231.5835
+  type: 'test'
+  ...
+# Subtest: \#1454 late IDB replies cannot reacquire A after A→B→A navigation
+ok 43 - \#1454 late IDB replies cannot reacquire A after A→B→A navigation
+  ---
+  duration_ms: 38.4936
+  type: 'test'
+  ...
+# Subtest: \#1454 late worker response and a retired user never hydrate or publish
+ok 44 - \#1454 late worker response and a retired user never hydrate or publish
+  ---
+  duration_ms: 59.7666
+  type: 'test'
+  ...
+# Subtest: \#1521 a failed family exits loading but stays unready until a valid explicit retry
+ok 45 - \#1521 a failed family exits loading but stays unready until a valid explicit retry
+  ---
+  duration_ms: 29.1887
+  type: 'test'
+  ...
+# Subtest: \#1521 completed worker failures and invalid packets allow only the current canonical reader
+ok 46 - \#1521 completed worker failures and invalid packets allow only the current canonical reader
+  ---
+  duration_ms: 4.5798
+  type: 'test'
+  ...
+# Subtest: \#1521 A→B→A with a light miss opens the accepted geometry before optional refresh
+ok 47 - \#1521 A→B→A with a light miss opens the accepted geometry before optional refresh
+  ---
+  duration_ms: 32.333
+  type: 'test'
+  ...
+# Subtest: \#1454 memory beats disk but connection generation independently retires it
+ok 48 - \#1454 memory beats disk but connection generation independently retires it
+  ---
+  duration_ms: 13.0566
+  type: 'test'
+  ...
+# Subtest: \#1454 fit-only changes reuse an in-flight geometry job and reacquire only the matching preview
+ok 49 - \#1454 fit-only changes reuse an in-flight geometry job and reacquire only the matching preview
+  ---
+  duration_ms: 15.3502
+  type: 'test'
+  ...
+# Subtest: \#1454 a placement-owned matching preview paints synchronously while IDB is pending, never under another fit
+ok 50 - \#1454 a placement-owned matching preview paints synchronously while IDB is pending, never under another fit
+  ---
+  duration_ms: 1.6771
+  type: 'test'
+  ...
+# Subtest: \#1454 live light refresh retains the accepted geometry frame, wire and persistent payload
+ok 51 - \#1454 live light refresh retains the accepted geometry frame, wire and persistent payload
+  ---
+  duration_ms: 33.4558
+  type: 'test'
+  ...
+# Subtest: \#1454 live bursts stay ready and coalesce latest light without cancelling or republishing geometry
+ok 52 - \#1454 live bursts stay ready and coalesce latest light without cancelling or republishing geometry
+  ---
+  duration_ms: 21.5919
+  type: 'test'
+  ...
+# Subtest: \#1454 failed silent light leaves geometry ready, releases retained light and retries only a new revision
+ok 53 - \#1454 failed silent light leaves geometry ready, releases retained light and retries only a new revision
+  ---
+  duration_ms: 11.494
+  type: 'test'
+  ...
+# Subtest: \#1454 confirmed generations survive A→B→A while genuine fit changes publish again
+ok 54 - \#1454 confirmed generations survive A→B→A while genuine fit changes publish again
+  ---
+  duration_ms: 39.3829
+  type: 'test'
+  ...
+# Subtest: \#1454 publication deduplicates in-flight generations but never confirms a failed or stale writer
+ok 55 - \#1454 publication deduplicates in-flight generations but never confirms a failed or stale writer
+  ---
+  duration_ms: 14.9407
+  type: 'test'
+  ...
+# Subtest: \#1454 a stale successful overwrite cannot leave the previous generation falsely confirmed
+ok 56 - \#1454 a stale successful overwrite cannot leave the previous generation falsely confirmed
+  ---
+  duration_ms: 14.4879
+  type: 'test'
+  ...
+# Subtest: \#1454 unresolved publication deduplication remains bounded across many floors
+ok 57 - \#1454 unresolved publication deduplication remains bounded across many floors
+  ---
+  duration_ms: 155.3977
+  type: 'test'
+  ...
+# Subtest: \#1454 repeated demanded area jobs keep their redacted producer diagnostics bounded
+ok 58 - \#1454 repeated demanded area jobs keep their redacted producer diagnostics bounded
+  ---
+  duration_ms: 12.1965
+  type: 'test'
+  ...
+# Subtest: \#1454 a late light-only refresh cannot cross navigation or authority retirement
+ok 59 - \#1454 a late light-only refresh cannot cross navigation or authority retirement
+  ---
+  duration_ms: 31.4108
+  type: 'test'
+  ...
+# Subtest: idle floor preparation retains geometry only, and navigation refreshes current lighting
+ok 60 - idle floor preparation retains geometry only, and navigation refreshes current lighting
+  ---
+  duration_ms: 36.4822
+  type: 'test'
+  ...
+# Subtest: idle preparation cannot repopulate another session after invalidation
+ok 61 - idle preparation cannot repopulate another session after invalidation
+  ---
+  duration_ms: 20.8229
+  type: 'test'
+  ...
+# (node:28640) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: \#1454 navigation retires old work and last intent owns the answer
+ok 62 - \#1454 navigation retires old work and last intent owns the answer
+  ---
+  duration_ms: 5.462
+  type: 'test'
+  ...
+# Subtest: \#1454 summary never preempts a navigation and navigation terminates summary
+ok 63 - \#1454 summary never preempts a navigation and navigation terminates summary
+  ---
+  duration_ms: 0.683
+  type: 'test'
+  ...
+# Subtest: \#1454 a light refresh queues without terminating active work and remains preemptible by navigation
+ok 64 - \#1454 a light refresh queues without terminating active work and remains preemptible by navigation
+  ---
+  duration_ms: 1.0467
+  type: 'test'
+  ...
+# Subtest: \#1454 unsupported/crashed worker has one honest degraded path, not a creation loop
+ok 65 - \#1454 unsupported/crashed worker has one honest degraded path, not a creation loop
+  ---
+  duration_ms: 315.7413
+  type: 'test'
+  ...
+# Subtest: \#1454 an incompatible worker build cannot hydrate its result
+ok 66 - \#1454 an incompatible worker build cannot hydrate its result
+  ---
+  duration_ms: 13.4081
+  type: 'test'
+  ...
+# Subtest: \#1521 a silent worker and stalled fallback import are bounded together
+ok 67 - \#1521 a silent worker and stalled fallback import are bounded together
+  ---
+  duration_ms: 2.0103
+  type: 'test'
+  ...
+# Subtest: \#1521 pending fallback computation is aborted; late results cannot replace a retry
+ok 68 - \#1521 pending fallback computation is aborted; late results cannot replace a retry
+  ---
+  duration_ms: 0.9524
+  type: 'test'
+  ...
+# Subtest: \#1521 admission prevents expensive synchronous fallback and rejects load errors once
+ok 69 - \#1521 admission prevents expensive synchronous fallback and rejects load errors once
+  ---
+  duration_ms: 0.7798
+  type: 'test'
+  ...
+# Subtest: \#1669 closed neighbouring fixed sashes and opaque doors do not share coincident frame faces
+ok 70 - \#1669 closed neighbouring fixed sashes and opaque doors do not share coincident frame faces
+  ---
+  duration_ms: 36.5828
+  type: 'test'
+  ...
+# Subtest: \#1669 one door owns the floor cut, adjacent windows share one sill, and all sections share a single lintel
+ok 71 - \#1669 one door owns the floor cut, adjacent windows share one sill, and all sections share a single lintel
+  ---
+  duration_ms: 82.5849
+  type: 'test'
+  ...
+# Subtest: windows at the wall cut have no rounding-induced lintel, while lower windows retain one
+ok 72 - windows at the wall cut have no rounding-induced lintel, while lower windows retain one
+  ---
+  duration_ms: 6.1178
+  type: 'test'
+  ...
+# Subtest: a taller section preserves opening dimensions, plan anchors, poses and profile thickness
+ok 73 - a taller section preserves opening dimensions, plan anchors, poses and profile thickness
+  ---
+  duration_ms: 8.9384
+  type: 'test'
+  ...
+# Subtest: a door frame closes both jambs at and below the head cut without a lintel
+ok 74 - a door frame closes both jambs at and below the head cut without a lintel
+  ---
+  duration_ms: 25.858
+  type: 'test'
+  ...
+# Subtest: \#1451 opening volumes preserve canonical inputs and all leaf poses in every quarter view
+ok 75 - \#1451 opening volumes preserve canonical inputs and all leaf poses in every quarter view
+  ---
+  duration_ms: 41.5615
+  type: 'test'
+  ...
+# Subtest: \#1451 zero-depth hosts and external gates acquire no floating masonry
+ok 76 - \#1451 zero-depth hosts and external gates acquire no floating masonry
+  ---
+  duration_ms: 0.5473
+  type: 'test'
+  ...
+# Subtest: \#1566 translucent window aprons keep outside normals and omit only the host seams
+ok 77 - \#1566 translucent window aprons keep outside normals and omit only the host seams
+  ---
+  duration_ms: 23.4229
+  type: 'test'
+  ...
+# Subtest: \#1566 wall sides and ink have no joints behind an apron or lintel
+ok 78 - \#1566 wall sides and ink have no joints behind an apron or lintel
+  ---
+  duration_ms: 24.0125
+  type: 'test'
+  ...
+# Subtest: \#1451 a lintel occludes only its actual height interval, not the clear doorway
+ok 79 - \#1451 a lintel occludes only its actual height interval, not the clear doorway
+  ---
+  duration_ms: 1.8526
+  type: 'test'
+  ...
+# Subtest: \#1569 opening finish owns the shared jamb region, preserving the uncoated thickness and height
+ok 80 - \#1569 opening finish owns the shared jamb region, preserving the uncoated thickness and height
+  ---
+  duration_ms: 42.4681
+  type: 'test'
+  ...
+# Subtest: \#1668 a flush passage leaves the adjacent face intact and clads only a real pier
+ok 81 - \#1668 a flush passage leaves the adjacent face intact and clads only a real pier
+  ---
+  duration_ms: 17.241
+  type: 'test'
+  ...
+# {"openingMotionCases":30,"statesPerCase":5}
+# Subtest: window handles stay on the occupied side of each hinged and tilting sash
+ok 82 - window handles stay on the occupied side of each hinged and tilting sash
+  ---
+  duration_ms: 57.8445
+  type: 'test'
+  ...
+# Subtest: swing door hand and swing direction independently place both fixed hinge pins and the latch
+ok 83 - swing door hand and swing direction independently place both fixed hinge pins and the latch
+  ---
+  duration_ms: 228.2111
+  type: 'test'
+  ...
+# Subtest: roller blind covers its own pane from the top at every sash pose
+ok 84 - roller blind covers its own pane from the top at every sash pose
+  ---
+  duration_ms: 48.2454
+  type: 'test'
+  ...
+# Subtest: \#1736 three closed blinds sit on the same side of the glass, including on a fixed sash
+ok 85 - \#1736 three closed blinds sit on the same side of the glass, including on a fixed sash
+  ---
+  duration_ms: 16.5116
+  type: 'test'
+  ...
+# Subtest: \#1451 independent moving sashes keep their full frame thickness inside their own bay and above the sill
+ok 86 - \#1451 independent moving sashes keep their full frame thickness inside their own bay and above the sill
+  ---
+  duration_ms: 271.0217
+  type: 'test'
+  ...
+# Subtest: \#1451 sliding doors and gates travel along the wall in the selected direction
+ok 87 - \#1451 sliding doors and gates travel along the wall in the selected direction
+  ---
+  duration_ms: 78.1137
+  type: 'test'
+  ...
+# Subtest: \#1451 a glazed door keeps the same opening, leaf motion and frame-mounted hardware
+ok 88 - \#1451 a glazed door keeps the same opening, leaf motion and frame-mounted hardware
+  ---
+  duration_ms: 39.4944
+  type: 'test'
+  ...
+# Subtest: \#1451 detailed swing gates open 90 degrees with fixed hinges; baseline and sliding motion are preserved
+ok 89 - \#1451 detailed swing gates open 90 degrees with fixed hinges; baseline and sliding motion are preserved
+  ---
+  duration_ms: 81.2987
+  type: 'test'
+  ...
+# Subtest: \#1451 detailed tilt sash rotates rigidly about its lower edge with frame, glass and thickness in one pose
+ok 90 - \#1451 detailed tilt sash rotates rigidly about its lower edge with frame, glass and thickness in one pose
+  ---
+  duration_ms: 318.1643
+  type: 'test'
+  ...
+# Subtest: \#1451 simple window has one glass surface per sash, no duplicate fixed rails, reveal above sill
+ok 91 - \#1451 simple window has one glass surface per sash, no duplicate fixed rails, reveal above sill
+  ---
+  duration_ms: 5.2209
+  type: 'test'
+  ...
+# Subtest: \#1451 only internal side hinges get a stationary post, independently of motion and camera
+ok 92 - \#1451 only internal side hinges get a stationary post, independently of motion and camera
+  ---
+  duration_ms: 41.6097
+  type: 'test'
+  ...
+# Subtest: \#1451 entity-driven window, door and gate complete close-open-close cycles without changing saved geometry
+ok 93 - \#1451 entity-driven window, door and gate complete close-open-close cycles without changing saved geometry
+  ---
+  duration_ms: 204.3813
+  type: 'test'
+  ...
+# Subtest: \#1024 mixed window leaves have independent volume poses and a parallel top translation
+ok 94 - \#1024 mixed window leaves have independent volume poses and a parallel top translation
+  ---
+  duration_ms: 28.67
+  type: 'test'
+  ...
+# Subtest: \#1024 slide volume uses one full panel on the already resolved physical face
+ok 95 - \#1024 slide volume uses one full panel on the already resolved physical face
+  ---
+  duration_ms: 0.7963
+  type: 'test'
+  ...
+# Subtest: \#1662 a lift gate keeps its physical aperture and clips its translating assembly vertically
+ok 96 - \#1662 a lift gate keeps its physical aperture and clips its translating assembly vertically
+  ---
+  duration_ms: 11.8093
+  type: 'test'
+  ...
+# Subtest: lift gate pull stays horizontal and centred below the first rail on both faces
+ok 97 - lift gate pull stays horizontal and centred below the first rail on both faces
+  ---
+  duration_ms: 18.082
+  type: 'test'
+  ...
+# Subtest: door basis is immutable and live amount preserves the exact jamb anchor
+ok 98 - door basis is immutable and live amount preserves the exact jamb anchor
+  ---
+  duration_ms: 1.6912
+  type: 'test'
+  ...
+# Subtest: Stage 4 basis freezes the real axis, physical face depth and jamb endpoints
+ok 99 - Stage 4 basis freezes the real axis, physical face depth and jamb endpoints
+  ---
+  duration_ms: 0.6107
+  type: 'test'
+  ...
+# Subtest: door and gate expose matte fixed-thickness leaf prisms plus real jamb reveals
+ok 100 - door and gate expose matte fixed-thickness leaf prisms plus real jamb reveals
+  ---
+  duration_ms: 3.8587
+  type: 'test'
+  ...
+# Subtest: window separates neutral fixed/sash frames from blue glass above the sill
+ok 101 - window separates neutral fixed/sash frames from blue glass above the sill
+  ---
+  duration_ms: 1.7403
+  type: 'test'
+  ...
+# Subtest: live projection is O(leaves)-only and cannot mutate the structural Stage 4 basis
+ok 102 - live projection is O(leaves)-only and cannot mutate the structural Stage 4 basis
+  ---
+  duration_ms: 1.6807
+  type: 'test'
+  ...
+# Subtest: window and gate retain two leaves with reviewed height and turn policies
+ok 103 - window and gate retain two leaves with reviewed height and turn policies
+  ---
+  duration_ms: 1.2836
+  type: 'test'
+  ...
+# Subtest: paired window leaves open toward their resolved exterior face in every orientation
+ok 104 - paired window leaves open toward their resolved exterior face in every orientation
+  ---
+  duration_ms: 1.7448
+  type: 'test'
+  ...
+# Subtest: passages and swing or slide gates follow the cut unless the opening height is fixed
+ok 105 - passages and swing or slide gates follow the cut unless the opening height is fixed
+  ---
+  duration_ms: 63.1651
+  type: 'test'
+  ...
+# Subtest: door swing position and gate face selection leave the saved axes unchanged
+ok 106 - door swing position and gate face selection leave the saved axes unchanged
+  ---
+  duration_ms: 1.1739
+  type: 'test'
+  ...
+# Subtest: door and gate face matrix keeps every live state on the selected physical hinge
+ok 107 - door and gate face matrix keeps every live state on the selected physical hinge
+  ---
+  duration_ms: 11.9578
+  type: 'test'
+  ...
+# Subtest: passage keeps the wall cut but never creates an isometric panel
+ok 108 - passage keeps the wall cut but never creates an isometric panel
+  ---
+  duration_ms: 0.5737
+  type: 'test'
+  ...
+# Subtest: state-independent opening bounds contain closed and open leaf tips
+ok 109 - state-independent opening bounds contain closed and open leaf tips
+  ---
+  duration_ms: 0.8152
+  type: 'test'
+  ...
+# Subtest: flipH and flipV independently mirror their exact structural axes
+ok 110 - flipH and flipV independently mirror their exact structural axes
+  ---
+  duration_ms: 0.5137
+  type: 'test'
+  ...
+# Subtest: HA state changes only projected leaves
+ok 111 - HA state changes only projected leaves
+  ---
+  duration_ms: 1.0182
+  type: 'test'
+  ...
+# Subtest: decoration degradation never removes structure or creates floating panels
+ok 112 - decoration degradation never removes structure or creates floating panels
+  ---
+  duration_ms: 0.3097
+  type: 'test'
+  ...
+# Subtest: \#1451 opening faces use the accepted orthographic projector depth
+ok 113 - \#1451 opening faces use the accepted orthographic projector depth
+  ---
+  duration_ms: 0.3767
+  type: 'test'
+  ...
+# Subtest: \#1475 a diagonal swing retains the selected physical origin and direction with either hinge on all four views
+ok 114 - \#1475 a diagonal swing retains the selected physical origin and direction with either hinge on all four views
+  ---
+  duration_ms: 25.1528
+  type: 'test'
+  ...
+# (node:35108) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: \#1119 visible pointer tooltip consumes the same current owned fact without moving the pointer
+ok 115 - \#1119 visible pointer tooltip consumes the same current owned fact without moving the pointer
+  ---
+  duration_ms: 12.1136
+  type: 'test'
+  ...
+# Subtest: \#1119 refreshing device status leaves room information unchanged
+ok 116 - \#1119 refreshing device status leaves room information unchanged
+  ---
+  duration_ms: 0.2708
+  type: 'test'
+  ...
+# Subtest: \#1119 retiring a pointer target does not retire a different valid focus tooltip
+ok 117 - \#1119 retiring a pointer target does not retire a different valid focus tooltip
+  ---
+  duration_ms: 1.9573
+  type: 'test'
+  ...
+# (node:588) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: \#1627 the catalog accepts exact GLB paths and bounded canonical metrics
+ok 118 - \#1627 the catalog accepts exact GLB paths and bounded canonical metrics
+  ---
+  duration_ms: 4.5114
+  type: 'test'
+  ...
+# Subtest: \#1627 saved placement order charges every draw and counts shared textures once
+ok 119 - \#1627 saved placement order charges every draw and counts shared textures once
+  ---
+  duration_ms: 1.0142
+  type: 'test'
+  ...
+# Subtest: returning to a floor reuses decoded models synchronously and clears them with authority
+ok 120 - returning to a floor reuses decoded models synchronously and clears them with authority
+  ---
+  duration_ms: 119.2986
+  type: 'test'
+  ...
+# Subtest: \#1644 a stalled asset catalog finishes the current model frame and discards a late result
+ok 121 - \#1644 a stalled asset catalog finishes the current model frame and discards a late result
+  ---
+  duration_ms: 10.4892
+  type: 'test'
+  ...
+# Subtest: \#1658 a successful HTTP response can time out while reading the GLB
+ok 122 - \#1658 a successful HTTP response can time out while reading the GLB
+  ---
+  duration_ms: 5.0691
+  type: 'test'
+  ...
+# Subtest: \#1658 unexpected catalog errors use a neutral reason and retry on floor entry
+ok 123 - \#1658 unexpected catalog errors use a neutral reason and retry on floor entry
+  ---
+  duration_ms: 1.3595
+  type: 'test'
+  ...
+# Subtest: \#1691 resume retries temporary failures once and retains healthy GLBs and permanent diagnoses
+ok 124 - \#1691 resume retries temporary failures once and retains healthy GLBs and permanent diagnoses
+  ---
+  duration_ms: 9.9508
+  type: 'test'
+  ...
+# Subtest: \#1627 actual GLB decode merges compatible triangle lists and leaves BLEND draw packets sortable
+ok 125 - \#1627 actual GLB decode merges compatible triangle lists and leaves BLEND draw packets sortable
+  ---
+  duration_ms: 13.1733
+  type: 'test'
+  ...
+# Subtest: \#1627 unlit vertex RGBA bypasses scene shading while MASK and BLEND keep distinct caster behavior
+ok 126 - \#1627 unlit vertex RGBA bypasses scene shading while MASK and BLEND keep distinct caster behavior
+  ---
+  duration_ms: 21.5476
+  type: 'test'
+  ...
+# Subtest: \#1786 placement, finish, reload and fallback keep original GLB channels isolated
+ok 127 - \#1786 placement, finish, reload and fallback keep original GLB channels isolated
+  ---
+  duration_ms: 51.7523
+  type: 'test'
+  ...
+# Subtest: \#1786 equal tints with different roughness and metalness never share a draw
+ok 128 - \#1786 equal tints with different roughness and metalness never share a draw
+  ---
+  duration_ms: 209.349
+  type: 'test'
+  ...
+# Subtest: \#1788 repeated opaque PBR parts retain individual culling, picks and casters
+ok 129 - \#1788 repeated opaque PBR parts retain individual culling, picks and casters
+  ---
+  duration_ms: 41.1395
+  type: 'test'
+  ...
+# Subtest: \#2136 an uploaded model has one stable authenticated address, with the signed one as a fallback
+ok 130 - \#2136 an uploaded model has one stable authenticated address, with the signed one as a fallback
+  ---
+  duration_ms: 8.0968
+  type: 'test'
+  ...
+# Subtest: \#1669 the Sun follows exact section intervals and the door remains lit below the window sill
+ok 131 - \#1669 the Sun follows exact section intervals and the door remains lit below the window sill
+  ---
+  duration_ms: 15.455
+  type: 'test'
+  ...
+# Subtest: \#1669 artificial light crosses the independent mixed-window segments on an actual shared wall
+ok 132 - \#1669 artificial light crosses the independent mixed-window segments on an actual shared wall
+  ---
+  duration_ms: 484.0634
+  type: 'test'
+  ...
+# Subtest: \#1024 inner: masking retains parent reach/depth and no new neighbour seams
+ok 133 - \#1024 inner: masking retains parent reach/depth and no new neighbour seams
+  ---
+  duration_ms: 10.4178
+  type: 'test'
+  ...
+# Subtest: \#1024 outer: masking retains parent reach/depth and no new neighbour seams
+ok 134 - \#1024 outer: masking retains parent reach/depth and no new neighbour seams
+  ---
+  duration_ms: 30.1972
+  type: 'test'
+  ...
+# Subtest: \#1024 Glow intersects allowed fractions with the already proven floor-to-floor interval
+ok 135 - \#1024 Glow intersects allowed fractions with the already proven floor-to-floor interval
+  ---
+  duration_ms: 0.8947
+  type: 'test'
+  ...
+# Subtest: \#1024 slide aperture starts opposite the translated panel; swing remains centred
+ok 136 - \#1024 slide aperture starts opposite the translated panel; swing remains centred
+  ---
+  duration_ms: 0.6274
+  type: 'test'
+  ...
+# Subtest: \#1024 live shade mask changes Glow control points, not the structural fingerprint
+ok 137 - \#1024 live shade mask changes Glow control points, not the structural fingerprint
+  ---
+  duration_ms: 69.9762
+  type: 'test'
+  ...
+# Subtest: \#1475 a visual edit invalidates the 2.5D leaf while preserving the closed-door barrier and both optical keys
+ok 138 - \#1475 a visual edit invalidates the 2.5D leaf while preserving the closed-door barrier and both optical keys
+  ---
+  duration_ms: 115.4075
+  type: 'test'
+  ...
+# Subtest: contact shadow samples against the painted width, not the last input
+ok 139 - contact shadow samples against the painted width, not the last input
+  ---
+  duration_ms: 1.6214
+  type: 'test'
+  ...
+# Subtest: a rotated contact shadow checks both axes in the texture grid
+ok 140 - a rotated contact shadow checks both axes in the texture grid
+  ---
+  duration_ms: 0.3405
+  type: 'test'
+  ...
+# Subtest: \#1833 double window: only the reveal occupies each jamb through small camera turns and zooms
+ok 141 - \#1833 double window: only the reveal occupies each jamb through small camera turns and zooms
+  ---
+  duration_ms: 298.4035
+  type: 'test'
+  ...
+# Subtest: \#2132 the cut follows jambs without opening a hole in the standing wall
+ok 142 - \#2132 the cut follows jambs without opening a hole in the standing wall
+  ---
+  duration_ms: 146.5946
+  type: 'test'
+  ...
+# Subtest: \#2130 only newly exposed portions of a vertical face use the section finish
+ok 143 - \#2130 only newly exposed portions of a vertical face use the section finish
+  ---
+  duration_ms: 11.5823
+  type: 'test'
+  ...
+# Subtest: \#2130 each stretch inherits the nearest cap, including beyond a hole
+ok 144 - \#2130 each stretch inherits the nearest cap, including beyond a hole
+  ---
+  duration_ms: 9.5318
+  type: 'test'
+  ...
+# Subtest: \#1777 first pose, two facades and overhead
+ok 145 - \#1777 first pose, two facades and overhead
+  ---
+  duration_ms: 9.8458
+  type: 'test'
+  ...
+# Subtest: \#1777 freeze until rest, simultaneous changes, interrupt, reduced motion
+ok 146 - \#1777 freeze until rest, simultaneous changes, interrupt, reduced motion
+  ---
+  duration_ms: 6.2387
+  type: 'test'
+  ...
+# Subtest: \#1777 internal obstruction in front only, facade comparison and existing low walls
+ok 147 - \#1777 internal obstruction in front only, facade comparison and existing low walls
+  ---
+  duration_ms: 6.0332
+  type: 'test'
+  ...
+# Subtest: \#2141 first paint and subsequent zoom and pan use the same wall heights at each angle
+ok 148 - \#2141 first paint and subsequent zoom and pan use the same wall heights at each angle
+  ---
+  duration_ms: 35.3966
+  type: 'test'
+  ...
+# Subtest: \#2141 the interior mode keeps a blocking partition at the same height through zoom and pan
+ok 149 - \#2141 the interior mode keeps a blocking partition at the same height through zoom and pan
+  ---
+  duration_ms: 5.953
+  type: 'test'
+  ...
+# Subtest: \#2141 zoom does not interrupt an in-progress wall transition from a turn
+ok 150 - \#2141 zoom does not interrupt an in-progress wall transition from a turn
+  ---
+  duration_ms: 4.0986
+  type: 'test'
+  ...
+# Subtest: \#1777 openings clipped without scaling their contents, restore original vertices
+ok 151 - \#1777 openings clipped without scaling their contents, restore original vertices
+  ---
+  duration_ms: 3.4924
+  type: 'test'
+  ...
+# Subtest: \#1777 only hidden doors lose their shadows, including the first pose and panel refresh
+ok 152 - \#1777 only hidden doors lose their shadows, including the first pose and panel refresh
+  ---
+  duration_ms: 5.0091
+  type: 'test'
+  ...
+# Subtest: \#1777 wall outlines switch on actual body overlap, while the other leg of a corner remains attached
+ok 153 - \#1777 wall outlines switch on actual body overlap, while the other leg of a corner remains attached
+  ---
+  duration_ms: 10.6088
+  type: 'test'
+  ...
+# Subtest: \#1777 a moving T junction keeps a single exposed cap and no interior strokes, even when the two walls cross in height
+ok 154 - \#1777 a moving T junction keeps a single exposed cap and no interior strokes, even when the two walls cross in height
+  ---
+  duration_ms: 88.653
+  type: 'test'
+  ...
+# Subtest: \#1777 the transparency compositor stays on: ordinary sorting during the transition, rebuilt from the resting cut walls
+ok 155 - \#1777 the transparency compositor stays on: ordinary sorting during the transition, rebuilt from the resting cut walls
+  ---
+  duration_ms: 15.7461
+  type: 'test'
+  ...
+# Subtest: \#1777 the card and the 3D world share one cut decision from the space data
+ok 156 - \#1777 the card and the 3D world share one cut decision from the space data
+  ---
+  duration_ms: 1.3711
+  type: 'test'
+  ...
+# Subtest: \#1777 wall mode is per space, off by default, and survives saving and reopening
+ok 157 - \#1777 wall mode is per space, off by default, and survives saving and reopening
+  ---
+  duration_ms: 12.9713
+  type: 'test'
+  ...
+# Subtest: \#1777 short returns follow the longer runs up and down, without crossing gaps or switching off interior walls in facade mode
+ok 158 - \#1777 short returns follow the longer runs up and down, without crossing gaps or switching off interior walls in facade mode
+  ---
+  duration_ms: 1.7124
+  type: 'test'
+  ...
+# Subtest: \#1777 2nd floor stairs: the taller wall spans the offset T and the adjacent L at its own width
+ok 159 - \#1777 2nd floor stairs: the taller wall spans the offset T and the adjacent L at its own width
+  ---
+  duration_ms: 445.0875
+  type: 'test'
+  ...
+# Subtest: \#1777 a T gives the entire overlap to the highest arm during the transition, for split and unsplit through walls
+ok 160 - \#1777 a T gives the entire overlap to the highest arm during the transition, for split and unsplit through walls
+  ---
+  duration_ms: 215.8392
+  type: 'test'
+  ...
+# Subtest: \#1777 in-line cuts stay square, an L and a crossing include the entire shared area in the higher wall
+ok 161 - \#1777 in-line cuts stay square, an L and a crossing include the entire shared area in the higher wall
+  ---
+  duration_ms: 9.7446
+  type: 'test'
+  ...
+# Subtest: \#1777 unequal L arms exchange the whole overlap when their heights cross, without a notch or a diagonal
+ok 162 - \#1777 unequal L arms exchange the whole overlap when their heights cross, without a notch or a diagonal
+  ---
+  duration_ms: 7.9306
+  type: 'test'
+  ...
+# Subtest: \#2146 two colors loading together compose one relief, even if the first is gone
+ok 163 - \#2146 two colors loading together compose one relief, even if the first is gone
+  ---
+  duration_ms: 172.6594
+  type: 'test'
+  ...
+# Subtest: only the latest complete frame may paint after its own links have finished
+ok 164 - only the latest complete frame may paint after its own links have finished
+  ---
+  duration_ms: 1.6073
+  type: 'test'
+  ...
+# Subtest: losing a context invalidates pending work even when its frame is reused
+ok 165 - losing a context invalidates pending work even when its frame is reused
+  ---
+  duration_ms: 0.3501
+  type: 'test'
+  ...
+# Subtest: unsupported or failed parallel preparation preserves the ordinary draw
+ok 166 - unsupported or failed parallel preparation preserves the ordinary draw
+  ---
+  duration_ms: 0.3577
+  type: 'test'
+  ...
+# Subtest: floor raster footprint reaches the real far plane even when the horizon crosses the view
+ok 167 - floor raster footprint reaches the real far plane even when the horizon crosses the view
+  ---
+  duration_ms: 4.6812
+  type: 'test'
+  ...
+# Subtest: floor raster footprint preserves every visible corner at presets and free-camera rotations
+ok 168 - floor raster footprint preserves every visible corner at presets and free-camera rotations
+  ---
+  duration_ms: 9.0216
+  type: 'test'
+  ...
+# Subtest: \#1650: entering free navigation or landing on a preset preserves its off-axis frame
+ok 169 - \#1650: entering free navigation or landing on a preset preserves its off-axis frame
+  ---
+  duration_ms: 16.2765
+  type: 'test'
+  ...
+# Subtest: \#1650: rotate over the pole and cross the starting optical focus without reversing
+ok 170 - \#1650: rotate over the pole and cross the starting optical focus without reversing
+  ---
+  duration_ms: 6.2112
+  type: 'test'
+  ...
+# Subtest: \#1775: pinch follows finger span about the same point regardless of sample count
+ok 171 - \#1775: pinch follows finger span about the same point regardless of sample count
+  ---
+  duration_ms: 58.0184
+  type: 'test'
+  ...
+# Subtest: \#1775: pinching near eye height still advances beyond the old focus
+ok 172 - \#1775: pinching near eye height still advances beyond the old focus
+  ---
+  duration_ms: 5.228
+  type: 'test'
+  ...
+# Subtest: \#2141 a wheel or pinch stays at the chosen wall angle when the optical camera levels out
+ok 173 - \#2141 a wheel or pinch stays at the chosen wall angle when the optical camera levels out
+  ---
+  duration_ms: 1.383
+  type: 'test'
+  ...
+# Subtest: \#1650: room fit preserves the live yaw and altitude
+ok 174 - \#1650: room fit preserves the live yaw and altitude
+  ---
+  duration_ms: 4.8315
+  type: 'test'
+  ...
+# Subtest: \#1650: overview fit does not try to include empty framing margin in the depth buffer
+ok 175 - \#1650: overview fit does not try to include empty framing margin in the depth buffer
+  ---
+  duration_ms: 4.1117
+  type: 'test'
+  ...
+# Subtest: \#1650: a flick releases inertia; a hold or fine adjustment does not
+ok 176 - \#1650: a flick releases inertia; a hold or fine adjustment does not
+  ---
+  duration_ms: 1.5994
+  type: 'test'
+  ...
+# Subtest: \#1650: the same space-dependent icon and LED bounds apply to metric, imperial and WebGL
+ok 177 - \#1650: the same space-dependent icon and LED bounds apply to metric, imperial and WebGL
+  ---
+  duration_ms: 2.0006
+  type: 'test'
+  ...
+# Subtest: \#1650: a lower cut uses automatic rendering without discarding the authored elevation
+ok 178 - \#1650: a lower cut uses automatic rendering without discarding the authored elevation
+  ---
+  duration_ms: 0.4028
+  type: 'test'
+  ...
+# Subtest: wheel scales the floor about the pointer at the same ratio on different floors and restores the view
+ok 179 - wheel scales the floor about the pointer at the same ratio on different floors and restores the view
+  ---
+  duration_ms: 3.7408
+  type: 'test'
+  ...
+# Subtest: a physically identical room gets the same light detail on centimetre, imperial and coarse grids
+ok 180 - a physically identical room gets the same light detail on centimetre, imperial and coarse grids
+  ---
+  duration_ms: 2.1988
+  type: 'test'
+  ...
+# Subtest: a large source radius cannot allocate an unbounded mask atlas
+ok 181 - a large source radius cannot allocate an unbounded mask atlas
+  ---
+  duration_ms: 1.6252
+  type: 'test'
+  ...
+# Subtest: mask quality follows physical coverage with stable power-of-two allocations
+ok 182 - mask quality follows physical coverage with stable power-of-two allocations
+  ---
+  duration_ms: 0.3095
+  type: 'test'
+  ...
+# Subtest: \#1790 prioritizes the brightest lamp in each room before giving a room a second shadow
+ok 183 - \#1790 prioritizes the brightest lamp in each room before giving a room a second shadow
+  ---
+  duration_ms: 25.7148
+  type: 'test'
+  ...
+# Subtest: \#1790 a nested room gets its own shadow candidate in either room order
+ok 184 - \#1790 a nested room gets its own shadow candidate in either room order
+  ---
+  duration_ms: 0.6281
+  type: 'test'
+  ...
+# Subtest: \#1790 the renderer light power, including Glow radius, decides a room shadow
+ok 185 - \#1790 the renderer light power, including Glow radius, decides a room shadow
+  ---
+  duration_ms: 0.5129
+  type: 'test'
+  ...
+# Subtest: \#1790 limits point shadow slots without changing light indices or removing solar shadows
+ok 186 - \#1790 limits point shadow slots without changing light indices or removing solar shadows
+  ---
+  duration_ms: 23.5848
+  type: 'test'
+  ...
+# Subtest: \#1663 LED-only scenes skip caster preparation and atlas allocation
+ok 187 - \#1663 LED-only scenes skip caster preparation and atlas allocation
+  ---
+  duration_ms: 1.9724
+  type: 'test'
+  ...
+# Subtest: \#1663 depth reuses at rest and batches only compatible surfaces
+ok 188 - \#1663 depth reuses at rest and batches only compatible surfaces
+  ---
+  duration_ms: 5.0054
+  type: 'test'
+  ...
+# Subtest: \#1663 an incomplete shadow framebuffer never marks the atlas ready
+ok 189 - \#1663 an incomplete shadow framebuffer never marks the atlas ready
+  ---
+  duration_ms: 5.6493
+  type: 'test'
+  ...
+# Subtest: \#1686 stable shadow format renders only the introduced or moved point faces
+ok 190 - \#1686 stable shadow format renders only the introduced or moved point faces
+  ---
+  duration_ms: 9.9972
+  type: 'test'
+  ...
+# Subtest: \#1686 entering and leaving a shadow format restores quality for the current source count
+ok 191 - \#1686 entering and leaving a shadow format restores quality for the current source count
+  ---
+  duration_ms: 3.1983
+  type: 'test'
+  ...
+# Subtest: \#1836 read depth precision on atlas creation, never on a camera refresh
+ok 192 - \#1836 read depth precision on atlas creation, never on a camera refresh
+  ---
+  duration_ms: 2.3531
+  type: 'test'
+  ...
+# Subtest: \#1808 lamp emission follows the physical cut and an explicit height on any grid
+ok 193 - \#1808 lamp emission follows the physical cut and an explicit height on any grid
+  ---
+  duration_ms: 0.7616
+  type: 'test'
+  ...
+# Subtest: \#1814: light power is relative to the 3 m default and increases without runaway highlights
+ok 194 - \#1814: light power is relative to the 3 m default and increases without runaway highlights
+  ---
+  duration_ms: 0.2183
+  type: 'test'
+  ...
+# Subtest: \#1814: changing power fades continuously, including retarget and removal
+ok 195 - \#1814: changing power fades continuously, including retarget and removal
+  ---
+  duration_ms: 1.4372
+  type: 'test'
+  ...
+# Subtest: \#1838 an unlit LED retains its axis and crossfades to and from a light footprint
+ok 196 - \#1838 an unlit LED retains its axis and crossfades to and from a light footprint
+  ---
+  duration_ms: 1.5628
+  type: 'test'
+  ...
+# Subtest: LED shader metadata addresses each rendered face of every probe
+ok 197 - LED shader metadata addresses each rendered face of every probe
+  ---
+  duration_ms: 9.1293
+  type: 'test'
+  ...
+# Subtest: \#1838 an edit exposes completed depth per strip without reading pending tiles
+ok 198 - \#1838 an edit exposes completed depth per strip without reading pending tiles
+  ---
+  duration_ms: 79.2594
+  type: 'test'
+  ...
+# Subtest: \#1609 one recovery spends visible time only, including repeated losses and visibility signals
+ok 199 - \#1609 one recovery spends visible time only, including repeated losses and visibility signals
+  ---
+  duration_ms: 1.5929
+  type: 'test'
+  ...
+# Subtest: \#1609 full paint or retirement cancels the old deadline
+ok 200 - \#1609 full paint or retirement cancels the old deadline
+  ---
+  duration_ms: 1.4337
+  type: 'test'
+  ...
+# Subtest: \#1609 discard is a one-shot for the initial panel route, not for a HA SPA remount
+ok 201 - \#1609 discard is a one-shot for the initial panel route, not for a HA SPA remount
+  ---
+  duration_ms: 0.8426
+  type: 'test'
+  ...
+# Subtest: \#2027 a link can take longer than the ordinary first-frame wait
+ok 202 - \#2027 a link can take longer than the ordinary first-frame wait
+  ---
+  duration_ms: 0.4945
+  type: 'test'
+  ...
+# Subtest: \#2027 the visible limit is shared by sync work and repeated GPU links, excluding hidden time
+ok 203 - \#2027 the visible limit is shared by sync work and repeated GPU links, excluding hidden time
+  ---
+  duration_ms: 0.4161
+  type: 'test'
+  ...
+# Subtest: \#1973 the page's own work is given back once per wait and never without end
+ok 204 - \#1973 the page's own work is given back once per wait and never without end
+  ---
+  duration_ms: 0.4854
+  type: 'test'
+  ...
+# Subtest: a link that finishes quickly keeps the exact first frame
+ok 205 - a link that finishes quickly keeps the exact first frame
+  ---
+  duration_ms: 1.5136
+  type: 'test'
+  ...
+# Subtest: a link still running after the limit is a cold browser
+ok 206 - a link still running after the limit is a cold browser
+  ---
+  duration_ms: 0.2947
+  type: 'test'
+  ...
+# Subtest: a page too busy to look does not turn a cached program into a cold one
+ok 207 - a page too busy to look does not turn a cached program into a cold one
+  ---
+  duration_ms: 0.2275
+  type: 'test'
+  ...
+# Subtest: many cached programs may take longer together than one limit
+ok 208 - many cached programs may take longer together than one limit
+  ---
+  duration_ms: 1.3193
+  type: 'test'
+  ...
+# Subtest: a partly filled cache is cold once the cached programs are in
+ok 209 - a partly filled cache is cold once the cached programs are in
+  ---
+  duration_ms: 0.3094
+  type: 'test'
+  ...
+# Subtest: heavy first geometry waits through paint and consumes only the latest request
+ok 210 - heavy first geometry waits through paint and consumes only the latest request
+  ---
+  duration_ms: 2.745
+  type: 'test'
+  ...
+# Subtest: hidden time does not run first geometry, and visibility uses the newest request
+ok 211 - hidden time does not run first geometry, and visibility uses the newest request
+  ---
+  duration_ms: 1.6564
+  type: 'test'
+  ...
+# Subtest: a retired host does not run its queued first geometry or replay it on resume
+ok 212 - a retired host does not run its queued first geometry or replay it on resume
+  ---
+  duration_ms: 4.7455
+  type: 'test'
+  ...
+# Subtest: an unfinished GPU startup survives an interrupted page and requires explicit retry
+ok 213 - an unfinished GPU startup survives an interrupted page and requires explicit retry
+  ---
+  duration_ms: 1.9302
+  type: 'test'
+  ...
+# Subtest: one frame leaves another simultaneous startup armed; orderly navigation clears its lease
+ok 214 - one frame leaves another simultaneous startup armed; orderly navigation clears its lease
+  ---
+  duration_ms: 0.3667
+  type: 'test'
+  ...
+# Subtest: a different build ignores the interrupted version and other browser tabs keep their own state
+ok 215 - a different build ignores the interrupted version and other browser tabs keep their own state
+  ---
+  duration_ms: 0.6492
+  type: 'test'
+  ...
+# Subtest: a short Zigbee arrow takes both full endpoint clearances at different heights
+ok 216 - a short Zigbee arrow takes both full endpoint clearances at different heights
+  ---
+  duration_ms: 7.8285
+  type: 'test'
+  ...
+# Subtest: touching endpoints retire the previous ink rather than drawing a backward route across a core
+ok 217 - touching endpoints retire the previous ink rather than drawing a backward route across a core
+  ---
+  duration_ms: 1.2367
+  type: 'test'
+  ...
+# Subtest: bed proxy clears the empty volume above its mattress, retaining mattress and headboard from both sides
+ok 218 - bed proxy clears the empty volume above its mattress, retaining mattress and headboard from both sides
+  ---
+  duration_ms: 113.2914
+  type: 'test'
+  ...
+# Subtest: table legs leave a passage; solid cabinet stays closed, including maximum-boundary faces
+ok 219 - table legs leave a passage; solid cabinet stays closed, including maximum-boundary faces
+  ---
+  duration_ms: 53.3248
+  type: 'test'
+  ...
+# Subtest: BLEND passes light; MASK retains UV, alpha cutoff and indexed material ranges without filling its holes
+ok 220 - BLEND passes light; MASK retains UV, alpha cutoff and indexed material ranges without filling its holes
+  ---
+  duration_ms: 43.6077
+  type: 'test'
+  ...
+# Subtest: batched visible stock retains per-instance shadow transforms and shared asset ownership across floors/revisions
+ok 221 - batched visible stock retains per-instance shadow transforms and shared asset ownership across floors/revisions
+  ---
+  duration_ms: 85.3864
+  type: 'test'
+  ...
+# Subtest: oblique rotations, both reflections, resizing and elevation use the visible model coordinate frame
+ok 222 - oblique rotations, both reflections, resizing and elevation use the visible model coordinate frame
+  ---
+  duration_ms: 50.6892
+  type: 'test'
+  ...
+# Subtest: a low-poly slanted surface is never expanded into a more expensive voxel mesh
+ok 223 - a low-poly slanted surface is never expanded into a more expensive voxel mesh
+  ---
+  duration_ms: 25.0352
+  type: 'test'
+  ...
+# THREE.Object3D.add: object not an instance of THREE.Object3D. undefined
+# THREE.Object3D.add: object not an instance of THREE.Object3D. undefined
+# THREE.Object3D.add: object not an instance of THREE.Object3D. undefined
+# THREE.Object3D.add: object not an instance of THREE.Object3D. undefined
+# Subtest: straight wall follows face orientation through a T junction but stops at a thickness step
+ok 224 - straight wall follows face orientation through a T junction but stops at a thickness step
+  ---
+  duration_ms: 7.9422
+  type: 'test'
+  ...
+# Subtest: split and collapse retain outer finishes and respect opposite edge orientation
+ok 225 - split and collapse retain outer finishes and respect opposite edge orientation
+  ---
+  duration_ms: 1.3957
+  type: 'test'
+  ...
+# Subtest: a tile repeat measures two physical tiles per axis and coordinates stay in the plan frame
+ok 226 - a tile repeat measures two physical tiles per axis and coordinates stay in the plan frame
+  ---
+  duration_ms: 0.8222
+  type: 'test'
+  ...
+# Subtest: different picture fitting policies and a uniform image budget keep content proportions
+ok 227 - different picture fitting policies and a uniform image budget keep content proportions
+  ---
+  duration_ms: 0.6506
+  type: 'test'
+  ...
+# Subtest: material defaults, allowed image owners and future material fallback are data-driven
+ok 228 - material defaults, allowed image owners and future material fallback are data-driven
+  ---
+  duration_ms: 0.5339
+  type: 'test'
+  ...
+# Subtest: legacy column text is ignored as paint and survives Undo
+ok 229 - legacy column text is ignored as paint and survives Undo
+  ---
+  duration_ms: 12.4815
+  type: 'test'
+  ...
+# Subtest: one draft changes multiple opening parts and restores mixed floor finishes on undo
+ok 230 - one draft changes multiple opening parts and restores mixed floor finishes on undo
+  ---
+  duration_ms: 3.1778
+  type: 'test'
+  ...
+# Subtest: style edits reuse the prepared wall boundaries
+ok 231 - style edits reuse the prepared wall boundaries
+  ---
+  duration_ms: 12.1123
+  type: 'test'
+  ...
+# Subtest: \#2057 two unequal wall finishes meet at the outside mitre of the actual shell
+ok 232 - \#2057 two unequal wall finishes meet at the outside mitre of the actual shell
+  ---
+  duration_ms: 163.1661
+  type: 'test'
+  ...
+# Subtest: outlining adjacent masonry bands removes seams but keeps an aperture
+ok 233 - outlining adjacent masonry bands removes seams but keeps an aperture
+  ---
+  duration_ms: 65.2628
+  type: 'test'
+  ...
+# Subtest: an object finish uses its existing part colors without affecting another instance
+ok 234 - an object finish uses its existing part colors without affecting another instance
+  ---
+  duration_ms: 0.9829
+  type: 'test'
+  ...
+# Subtest: \#2145 brick keeps a fixed format and legacy plans open without losing their other settings
+ok 235 - \#2145 brick keeps a fixed format and legacy plans open without losing their other settings
+  ---
+  duration_ms: 0.6726
+  type: 'test'
+  ...
+# Subtest: \#2145 tile presets only reset size and bond on an actual pattern selection
+ok 236 - \#2145 tile presets only reset size and bond on an actual pattern selection
+  ---
+  duration_ms: 0.3262
+  type: 'test'
+  ...
+# Subtest: \#2145 room probes omit overlays, stay cached during camera motion, and release inactive or context-lost maps
+ok 237 - \#2145 room probes omit overlays, stay cached during camera motion, and release inactive or context-lost maps
+  ---
+  duration_ms: 27.1055
+  type: 'test'
+  ...
+# Subtest: \#2145 cube refresh waits for the final light frame and captures all active rooms
+ok 238 - \#2145 cube refresh waits for the final light frame and captures all active rooms
+  ---
+  duration_ms: 25.7876
+  type: 'test'
+  ...
+# Subtest: \#2145 a cube capture restores instances outside the viewport frustum
+ok 239 - \#2145 a cube capture restores instances outside the viewport frustum
+  ---
+  duration_ms: 7.1345
+  type: 'test'
+  ...
+# Subtest: \#2145 late matte floor images invalidate reflections and their removal invalidates again
+ok 240 - \#2145 late matte floor images invalidate reflections and their removal invalidates again
+  ---
+  duration_ms: 24.4651
+  type: 'test'
+  ...
+# Subtest: \#2145 room recoloring and a settled gate invalidate each capture once
+ok 241 - \#2145 room recoloring and a settled gate invalidate each capture once
+  ---
+  duration_ms: 160.8591
+  type: 'test'
+  ...
+# Subtest: \#2145 late backdrop and floor ink refresh room captures, while camera detail leaves the cache intact
+ok 242 - \#2145 late backdrop and floor ink refresh room captures, while camera detail leaves the cache intact
+  ---
+  duration_ms: 12.4103
+  type: 'test'
+  ...
+# Subtest: \#2145 roof windows report when real visible geometry is added, replaced or removed
+ok 243 - \#2145 roof windows report when real visible geometry is added, replaced or removed
+  ---
+  duration_ms: 2.9197
+  type: 'test'
+  ...
+# Subtest: \#2146 reflections wait for their programs while the room keeps painting
+ok 244 - \#2146 reflections wait for their programs while the room keeps painting
+  ---
+  duration_ms: 183.944
+  type: 'test'
+  ...
+# Subtest: \#2146 colors of one finish share relief until the last one is disposed
+ok 245 - \#2146 colors of one finish share relief until the last one is disposed
+  ---
+  duration_ms: 4.0701
+  type: 'test'
+  ...
+# Subtest: \#2146 a driver without parallel links gets one reflection program per turn
+ok 246 - \#2146 a driver without parallel links gets one reflection program per turn
+  ---
+  duration_ms: 94.1391
+  type: 'test'
+  ...
+# Subtest: \#2147 the ceiling glow is measured by a rectangle that no wall enters
+ok 247 - \#2147 the ceiling glow is measured by a rectangle that no wall enters
+  ---
+  duration_ms: 65.968
+  type: 'test'
+  ...
+# Subtest: \#831 modal takeover blocks old and delayed activations, not a fresh press
+ok 248 - \#831 modal takeover blocks old and delayed activations, not a fresh press
+  ---
+  duration_ms: 3.9858
+  type: 'test'
+  ...
+# Subtest: \#831 capture loss and second contact cannot re-arm the held modal tail
+ok 249 - \#831 capture loss and second contact cannot re-arm the held modal tail
+  ---
+  duration_ms: 0.3491
+  type: 'test'
+  ...
+# Subtest: \#831 keyboard modal intent, reused mouse id and remount reset are bounded
+ok 250 - \#831 keyboard modal intent, reused mouse id and remount reset are bounded
+  ---
+  duration_ms: 0.4918
+  type: 'test'
+  ...
+# Subtest: \#831 modal keyboard re-arm never bypasses the completed pinch barrier
+ok 251 - \#831 modal keyboard re-arm never bypasses the completed pinch barrier
+  ---
+  duration_ms: 0.3068
+  type: 'test'
+  ...
+# Subtest: \#563 multi-touch keeps every unowned click blocked after both releases
+ok 252 - \#563 multi-touch keeps every unowned click blocked after both releases
+  ---
+  duration_ms: 0.5819
+  type: 'test'
+  ...
+# Subtest: \#563 a new single-pointer sequence re-arms its click immediately
+ok 253 - \#563 a new single-pointer sequence re-arms its click immediately
+  ---
+  duration_ms: 0.2428
+  type: 'test'
+  ...
+# Subtest: \#563 reverse release, cancel and lost capture never turn a pinch into a tap
+ok 254 - \#563 reverse release, cancel and lost capture never turn a pinch into a tap
+  ---
+  duration_ms: 0.2528
+  type: 'test'
+  ...
+# Subtest: \#563 a new mouse sequence on a hybrid device is not held by an old pinch
+ok 255 - \#563 a new mouse sequence on a hybrid device is not held by an old pinch
+  ---
+  duration_ms: 0.2364
+  type: 'test'
+  ...
+# Subtest: \#578 active and completed pinch own click and context-menu activation
+ok 256 - \#578 active and completed pinch own click and context-menu activation
+  ---
+  duration_ms: 0.5124
+  type: 'test'
+  ...
+# Subtest: \#578 keyboard intent re-arms context menu only after every old touch ended
+ok 257 - \#578 keyboard intent re-arms context menu only after every old touch ended
+  ---
+  duration_ms: 0.8203
+  type: 'test'
+  ...
+# Subtest: \#847 blur makes mouse/touch tails inert without forgetting physical owners
+ok 258 - \#847 blur makes mouse/touch tails inert without forgetting physical owners
+  ---
+  duration_ms: 0.4841
+  type: 'test'
+  ...
+# Subtest: \#847 hidden/pagehide abandon contacts, not the old activation tail
+ok 259 - \#847 hidden/pagehide abandon contacts, not the old activation tail
+  ---
+  duration_ms: 0.5256
+  type: 'test'
+  ...
+# Subtest: \#847 F84 capture loss keeps the physically held contact until up/cancel
+ok 260 - \#847 F84 capture loss keeps the physically held contact until up/cancel
+  ---
+  duration_ms: 0.228
+  type: 'test'
+  ...
+# Subtest: \#847 F86 hold/navigation tails block contextmenu, fresh desktop intent works
+ok 261 - \#847 F86 hold/navigation tails block contextmenu, fresh desktop intent works
+  ---
+  duration_ms: 0.2044
+  type: 'test'
+  ...
+# Subtest: \#1919 the default two-floor scene is writable and keeps its physical scale and layout
+ok 262 - \#1919 the default two-floor scene is writable and keeps its physical scale and layout
+  ---
+  duration_ms: 31.5753
+  type: 'test'
+  ...
+# Subtest: \#1916 editor audit fixture uses writable coordinates without changing physical dimensions
+ok 263 - \#1916 editor audit fixture uses writable coordinates without changing physical dimensions
+  ---
+  duration_ms: 2.4
+  type: 'test'
+  ...
+# Subtest: UI Lab validates portable CLI options and missing inputs
+ok 264 - UI Lab validates portable CLI options and missing inputs
+  ---
+  duration_ms: 4.6183
+  type: 'test'
+  ...
+# Subtest: default scene supplies its own assets/theme, explicit fixtures do not inherit them
+ok 265 - default scene supplies its own assets/theme, explicit fixtures do not inherit them
+  ---
+  duration_ms: 63.4248
+  type: 'test'
+  ...
+# Subtest: UI Lab serves actual bundle and authentic-loader shim without HA bootstrap
+ok 266 - UI Lab serves actual bundle and authentic-loader shim without HA bootstrap
+  ---
+  duration_ms: 167.3172
+  type: 'test'
+  ...
+# Subtest: UI Lab rejects non-loopback Hosts, writes, path traversal and non-allowlisted files
+ok 267 - UI Lab rejects non-loopback Hosts, writes, path traversal and non-allowlisted files
+  ---
+  duration_ms: 112.3099
+  type: 'test'
+  ...
+# Subtest: private fixture identity is path+content derived; provenance never exposes private paths or names
+ok 268 - private fixture identity is path+content derived; provenance never exposes private paths or names
+  ---
+  duration_ms: 281.5078
+  type: 'test'
+  ...
+# Subtest: optional theme, named CSS overrides and hashed local images are explicit and read-only
+ok 269 - optional theme, named CSS overrides and hashed local images are explicit and read-only
+  ---
+  duration_ms: 69.0522
+  type: 'test'
+  ...
+# Subtest: missing, mismatched and tampered product/runtime/fixture inputs fail closed
+ok 270 - missing, mismatched and tampered product/runtime/fixture inputs fail closed
+  ---
+  duration_ms: 72.4496
+  type: 'test'
+  ...
+# Subtest: post-start asset tampering is not served and errors do not disclose paths
+ok 271 - post-start asset tampering is not served and errors do not disclose paths
+  ---
+  duration_ms: 75.2774
+  type: 'test'
+  ...
+# Subtest: directory symlinks and Windows junctions cannot escape a served root or HTTP route
+ok 272 - directory symlinks and Windows junctions cannot escape a served root or HTTP route
+  ---
+  duration_ms: 68.205
+  type: 'test'
+  ...
+# Subtest: preparer rejects unverified wheel before creating a cache
+ok 273 - preparer rejects unverified wheel before creating a cache
+  ---
+  duration_ms: 20.1837
+  type: 'test'
+  ...
+# Subtest: UI Lab prepares the recommended furniture package and serves real catalog responses read-only
+ok 274 - UI Lab prepares the recommended furniture package and serves real catalog responses read-only
+  ---
+  duration_ms: 84.0498
+  type: 'test'
+  ...
+# Downloading furniture catalog 2030.01.02.1 (1924 bytes)
+# Downloading furniture catalog 2030.01.02.1 (1924 bytes)
+# Downloading furniture catalog 2030.02.03.4 (1923 bytes)
+# Subtest: furniture preparation follows a changed recommendation and stays offline once cached
+ok 275 - furniture preparation follows a changed recommendation and stays offline once cached
+  ---
+  duration_ms: 254.2753
+  type: 'test'
+  ...
+# Subtest: missing or damaged furniture packages are reported with recovery, never served as a catalog
+ok 276 - missing or damaged furniture packages are reported with recovery, never served as a catalog
+  ---
+  duration_ms: 162.1525
+  type: 'test'
+  ...
+# Subtest: \#2058 acute exterior mitre has two fitted faces and picks beyond the original axes (reversed: false)
+ok 277 - \#2058 acute exterior mitre has two fitted faces and picks beyond the original axes (reversed: false)
+  ---
+  duration_ms: 133.6615
+  type: 'test'
+  ...
+# Subtest: \#2058 acute exterior mitre has two fitted faces and picks beyond the original axes (reversed: true)
+ok 278 - \#2058 acute exterior mitre has two fitted faces and picks beyond the original axes (reversed: true)
+  ---
+  duration_ms: 14.1024
+  type: 'test'
+  ...
+# Subtest: \#2058 obtuse exterior mitre has two fitted faces and picks beyond the original axes (reversed: false)
+ok 279 - \#2058 obtuse exterior mitre has two fitted faces and picks beyond the original axes (reversed: false)
+  ---
+  duration_ms: 7.3317
+  type: 'test'
+  ...
+# Subtest: \#2058 obtuse exterior mitre has two fitted faces and picks beyond the original axes (reversed: true)
+ok 280 - \#2058 obtuse exterior mitre has two fitted faces and picks beyond the original axes (reversed: true)
+  ---
+  duration_ms: 6.514
+  type: 'test'
+  ...
+# Subtest: \#2058 fitted image uses the visible direct shell: nearly straight room, unequal thickness
+ok 281 - \#2058 fitted image uses the visible direct shell: nearly straight room, unequal thickness
+  ---
+  duration_ms: 32.6892
+  type: 'test'
+  ...
+# Subtest: \#2058 fitted image uses the visible direct shell: bounded acute room
+ok 282 - \#2058 fitted image uses the visible direct shell: bounded acute room
+  ---
+  duration_ms: 24.5304
+  type: 'test'
+  ...
+# Subtest: \#2058 fitted image uses the visible direct shell: ordinary acute room
+ok 283 - \#2058 fitted image uses the visible direct shell: ordinary acute room
+  ---
+  duration_ms: 20.7047
+  type: 'test'
+  ...
+# Subtest: \#2058 fitted image uses the visible direct shell: ordinary obtuse room
+ok 284 - \#2058 fitted image uses the visible direct shell: ordinary obtuse room
+  ---
+  duration_ms: 15.2929
+  type: 'test'
+  ...
+# Subtest: \#2058 fitted image uses the visible direct shell: obtuse 45° with exposed butt trim
+ok 285 - \#2058 fitted image uses the visible direct shell: obtuse 45° with exposed butt trim
+  ---
+  duration_ms: 21.8074
+  type: 'test'
+  ...
+# Subtest: \#2058 fitted image uses the visible direct shell: shallow 10° with exposed butt trim
+ok 286 - \#2058 fitted image uses the visible direct shell: shallow 10° with exposed butt trim
+  ---
+  duration_ms: 24.6148
+  type: 'test'
+  ...
+# Subtest: \#2058 fitted image uses the visible direct shell: independent 45° with exposed butt trim
+ok 287 - \#2058 fitted image uses the visible direct shell: independent 45° with exposed butt trim
+  ---
+  duration_ms: 4.3216
+  type: 'test'
+  ...
+# Subtest: \#2058 fitted image uses the visible direct shell: independent unequal walls one degree from straight
+ok 288 - \#2058 fitted image uses the visible direct shell: independent unequal walls one degree from straight
+  ---
+  duration_ms: 3.5254
+  type: 'test'
+  ...
+# Subtest: \#2058 fitted image uses the visible direct shell: full acute independent mitre
+ok 289 - \#2058 fitted image uses the visible direct shell: full acute independent mitre
+  ---
+  duration_ms: 4.5851
+  type: 'test'
+  ...
+# Subtest: \#2058 fitted image uses the visible direct shell: room wall meeting an independent partition at a zero-width room edge
+ok 290 - \#2058 fitted image uses the visible direct shell: room wall meeting an independent partition at a zero-width room edge
+  ---
+  duration_ms: 15.485
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 10 and 20 cm turning 10° close with one outer corner (mirrored: false)
+ok 291 - \#2065 walls 10 and 20 cm turning 10° close with one outer corner (mirrored: false)
+  ---
+  duration_ms: 7.086
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 10 and 20 cm turning 10° close with one outer corner (mirrored: true)
+ok 292 - \#2065 walls 10 and 20 cm turning 10° close with one outer corner (mirrored: true)
+  ---
+  duration_ms: 5.7001
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 10 and 20 cm turning 45° close with one outer corner (mirrored: false)
+ok 293 - \#2065 walls 10 and 20 cm turning 45° close with one outer corner (mirrored: false)
+  ---
+  duration_ms: 3.4963
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 10 and 20 cm turning 45° close with one outer corner (mirrored: true)
+ok 294 - \#2065 walls 10 and 20 cm turning 45° close with one outer corner (mirrored: true)
+  ---
+  duration_ms: 3.2897
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 5 and 20 cm turning 30° close with one outer corner (mirrored: false)
+ok 295 - \#2065 walls 5 and 20 cm turning 30° close with one outer corner (mirrored: false)
+  ---
+  duration_ms: 4.4188
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 5 and 20 cm turning 30° close with one outer corner (mirrored: true)
+ok 296 - \#2065 walls 5 and 20 cm turning 30° close with one outer corner (mirrored: true)
+  ---
+  duration_ms: 3.2799
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 15 and 20 cm turning 30° close with one outer corner (mirrored: false)
+ok 297 - \#2065 walls 15 and 20 cm turning 30° close with one outer corner (mirrored: false)
+  ---
+  duration_ms: 3.2588
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 15 and 20 cm turning 30° close with one outer corner (mirrored: true)
+ok 298 - \#2065 walls 15 and 20 cm turning 30° close with one outer corner (mirrored: true)
+  ---
+  duration_ms: 3.8338
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 10 and 12 cm turning 10° close with one outer corner (mirrored: false)
+ok 299 - \#2065 walls 10 and 12 cm turning 10° close with one outer corner (mirrored: false)
+  ---
+  duration_ms: 5.8661
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 10 and 12 cm turning 10° close with one outer corner (mirrored: true)
+ok 300 - \#2065 walls 10 and 12 cm turning 10° close with one outer corner (mirrored: true)
+  ---
+  duration_ms: 4.2267
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 10 and 12 cm turning 30° close with one outer corner (mirrored: false)
+ok 301 - \#2065 walls 10 and 12 cm turning 30° close with one outer corner (mirrored: false)
+  ---
+  duration_ms: 3.7846
+  type: 'test'
+  ...
+# Subtest: \#2065 walls 10 and 12 cm turning 30° close with one outer corner (mirrored: true)
+ok 302 - \#2065 walls 10 and 12 cm turning 30° close with one outer corner (mirrored: true)
+  ---
+  duration_ms: 3.8
+  type: 'test'
+  ...
+# Subtest: \#2065 a nearly straight step keeps the full thick wall instead of a long taper
+ok 303 - \#2065 a nearly straight step keeps the full thick wall instead of a long taper
+  ---
+  duration_ms: 5.5686
+  type: 'test'
+  ...
+# Subtest: \#2067/\#2069/\#2070 every visible face of a joint is painted by a wall and picks that same wall
+ok 304 - \#2067/\#2069/\#2070 every visible face of a joint is painted by a wall and picks that same wall
+  ---
+  duration_ms: 1144.2371
+  type: 'test'
+  ...
+# Subtest: \#2084 paint and picking agree when only one wall of a three-wall joint is painted
+ok 305 - \#2084 paint and picking agree when only one wall of a three-wall joint is painted
+  ---
+  duration_ms: 839.0161
+  type: 'test'
+  ...
+# Subtest: \#2084 the shared top of two tall walls belongs to the first one in the plan
+ok 306 - \#2084 the shared top of two tall walls belongs to the first one in the plan
+  ---
+  duration_ms: 15.4228
+  type: 'test'
+  ...
+# Subtest: \#2069 the shared part of a corner belongs to the taller wall inside the low wall’s body too
+ok 307 - \#2069 the shared part of a corner belongs to the taller wall inside the low wall’s body too
+  ---
+  duration_ms: 4.333
+  type: 'test'
+  ...
+# Subtest: \#2070 the side of the column changes owner at the top of the low wall
+ok 308 - \#2070 the side of the column changes owner at the top of the low wall
+  ---
+  duration_ms: 3.8744
+  type: 'test'
+  ...
+# Subtest: \#2069/\#2070 an unpainted taller wall keeps ordinary material above the painted low one
+ok 309 - \#2069/\#2070 an unpainted taller wall keeps ordinary material above the painted low one
+  ---
+  duration_ms: 4.9653
+  type: 'test'
+  ...
+# Subtest: \#2070 a taller neighbour without a finish keeps its own face in the plane of the low wall
+ok 310 - \#2070 a taller neighbour without a finish keeps its own face in the plane of the low wall
+  ---
+  duration_ms: 2.9844
+  type: 'test'
+  ...
+# Subtest: \#2071 a fitted image spans the real height of a wall above the section
+ok 311 - \#2071 a fitted image spans the real height of a wall above the section
+  ---
+  duration_ms: 2.3343
+  type: 'test'
+  ...
+# Subtest: \#2059 both top finishes reach the outer corner and keep separate owners (direct: false, reversed: false)
+ok 312 - \#2059 both top finishes reach the outer corner and keep separate owners (direct: false, reversed: false)
+  ---
+  duration_ms: 79.9845
+  type: 'test'
+  ...
+# Subtest: \#2059 both top finishes reach the outer corner and keep separate owners (direct: false, reversed: true)
+ok 313 - \#2059 both top finishes reach the outer corner and keep separate owners (direct: false, reversed: true)
+  ---
+  duration_ms: 15.6816
+  type: 'test'
+  ...
+# Subtest: \#2059 both top finishes reach the outer corner and keep separate owners (direct: true, reversed: false)
+ok 314 - \#2059 both top finishes reach the outer corner and keep separate owners (direct: true, reversed: false)
+  ---
+  duration_ms: 25.6045
+  type: 'test'
+  ...
+# Subtest: \#2059 both top finishes reach the outer corner and keep separate owners (direct: true, reversed: true)
+ok 315 - \#2059 both top finishes reach the outer corner and keep separate owners (direct: true, reversed: true)
+  ---
+  duration_ms: 9.4866
+  type: 'test'
+  ...
+# Subtest: \#2059 an unpainted top does not borrow its neighbour’s finish at the outside corner
+ok 316 - \#2059 an unpainted top does not borrow its neighbour’s finish at the outside corner
+  ---
+  duration_ms: 5.9098
+  type: 'test'
+  ...
+# Subtest: \#2059 a continuous top finish covers a non-right exterior cap as well (direct: false)
+ok 317 - \#2059 a continuous top finish covers a non-right exterior cap as well (direct: false)
+  ---
+  duration_ms: 39.6931
+  type: 'test'
+  ...
+# Subtest: \#2059 a continuous top finish covers a non-right exterior cap as well (direct: true)
+ok 318 - \#2059 a continuous top finish covers a non-right exterior cap as well (direct: true)
+  ---
+  duration_ms: 17.9119
+  type: 'test'
+  ...
+# Subtest: \#2059 an already-prepared cap changes its corner material without rebuilding geometry
+ok 319 - \#2059 an already-prepared cap changes its corner material without rebuilding geometry
+  ---
+  duration_ms: 7.328
+  type: 'test'
+  ...
+# Subtest: \#2059 both lowered walls retain their colours on the real cutaway cap (facade)
+ok 320 - \#2059 both lowered walls retain their colours on the real cutaway cap (facade)
+  ---
+  duration_ms: 11.5554
+  type: 'test'
+  ...
+# Subtest: \#2059 both lowered walls retain their colours on the real cutaway cap (nearest)
+ok 321 - \#2059 both lowered walls retain their colours on the real cutaway cap (nearest)
+  ---
+  duration_ms: 18.1132
+  type: 'test'
+  ...
+# Subtest: \#2059 the taller wall owns the exposed corner cap (b)
+ok 322 - \#2059 the taller wall owns the exposed corner cap (b)
+  ---
+  duration_ms: 23.2807
+  type: 'test'
+  ...
+# Subtest: \#2059 the taller wall owns the exposed corner cap (a)
+ok 323 - \#2059 the taller wall owns the exposed corner cap (a)
+  ---
+  duration_ms: 10.2662
+  type: 'test'
+  ...
+# Subtest: \#2059 an unpainted higher wall does not inherit the lower wall’s finish on the corner
+ok 324 - \#2059 an unpainted higher wall does not inherit the lower wall’s finish on the corner
+  ---
+  duration_ms: 6.0669
+  type: 'test'
+  ...
+# Subtest: \#2059 inherits the scene section height for the corner (140, \#a82019, 240)
+ok 325 - \#2059 inherits the scene section height for the corner (140, \#a82019, 240)
+  ---
+  duration_ms: 36.1771
+  type: 'test'
+  ...
+# Subtest: \#2059 inherits the scene section height for the corner (140, plain, 240)
+ok 326 - \#2059 inherits the scene section height for the corner (140, plain, 240)
+  ---
+  duration_ms: 11.0941
+  type: 'test'
+  ...
+# Subtest: \#2059 inherits the scene section height for the corner (185, \#a82019, 185)
+ok 327 - \#2059 inherits the scene section height for the corner (185, \#a82019, 185)
+  ---
+  duration_ms: 13.2269
+  type: 'test'
+  ...
+# Subtest: \#798 ZHA retains the last successful cache timestamp and partial status through refresh and failure
+ok 328 - \#798 ZHA retains the last successful cache timestamp and partial status through refresh and failure
+  ---
+  duration_ms: 9.7359
+  type: 'test'
+  ...
+# Subtest: \#800 one shared feed across hass ticks/consumers, idempotent detach never cancels job
+ok 329 - \#800 one shared feed across hass ticks/consumers, idempotent detach never cancels job
+  ---
+  duration_ms: 16.1235
+  type: 'test'
+  ...
+# Subtest: \#800 late 15m result while no UI restores after remount and on a fresh connection without start
+ok 330 - \#800 late 15m result while no UI restores after remount and on a fresh connection without start
+  ---
+  duration_ms: 5.1158
+  type: 'test'
+  ...
+# Subtest: \#800 clock uses server elapsed plus local monotonic delta; 599/600 and hours exact
+ok 331 - \#800 clock uses server elapsed plus local monotonic delta; 599/600 and hours exact
+  ---
+  duration_ms: 0.6765
+  type: 'test'
+  ...
+# Subtest: \#912 exact cancellation cannot restore a cleared map; stale rejection cannot cancel next job
+ok 332 - \#912 exact cancellation cannot restore a cleared map; stale rejection cannot cancel next job
+  ---
+  duration_ms: 2.2506
+  type: 'test'
+  ...
+# Subtest: \#912 terminal MQTT error does not restore old map; success/cancel race cannot undo ready
+ok 333 - \#912 terminal MQTT error does not restore old map; success/cancel race cannot undo ready
+  ---
+  duration_ms: 2.3682
+  type: 'test'
+  ...
+# Subtest: \#800 reconnect reads reset and same revision slots without extra subscriptions or timer restart
+ok 334 - \#800 reconnect reads reset and same revision slots without extra subscriptions or timer restart
+  ---
+  duration_ms: 0.9234
+  type: 'test'
+  ...
+# Subtest: \#800 previous-owner callback and delayed subscribe acknowledgement are inert and cleaned once
+ok 335 - \#800 previous-owner callback and delayed subscribe acknowledgement are inert and cleaned once
+  ---
+  duration_ms: 1.7643
+  type: 'test'
+  ...
+# Subtest: \#800 detach during capability prevents late subscribe/start; identity changes invalidate pending results
+ok 336 - \#800 detach during capability prevents late subscribe/start; identity changes invalidate pending results
+  ---
+  duration_ms: 1.7492
+  type: 'test'
+  ...
+# Subtest: \#800 non-admin and old backend fail closed without subscribing, starting, cancelling or MQTT
+ok 337 - \#800 non-admin and old backend fail closed without subscribing, starting, cancelling or MQTT
+  ---
+  duration_ms: 1.8557
+  type: 'test'
+  ...
+# Subtest: \#912 durable capability is mandatory even when the old background scan API exists
+ok 338 - \#912 durable capability is mandatory even when the old background scan API exists
+  ---
+  duration_ms: 1.1038
+  type: 'test'
+  ...
+# Subtest: \#912 restored stale maps retain original time without scan and authoritative clear retires all routes
+ok 339 - \#912 restored stale maps retain original time without scan and authoritative clear retires all routes
+  ---
+  duration_ms: 1.3665
+  type: 'test'
+  ...
+# Subtest: \#912 persistence failures and reset read errors are visible without inventing successful durability
+ok 340 - \#912 persistence failures and reset read errors are visible without inventing successful durability
+  ---
+  duration_ms: 0.9378
+  type: 'test'
+  ...
+# Subtest: \#800 new server reset removes only Z2M cache; foreign/older/duplicate messages cannot roll back
+ok 341 - \#800 new server reset removes only Z2M cache; foreign/older/duplicate messages cannot roll back
+  ---
+  duration_ms: 0.7738
+  type: 'test'
+  ...
+# Subtest: \#800 evicted topic removed from states/maps; malformed backend map cannot replace last-good
+ok 342 - \#800 evicted topic removed from states/maps; malformed backend map cannot replace last-good
+  ---
+  duration_ms: 0.6661
+  type: 'test'
+  ...
+# Subtest: \#800 admin identity replacement on one connection clears maps and old callbacks, not server jobs
+ok 343 - \#800 admin identity replacement on one connection clears maps and old callbacks, not server jobs
+  ---
+  duration_ms: 4.7165
+  type: 'test'
+  ...
+# Subtest: \#800 mutable admin revocation during lazy capability prevents any late read/start
+ok 344 - \#800 mutable admin revocation during lazy capability prevents any late read/start
+  ---
+  duration_ms: 1.211
+  type: 'test'
+  ...
+# Subtest: \#800 missing API subscription is localized and ready retries observation without starting scan
+ok 345 - \#800 missing API subscription is localized and ready retries observation without starting scan
+  ---
+  duration_ms: 1.3515
+  type: 'test'
+  ...
+# Subtest: \#800 stale action response cannot roll back later streamed terminal state
+ok 346 - \#800 stale action response cannot roll back later streamed terminal state
+  ---
+  duration_ms: 22.7837
+  type: 'test'
+  ...
+# Subtest: \#800 integration closed invalidates mounted jobs; explicit same-WS start reattaches without duplicate scan
+ok 347 - \#800 integration closed invalidates mounted jobs; explicit same-WS start reattaches without duplicate scan
+  ---
+  duration_ms: 5.2402
+  type: 'test'
+  ...
+# Subtest: \#800 closed while subscribe ACK is pending cleans late ACK without releasing new feed
+ok 348 - \#800 closed while subscribe ACK is pending cleans late ACK without releasing new feed
+  ---
+  duration_ms: 1.7861
+  type: 'test'
+  ...
+# Subtest: \#800 only current-session non-stale closed event can invalidate runtime
+ok 349 - \#800 only current-session non-stale closed event can invalidate runtime
+  ---
+  duration_ms: 0.5169
+  type: 'test'
+  ...
+# Subtest: \#800 late command completion from closed session cannot erase new command deduplication
+ok 350 - \#800 late command completion from closed session cannot erase new command deduplication
+  ---
+  duration_ms: 2.1954
+  type: 'test'
+  ...
+# Subtest: \#800 explicit retry recovers after config not_ready during same-WS integration reload
+ok 351 - \#800 explicit retry recovers after config not_ready during same-WS integration reload
+  ---
+  duration_ms: 1.9376
+  type: 'test'
+  ...
+# Subtest: topology settings are default-off, bounded, normalized and preserved independently
+ok 352 - topology settings are default-off, bounded, normalized and preserved independently
+  ---
+  duration_ms: 8.9955
+  type: 'test'
+  ...
+# Subtest: IEEE normalization is exact and rejects partial identifiers
+ok 353 - IEEE normalization is exact and rejects partial identifiers
+  ---
+  duration_ms: 0.6635
+  type: 'test'
+  ...
+# Subtest: screen-pixel arrow geometry points at the requested endpoint and respects clearance
+ok 354 - screen-pixel arrow geometry points at the requested endpoint and respects clearance
+  ---
+  duration_ms: 5.0469
+  type: 'test'
+  ...
+# Subtest: ZHA runtime is explicit, admin-only and deduplicates concurrent reads
+ok 355 - ZHA runtime is explicit, admin-only and deduplicates concurrent reads
+  ---
+  duration_ms: 4.8832
+  type: 'test'
+  ...
+# Subtest: Z2M server job response retains the real fixture normalization without browser MQTT
+ok 356 - Z2M server job response retains the real fixture normalization without browser MQTT
+  ---
+  duration_ms: 4.9408
+  type: 'test'
+  ...
+# Subtest: подсказка описывает provider evidence, unknown и новый сплошной рисунок (\#798)
+ok 357 - подсказка описывает provider evidence, unknown и новый сплошной рисунок (\#798)
+  ---
+  duration_ms: 1.9931
+  type: 'test'
+  ...
+# Subtest: подсказка не полагается на переносы строк (\#459 AC5)
+ok 358 - подсказка не полагается на переносы строк (\#459 AC5)
+  ---
+  duration_ms: 2.0131
+  type: 'test'
+  ...
+# Subtest: словари topology несут один и тот же набор ключей (\#459 AC6)
+ok 359 - словари topology несут один и тот же набор ключей (\#459 AC6)
+  ---
+  duration_ms: 7.2102
+  type: 'test'
+  ...
+# Subtest: кружок справки не рисуется без подписи для скринридера (\#459 AC2)
+ok 360 - кружок справки не рисуется без подписи для скринридера (\#459 AC2)
+  ---
+  duration_ms: 133.0166
+  type: 'test'
+  ...
+# Subtest: подсказка вызывается из блока настройки топологии (\#459 AC1)
+ok 361 - подсказка вызывается из блока настройки топологии (\#459 AC1)
+  ---
+  duration_ms: 3.0592
+  type: 'test'
+  ...
+1..361
+# tests 361
+# suites 0
+# pass 361
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3001.9375

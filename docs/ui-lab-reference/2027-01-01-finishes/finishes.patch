@@ -1,0 +1,1683 @@
+diff --git a/demo/smoke_surface_finish_editor.mjs b/demo/smoke_surface_finish_editor.mjs
+index ca00261bfd04b527013c474b5eeabde91edbb327..c29b26fb4a1959fa2ae5d52df23794428d123cc9 100644
+--- a/demo/smoke_surface_finish_editor.mjs
++++ b/demo/smoke_surface_finish_editor.mjs
+@@ -374,7 +374,7 @@ const grouped = await startIsoPaintScene({
+     if (graphRoom) graphRoom.room = floorId;
+     fixture.config.spaces.push(neighbor);
+     floor.openings.find(opening => opening.type === 'door').finish = Object.fromEntries(
+-      ['leaf_a', 'leaf_b', 'frame', 'reveal'].map(part => [part, finishToCopy]));
++      ['leaf_a', 'leaf_b', 'leaf_edge', 'frame', 'reveal'].map(part => [part, finishToCopy]));
+   },
+ });
+ try {
+@@ -453,14 +453,14 @@ try {
+   const writeCount = () => page.evaluate(() => window.__paintConfigWrites.length);
+ 
+   await pick(openings.door[0]);
+-  await common.getByRole('button', { name: 'Use space settings', exact: true }).click();
++  await common.getByRole('button', { name: 'Original finish', exact: true }).click();
+   await common.getByRole('group', { name: 'Color', exact: true })
+     .getByRole('button', { name: finishToCopy.color, exact: true }).click();
+   assert.deepEqual(await edits(), [], 'the chosen color matches all saved parts of the selected door');
+   await doorGroup.check();
+   const copied = await edits();
+   assert.deepEqual(new Set(copied.map(edit => edit.address.id)), new Set(openings.door.slice(1)));
+-  assert.equal(copied.length, 4 * (openings.door.length - 1));
++  assert.equal(copied.length, 5 * (openings.door.length - 1));
+   assert.ok(copied.every(edit => edit.after.material === 'paint' && edit.after.color === finishToCopy.color));
+   await headings.nth(1).click();
+   await material('metal').click();
+@@ -483,7 +483,7 @@ try {
+   const recent = common.getByRole('group', { name: 'Recently used colors' });
+   assert.equal(await recent.getByRole('button', { name: chosenColor, exact: true }).count(), 1);
+   assert.equal(await recent.getByRole('button').first().getAttribute('aria-label'), chosenColor);
+-  assert.equal(await (await edits()).length, 4);
++  assert.equal(await (await edits()).length, 5);
+   await headings.nth(1).click();
+   await material('metal').click();
+   await headings.nth(1).click();
+@@ -497,12 +497,12 @@ try {
+   await doorGroup.check();
+   const allDoors = await edits();
+   assert.deepEqual(new Set(allDoors.map(edit => edit.address.id)), new Set(openings.door));
+-  assert.equal(allDoors.length, 4 * openings.door.length);
++  assert.equal(allDoors.length, 5 * openings.door.length);
+   assert.equal(allDoors.filter(edit => edit.after.material === 'metal').length, openings.door.length);
+-  assert.equal(allDoors.filter(edit => edit.after.material === 'wood').length, 3 * openings.door.length);
++  assert.equal(allDoors.filter(edit => edit.after.material === 'wood').length, 4 * openings.door.length);
+   assert.ok(allDoors.every(edit => edit.after.color === sharedColor), 'common color preserves selected materials across the whole draft');
+   await doorGroup.uncheck();
+-  assert.equal((await edits()).length, 4);
++  assert.equal((await edits()).length, 5);
+   await doorGroup.check();
+   await page.locator('houseplan-card [data-mode="paint"]').click();
+   assert.equal(await selected(), door.id);
+@@ -541,7 +541,7 @@ try {
+   const windows = await edits();
+   assert.deepEqual(new Set(windows.map(edit => edit.address.id)), new Set(openings.window));
+   const composite = windows.filter(edit => edit.address.id === openings.window.at(-1));
+-  assert.deepEqual(new Set(composite.map(edit => edit.address.part)), new Set(['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b']));
++  assert.deepEqual(new Set(composite.map(edit => edit.address.part)), new Set(['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b', 'leaf_edge']));
+   const moved = await page.evaluate(() => {
+     const host = window.__isoPaint._plan3dHost;
+     const seed = host.viewport.painted.camera;
+diff --git a/demo/ui-lab/mock-ha.mjs b/demo/ui-lab/mock-ha.mjs
+index 72e18f72e19cd4fcb8e9f330832658b20633a291..be0ffdcd5c913afbecd6d5bc88b25996d196d410 100644
+--- a/demo/ui-lab/mock-ha.mjs
++++ b/demo/ui-lab/mock-ha.mjs
+@@ -17,7 +17,27 @@ export async function createMockHa(notify) {
+   const emit = (type, rev, extra) => queueMicrotask(() => {
+     for (const fn of listeners.get(type) || []) fn({ event_type: type, data: { rev, ...extra } });
+   });
+-  const startingPlan = saved?.config || fixture.config;
++  const startingPlan = structuredClone(saved?.config || fixture.config);
++  // Migrate only this browser's lab snapshot. Keep the original shade per
++  // material, including under existing finishes, without tinting new doors.
++  for (const space of startingPlan.spaces) {
++    // Capture the previous opt-in once. Subsequent 2D edits have no 3D effect.
++    const settings = space.settings;
++    if (settings?.transparent_walls_3d === true && settings.wall_transparency_3d == null) {
++      const alpha = settings.wall_fill?.a ?? startingPlan.settings?.fill_colors?.wall_fill?.a;
++      settings.wall_transparency_3d = Number.isFinite(alpha)
++        ? Math.round(100 * (1 - Math.max(0, Math.min(1, alpha)))) : 0;
++    }
++    if (settings) delete settings.transparent_walls_3d;
++    const tint = space.settings?.opening_accent_3d;
++    if (tint == null) continue;
++    if (typeof tint.c === 'string' && tint.c.toLowerCase() !== '#ffffff' && tint.a !== 0) {
++      for (const opening of space.openings ?? []) {
++        opening.legacy_tint_3d ??= { c: tint.c, a: Number.isFinite(tint.a) ? tint.a : 1 };
++      }
++    }
++    delete space.settings.opening_accent_3d;
++  }
+   const coordinateApi = startingPlan.spaces.every(space =>
+     space.coordinate_version === 1 && (!Object.hasOwn(space,'cell_cm') || space.cell_cm === 1)) ? 1 : null;
+   const store = createFixtureStore(startingPlan, saved?.layout || fixture.layout, emit,
+diff --git a/src/editors/space-dialog-draft.ts b/src/editors/space-dialog-draft.ts
+index e8bc21447d3d008e0fc70929ced2680a4c5c1dfb..2516b87785473fe9240c71f42c5dbda85f717823 100644
+--- a/src/editors/space-dialog-draft.ts
++++ b/src/editors/space-dialog-draft.ts
+@@ -75,7 +75,7 @@ export function newSpaceDialogDraft(title: string): SpaceDialogState {
+     mode: 'create', title, planUrl: null, planFile: null,
+     ...initialSpaceDisplayDraft('draw'), hideDecor: false, hideOpenings: false, zeroWallStyle: 'dashed',
+     roomColor: DEFAULT_ROOM_COLOR, roomOpacity: DEFAULT_ROOM_OPACITY, fillMode: 'custom',
+-    nameColor: { ...DEFAULT_NAME_COLOR }, wallFill: { ...DEFAULT_WALL_FILL }, transparentWalls3d: false, ...spaceLightingDraft(),
++    nameColor: { ...DEFAULT_NAME_COLOR }, wallFill: { ...DEFAULT_WALL_FILL }, wallTransparency3d: 0, ...spaceLightingDraft(),
+     customFill: { ...DEFAULT_CUSTOM_FILL, a: 0 }, glowEnabled: true, ...spaceBackgroundDraft(),
+     tempMin: DEFAULT_TEMP_MIN, tempMax: DEFAULT_TEMP_MAX,
+     tempMinInput: String(DEFAULT_TEMP_MIN), tempMaxInput: String(DEFAULT_TEMP_MAX),
+@@ -94,8 +94,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, globalMode?: unknown, gene
+     source: sp.plan_url ? 'file' : 'draw', showBorders: disp.showBorders, showNames: disp.showNames,
+     zeroWallStyle: zeroWallStyleOf(sp), displayTouched: true,
+     hideDecor: disp.hideDecor, hideOpenings: disp.hideOpenings, roomColor: disp.color, roomOpacity: disp.opacity,
+-    nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d, lowerWalls3d: disp.lowerWalls3d,
+-    openingAccent3d: disp.openingAccent3d,
++    nameColor: disp.nameColor, wallFill: disp.wallFill, wallTransparency3d: disp.wallTransparency3d, lowerWalls3d: disp.lowerWalls3d,
+     ...spaceLightingDraft(lightingSpaceOf(sp.settings, general)),
+     wallSectionHeight: typeof sp.settings?.wall_section_height_cm === 'number' ? sp.settings.wall_section_height_cm : undefined,
+     roomLabelHeightCm: roomLabelHeightOverrideCm(sp.settings),
+@@ -127,10 +126,6 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
+     room_color: d.roomColor, room_opacity: d.roomOpacity, bg_color: d.bgColor || undefined,
+     name_color: { ...((previous?.name_color as Record<string, unknown> | undefined) || {}), ...appearance.nameColor },
+     wall_fill: { ...((previous?.wall_fill as Record<string, unknown> | undefined) || {}), ...appearance.wallFill },
+-    ...(d.openingAccent3d ? { opening_accent_3d: {
+-      ...(previous?.opening_accent_3d as Record<string, unknown> | undefined),
+-      ...d.openingAccent3d,
+-    } } : {}),
+     bg_mode: background.background_images.mode === 'off' ? background.bg_mode : d.bgImageBase ?? background.bg_mode,
+     north_deg: d.northDeg ?? undefined, sun_rays: d.sunRays,
+     sun_ray_origin: d.sunRayOrigin, moon: d.moon, glow_radius_cm: d.glowRadiusCm,
+@@ -160,8 +155,9 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
+   else delete settings.time_lighting_3d;
+   if (d.constantLight3d === 'night' || d.constantLight3d === 'twilight') settings.constant_light_3d = d.constantLight3d;
+   else delete settings.constant_light_3d;
+-  if (d.transparentWalls3d) settings.transparent_walls_3d = true;
+-  else delete settings.transparent_walls_3d;
++  delete settings.transparent_walls_3d;
++  if (d.wallTransparency3d) settings.wall_transparency_3d = Math.max(0, Math.min(100, Math.round(d.wallTransparency3d)));
++  else delete settings.wall_transparency_3d;
+   delete settings.device_shadows_3d;
+   writeSpaceDeviceBatterySetting(settings, d.deviceBatteryMode);
+   return writeSpaceSignalVisibility(settings, d.showLqiMode);
+diff --git a/src/editors/space-form.ts b/src/editors/space-form.ts
+index 3b5bdf5b31fa1caa560fec8e5144716dc3c7c1d3..14fa0da821e02b20608832847bb910f077a5ae93 100644
+--- a/src/editors/space-form.ts
++++ b/src/editors/space-form.ts
+@@ -436,25 +436,30 @@ function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:strin
+         {value:'facade',label:st('space.lower_walls_3d.facade')},
+         {value:'nearest',label:st('space.lower_walls_3d.nearest')}],
+       onChange:v => set(port,{...d,lowerWalls3d:v === 'off' ? undefined : v})})});
+-  const transparency = toggleRow({id:id('transparent-walls-3d'), title:st('space.transparent_walls_3d'),
+-    help:port.northControl ? shelp('space.transparent_walls_3d.help') : nothing,
+-    caption:port.northControl ? undefined : st('space.transparent_walls_3d.help'), checked:d.transparentWalls3d,
+-    onChange:v => set(port,{...d,transparentWalls3d:v})});
+-  const accent = colorRow({label:st('space.opening_accent_3d'),help:shelp('space.opening_accent_3d.help'),
+-    picker:colorField({hex:d.openingAccent3d?.c || '#ffffff',opacity:d.openingAccent3d?.a ?? 1,
+-      picker:html`<hp-color-opacity data-hp="field" data-field=${id('opening-accent-3d')}
+-        .label=${st('space.opening_accent_3d')} hide-label flat-swatch .opacityLabel=${t('space.opacity')}
+-        .pickerLabels=${host._colorPickerLabels} .color=${d.openingAccent3d?.c || '#ffffff'} .opacity=${d.openingAccent3d?.a ?? 1}
+-        @hp-color-opacity-change=${(e:CustomEvent<{color:string;opacity:number}>)=>set(port,{...d,openingAccent3d:{c:e.detail.color,a:e.detail.opacity}})}
+-      ></hp-color-opacity>`})});
++  const transparency = field({label:st('space.transparent_walls_3d'), help:shelp('space.transparent_walls_3d.help'),
++    control:unitInput({id:id('wall-transparency-3d'),fieldId:'wall-transparency-3d',wide:!!port.northControl,
++      ariaLabel:st('space.transparent_walls_3d'),value:String(d.wallTransparency3d ?? 0),
++      min:0,max:100,step:1,unit:'%',placeholder:'0',
++      onInput:(raw, input) => {
++        if (raw === '') return;
++        const percent = Math.min(100, Math.max(0, Math.round(Number(raw))));
++        if (!Number.isFinite(percent)) return;
++        if (raw !== String(percent)) input.value = String(percent);
++        set(port,{...d,wallTransparency3d:percent});
++      },
++      onChange:(raw,input) => {
++        if (!raw) {
++          input.value = '0';
++          set(port,{...d,wallTransparency3d:0});
++        }
++      }})});
+   const openingHeights = host._haOpeningHeightDefaultsApi === 1 ? defaults : [];
+   const rows: FormSectionContent[] = port.northControl ? [
+-    html`${subsection({title:st('space.visibility')})}${wallVisibility}
+-      ${transparency}`,
++    html`${subsection({title:st('space.visibility')})}<div class="hpf-space-pair">${wallVisibility}${transparency}</div>`,
+     html`<div class="hpf-space-pair">${heights}</div>`,
+-    html`${subsection({title:st('space.openings_group')})}${accent}
+-      ${openingHeights.length ? html`<div class="hpf-opening-heights">${openingHeights}</div>` : nothing}`,
+-  ] : [...heights, wallVisibility, transparency, accent, ...openingHeights];
++    ...(openingHeights.length ? [html`${subsection({title:st('space.openings_group')})}
++      <div class="hpf-opening-heights">${openingHeights}</div>`] : []),
++  ] : [...heights, wallVisibility, transparency, ...openingHeights];
+   return formCard({id:'3d',title:st('space.section_3d'),body:spaceFormSections(port,rows)});
+ }
+ 
+diff --git a/src/finishes/catalog.ts b/src/finishes/catalog.ts
+index 79c31380e986200a043a5ec3b1f6c27b6485c1f7..25a55605fa650b41e8519c798022d3084819bb3d 100644
+--- a/src/finishes/catalog.ts
++++ b/src/finishes/catalog.ts
+@@ -26,7 +26,7 @@ const FIRST: Partial<Record<FinishRole, BuiltInMaterial[]>> = {
+   leaf: ['paint', 'wood', 'metal'],
+   sill: ['paint', 'wood', 'metal'],
+ };
+-const IMAGE_ROLES: FinishRole[] = ['wall', 'floor', 'leaf', 'column', 'sill', 'reveal'];
++const IMAGE_ROLES: FinishRole[] = ['top', 'wall', 'floor', 'leaf', 'column', 'sill', 'reveal'];
+ 
+ export function materialsFor(role: FinishRole): readonly FinishMaterial[] {
+   const materials: FinishMaterial[] = [...new Set([...(FIRST[role] ?? ['paint', 'wallpaper', 'plaster']),
+diff --git a/src/finishes/draft.ts b/src/finishes/draft.ts
+index fb66163b2775fd73c88883aa54e6a28c1b591d82..9b903321788d7687c8a7734b3dc2b5e2968b9088 100644
+--- a/src/finishes/draft.ts
++++ b/src/finishes/draft.ts
+@@ -8,6 +8,7 @@ import type { Stair } from '../stairs';
+ import { paintObjectColor, savedObjectColor, type PaintObjectCollection } from './object-color';
+ 
+ export type FinishAddress =
++  | { kind: 'wallCut'; id: 'all' }
+   | { kind: 'floor'; id: string }
+   | { kind: 'column'; id: string }
+   | { kind: 'wall'; edge: EdgeRef; face: WallFace }
+@@ -15,6 +16,7 @@ export type FinishAddress =
+   | { kind: 'object'; id: string; collection: PaintObjectCollection; part: string };
+ 
+ export interface FinishSpace {
++  wall_cut_finish?: SurfaceFinish;
+   plan_graph?: PlanGraph;
+   rooms: RoomCfg[];
+   wall_columns?: WallColumnCfg[];
+@@ -36,6 +38,7 @@ const keyOf = (address: FinishAddress): string => address.kind === 'wall'
+ 
+ export function findFinish(space: FinishSpace, address: FinishAddress): SurfaceFinish | string | undefined {
+   switch (address.kind) {
++    case 'wallCut': return space.wall_cut_finish;
+     case 'floor':
+       return space.rooms.find(room => room.id === address.id)?.finish?.floor;
+     case 'column':
+@@ -75,6 +78,11 @@ export function updateFinishes<T extends FinishSpace>(space: T, changes: readonl
+     const value = columnFinishOf(stored);
+     if (!jsonValueEqual(findFinish(space, address) ?? null, expected ?? null)) throw new Error('stale-surface-finish');
+     switch (address.kind) {
++      case 'wallCut':
++        result = { ...result };
++        if (value) result.wall_cut_finish = value;
++        else delete result.wall_cut_finish;
++        break;
+       case 'floor':
+         if (!result.rooms.some(room => room.id === address.id)) throw new Error('missing-surface');
+         result = { ...result, rooms: result.rooms.map(room => room.id === address.id
+diff --git a/src/finishes/editor.ts b/src/finishes/editor.ts
+index f9522505add17580db6157430f93e728e9e962be..aea470de3be464b17600a3da6292d1d4e47e2ce1 100644
+--- a/src/finishes/editor.ts
++++ b/src/finishes/editor.ts
+@@ -100,6 +100,8 @@ export class PaintEditor {
+   private galleryPart?: PaintSection;
+   private recent: string[] = [];
+   private recentMaterials: BuiltInMaterial[] = [];
++  private readonly recentStyles = new Map<BuiltInMaterial, SurfaceFinish>();
++  private readonly peerColors = new Map<string, string>();
+   private readonly samples = new Map<BuiltInMaterial, string>();
+   private readonly previews = new Map<BuiltInMaterial, HTMLCanvasElement>();
+   private preview = new Map<string, FinishChange>();
+@@ -114,9 +116,26 @@ export class PaintEditor {
+       const used = JSON.parse(localStorage.getItem('houseplan.paint.recent-materials') || '[]');
+       if (Array.isArray(used)) this.recentMaterials = [...new Set(used.filter(key => typeof key === 'string'
+         && Object.prototype.hasOwnProperty.call(FINISH_MATERIALS, key)))].slice(0, 6);
++      const styles = JSON.parse(localStorage.getItem('houseplan.paint.recent-styles') || '{}');
++      for (const key of this.recentMaterials) {
++        const style = styles?.[key];
++        if (style?.material === key && resolveFinish(style)) this.recentStyles.set(key, style);
++      }
+     } catch { /* Storage can be disabled or cleared by the browser. */ }
+   }
+ 
++  private rememberStyle(value?: SurfaceFinish): void {
++    const finish = resolveFinish(value);
++    if (!finish || finish.material === 'image') return;
++    const { color: _surfaceColor, ...style } = finish;
++    const key = finish.material;
++    if (jsonValueEqual(this.recentStyles.get(key) ?? null, style)) return;
++    this.recentStyles.set(key, style);
++    try {
++      localStorage.setItem('houseplan.paint.recent-styles', JSON.stringify(Object.fromEntries(this.recentStyles)));
++    } catch { /* The in-memory list still works when storage is disabled. */ }
++  }
++
+   private rememberColor(color: string): void {
+     if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+     color = color.toLowerCase();
+@@ -140,6 +159,16 @@ export class PaintEditor {
+   }
+ 
+   private edits(): FinishChange[] {
++    const edits = this.expandedEdits();
++    if (!this.peerColors.size) return edits;
++    return edits.filter(edit => {
++      const color = this.peerColors.get(addressKey(edit.address));
++      if (color && edit.after) edit.after = { ...edit.after, color };
++      return !jsonValueEqual(edit.before ?? null, edit.after ?? null);
++    });
++  }
++
++  private expandedEdits(): FinishChange[] {
+     const draft = this.draft;
+     if (!draft) return [];
+     if (this.group && this.target?.openingType && this.commonColor && !this.commonFinish) {
+@@ -249,6 +278,7 @@ export class PaintEditor {
+     // A separate section keeps the shared material controls independent from the frame.
+     const frame = this.target?.openingType && this.target.sections.find(s => s.label === 'frame');
+     this.common = frame ? { ...frame } : undefined;
++    this.peerColors.clear();
+     this.commonFinish = undefined;
+     this.commonColor = undefined;
+     this.overrides.clear();
+@@ -321,8 +351,23 @@ export class PaintEditor {
+     return section === this.common ? this.sharedValue().value : this.draft?.get(section.address);
+   }
+ 
+-  private paintAll(finish?: SurfaceFinish, colorOnly?: string): void {
++  private surfaceColor(address: FinishAddress): string {
++    const key = addressKey(address);
++    const value = this.preview.has(key) ? this.preview.get(key)?.after : this.draft?.get(address);
++    return resolveFinish(value)?.color ?? value?.color ?? '#e8e4de';
++  }
++
++  private preservePeers(peers: readonly FinishAddress[], keep: boolean): void {
++    for (const peer of peers) {
++      if (keep) this.peerColors.set(addressKey(peer), this.surfaceColor(peer));
++      else this.peerColors.delete(addressKey(peer));
++    }
++  }
++
++  private paintAll(finish?: SurfaceFinish, colorOnly?: string, recent = false): void {
+     if (!this.target?.openingType || !this.draft || !this.host.enabled() || this.host.failure()) return;
++    this.peerColors.clear();
++    this.preservePeers(this.target.extraLeaves ?? [], recent);
+     this.commonColor = colorOnly;
+     if (!colorOnly) {
+       this.commonFinish = { value: finish };
+@@ -330,8 +375,10 @@ export class PaintEditor {
+       this.alternates.clear();
+     }
+     this.galleryPart = undefined;
+-    for (const { address } of this.target.sections) {
+-      if (colorOnly) this.draft.set(address, this.recolor(this.draft.get(address), colorOnly), true);
++    for (const { address, group } of this.target.sections) {
++      this.preservePeers(group ?? [], recent);
++      if (recent && finish) this.draft.set(address, { ...finish, color: this.surfaceColor(address) }, true);
++      else if (colorOnly) this.draft.set(address, this.recolor(this.draft.get(address), colorOnly), true);
+       else this.draft.set(address, finish, true);
+     }
+     this.pulse = false;
+@@ -339,9 +386,12 @@ export class PaintEditor {
+     this.change();
+   }
+ 
+-  private set(section: PaintSection, finish?: SurfaceFinish): void {
++  private set(section: PaintSection, finish?: SurfaceFinish, recent = false): void {
+     if (!this.host.enabled() || this.host.failure()) return;
+-    if (section === this.common) return this.paintAll(finish);
++    this.rememberStyle(finish);
++    if (section === this.common) return this.paintAll(finish, undefined, recent);
++    this.preservePeers([...section.same, ...section.group ?? []], recent);
++    if (recent && finish) finish = { ...finish, color: this.surfaceColor(section.address) };
+     const mixed = this.baseline && this.related(section.address).some(peer =>
+       !jsonValueEqual(findFinish(this.baseline!.space, peer) ?? null, finish ?? null));
+     if (this.target?.openingType) this.overrides.add(section);
+@@ -386,7 +436,7 @@ export class PaintEditor {
+     }
+   }
+ 
+-  private setMaterial(section: PaintSection, material?: FinishMaterial): void {
++  private setMaterial(section: PaintSection, material?: FinishMaterial, recent = false): void {
+     const current = this.currentFinish(section);
+     const key = section === this.common ? 'common' : addressKey(section.address);
+     const cache = section === this.common ? this.sharedAlternates : this.alternates;
+@@ -401,6 +451,10 @@ export class PaintEditor {
+       this.recentMaterials = [material, ...this.recentMaterials.filter(key => key !== material)].slice(0, 6);
+       try { localStorage.setItem('houseplan.paint.recent-materials', JSON.stringify(this.recentMaterials)); } catch {}
+     }
++    if (recent && material) {
++      this.set(section, this.recentStyles.get(material) ?? defaultFinish(material), true);
++      return;
++    }
+     const former = material && cache.get(JSON.stringify([key, material]));
+     this.set(section, former || (material ? defaultFinish(material, current?.color) : undefined));
+   }
+@@ -524,7 +578,7 @@ export class PaintEditor {
+         <button type="button" class="hp-prop-choice hp-paint-material ${inherited ? 'active' : ''}" aria-pressed=${inherited}
+           @click=${() => this.setMaterial(section)}>
+           <span class="hp-paint-swatch" aria-hidden="true"><ha-icon icon="mdi:layers-outline"></ha-icon></span>
+-          <span>${text.inherit}</span>
++          <span>${section.address.kind === 'opening' || section.address.kind === 'wallCut' ? text.originalOpening : text.inherit}</span>
+         </button>
+         ${materialsHere.map(material => html`
+           <button type="button" class="hp-prop-choice hp-paint-material ${key === material ? 'active' : ''}"
+@@ -562,7 +616,7 @@ export class PaintEditor {
+           ${this.recentMaterials.filter(material => materialsHere.includes(material)).map(material => html`<button type="button" class="hp-prop-choice hp-paint-color hp-paint-sample"
+             aria-label=${text.materialNames[materials.indexOf(material)]} data-hp-tooltip=${text.materialNames[materials.indexOf(material)]}
+             aria-pressed=${key === material} style=${styleMap({ backgroundImage: this.samples.get(material) })}
+-            @click=${() => this.setMaterial(section, material)}></button>`)}
++            @click=${() => this.setMaterial(section, material, true)}></button>`)}
+         </div>` : nothing}
+       ${image && !this.host.images().some(item => item.id === image.asset_id) ? html`<p>${text.missing}</p>` : nothing}
+       <div class="hp-prop-fields">
+@@ -579,7 +633,7 @@ export class PaintEditor {
+           }) : nothing}
+         ${finish && canSetGloss(finish) ? this.select('paint-gloss', text.gloss, finish.gloss ?? 'matte', ['matte', 'satin', 'gloss'] as const,
+           value => value === 'gloss' ? text.shiny : text[value], gloss => update({ gloss })) : nothing}
+-        ${image && ['wall', 'floor', 'leaf'].includes(section.role) ? this.select('paint-fit', text.fit, image.fit ?? 'tile',
++        ${image && ['wall', 'floor', 'leaf', 'top'].includes(section.role) ? this.select('paint-fit', text.fit, image.fit ?? 'tile',
+           ['cover', 'contain', 'stretch', 'tile'] as const, value => text[value], fit => update({ image: { ...image, fit } })) : nothing}
+         ${finish && key !== 'paint' && (!image || imageTile || section.role === 'floor')
+           ? this.number(text.angle + ' (°)', finish.angle ?? 0, 0, 359, angle => update({ angle })) : nothing}
+@@ -644,7 +698,7 @@ export class PaintEditor {
+     const finish = resolveFinish(raw);
+     const color = finish?.color ?? section.colorOnly?.original;
+     const label = section.colorOnly ? color
+-      : finish ? text.materialNames[materials.indexOf(finish.material)] : raw ? text.unknownMaterial : text.inherit;
++      : finish ? text.materialNames[materials.indexOf(finish.material)] : raw ? text.unknownMaterial : section.address.kind === 'opening' || section.address.kind === 'wallCut' ? text.originalOpening : text.inherit;
+     return html`<span class="hp-paint-section-value">
+       ${color ? html`<span class="hp-paint-section-chip" style=${styleMap({ backgroundColor: color })} aria-hidden="true"></span>` : nothing}
+       ${label}
+diff --git a/src/finishes/opening-faces.ts b/src/finishes/opening-faces.ts
+index 49ae167bb53b18e6498bcd5e7c43121b02d9a818..b03539e68ede57e175e5018fd76bddd634bd610a 100644
+--- a/src/finishes/opening-faces.ts
++++ b/src/finishes/opening-faces.ts
+@@ -9,6 +9,16 @@ export function paintableOpeningPart(surface: IsoOpeningSurface, ring: readonly
+   pose?: IsoOpeningPanel['finishPose']): OpeningPart | undefined {
+   const kind = surface.kind;
+   let part: OpeningPart;
++  if (kind === 'leaf-edge' || kind === 'leaf-top') return 'leaf_edge';
++  // A glazed door uses separate prisms for its rails and stiles. Only the
++  // outside perimeter belongs to the edge, never the glazing or hardware.
++  if (pose && (kind === 'door-stile' || kind === 'door-rail')) {
++    const along = ring.map(([x, y]) =>
++      (x - pose.hinge[0]) * pose.tangent[0] + (y - pose.hinge[1]) * pose.tangent[1]);
++    if ([0, pose.length].some(end => along.every(x => Math.abs(x - end) < 1e-5)) ||
++        [pose.bottom, pose.top].some(end => ring.every(p => Math.abs(p[2] - end) < 1e-5)))
++      return 'leaf_edge';
++  }
+   if (kind === 'jamb-reveal' || kind === 'opening-lintel-underside') part = 'reveal';
+   else if (kind === 'window-sill' || kind === 'window-sill-side') part = 'sill';
+   else if (kind === 'door-frame' || kind === 'window-frame-side' || kind === 'window-frame-top' ||
+diff --git a/src/finishes/picking.ts b/src/finishes/picking.ts
+index 8cd77816967e34402572e077b9afba6e4a69c7e6..14b149e8efe5f9c68c872372ec26c977898e51fe 100644
+--- a/src/finishes/picking.ts
++++ b/src/finishes/picking.ts
+@@ -10,6 +10,7 @@ export type PaintWorldHit =
+   | { kind: 'opening' | 'object'; id: string; approach?: readonly [number, number, number]; point: readonly [number, number, number]; normal: readonly [number, number, number] };
+ 
+ export type SurfaceSelection =
++  | { kind: 'wallCut'; id: 'all' }
+   | { kind: 'floor'; id: string }
+   | { kind: 'column'; id: string }
+   | { kind: 'opening'; id: string; side?: 'leaf_a' | 'leaf_b' }
+diff --git a/src/finishes/scene.ts b/src/finishes/scene.ts
+index 4ecda4f57a9ca4b45bcb95f00ac194264614adef..218849b5bcd7c7c7c0028ac547b9c04e38d77c01 100644
+--- a/src/finishes/scene.ts
++++ b/src/finishes/scene.ts
+@@ -8,7 +8,7 @@ type FinishImage = { id: string; url: string; width: number; height: number };
+ export type FinishImageOf = (finish: SurfaceFinish | undefined) => FinishImage | undefined;
+ 
+ const FACES: readonly WallFace[] = ['left', 'right', 'top', 'start', 'end'];
+-const PARTS: readonly OpeningPart[] = ['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b'];
++const PARTS: readonly OpeningPart[] = ['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b', 'leaf_edge'];
+ 
+ const draftParts = <K extends string>(keys: readonly K[], value: (key: K) => SurfaceFinish | undefined) => {
+   const result = keys.flatMap(key => {
+@@ -19,7 +19,8 @@ const draftParts = <K extends string>(keys: readonly K[], value: (key: K) => Sur
+ };
+ 
+ export function architectureFinishScene(space: SpaceModel, openings: readonly OpeningCfg[], imageOf: FinishImageOf,
+-  draft?: EditorScene): Plan3dWorldInput['architectureFinish'] {
++  draft?: EditorScene, savedCut?: SurfaceFinish): Plan3dWorldInput['architectureFinish'] {
++  const wallCut = draft ? draft.finish({ kind: 'wallCut', id: 'all' }, savedCut) : savedCut;
+   const wallFinish = <T extends WallSegmentEntry | PartitionCfg>(wall: T, kind: 'wall' | 'partition') => ({
+     ...wall, finishKind: kind,
+     ...(draft && { finish: draftParts(FACES, face =>
+@@ -27,7 +28,11 @@ export function architectureFinishScene(space: SpaceModel, openings: readonly Op
+   });
+   const allWalls = [...(space.wall_segments ?? []).map(wall => wallFinish(wall, 'wall')),
+     ...(space.partitions ?? []).map(wall => wallFinish(wall, 'partition'))];
+-  const walls = allWalls.filter(wall => !!wall.finish);
++  const walls = allWalls.flatMap(wall => {
++    if (!wall.finish) return [];
++    const { top: _oldSection, ...finish } = wall.finish;
++    return Object.keys(finish).length ? [{ ...wall, finish }] : [];
++  });
+   const columns = (space.wall_columns ?? []).flatMap(column => {
+     const saved = columnFinishOf(column.finish);
+     const finish = draft ? draft.finish({ kind: 'column', id: column.id }, saved) : saved;
+@@ -36,7 +41,7 @@ export function architectureFinishScene(space: SpaceModel, openings: readonly Op
+   const coated = openings.map(opening => draft ? { ...opening, finish: draftParts(PARTS, part =>
+     draft.finish({ kind: 'opening', id: opening.id, part }, opening.finish?.[part])) } : opening)
+     .filter(opening => !!opening.finish);
+-  if (!walls.length && !columns.length && !coated.length) return undefined;
++  if (!wallCut && !walls.length && !columns.length && !coated.length) return undefined;
+ 
+   const images = new Map<string, FinishImage>();
+   const addImage = (finish: SurfaceFinish | undefined) => {
+@@ -45,6 +50,7 @@ export function architectureFinishScene(space: SpaceModel, openings: readonly Op
+   };
+   for (const owner of [...walls, ...coated]) Object.values(owner.finish ?? {}).forEach(addImage);
+   for (const column of columns) addImage(columnFinishOf(column.finish));
+-  return { scope: space.id, walls, columns, openings: coated, images: [...images.values()],
++  addImage(wallCut);
++  return { scope: space.id, wallCut, walls, columns, openings: coated, images: [...images.values()],
+     ...(walls.length && { allWalls, graph: space.plan_graph }) };
+ }
+diff --git a/src/finishes/session.ts b/src/finishes/session.ts
+index ba581c028cca1f63b4ced8456ef8b774d809970f..46e07dfd649179fe5488d182e4e20836ec23b704 100644
+--- a/src/finishes/session.ts
++++ b/src/finishes/session.ts
+@@ -59,7 +59,7 @@ class PaintSession implements EditorSession {
+     });
+     this.scene = {
+       display: { showBorders: true, showNames: false, hideDecor: false, hideOpenings: false,
+-        transparentWalls3d: false, lowerWalls3d: undefined, glow: false },
++        wallTransparency3d: 0, lowerWalls3d: undefined, glow: false },
+       plainRooms: true,
+       finish: (address, saved) => editor.visual(address, saved),
+       object: (record, collection) => editor.objectVisual(record, collection),
+@@ -110,7 +110,11 @@ class PaintSession implements EditorSession {
+     const hit = this.host._plan3dHost?.paintPick(event.clientX, event.clientY), space = this.host._spaceModel();
+     if (!hit || !space) return undefined;
+     const sectionHeight = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, this.host._curSpaceCfg);
+-    return resolveSurfaceSelection(hit, space, this.rooms, RENDER_UNITS_PER_CM, this.host._openingsR, sectionHeight);
++    const selected = resolveSurfaceSelection(hit, space, this.rooms, RENDER_UNITS_PER_CM, this.host._openingsR, sectionHeight);
++    // Include lintels and joined corners even when there is no unique edge owner.
++    if (hit.kind === 'wall' && Math.abs(hit.normal[1]) > .9 && selected?.kind !== 'column')
++      return { kind: 'wallCut', id: 'all' };
++    return selected;
+   }
+ 
+   beforeLeave(next: () => void): void { this.editor.beforeLeave(next); }
+diff --git a/src/finishes/strings.ts b/src/finishes/strings.ts
+index aadcf45b8de5081bb42bfa7ee2fa9779a914bc6e..043630fde0b1245afd3f92c71f461e452336d5d8 100644
+--- a/src/finishes/strings.ts
++++ b/src/finishes/strings.ts
+@@ -13,6 +13,7 @@ const en = {
+   save: 'Save', cancel: 'Cancel', error: 'Could not save the finish.', conflict: 'The plan changed in another session.',
+   reload: 'Discard draft and reload plan', unpaintable: 'This model has no editable colors.',
+   floor: 'Floor', wall: 'Wall', column: 'Column', opening: 'Opening', object: 'Object', frame: 'Frame',
++  wallCut: 'Wall cross-section', leaf_edge: 'Leaf edges', originalOpening: 'Original finish',
+   leaf_a: 'Leaf, side A', leaf_b: 'Leaf, side B', sill: 'Sill', reveal: 'Reveals',
+   facade: 'Paint the whole facade', wholeRoom: 'Paint all walls in this room', matchingOpenings: 'Apply to matching openings',
+   mixed: 'Mixed finishes', replacements: 'Existing finishes to replace',
+@@ -36,6 +37,7 @@ const ru: Copy = {
+   save: 'Сохранить', cancel: 'Отмена', error: 'Не удалось сохранить отделку.', conflict: 'План изменился в другом сеансе.',
+   reload: 'Отбросить черновик и загрузить план', unpaintable: 'У этой модели нельзя поменять цвет.',
+   floor: 'Пол', wall: 'Стена', column: 'Колонна', opening: 'Проём', object: 'Предмет', frame: 'Рама или коробка',
++  wallCut: 'Срез стен', leaf_edge: 'Торцы полотна', originalOpening: 'Исходная отделка',
+   leaf_a: 'Полотно, сторона А', leaf_b: 'Полотно, сторона Б', sill: 'Подоконник', reveal: 'Откосы',
+   facade: 'Покрасить весь фасад', wholeRoom: 'Покрасить все стены в комнате', matchingOpenings: 'Применить к таким же проёмам',
+   mixed: 'Разная отделка', replacements: 'Будет заменена отделка',
+@@ -58,6 +60,7 @@ const de: Copy = {
+   save: 'Speichern', cancel: 'Abbrechen', error: 'Die Oberfläche konnte nicht gespeichert werden.', conflict: 'Der Plan wurde in einer anderen Sitzung geändert.',
+   reload: 'Entwurf verwerfen und Plan neu laden', unpaintable: 'Dieses Modell hat keine bearbeitbaren Farben.',
+   floor: 'Boden', wall: 'Wand', column: 'Säule', opening: 'Öffnung', object: 'Gegenstand', frame: 'Rahmen',
++  wallCut: 'Wandschnitt', leaf_edge: 'Blattkanten', originalOpening: 'Ursprüngliche Oberfläche',
+   leaf_a: 'Flügel, Seite A', leaf_b: 'Flügel, Seite B', sill: 'Fensterbank', reveal: 'Laibung',
+   facade: 'Ganze Fassade gestalten', wholeRoom: 'Alle Wände dieses Raums gestalten', matchingOpenings: 'Auf gleichartige Öffnungen anwenden',
+   mixed: 'Unterschiedliche Oberflächen', replacements: 'Vorhandene Oberflächen werden ersetzt',
+@@ -79,6 +82,7 @@ const fr: Copy = {
+   save: 'Enregistrer', cancel: 'Annuler', error: 'La finition n’a pas pu être enregistrée.', conflict: 'Le plan a changé dans une autre session.',
+   reload: 'Abandonner le brouillon et recharger le plan', unpaintable: 'Les couleurs de ce modèle ne sont pas modifiables.',
+   floor: 'Sol', wall: 'Mur', column: 'Colonne', opening: 'Ouverture', object: 'Objet', frame: 'Cadre',
++  wallCut: 'Coupe des murs', leaf_edge: 'Chants du battant', originalOpening: 'Finition initiale',
+   leaf_a: 'Battant, face A', leaf_b: 'Battant, face B', sill: 'Appui de fenêtre', reveal: 'Tableaux',
+   facade: 'Appliquer à toute la façade', wholeRoom: 'Appliquer à tous les murs de la pièce', matchingOpenings: 'Appliquer aux ouvertures du même type',
+   mixed: 'Finitions différentes', replacements: 'Finitions à remplacer',
+@@ -100,6 +104,7 @@ const es: Copy = {
+   save: 'Guardar', cancel: 'Cancelar', error: 'No se pudo guardar el acabado.', conflict: 'El plano ha cambiado en otra sesión.',
+   reload: 'Descartar el borrador y recargar el plano', unpaintable: 'Este modelo no tiene colores editables.',
+   floor: 'Suelo', wall: 'Pared', column: 'Columna', opening: 'Hueco', object: 'Objeto', frame: 'Marco',
++  wallCut: 'Sección de muros', leaf_edge: 'Cantos de la hoja', originalOpening: 'Acabado original',
+   leaf_a: 'Hoja, lado A', leaf_b: 'Hoja, lado B', sill: 'Alféizar', reveal: 'Jambas',
+   facade: 'Aplicar a toda la fachada', wholeRoom: 'Aplicar a todas las paredes de la habitación', matchingOpenings: 'Aplicar a huecos del mismo tipo',
+   mixed: 'Acabados diferentes', replacements: 'Acabados que se sustituirán',
+@@ -121,6 +126,7 @@ const nl: Copy = {
+   save: 'Opslaan', cancel: 'Annuleren', error: 'De afwerking kon niet worden opgeslagen.', conflict: 'De plattegrond is gewijzigd in een andere sessie.',
+   reload: 'Concept verwerpen en plattegrond opnieuw laden', unpaintable: 'Dit model heeft geen bewerkbare kleuren.',
+   floor: 'Vloer', wall: 'Wand', column: 'Kolom', opening: 'Opening', object: 'Voorwerp', frame: 'Kozijn',
++  wallCut: 'Wanddoorsnede', leaf_edge: 'Bladranden', originalOpening: 'Oorspronkelijke afwerking',
+   leaf_a: 'Deur- of raamblad, zijde A', leaf_b: 'Deur- of raamblad, zijde B', sill: 'Vensterbank', reveal: 'Dagkanten',
+   facade: 'Hele gevel afwerken', wholeRoom: 'Alle wanden in deze kamer afwerken', matchingOpenings: 'Toepassen op hetzelfde type opening',
+   mixed: 'Verschillende afwerkingen', replacements: 'Afwerkingen die worden vervangen',
+@@ -142,6 +148,7 @@ const tr: Copy = {
+   save: 'Kaydet', cancel: 'İptal', error: 'Yüzey kaydedilemedi.', conflict: 'Plan başka bir oturumda değiştirildi.',
+   reload: 'Taslağı at ve planı yeniden yükle', unpaintable: 'Bu modelin düzenlenebilir rengi yok.',
+   floor: 'Zemin', wall: 'Duvar', column: 'Sütun', opening: 'Açıklık', object: 'Nesne', frame: 'Çerçeve',
++  wallCut: 'Duvar kesiti', leaf_edge: 'Kanat kenarları', originalOpening: 'Orijinal kaplama',
+   leaf_a: 'Kanat, A yüzü', leaf_b: 'Kanat, B yüzü', sill: 'Pencere denizliği', reveal: 'Söveler',
+   facade: 'Tüm cepheye uygula', wholeRoom: 'Odanın tüm duvarlarına uygula', matchingOpenings: 'Aynı tür açıklıklara uygula',
+   mixed: 'Farklı yüzeyler', replacements: 'Değiştirilecek kaplamalar',
+diff --git a/src/finishes/targets.ts b/src/finishes/targets.ts
+index 861e95166da417aca0d763b01865294d99df7353..fda3d0a4a3c7903898bb51f7d1599f7a4c93ca60 100644
+--- a/src/finishes/targets.ts
++++ b/src/finishes/targets.ts
+@@ -39,6 +39,10 @@ const wallAddress = (edge: EdgeRef, face: WallFace): FinishAddress => ({ kind: '
+ export function paintTarget(space: SpaceModel, openings: readonly OpeningCfg[], selection: SurfaceSelection, unit: number): PaintTarget {
+   const graph = space.plan_graph;
+   const section = (address: FinishAddress, role: FinishRole, label?: OpeningPart): PaintSection => ({ address, role, label, same: [] });
++  if (selection.kind === 'wallCut') {
++    const cut = { kind: 'wallCut', id: 'all' } as const;
++    return { selection: cut, sections: [section(cut, 'top')] };
++  }
+   if (selection.kind === 'floor') return { selection, title: space.rooms.find(room => room.id === selection.id)?.name,
+     sections: [section(selection, 'floor')] };
+   if (selection.kind === 'column') return { selection, sections: [section(selection, 'column')] };
+@@ -46,17 +50,18 @@ export function paintTarget(space: SpaceModel, openings: readonly OpeningCfg[],
+   const rooms = roomSides(graph, space, unit);
+   if (selection.kind === 'wall') {
+     const { face, edge } = selection;
++    if (face === 'top') return paintTarget(space, openings, { kind: 'wallCut', id: 'all' }, unit);
+     if (face === 'start' || face === 'end') return { selection, sections: [section(wallAddress(edge, face), 'end')] };
+-    const side = face === 'top' ? 'left' : face;
++    const side = face;
+     const owner = rooms.get(edgeKey(edge))?.[side];
+     const same = straightWall(graph, { edge, side }, rooms).slice(1)
+-      .map(row => wallAddress(row.edge, face === 'top' ? 'top' : row.side));
+-    const grouped = face !== 'top' && (owner || edge.kind === 'wall');
++      .map(row => wallAddress(row.edge, row.side));
++    const grouped = owner || edge.kind === 'wall';
+     const group = grouped ? graph.edges.flatMap(peer => peer.cm <= 0 || !owner && peer.kind !== 'wall' ? []
+       : sides.filter(direction => rooms.get(edgeKey(peer))?.[direction] === owner &&
+         (owner || sides.some(other => rooms.get(edgeKey(peer))?.[other] !== undefined)))
+         .map(direction => wallAddress(peer, direction))) : undefined;
+-    return { selection, sections: [{ address: wallAddress(edge, face), role: face === 'top' ? 'top' : 'wall', same, group }],
++    return { selection, sections: [{ address: wallAddress(edge, face), role: 'wall', same, group }],
+       groupLabel: grouped ? owner ? 'wholeRoom' : 'facade' : undefined,
+       roomName: owner ? space.rooms.find(room => room.id === owner)?.name : grouped ? null : undefined };
+   }
+@@ -67,8 +72,8 @@ export function paintTarget(space: SpaceModel, openings: readonly OpeningCfg[],
+       && opening.opening_features.leaves.some(item => item.door));
+   const leaf = hasLeaf(picked);
+   const parts: OpeningPart[] = picked.type === 'passage' ? ['reveal']
+-    : picked.type === 'window' ? ['frame', 'reveal', 'sill', ...(leaf ? ['leaf_a', 'leaf_b'] as const : [])]
+-      : ['leaf_a', 'leaf_b', 'frame', 'reveal'];
++    : picked.type === 'window' ? ['frame', 'reveal', 'sill', ...(leaf ? ['leaf_a', 'leaf_b', 'leaf_edge'] as const : [])]
++      : ['leaf_a', 'leaf_b', 'leaf_edge', 'frame', 'reveal'];
+   const axisFacing = (opening: OpeningCfg, side: 'leaf_a' | 'leaf_b'): WallSide => {
+     const host = opening.host;
+     const records = host?.kind === 'partition' ? space.partitions : space.wall_segments ?? [];
+@@ -86,18 +91,18 @@ export function paintTarget(space: SpaceModel, openings: readonly OpeningCfg[],
+     (!!openingType || (owner ? sides.some(other => hosts(peer)?.[other] === owner)
+       : peer.host?.kind === 'wall' && sides.some(other => hosts(peer)?.[other] === undefined))));
+   const extraLeaves: FinishAddress[] = openingType === 'window' && !leaf
+-    ? peers.filter(hasLeaf).flatMap(peer => (['leaf_a', 'leaf_b'] as const).map(part =>
++    ? peers.filter(hasLeaf).flatMap(peer => (['leaf_a', 'leaf_b', 'leaf_edge'] as const).map(part =>
+       ({ kind: 'opening' as const, id: peer.id, part }))) : [];
+   return { selection, openingType, extraLeaves,
+     groupLabel: peers.length ? openingType === 'window' ? 'allWindows' : openingType === 'door' ? 'allDoors' : 'matchingOpenings' : undefined,
+     sections: parts.map(part => {
+     const common = part !== 'leaf_a' && part !== 'leaf_b';
+-    const group = openingType || common || part === side ? peers.filter(peer => common || hasLeaf(peer)).map(peer => ({ kind: 'opening', id: peer.id,
++    const group = openingType || common || part === side ? peers.filter(peer => (common && part !== 'leaf_edge') || hasLeaf(peer)).map(peer => ({ kind: 'opening', id: peer.id,
+       part: openingType || common ? part : ownerAt(peer, 'leaf_a') === owner ? 'leaf_a' : 'leaf_b',
+     }) as const) : undefined;
+     const room = common ? undefined : ownerAt(picked, part);
+     const roomName = common ? undefined : room ? space.rooms.find(candidate => candidate.id === room)?.name || undefined : null;
+-    return { ...section({ kind: 'opening', id: picked.id, part }, common ? part : 'leaf', part), group, roomName };
++    return { ...section({ kind: 'opening', id: picked.id, part }, common && part !== 'leaf_edge' ? part : 'leaf', part), group, roomName };
+   }) };
+ }
+ 
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index 7ac6e687c36ee3d75d6e8f07e5fd1c664f81ed13..c4c3ae7b2f7ad1ae52d12e3a86def296775d1c3d 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -13028,8 +13028,8 @@ export class HouseplanCard extends LitElement {
+       hideOpenings: !dialog.showBorders,
+       color: dialog.roomColor,
+       opacity: dialog.roomOpacity,
++      wallTransparency3d: dialog.wallTransparency3d ?? 0,
+       ...spaceDraftAppearanceOf(dialog,this._curSpaceCfg,this._settings),
+-      openingAccent3d: dialog.openingAccent3d,
+       fill: dialog.fillMode,
+       customFill: dialog.customFill ? customFillOf(dialog.customFill) : DEFAULT_CUSTOM_FILL,
+       glow: dialog.glowEnabled,
+@@ -13116,10 +13116,8 @@ export class HouseplanCard extends LitElement {
+       return this._editorRuntime._renderOpeningDragBodies(disp, true);
+     if (disp && !disp.showBorders && (this._mode === 'view' || this._mode === 'devices'))
+       return svg`` as unknown as TemplateResult;
+-    // With both masonry surfaces explicitly invisible, keep the floor
+-    // continuous through the wall footprint. A translucent wall still has
+-    // a full base; openings and the physical model are unchanged in both cases.
+-    if (this._renderProjection === 'iso' && disp.transparentWalls3d && disp.wallFill.a === 0 && disp.opacity === 0)
++    // The 2D hatch never participates in the 3D wall base.
++    if (this._renderProjection === 'iso' && disp.wallTransparency3d === 100)
+       return svg`` as unknown as TemplateResult;
+     const united = this._renderProjection === 'iso'
+       ? this._isoWallBaseGeometry() : this._wallUnionGeometry();
+@@ -15378,7 +15376,12 @@ export class HouseplanCard extends LitElement {
+     }));
+     // #780 r1 M1: a strip keeps its value badge at the anchor; no icon, pulse or slot.
+     const ledDevs = !sessionScene && leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
+-    const disp = this._spaceDisplayForRender();
++    const display = this._spaceDisplayForRender();
++    // Only the flat plan uses the hatch and fill. A 3D wall has a neutral
++    // base under its finish and one independent opacity for all faces.
++    const wallOpacity = 1 - display.wallTransparency3d / 100;
++    const disp = iso ? { ...display, color: '#a2a8ae', opacity: wallOpacity,
++      wallFill: { c: '#ffffff', a: wallOpacity } } : display;
+     if (!wantsCatalog) this._furnitureCatalog.update(iso && this._mode === 'view');
+     const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
+     // The warm panel snapshot contains placements, not decoded meshes. An
+@@ -15557,8 +15560,8 @@ export class HouseplanCard extends LitElement {
+       const content = this._frameOf();
+       // Ground-level masonry is shared with the 2D plan. It includes window
+       // aprons but not door thresholds. Only translucent 3D exposes this ink.
+-      const wallBase = disp.transparentWalls3d && (disp.opacity > 0 || disp.wallFill.a > 0)
+-        && (disp.opacity < 1 || disp.wallFill.a < 1) ? this._isoWallBaseGeometry() : null;
++      const wallBase = wallOpacity > 0 && wallOpacity < 1
++        ? this._isoWallBaseGeometry() : null;
+       const floorInk = (neutral: boolean): import('./plan-3d-world').Plan3dFloorInk | undefined => {
+         const bounds = content.all, decor = this._decorList;
+         const volumeCatalog = useFurnitureVolume && !disp.hideDecor && decor.some(shape => shape.kind === 'furniture');
+@@ -15609,7 +15612,7 @@ export class HouseplanCard extends LitElement {
+         const url = asset && this._display(asset.url);
+         return asset && url ? { id: asset.asset_id, url, width: asset.width, height: asset.height } : undefined;
+       };
+-      const architectureFinish = architectureFinishScene(space, this._openingsR, finishImageSource, sessionScene);
++      const architectureFinish = architectureFinishScene(space, this._openingsR, finishImageSource, sessionScene, this._curSpaceCfg?.wall_cut_finish);
+       const rooms3d = (fills: typeof roomFills) => space.rooms.flatMap((room, index) => {
+         const color = fills.byRoom.get(room);
+         const id = room.id || '#' + index;
+@@ -15701,6 +15704,7 @@ export class HouseplanCard extends LitElement {
+           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
+           roomHover: this._spatialRoomHoverPaint(roomHover, content.all),
+           panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems,
++          openingTints: this._openingsR.flatMap(o => o.legacy_tint_3d ? [[o.id, o.legacy_tint_3d] as const] : []),
+           rooms: paintedRoomInputs, architectureFinish, ...sessionScene?.world(space, this._reducedMotion),
+           furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
+           furnitureVolumeState: useFurnitureVolume && furniture3d.length ? FURNITURE_VOLUME_RUNTIME.state() : undefined,
+@@ -15767,7 +15771,7 @@ export class HouseplanCard extends LitElement {
+               const floorPaint = planRoom ? new Map<string, RoomFloorPaint>() : this._roomFloorPaintFor(sceneSpace, true);
+               // Continue the existing room colour below translucent structure.
+               // Hit testing and light still use the physical clean floor.
+-              const visibleFloor = !planRoom && iso && isoLayers?.structural && disp.transparentWalls3d
++              const visibleFloor = !planRoom && iso && isoLayers?.structural && disp.wallTransparency3d > 0
+                 ? this._roomFloorPaintFor(sceneSpace, true, true) : null;
+               const polyCache = new Map<any, number[][] | null>();
+               const polyOf = (rr: any) => {
+@@ -16152,7 +16156,7 @@ export class HouseplanCard extends LitElement {
+             ...(markerCamera ? isoTileDepthStyles(markerCamera) : {}),
+             '--wall-fill': disp.wallFill.c, '--wall-fill-op': String(disp.wallFill.a),
+             '--iso-wall-side-op': iso ? String(disp.wallFill.a) : undefined,
+-            '--hp-slide-opacity': iso && disp.transparentWalls3d && (disp.opacity < 1 || disp.wallFill.a < 1) ? '1' : undefined,
++            '--hp-slide-opacity': iso && disp.wallTransparency3d > 0 ? '1' : undefined,
+           })}
+           @click=${(e: MouseEvent) => this._markupClick(e)}
+           @hp-3d-route-frame=${(event: CustomEvent) => {
+diff --git a/src/i18n/de.json b/src/i18n/de.json
+index 8d7d2df2a07b855f022e02d01ea8e384e48a8795..0b811f791f324394bf8ceeea3c7bb5c553567f73 100644
+--- a/src/i18n/de.json
++++ b/src/i18n/de.json
+@@ -680,7 +680,7 @@
+   "space.zero_wall_style.help": "Gestrichelte Wände ohne Dicke lassen Glow und Sonnenstrahlen durch, durchgezogene blockieren sie als Barriere ohne Fläche. Die Auswahl gilt für alle solchen Wände im Bereich, auch wenn ihre Linie in der Ansicht ausgeblendet ist.",
+   "space.zero_wall_style.help.aria": "Hilfe: Darstellung der Wände ohne Dicke",
+   "space.show_names": "Raumnamen anzeigen",
+-  "space.room_color": "Wandschraffurfarbe (Wandoberseiten in 3D)",
++  "space.room_color": "Wandschraffurfarbe (2D)",
+   "space.opacity": "Deckkraft",
+   "space.fill_label": "Raumausfüllung",
+   "space.fill_mode.help": "„Eigene Farbe“ gestaltet den Bereich; „Licht“, „Temperatur“ und „LQI“ verwenden aktuelle Daten aus Home Assistant. Glow wird separat aktiviert.",
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index dd1bd9e06b433257a85d8c216c25fa78b124a34f..e19f881ba7efd3b6bebf2fd9531d59362f017570 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -680,7 +680,7 @@
+   "space.zero_wall_style.help": "Dashed zero-thickness walls pass Glow and sun rays, while solid ones block them as zero-area barriers. The choice affects every such wall in the space even when its line is hidden in View.",
+   "space.zero_wall_style.help.aria": "Help: zero-thickness wall style",
+   "space.show_names": "Show room names",
+-  "space.room_color": "Wall hatching color (top of walls in 3D)",
++  "space.room_color": "Wall hatching color (2D)",
+   "space.opacity": "Opacity",
+   "space.fill_label": "Room fill",
+   "space.fill_mode.help": "“Custom colour” is styling, while “Light”, “Temperature” and “LQI” use current Home Assistant data; Glow is enabled separately.",
+diff --git a/src/i18n/es.json b/src/i18n/es.json
+index 52d209a4cba437100a022f1151be0d5f1507d9b8..6bc718df90e2d83144f37c311f72159a42a046e6 100644
+--- a/src/i18n/es.json
++++ b/src/i18n/es.json
+@@ -680,7 +680,7 @@
+   "space.zero_wall_style.help": "Las paredes discontinuas de grosor cero dejan pasar el halo de luz y los rayos del sol; las continuas los bloquean como barreras sin superficie. La elección afecta a todas estas paredes del espacio, aunque su línea esté oculta en la vista.",
+   "space.zero_wall_style.help.aria": "Ayuda: estilo de paredes de grosor cero",
+   "space.show_names": "Mostrar nombres de habitaciones",
+-  "space.room_color": "Color del rayado de paredes (parte superior en 3D)",
++  "space.room_color": "Color del rayado de paredes (2D)",
+   "space.opacity": "Opacidad",
+   "space.fill_label": "Relleno de habitaciones",
+   "space.fill_mode.help": "«Color personalizado» es solo estilo; «Luz», «Temperatura» y «LQI» usan datos actuales de Home Assistant. El halo se activa por separado.",
+diff --git a/src/i18n/fr.json b/src/i18n/fr.json
+index 7061ce963177504c1e5de240d38a933cd7663e67..35a479ac914e7d81f90e93117f507c8c9e80eb04 100644
+--- a/src/i18n/fr.json
++++ b/src/i18n/fr.json
+@@ -680,7 +680,7 @@
+   "space.zero_wall_style.help": "Les murs d’épaisseur nulle en pointillés laissent passer le halo et les rayons du soleil, tandis que les murs pleins les bloquent comme une barrière sans surface. Ce choix s’applique à tous ces murs de l’espace, même si leur ligne est masquée en mode Vue.",
+   "space.zero_wall_style.help.aria": "Aide : style des murs d’épaisseur nulle",
+   "space.show_names": "Afficher les noms des pièces",
+-  "space.room_color": "Couleur des hachures (dessus des murs en 3D)",
++  "space.room_color": "Couleur des hachures (2D)",
+   "space.opacity": "Opacité",
+   "space.fill_label": "Remplissage de la pièce",
+   "space.fill_mode.help": "« Couleur personnalisée » définit le style, tandis que « Lumière », « Température » et « LQI » utilisent les données actuelles de Home Assistant. Le halo s’active séparément.",
+diff --git a/src/i18n/nl.json b/src/i18n/nl.json
+index e82761b7e72f01a4750c02393e56c03d3caa07fa..6a86782a90b8b52b678a6e4dc895da9903330e95 100644
+--- a/src/i18n/nl.json
++++ b/src/i18n/nl.json
+@@ -680,7 +680,7 @@
+   "space.zero_wall_style.help": "Gestreepte muren zonder dikte laten Gloed en zonnestralen door, doorgetrokken muren houden ze tegen als barrière zonder oppervlakte. De keuze geldt voor al deze muren op de verdieping, ook als hun lijn in de weergave verborgen is.",
+   "space.zero_wall_style.help.aria": "Hulp: stijl van muren zonder dikte",
+   "space.show_names": "Kamernamen tonen",
+-  "space.room_color": "Arceerkleur van muren (bovenkant in 3D)",
++  "space.room_color": "Arceerkleur van muren (2D)",
+   "space.opacity": "Dekking",
+   "space.fill_label": "Kamervulling",
+   "space.fill_mode.help": "“Eigen kleur” is opmaak, terwijl “Licht”, “Temperatuur” en “LQI” actuele gegevens uit Home Assistant gebruiken; Gloed schakel je apart in.",
+diff --git a/src/i18n/ru.json b/src/i18n/ru.json
+index 9b67280725d34df93820b4b04bd9a230c935a193..425097073bafecc2dc3bdc9cb5d4c0a5f78b07a6 100644
+--- a/src/i18n/ru.json
++++ b/src/i18n/ru.json
+@@ -680,7 +680,7 @@
+   "space.zero_wall_style.help": "Пунктирные стены нулевой толщины пропускают Glow и солнечные лучи, сплошные блокируют их как барьер нулевой площади. Выбор меняет все такие стены пространства, даже когда их линии скрыты в просмотре.",
+   "space.zero_wall_style.help.aria": "Подсказка: вид стен нулевой толщины",
+   "space.show_names": "Показывать названия комнат",
+-  "space.room_color": "Цвет штриховки стен (верхний срез стен в 3D)",
++  "space.room_color": "Цвет штриховки стен (2D)",
+   "space.opacity": "Прозрачность",
+   "space.fill_label": "Заливка комнат",
+   "space.fill_mode.help": "«Свой цвет» задаёт постоянную заливку. Для света, температуры и LQI используются текущие данные Home Assistant. Цвета для режима «Вкл/выкл свет» можно задать ниже.",
+diff --git a/src/i18n/settings/de.json b/src/i18n/settings/de.json
+index b9b07c8e896df9aca658dd6d1ad519e81691eecb..4e2aef2a95105cf0964876650ddbf84427ec5256 100644
+--- a/src/i18n/settings/de.json
++++ b/src/i18n/settings/de.json
+@@ -70,7 +70,7 @@
+   "space.name_color.help": "Farbe und Deckkraft der Raumnamen und ihrer Messwerte. Räume können diese Farbe überschreiben.",
+   "space.name_color.help.aria": "Hilfe: Farbe der Raumbeschriftungen",
+   "space.wall_fill": "Wandfüllung",
+-  "space.wall_fill.help": "Legt Farbe und Deckkraft der Füllung unter der Schraffur in der Draufsicht fest. In 3D gelten sie für die Seitenflächen.",
++  "space.wall_fill.help": "Farbe und Deckkraft der Wandfüllung unter der Schraffur nur in 2D. Farben und Materialien für 3D werden im Oberflächeneditor festgelegt.",
+   "space.lower_walls_3d": "Wände im Vordergrund ausblenden",
+   "space.lower_walls_3d.off": "Nicht ausblenden",
+   "space.lower_walls_3d.facade": "Nur Außenwände",
+@@ -105,8 +105,8 @@
+   "space.constant_light_3d.twilight": "Dämmerung",
+   "space.time_lighting_3d.help": "Konstant behält das gewählte Umgebungslicht bei. Das Wetter beeinflusst den Lichteinfall durch Fenster und transparente Türen nicht.\n\nRealistisch berücksichtigt den Sonnen- und Mondstand, die Mondphase und das Wetter. Die Wetterquelle wird in den Einstellungen der Übersicht gewählt.\n\nIn beiden Modi folgen die Strahlen der Sonne und dem Mond. Hintergrund, Lampen und LED-Streifen werden separat eingestellt.",
+   "space.time_lighting_3d.help.aria": "Hilfe zu Beleuchtung und Fensterlicht",
+-  "space.transparent_walls_3d": "Transparente Wände in 3D erlauben",
+-  "space.transparent_walls_3d.help": "In 3D gilt die gewählte Deckkraft der Farben für Seitenflächen und obere Schnittflächen. Ohne diese Option liegen beide Farben auf einem deckend weißen Untergrund.",
++  "space.transparent_walls_3d": "Wandtransparenz",
++  "space.transparent_walls_3d.help": "Wände und Schnittflächen in 3D sind bei 0 % undurchsichtig und bei 100 % vollständig transparent. Im Oberflächeneditor bleiben sie sichtbar.",
+   "space.wall_fill.help.aria": "Hilfe: Wandfüllfarbe",
+   "space.wall_section_height": "Wandhöhe",
+   "space.wall_section_height.help": "Höhe der sichtbaren Wand über dem Boden. In 3D bleiben Teile von Öffnungen über dem Schnitt verborgen.",
+@@ -127,9 +127,6 @@
+   "decor.elevation_3d": "Höhe über dem Boden",
+   "decor.elevation_3d.help_ceiling": "Abstand vom Boden zur Unterkante der Leuchte. Bei leerem Feld liegt die Halterung auf Höhe der Wände dieses Bereichs. Null setzt die Leuchte auf den Boden.",
+   "decor.elevation_3d.help": "Abstand vom Boden zur Unterkante. Bei null steht das Möbel auf dem Boden.",
+-  "space.opening_accent_3d": "Akzentfarbe für Fenster und Türen in 3D",
+-  "space.opening_accent_3d.help": "Tönt Rahmen, Türblätter, Laibungen und Fensterbänke in 3D. Die Deckkraft bestimmt die Farbstärke. Weiß und 0 % erhalten das ursprüngliche Material.",
+-  "space.opening_accent_3d.help.aria": "Hilfe: Akzentfarbe für Fenster und Türen in 3D",
+   "room.name_color": "Schriftfarbe",
+   "room.name_color_inherit": "Wie im Bereich",
+   "room.name_color_own": "Eigene Farbe",
+@@ -388,7 +385,7 @@
+   "space.background_image_remove": "Entfernen",
+   "space.image.help": "Planbild als SVG, PNG, JPG oder WebP wählen. Räume und Geräte bleiben bearbeitbar.",
+   "space.decor.help": "Dekoration auf dem Plan anzeigen. Ausgeblendete Objekte bleiben im Inneneinrichtungseditor.",
+-  "space.border_color.help": "Farbe und Deckkraft der Wandlinien und Schraffur in der Draufsicht und der Wandoberseiten in 3D.",
++  "space.border_color.help": "Farbe und Deckkraft der Wandlinien und Schraffur nur in 2D. In 3D lassen sich alle Schnittflächen des Bereichs gemeinsam im Oberflächeneditor gestalten.",
+   "space.fill_color.help": "Eigene Raumfüllung dieses Bereichs. Einzelne Räume können eine eigene Füllung wählen.",
+   "space.comfort.help": "Untere und obere Komfortgrenze für die Temperaturfüllung.",
+   "space.name_size.help": "Grundgröße der Raumnamen dieses Bereichs. Ein Raum kann zusätzlich einen eigenen Namensmaßstab verwenden.",
+@@ -655,7 +652,7 @@
+   "gs.phase_details": "Hintergrund im Tagesverlauf",
+   "space.visibility": "Sichtbarkeit",
+   "space.openings_group": "Standardwerte für Fenster und Türen",
+-  "space.transparent_walls_3d.help.aria": "Hilfe zur Wandtransparenz",
++  "space.transparent_walls_3d.help.aria": "Wandtransparenz",
+   "space.wall_hatch": "Wandschraffur",
+   "space.rooms_group": "Räume",
+   "space.show_labels": "Raumbeschriftungen anzeigen",
+diff --git a/src/i18n/settings/en.json b/src/i18n/settings/en.json
+index 1ab27053227203cc17660c1beee2bccf1b6894fe..44ce0c543405edfe46f03a4289c000b767e50685 100644
+--- a/src/i18n/settings/en.json
++++ b/src/i18n/settings/en.json
+@@ -78,7 +78,7 @@
+   "space.name_color.help": "Colour and opacity of room names and the readings below them. Rooms can override this colour.",
+   "space.name_color.help.aria": "Help: room caption colour",
+   "space.wall_fill": "Wall fill",
+-  "space.wall_fill.help": "Sets the fill colour and opacity under the hatching in Flat. In 3D, they control the wall sides.",
++  "space.wall_fill.help": "Fill color and opacity beneath wall hatching in 2D only. Use Finishes to set 3D wall colors and materials.",
+   "space.lower_walls_3d": "Hide foreground walls",
+   "space.lower_walls_3d.off": "Do not hide",
+   "space.lower_walls_3d.facade": "Exterior only",
+@@ -113,8 +113,8 @@
+   "space.constant_light_3d.twilight": "Twilight",
+   "space.time_lighting_3d.help": "Constant keeps the selected ambient light at all times. Weather does not affect light through windows and transparent doors.\n\nRealistic lighting follows the elevation of the Sun and Moon, the lunar phase and the weather. Choose the weather source in the summary panel settings.\n\nIn both modes, rays follow the Sun and Moon. The background, lamps and LED strips are configured separately.",
+   "space.time_lighting_3d.help.aria": "Help with lighting and window light",
+-  "space.transparent_walls_3d": "Allow transparent walls in 3D",
+-  "space.transparent_walls_3d.help": "Applies the selected colour opacity to wall sides and top cuts in 3D. With this option off, both colours are painted over an opaque white base.",
++  "space.transparent_walls_3d": "Wall transparency",
++  "space.transparent_walls_3d.help": "Controls 3D walls and their cuts. 0% is opaque and 100% is fully transparent. Walls stay visible in the Finishes editor.",
+   "space.wall_fill.help.aria": "Help: wall fill colour",
+   "space.wall_section_height": "Wall height",
+   "space.wall_section_height.help": "Height of the visible wall above the floor. In 3D, parts of openings above the cut are hidden.",
+@@ -135,9 +135,6 @@
+   "decor.elevation_3d": "Height above floor",
+   "decor.elevation_3d.help_ceiling": "Distance from the floor to the bottom of the fixture. Leave blank to fit the mount to this space’s wall height. Zero puts the fixture on the floor.",
+   "decor.elevation_3d.help": "Distance from the floor to the bottom edge. Zero puts the furniture on the floor.",
+-  "space.opening_accent_3d": "Accent color for 3D windows and doors",
+-  "space.opening_accent_3d.help": "Tints frames, door leaves, reveals and sills in 3D. Opacity controls the tint strength. White and 0% keep the original material.",
+-  "space.opening_accent_3d.help.aria": "Help: 3D window and door accent color",
+   "room.name_color": "Label colour",
+   "room.name_color_inherit": "As in the space",
+   "room.name_color_own": "Custom color",
+@@ -396,7 +393,7 @@
+   "space.background_image_remove": "Remove",
+   "space.image.help": "Choose a plan image in SVG, PNG, JPG or WebP. Rooms and devices remain editable.",
+   "space.decor.help": "Show the decorative layer on this plan. Its objects remain in the interior editor when hidden.",
+-  "space.border_color.help": "Sets the color and opacity of wall lines and hatching in Flat and the top cut in 3D.",
++  "space.border_color.help": "Sets wall lines and hatching in 2D only. In 3D, use Finishes to set the color and material of all wall cuts in this space.",
+   "space.fill_color.help": "The custom room fill for this space. A room can choose its own fill.",
+   "space.comfort.help": "The lower and upper comfort limits used by the temperature fill.",
+   "space.name_size.help": "Base size of room names in this space. A room can apply its own name scale.",
+@@ -655,7 +652,7 @@
+   "gs.phase_details": "How the background changes during the day",
+   "space.visibility": "Visibility",
+   "space.openings_group": "Window and door defaults",
+-  "space.transparent_walls_3d.help.aria": "Wall transparency help",
++  "space.transparent_walls_3d.help.aria": "Wall transparency",
+   "space.wall_hatch": "Wall hatching",
+   "space.rooms_group": "Rooms",
+   "space.show_labels": "Show room labels",
+diff --git a/src/i18n/settings/es.json b/src/i18n/settings/es.json
+index 2ac894f9deac4ed89a8bfe55392e2ede1f8327f5..873e42a901f54c6234bdd084a6faf5c77b1a6a35 100644
+--- a/src/i18n/settings/es.json
++++ b/src/i18n/settings/es.json
+@@ -78,7 +78,7 @@
+   "space.name_color.help": "Color y opacidad de los nombres de las habitaciones y sus lecturas. Cada habitación puede usar su propio color.",
+   "space.name_color.help.aria": "Ayuda: color del rótulo de la habitación",
+   "space.wall_fill": "Relleno de paredes",
+-  "space.wall_fill.help": "Define el color y la opacidad del relleno bajo el rayado en la vista plana. En 3D controla los laterales de las paredes.",
++  "space.wall_fill.help": "Color y opacidad del relleno bajo el rayado solo en 2D. Para las paredes en 3D, usa el editor de acabados.",
+   "space.lower_walls_3d": "Ocultar paredes en primer plano",
+   "space.lower_walls_3d.off": "No ocultar",
+   "space.lower_walls_3d.facade": "Solo exteriores",
+@@ -113,8 +113,8 @@
+   "space.constant_light_3d.twilight": "Crepuscular",
+   "space.time_lighting_3d.help": "Constante mantiene la luz ambiental elegida a cualquier hora. El tiempo no afecta a la luz que entra por ventanas y puertas transparentes.\n\nRealista ajusta la iluminación según la altura del Sol y la Luna, la fase lunar y el tiempo. Elige la fuente meteorológica en los ajustes del panel de resumen.\n\nEn ambos modos los rayos siguen al Sol y a la Luna. El fondo, las lámparas y las tiras LED se configuran por separado.",
+   "space.time_lighting_3d.help.aria": "Ayuda sobre iluminación y luz de las ventanas",
+-  "space.transparent_walls_3d": "Permitir paredes transparentes en 3D",
+-  "space.transparent_walls_3d.help": "Aplica la opacidad del color elegido a los laterales y cortes superiores de las paredes en 3D. Si se desactiva, ambos colores se pintan sobre una base blanca opaca.",
++  "space.transparent_walls_3d": "Transparencia de paredes",
++  "space.transparent_walls_3d.help": "En 3D las paredes y sus cortes son opacos al 0 % y transparentes al 100 %. Las paredes siguen visibles en el editor de acabados.",
+   "space.wall_fill.help.aria": "Ayuda: relleno de paredes",
+   "space.wall_section_height": "Altura de paredes",
+   "space.wall_section_height.help": "Altura visible de la pared sobre el suelo. En 3D se ocultan las partes de las aberturas por encima del corte.",
+@@ -135,9 +135,6 @@
+   "decor.elevation_3d": "Altura sobre el suelo",
+   "decor.elevation_3d.help_ceiling": "Distancia del suelo a la parte inferior de la luminaria. Déjalo vacío para colocar el soporte a la altura de las paredes del espacio. Cero coloca la luminaria en el suelo.",
+   "decor.elevation_3d.help": "Distancia del suelo al borde inferior. Con cero, el mueble queda en el suelo.",
+-  "space.opening_accent_3d": "Color de realce de ventanas y puertas en 3D",
+-  "space.opening_accent_3d.help": "Tiñe marcos, hojas de puerta, jambas y alféizares en 3D. La opacidad controla la intensidad. El blanco y 0 % conservan el material original.",
+-  "space.opening_accent_3d.help.aria": "Ayuda: color de realce de ventanas y puertas en 3D",
+   "room.name_color": "Color de la etiqueta",
+   "room.name_color_inherit": "Como en el espacio",
+   "room.name_color_own": "Color propio",
+@@ -396,7 +393,7 @@
+   "space.background_image_remove": "Quitar",
+   "space.image.help": "Elige una imagen del plano en SVG, PNG, JPG o WebP. Podrás seguir editando habitaciones y dispositivos.",
+   "space.decor.help": "Muestra la capa decorativa en este plano. Al ocultarla, sus objetos siguen en el editor de interiores.",
+-  "space.border_color.help": "Color y opacidad de las líneas y el rayado de paredes en la vista plana, y del corte superior en 3D.",
++  "space.border_color.help": "Color y opacidad de las líneas y el rayado de paredes solo en 2D. En 3D, define el color y el material de todos los cortes del espacio en el editor de acabados.",
+   "space.fill_color.help": "Relleno personalizado de las habitaciones de este espacio. Cada una puede elegir el suyo.",
+   "space.comfort.help": "Límites de confort inferior y superior que usa el relleno por temperatura.",
+   "space.name_size.help": "Tamaño base de los nombres de habitaciones en este espacio. Una habitación puede aplicar su propia escala.",
+@@ -655,7 +652,7 @@
+   "gs.phase_details": "Cómo cambia el fondo a lo largo del día",
+   "space.visibility": "Visibilidad",
+   "space.openings_group": "Valores predeterminados de ventanas y puertas",
+-  "space.transparent_walls_3d.help.aria": "Ayuda sobre la transparencia de las paredes",
++  "space.transparent_walls_3d.help.aria": "Transparencia de paredes",
+   "space.wall_hatch": "Trama de las paredes",
+   "space.rooms_group": "Habitaciones",
+   "space.show_labels": "Mostrar etiquetas de las habitaciones",
+diff --git a/src/i18n/settings/fr.json b/src/i18n/settings/fr.json
+index b65d694ef9caa22ede04d3329e6f62ba3c258c74..1498b1f31a6e2166149db347d09faabd6f2bee07 100644
+--- a/src/i18n/settings/fr.json
++++ b/src/i18n/settings/fr.json
+@@ -70,7 +70,7 @@
+   "space.name_color.help": "Couleur et opacité des noms des pièces et des mesures dessous. Chaque pièce peut remplacer cette couleur.",
+   "space.name_color.help.aria": "Aide : couleur des libellés des pièces",
+   "space.wall_fill": "Remplissage des murs",
+-  "space.wall_fill.help": "Règle la couleur et l’opacité du remplissage sous les hachures en vue plane. En 3D, elles s’appliquent aux faces latérales.",
++  "space.wall_fill.help": "Couleur et opacité du remplissage sous les hachures en 2D uniquement. Pour la 3D, utilisez l’éditeur de finitions.",
+   "space.lower_walls_3d": "Masquer les murs au premier plan",
+   "space.lower_walls_3d.off": "Ne pas masquer",
+   "space.lower_walls_3d.facade": "Murs extérieurs uniquement",
+@@ -105,8 +105,8 @@
+   "space.constant_light_3d.twilight": "Crépuscule",
+   "space.time_lighting_3d.help": "Le mode constant conserve la lumière ambiante choisie à toute heure. La météo n’influence pas la lumière qui traverse les fenêtres et les portes transparentes.\n\nLe mode réaliste tient compte de la hauteur du Soleil et de la Lune, de la phase lunaire et de la météo. La source météo se choisit dans les réglages du panneau récapitulatif.\n\nDans les deux modes, les rayons suivent le Soleil et la Lune. Le fond, les lampes et les rubans LED se règlent séparément.",
+   "space.time_lighting_3d.help.aria": "Aide sur l’éclairage et la lumière des fenêtres",
+-  "space.transparent_walls_3d": "Autoriser les murs transparents en 3D",
+-  "space.transparent_walls_3d.help": "En 3D, l’opacité des couleurs choisies s’applique aux faces latérales et à la coupe supérieure. Lorsque l’option est désactivée, les deux couleurs sont appliquées sur un fond blanc opaque.",
++  "space.transparent_walls_3d": "Transparence des murs",
++  "space.transparent_walls_3d.help": "En 3D, les murs et leurs coupes sont opaques à 0 % et transparents à 100 %. Les murs restent visibles dans l’éditeur de finitions.",
+   "space.wall_fill.help.aria": "Aide : remplissage des murs",
+   "space.wall_section_height": "Hauteur des murs",
+   "space.wall_section_height.help": "Hauteur du mur visible au-dessus du sol. En 3D, les parties des ouvertures au-dessus de la coupe sont masquées.",
+@@ -127,9 +127,6 @@
+   "decor.elevation_3d": "Hauteur au-dessus du sol",
+   "decor.elevation_3d.help_ceiling": "Distance du sol au bas du luminaire. Laissez vide pour placer la fixation à la hauteur des murs de cet espace. Zéro place le luminaire au sol.",
+   "decor.elevation_3d.help": "Distance entre le sol et le bord inférieur. Zéro place le meuble sur le sol.",
+-  "space.opening_accent_3d": "Couleur d’accentuation des fenêtres et portes en 3D",
+-  "space.opening_accent_3d.help": "Teinte les cadres, les vantaux de porte, les tableaux et les appuis en 3D. L’opacité règle l’intensité. Le blanc et 0 % préservent le matériau d’origine.",
+-  "space.opening_accent_3d.help.aria": "Aide : couleur d’accentuation des fenêtres et portes en 3D",
+   "room.name_color": "Couleur du libellé",
+   "room.name_color_inherit": "Comme dans l’espace",
+   "room.name_color_own": "Couleur personnalisée",
+@@ -388,7 +385,7 @@
+   "space.background_image_remove": "Retirer",
+   "space.image.help": "Choisissez une image SVG, PNG, JPG ou WebP. Les pièces et appareils restent modifiables.",
+   "space.decor.help": "Afficher le décor sur le plan. Les objets masqués restent dans l’éditeur d’intérieur.",
+-  "space.border_color.help": "Couleur et opacité des lignes et des hachures en vue plane et du dessus des murs en 3D.",
++  "space.border_color.help": "Couleur et opacité des lignes et hachures des murs en 2D uniquement. En 3D, définissez la finition de toutes les coupes de cet espace dans l’éditeur de finitions.",
+   "space.fill_color.help": "Remplissage propre à cet espace. Chaque pièce peut choisir son remplissage.",
+   "space.comfort.help": "Limites basse et haute de confort pour le remplissage par température.",
+   "space.name_size.help": "Taille de base des noms de pièce. Chaque pièce peut appliquer sa propre échelle.",
+@@ -655,7 +652,7 @@
+   "gs.phase_details": "Comment le fond évolue au fil de la journée",
+   "space.visibility": "Visibilité",
+   "space.openings_group": "Fenêtres et portes par défaut",
+-  "space.transparent_walls_3d.help.aria": "Aide sur la transparence des murs",
++  "space.transparent_walls_3d.help.aria": "Transparence des murs",
+   "space.wall_hatch": "Hachures des murs",
+   "space.rooms_group": "Pièces",
+   "space.show_labels": "Afficher les libellés des pièces",
+diff --git a/src/i18n/settings/nl.json b/src/i18n/settings/nl.json
+index a5c5f3d925dbde44ab47fa18fb1d6b6e64348487..36cdd536a1ab9d9bdcaf6dfa805b5fb4d4a2b63d 100644
+--- a/src/i18n/settings/nl.json
++++ b/src/i18n/settings/nl.json
+@@ -78,7 +78,7 @@
+   "space.name_color.help": "Kleur en dekking van kamernamen en de meetwaarden eronder. Kamers kunnen een eigen kleur gebruiken.",
+   "space.name_color.help.aria": "Hulp: kleur van kamerbijschrift",
+   "space.wall_fill": "Muurvulling",
+-  "space.wall_fill.help": "Bepaalt in de platte weergave de vulkleur en dekking onder de arcering. In 3D gelden ze voor de zijkanten van muren.",
++  "space.wall_fill.help": "Kleur en dekking van de vulling onder de arcering alleen in 2D. Gebruik de afwerkingseditor voor kleuren en materialen in 3D.",
+   "space.lower_walls_3d": "Muren op de voorgrond verbergen",
+   "space.lower_walls_3d.off": "Niet verbergen",
+   "space.lower_walls_3d.facade": "Alleen buitenmuren",
+@@ -113,8 +113,8 @@
+   "space.constant_light_3d.twilight": "Schemering",
+   "space.time_lighting_3d.help": "Constant houdt het gekozen omgevingslicht de hele dag gelijk. Het weer heeft geen invloed op licht door ramen en transparante deuren.\n\nRealistisch volgt de hoogte van de zon en de maan, de maanfase en het weer. Kies de weerbron in de instellingen van het overzichtspaneel.\n\nIn beide standen volgen de stralen de zon en de maan. Achtergrond, lampen en ledstrips worden apart ingesteld.",
+   "space.time_lighting_3d.help.aria": "Hulp bij verlichting en raamlicht",
+-  "space.transparent_walls_3d": "Doorzichtige muren in 3D toestaan",
+-  "space.transparent_walls_3d.help": "Past de dekking van de gekozen kleur in 3D toe op de zijkanten en bovenkanten van muren. Als dit uit staat, liggen beide kleuren op een ondoorzichtige witte basis.",
++  "space.transparent_walls_3d": "Transparantie van muren",
++  "space.transparent_walls_3d.help": "Muren en doorsneden in 3D zijn bij 0% ondoorzichtig en bij 100% volledig transparant. Muren blijven zichtbaar in de afwerkingseditor.",
+   "space.wall_fill.help.aria": "Hulp: vulkleur van muren",
+   "space.wall_section_height": "Muurhoogte",
+   "space.wall_section_height.help": "Hoogte van de zichtbare muur boven de vloer. In 3D zijn delen van openingen boven de snijhoogte verborgen.",
+@@ -135,9 +135,6 @@
+   "decor.elevation_3d": "Hoogte boven vloer",
+   "decor.elevation_3d.help_ceiling": "Afstand van de vloer tot de onderkant van de lamp. Laat leeg om de bevestiging op wandhoogte van deze ruimte te plaatsen. Nul zet de lamp op de vloer.",
+   "decor.elevation_3d.help": "Afstand van de vloer tot de onderkant. Bij nul staat het meubel op de vloer.",
+-  "space.opening_accent_3d": "Accentkleur voor ramen en deuren in 3D",
+-  "space.opening_accent_3d.help": "Kleurt kozijnen, deurbladen, dagkanten en vensterbanken in 3D. De dekking bepaalt de kleursterkte. Wit en 0% behouden het oorspronkelijke materiaal.",
+-  "space.opening_accent_3d.help.aria": "Hulp: accentkleur voor ramen en deuren in 3D",
+   "room.name_color": "Labelkleur",
+   "room.name_color_inherit": "Zoals op de verdieping",
+   "room.name_color_own": "Eigen kleur",
+@@ -396,7 +393,7 @@
+   "space.background_image_remove": "Verwijderen",
+   "space.image.help": "Kies een plattegrondafbeelding in SVG, PNG, JPG of WebP. Kamers en apparaten blijven bewerkbaar.",
+   "space.decor.help": "Toon de decoratielaag op deze plattegrond. Verborgen objecten blijven in de interieureditor staan.",
+-  "space.border_color.help": "Bepaalt de kleur en dekking van muurlijnen en arcering in de platte weergave en van de bovenkant in 3D.",
++  "space.border_color.help": "Kleur en dekking van muurlijnen en arcering alleen in 2D. Stel in 3D de kleur en het materiaal van alle doorsneden in deze ruimte in via de afwerkingseditor.",
+   "space.fill_color.help": "De eigen kamervulling voor deze verdieping. Een kamer kan een eigen vulling kiezen.",
+   "space.comfort.help": "De onder- en bovengrens van comfort voor de temperatuurvulling.",
+   "space.name_size.help": "Basisgrootte van kamernamen op deze verdieping. Een kamer kan een eigen schaal voor de naam gebruiken.",
+@@ -655,7 +652,7 @@
+   "gs.phase_details": "Hoe de achtergrond overdag verandert",
+   "space.visibility": "Zichtbaarheid",
+   "space.openings_group": "Standaardwaarden voor ramen en deuren",
+-  "space.transparent_walls_3d.help.aria": "Hulp bij transparante muren",
++  "space.transparent_walls_3d.help.aria": "Transparantie van muren",
+   "space.wall_hatch": "Muurarcering",
+   "space.rooms_group": "Kamers",
+   "space.show_labels": "Kamerlabels tonen",
+diff --git a/src/i18n/settings/ru.json b/src/i18n/settings/ru.json
+index 96c7c77f063ea572da04adef12dc91827aa6c1d4..c8ed00b88a3d73922158575b086a76362723a4bc 100644
+--- a/src/i18n/settings/ru.json
++++ b/src/i18n/settings/ru.json
+@@ -78,7 +78,7 @@
+   "space.name_color.help": "Цвет и прозрачность названий комнат и показателей под ними. В комнате можно задать свой цвет.",
+   "space.name_color.help.aria": "Подсказка: цвет подписей комнат",
+   "space.wall_fill": "Заливка стен",
+-  "space.wall_fill.help": "В плоском режиме задаёт цвет и прозрачность заливки под штриховкой. В 3D задаёт цвет и прозрачность боковых граней.",
++  "space.wall_fill.help": "Цвет и прозрачность заливки под штриховкой стен только в 2D. В 3D цвет и материал стен задаются в редакторе «Отделка».",
+   "space.lower_walls_3d": "Скрывать стены переднего плана",
+   "space.lower_walls_3d.off": "Не скрывать",
+   "space.lower_walls_3d.facade": "Только наружные",
+@@ -113,8 +113,8 @@
+   "space.constant_light_3d.twilight": "Сумеречное",
+   "space.time_lighting_3d.help": "Постоянное — общее освещение остаётся выбранным в любое время суток. Погода не влияет на свет из окон и прозрачных дверей.\n\nРеалистичное — освещение меняется с высотой Солнца и Луны, фазой Луны и погодой. Источник погоды выбирается в настройках сводной панели.\n\nВ обоих режимах лучи следуют за Солнцем и Луной. Фон, лампы и LED-ленты настраиваются отдельно.",
+   "space.time_lighting_3d.help.aria": "Подсказка про освещение и свет из окон",
+-  "space.transparent_walls_3d": "Разрешить прозрачность стен",
+-  "space.transparent_walls_3d.help": "В 3D разрешает прозрачность боковых граней и верхнего среза стен, заданную в их цветах. Когда опция выключена, оба цвета накладываются на непрозрачную белую основу.",
++  "space.transparent_walls_3d": "Прозрачность стен",
++  "space.transparent_walls_3d.help": "Задаёт прозрачность стен и их срезов в 3D. При 0% стены непрозрачны, при 100% полностью прозрачны. В редакторе «Отделка» стены всегда видны.",
+   "space.wall_fill.help.aria": "Подсказка: цвет заливки стен",
+   "space.wall_section_height": "Высота стен",
+   "space.wall_section_height.help": "Высота видимой стены от пола. В 3D части проёмов выше среза скрыты.",
+@@ -135,9 +135,6 @@
+   "decor.elevation_3d": "Высота над полом",
+   "decor.elevation_3d.help_ceiling": "Расстояние от пола до нижней грани светильника. Оставьте поле пустым, чтобы крепление было на уровне высоты стен пространства. Ноль ставит светильник на пол.",
+   "decor.elevation_3d.help": "Расстояние от пола до нижней грани. Ноль ставит мебель на пол.",
+-  "space.opening_accent_3d": "Акцентный цвет окон и дверей",
+-  "space.opening_accent_3d.help": "Тонирует светлые рамы, дверные полотна, откосы и подоконники только в 3D. Прозрачность регулирует силу наложения цвета. Белый или полностью прозрачный цвет сохраняет исходный материал. Стекло и шторы не меняются.",
+-  "space.opening_accent_3d.help.aria": "Подсказка: акцентный цвет окон и дверей в 3D",
+   "room.name_color": "Цвет подписи",
+   "room.name_color_inherit": "Как у пространства",
+   "room.name_color_own": "Свой цвет",
+@@ -396,7 +393,7 @@
+   "space.background_image_remove": "Убрать",
+   "space.image.help": "Выберите изображение плана в SVG, PNG, JPG или WebP. Комнаты и устройства остаются редактируемыми.",
+   "space.decor.help": "Показывать декоративный слой на плане. Скрытые объекты остаются в редакторе интерьера.",
+-  "space.border_color.help": "Цвет и прозрачность линий и штриховки стен в плоском режиме и верхнего среза стен в 3D. Не меняет названия комнат.",
++  "space.border_color.help": "Цвет и прозрачность линий и штриховки стен только в 2D. В 3D цвет и материал всех срезов стен пространства задаются в редакторе «Отделка».",
+   "space.fill_color.help": "Собственная заливка комнат пространства. Отдельная комната может выбрать свою заливку.",
+   "space.comfort.help": "Нижняя и верхняя границы комфорта для заливки по температуре.",
+   "space.name_size.help": "Базовый размер названий комнат пространства. Комната может дополнительно задать свой масштаб названия.",
+@@ -655,7 +652,7 @@
+   "gs.phase_details": "Как меняется фон в течение дня",
+   "space.visibility": "Видимость",
+   "space.openings_group": "Окна и двери по умолчанию",
+-  "space.transparent_walls_3d.help.aria": "Подсказка о прозрачности стен",
++  "space.transparent_walls_3d.help.aria": "Подсказка о прозрачности стен в 3D",
+   "space.wall_hatch": "Штриховка стен",
+   "space.rooms_group": "Комнаты",
+   "space.show_labels": "Показывать подписи комнат",
+diff --git a/src/i18n/settings/tr.json b/src/i18n/settings/tr.json
+index 86e9fb728bf77334fdf33659f988ace6ef48fce0..5f453e87708e68fc68dcb46d65649a36e6f26b39 100644
+--- a/src/i18n/settings/tr.json
++++ b/src/i18n/settings/tr.json
+@@ -78,7 +78,7 @@
+   "space.name_color.help": "Oda adlarının ve altlarındaki göstergelerin rengi ve opaklığı. Odalar bu rengi kendi ayarlarında değiştirebilir.",
+   "space.name_color.help.aria": "Yardım: oda yazısı rengi",
+   "space.wall_fill": "Duvar dolgusu",
+-  "space.wall_fill.help": "Düz görünümde taramanın altındaki dolgu rengini ve opaklığını ayarlar. 3D’de duvarların yan yüzlerini belirler.",
++  "space.wall_fill.help": "Tarama altındaki dolgunun rengi ve opaklığı yalnızca 2D görünüm içindir. 3D duvarlarda kaplama düzenleyicisini kullanın.",
+   "space.lower_walls_3d": "Öndeki duvarları gizle",
+   "space.lower_walls_3d.off": "Hiçbiri",
+   "space.lower_walls_3d.facade": "Yalnızca dış duvarlar",
+@@ -113,8 +113,8 @@
+   "space.constant_light_3d.twilight": "Alacakaranlık",
+   "space.time_lighting_3d.help": "Sabit mod seçilen ortam ışığını gün boyunca korur. Hava durumu, pencere ve şeffaf kapılardan giren ışığı etkilemez.\n\nGerçekçi mod Güneş ve Ay’ın yüksekliğine, Ay’ın evresine ve hava durumuna göre aydınlatmayı değiştirir. Hava durumu kaynağını özet paneli ayarlarından seçin.\n\nHer iki modda da ışınlar Güneş ve Ay’ı izler. Arka plan, lambalar ve LED şeritler ayrı ayarlanır.",
+   "space.time_lighting_3d.help.aria": "Aydınlatma ve pencere ışığı yardımı",
+-  "space.transparent_walls_3d": "3D’de saydam duvarlara izin ver",
+-  "space.transparent_walls_3d.help": "Seçilen renk opaklığını 3D’de duvarların yanlarına ve üst kesitlerine uygular. Kapalıyken iki renk de opak beyaz bir zemin üzerine uygulanır.",
++  "space.transparent_walls_3d": "Duvar saydamlığı",
++  "space.transparent_walls_3d.help": "3D duvarlar ve kesitler %0 değerinde opak, %100 değerinde tamamen saydamdır. Kaplama düzenleyicisinde duvarlar görünür kalır.",
+   "space.wall_fill.help.aria": "Yardım: duvar dolgu rengi",
+   "space.wall_section_height": "Duvar yüksekliği",
+   "space.wall_section_height.help": "Görünen duvarın zeminden yüksekliği. 3D’de açıklıkların kesitin üstünde kalan kısımları gizlenir.",
+@@ -135,9 +135,6 @@
+   "decor.elevation_3d": "Zeminden yükseklik",
+   "decor.elevation_3d.help_ceiling": "Zeminden armatürün alt kenarına olan mesafe. Montaj noktasını bu alanın duvar yüksekliğine hizalamak için boş bırakın. Sıfır, armatürü zemine yerleştirir.",
+   "decor.elevation_3d.help": "Zeminden alt kenara kadar olan mesafe. Sıfır, mobilyayı zemine koyar.",
+-  "space.opening_accent_3d": "3D pencere ve kapıların vurgu rengi",
+-  "space.opening_accent_3d.help": "3D’de kasaları, kapı kanatlarını, pervazları ve denizlikleri renklendirir. Rengin gücünü opaklık belirler. Beyaz ve %0, orijinal malzemeyi korur.",
+-  "space.opening_accent_3d.help.aria": "Yardım: 3D pencere ve kapı vurgu rengi",
+   "room.name_color": "Etiket rengi",
+   "room.name_color_inherit": "Mekândaki gibi",
+   "room.name_color_own": "Özel renk",
+@@ -396,7 +393,7 @@
+   "space.background_image_remove": "Kaldır",
+   "space.image.help": "SVG, PNG, JPG veya WebP biçiminde bir plan görseli seçin. Odalar ve cihazlar düzenlenebilir kalır.",
+   "space.decor.help": "Dekor katmanını bu planda gösterir. Gizlendiğinde nesneleri i̇ç mekân düzenleyicisinde kalır.",
+-  "space.border_color.help": "Düz görünümde duvar çizgilerinin ve taramanın, 3D’de ise üst kesitin rengini ve opaklığını ayarlar.",
++  "space.border_color.help": "Yalnızca 2D duvar çizgilerinin ve taramasının rengi ve opaklığı. 3D görünümde tüm duvar kesitlerinin renk ve malzemesini kaplama düzenleyicisinden seçin.",
+   "space.fill_color.help": "Bu mekânın özel oda dolgusu. Odalar kendi dolgusunu seçebilir.",
+   "space.comfort.help": "Sıcaklık dolgusunun kullandığı alt ve üst konfor sınırları.",
+   "space.name_size.help": "Bu mekândaki oda adlarının temel boyutu. Odalar kendi ad ölçeğini uygulayabilir.",
+@@ -655,7 +652,7 @@
+   "gs.phase_details": "Arka plan gün içinde nasıl değişir?",
+   "space.visibility": "Görünürlük",
+   "space.openings_group": "Pencere ve kapı varsayılanları",
+-  "space.transparent_walls_3d.help.aria": "Duvar saydamlığı hakkında yardım",
++  "space.transparent_walls_3d.help.aria": "Duvar saydamlığı",
+   "space.wall_hatch": "Duvar taraması",
+   "space.rooms_group": "Odalar",
+   "space.show_labels": "Oda etiketlerini göster",
+diff --git a/src/i18n/tr.json b/src/i18n/tr.json
+index 924d2fa14c8c50eda99a647430da791967b79016..ce5a8a26cdc555cc1aadde175fd92e4a1129fd80 100644
+--- a/src/i18n/tr.json
++++ b/src/i18n/tr.json
+@@ -680,7 +680,7 @@
+   "space.zero_wall_style.help": "Kesik çizgili sıfır kalınlıklı duvarlar ışımayı ve güneş ışınlarını geçirir; düz çizgililer ise alanı olmayan bir engel gibi keser. Seçim, çizgisi Görünüm modunda gizli olsa bile mekândaki bu tür tüm duvarları etkiler.",
+   "space.zero_wall_style.help.aria": "Yardım: sıfır kalınlıklı duvar stili",
+   "space.show_names": "Oda adlarını göster",
+-  "space.room_color": "Duvar tarama rengi (3D’de duvarların üstü)",
++  "space.room_color": "Duvar tarama rengi (2D)",
+   "space.opacity": "Opaklık",
+   "space.fill_label": "Oda dolgusu",
+   "space.fill_mode.help": "“Özel renk” yalnızca görünüştür; “Işık”, “Sıcaklık” ve “LQI” güncel Home Assistant verilerini kullanır. Işıma ayrıca açılır.",
+diff --git a/src/logic.ts b/src/logic.ts
+index 45ed7c173ee0eb394cb18ec151bf72d3a3ca89e6..56fb82864e87dc7b62cdf5c9f77eb7a93268b4aa 100644
+--- a/src/logic.ts
++++ b/src/logic.ts
+@@ -1277,8 +1277,7 @@ export interface SpaceDisplay {
+   nameColor: FillColorEntry;
+   wallFill: FillColorEntry;
+   lowerWalls3d?: 'facade' | 'nearest';
+-  transparentWalls3d: boolean;
+-  openingAccent3d?: FillColorEntry;
++  wallTransparency3d: number;
+   fill: RoomFillMode;
+   /** Resolved space-level custom fill; rooms may override it. */
+   customFill: FillColorEntry;
+@@ -1413,9 +1412,8 @@ export function spaceDisplayOf(spaceCfg: unknown, general?: unknown): SpaceDispl
+   return {
+     ...spaceAppearanceOf(spaceCfg, general),
+     lowerWalls3d: s.lower_walls_3d === 'facade' || s.lower_walls_3d === 'nearest' ? s.lower_walls_3d : undefined,
+-    transparentWalls3d: s.transparent_walls_3d === true,
+-    openingAccent3d: s.opening_accent_3d == null ? undefined
+-      : customFillOf(s.opening_accent_3d, { c: '#ffffff', a: 1 }),
++    wallTransparency3d: typeof s.wall_transparency_3d === 'number' && Number.isFinite(s.wall_transparency_3d)
++      ? Math.min(100, Math.max(0, Math.round(s.wall_transparency_3d))) : 0,
+     showBorders: s.show_borders ?? noPlan,
+     showNames: s.show_names ?? noPlan,
+     color: safeStoredColor(s.room_color, DEFAULT_ROOM_COLOR),
+diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
+index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df95264d7ffc5 100644
+--- a/src/plan-3d-world.ts
++++ b/src/plan-3d-world.ts
+@@ -18,9 +18,8 @@ import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, Doub
+ import { difference, intersection, union, type Geom } from 'polyclip-ts';
+ import { geometryArea } from './physical-geometry';
+ import { CANONICAL_VIEW_BASIS } from './view-coordinate-basis';
+-import { HATCH_BASE_STEP_UNITS, wallHatchSceneStep } from './wall-thickness';
+ import type { IsoWallBaseEntry } from './floor-geometry-frame';
+-import { colorLuma, isoOpeningMaterialVars, isoWallMaterial, parseCssColor } from './iso-materials';
++import { colorLuma, isoOpeningMaterialVars, parseCssColor } from './iso-materials';
+ import { FURNITURE_HEIGHT_SCALE, furnitureParts, furniturePlanPoint, furnitureVolumeFaces } from './iso-lab-furniture';
+ import { FURNITURE_VOLUME_RUNTIME } from './furniture-volume-runtime';
+ import { furnitureVerticalSize } from './furniture-height';
+@@ -40,7 +39,7 @@ import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
+ import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
+ import { Plan3dLocalPolygons, ringBounds } from './plan-3d-local-polygons';
+ import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallInk, plan3dWallShell, plan3dWallSideFaces, plan3dSplitCutWallSides,
+-  plan3dMatchCutWallCaps, WALL_CUT_TICKS } from './plan-3d-wall-shell';
++  WALL_CUT_TICKS } from './plan-3d-wall-shell';
+ import { Plan3dTransparency } from './plan-3d-transparency';
+ import { installFurnitureBatchPaint, Plan3dFurnitureBatches } from './plan-3d-furniture-batches';
+ import { Plan3dMarkerLayer, type MarkerRaster, type Plan3dMarker } from './plan-3d-markers';
+@@ -140,6 +139,7 @@ export interface Plan3dOutline {
+ }
+ 
+ export interface Plan3dArchitectureFinish {
++  wallCut?: SurfaceFinish;
+   scope: string;
+   walls: readonly PaintedWall[];
+   graph?: import('./plan-graph').PlanGraph;
+@@ -164,6 +164,7 @@ export interface Plan3dWorldInput {
+   floorInk?: Plan3dFloorInk;
+   wallBase?: WallBase | null;
+   roomHover?: Plan3dRoomHover;
++  openingTints?: readonly (readonly [string, { c: string; a: number }])[];
+   panels: readonly IsoOpeningPanel[];
+   rooms: readonly Plan3dRoom[];
+   furniture: readonly Plan3dFurniture[];
+@@ -293,6 +294,9 @@ function solidInterior(geometry: unknown): Geom {
+   return intersection(shape as Geom, shift(-margin, 0), shift(margin, 0), shift(0, -margin), shift(0, margin));
+ }
+ 
++type OpeningPalettes = ReadonlyMap<string, Record<string, string>>;
++const defaultOpeningPalette = isoOpeningMaterialVars(undefined);
++
+ function openingPaint(surface: IsoOpeningSurface, palette: Record<string, string>, top: Paint, side: Paint): Paint {
+   const paint = (name: string, color: string, opacity = 1): Paint => ({ color: palette['--iso-opening-' + name] ?? color, opacity, lit: true });
+   if (surface.kind === 'door-frame') return paint('door-frame', '#e9ece8');
+@@ -636,7 +640,7 @@ export class Plan3dWorld {
+     from: number;
+     start: number;
+     shown?: number;
+-    palette: Record<string, string>;
++    palette: OpeningPalettes;
+     top: Paint;
+     side: Paint;
+     finishPose?: IsoOpeningPanel['finishPose'];
+@@ -656,6 +660,7 @@ export class Plan3dWorld {
+     materials: ArchitecturalFinishMaterials;
+     scope?: string;
+     key?: string;
++    wallCut?: SurfaceFinish;
+     masonry?: MasonryFinishFaces;
+     topology?: string;
+     outline: PaintOutline;
+@@ -1093,6 +1098,7 @@ export class Plan3dWorld {
+     if (runtime.scope !== finishes?.scope) runtime.materials.dispose();
+     runtime.key = key;
+     runtime.scope = finishes?.scope;
++    runtime.wallCut = finishes?.wallCut;
+     const topology = finishes && JSON.stringify([height,
+       finishes.walls.map(({ id, a, b, cm, height_cm, finishKind, finish }) =>
+         [id, a, b, cm, height_cm, finishKind, Object.entries(finish ?? {}).map(([face, style]) => [face, style.image?.fit])]),
+@@ -1112,6 +1118,7 @@ export class Plan3dWorld {
+       const id = finish?.image?.asset_id;
+       if (id) images.set(id, (images.get(id) ?? 0) + 1);
+     };
++    count(finishes?.wallCut);
+     for (const owner of [...(finishes?.walls ?? []), ...(finishes?.openings ?? [])]) {
+       Object.values(owner.finish ?? {}).forEach(count);
+     }
+@@ -1164,6 +1171,13 @@ export class Plan3dWorld {
+     const projections: FinishProjection[] = rooms.filter(row => floors.has(row.id)).map(row => ({
+       finish: target, basis: 'flat', faces: polygons(row.geometry).map(polygon => horizontal(polygon, 0)),
+     }));
++    if (this.paintGeometry && selection.addresses.some(row => row.kind === 'wallCut')) {
++      const caps = this.paintGeometry.caps;
++      const faces = owners.columns.length ? new runtime.classes.MasonryFinishFaces([],
++        owners.columns.map(column => ({ ...column, finish: target })),
++        CANONICAL_VIEW_BASIS.sceneUnitsPerCm, height).splitCaps(caps).plain : caps;
++      projections.push({ finish: target, basis: 'flat', faces });
++    }
+     if (this.paintGeometry && (parts.size || columns.size)) {
+       const wall = new runtime.classes.MasonryFinishFaces(
+         owners.walls.filter(item => parts.has(item.id)).map(item => ({ ...item, finish: parts.get(item.id) })),
+@@ -1204,7 +1218,7 @@ export class Plan3dWorld {
+     return meshes;
+   }
+ 
+-  private openingMeshes(surfaces: readonly (IsoOpeningSurface & { id?: string })[], palette: Record<string, string>,
++  private openingMeshes(surfaces: readonly (IsoOpeningSurface & { id?: string })[], palette: OpeningPalettes,
+     top: Paint, side: Paint, panel?: Pick<IsoOpeningPanel, 'id' | 'finishPose'>): Mesh[] {
+     const batches = new Map<string, { paint: Paint; faces: Face[]; id?: string; part?: OpeningPart }>();
+     const translucent: Mesh[] = [];
+@@ -1224,7 +1238,7 @@ export class Plan3dWorld {
+       const useFacing = translucentMasonry && !reveal && surface.masonrySide !== undefined;
+       if (translucentMasonry && (surface.masonrySide === 'join'
+         || (!reveal && !useFacing && surface.hiddenInTranslucentMasonry))) continue;
+-      const color = openingPaint(surface, palette, top, side);
++      const color = openingPaint(surface, palette.get(panel?.id ?? surface.id ?? "") ?? defaultOpeningPalette, top, side);
+       const paint = useFacing ? { ...color, front: true } : color;
+       const points = surface.points.map(({ point: [x, y], z }): Plan3dVertex => [x, y, z]);
+       const face: Face = [useFacing && surface.masonrySide === 'reverse' ? points.reverse() : points];
+@@ -1296,34 +1310,17 @@ export class Plan3dWorld {
+     const wallFaces = prepared ? [] : plan3dCladWallSides(shell.bands, surfaces);
+     const cutSides = intactSides && plan3dSplitCutWallSides(wallFaces, intactSides);
+     const section = { ...top, front: side.front };
+-    const capFaces = cutSides?.sections.length && (masonry || lowCaps.length)
+-      ? new Map<Paint, Face[]>() : undefined;
+-    const finishPaints = capFaces && new Map<string, Paint>();
+-    const record = (paint: Paint, faces: Face[]) => {
+-      if (!capFaces || !faces.length) return;
+-      const owned = capFaces.get(paint) ?? [];
+-      owned.push(...faces);
+-      capFaces.set(paint, owned);
++    const wallCut = this.architecturalFinishes?.wallCut;
++    const project = (projection: FinishProjection, paint: Paint) => {
++      const mesh = this.paintedMesh(projection, paint);
++      if (mesh) coated.push(mesh);
++      else append(projection.faces, paint);
+     };
+     const clad = (faces: Face[], paint: Paint, cutFaces?: FinishFaceParts, cap = false) => {
+       const plain = cutFaces?.plain ?? faces;
+-      append(plain, paint);
+-      if (cap) record(paint, plain);
+-      for (const projection of cutFaces?.painted ?? []) {
+-        const mesh = this.paintedMesh(projection, paint);
+-        if (!mesh) {
+-          append(projection.faces, paint);
+-          if (cap) record(paint, projection.faces);
+-          continue;
+-        }
+-        coated.push(mesh);
+-        if (!cap || !finishPaints) continue;
+-        const color = resolveFinish(projection.finish)?.color;
+-        if (!color) continue;
+-        const finish = finishPaints.get(color) ?? { ...section, color, lit: true };
+-        finishPaints.set(color, finish);
+-        record(finish, projection.faces);
+-      }
++      if (cap && wallCut && plain.length) project({ finish: wallCut, basis: 'flat', faces: plain }, paint);
++      else append(plain, paint);
++      for (const projection of cutFaces?.painted ?? []) project(projection, paint);
+     };
+     const upright = (cutSides?.sides ?? wallFaces).map(face => [face]);
+     if (authority && masonry && !prepared) {
+@@ -1334,10 +1331,16 @@ export class Plan3dWorld {
+     clad(lowCaps, side.lit ? { ...top, lit: true, shadeSides: true } : top, prepared?.low ?? masonry?.splitCaps(lowCaps), true);
+     clad(upright, side, prepared?.upright ?? masonry?.splitSides(upright));
+     if (cutSides?.sections.length) {
+-      const match = capFaces && plan3dMatchCutWallCaps(cutSides.sections, capFaces);
+-      append((match?.plain ?? cutSides.sections).map(face => [face]), section);
+-      if (match) for (const [paint, faces] of match.matched) {
+-        append(faces.map(face => [face]), { ...section, color: paint.color, lit: paint.lit });
++      // Only faces newly exposed by lowering a wall are section cuts.
++      // Keep ordinary wall finishes intact. Fixed world coordinates let the
++      // material track changes in exposed height without stretching.
++      if (!wallCut) append(cutSides.sections.map(face => [face]), section);
++      else for (const ring of cutSides.sections) {
++        const [x, y] = ring[0];
++        const point = ring.find(([a, b]) => Math.hypot(a - x, b - y) > 1e-6);
++        if (!point) continue;
++        const dx = point[0] - x, dy = point[1] - y, length = Math.hypot(dx, dy);
++        project({ finish: wallCut, faces: [[ring]], basis: { tangent: [dx / length, dy / length], start: 0 } }, section);
+       }
+     }
+     if (coated.length) meshes.push(...(caps ? coated : this.architecturalFinishes!.materials.batch(coated)));
+@@ -1868,7 +1871,7 @@ export class Plan3dWorld {
+   private updateWallBase(input: WallBase | null | undefined, display: SpaceDisplay): void {
+     const bounds = input?.bounds;
+     const key = input && bounds ? [this.wells, input.paths, bounds.x, bounds.y, bounds.w, bounds.h,
+-      display.color, display.wallFill.c, display.wallFill.a] : [];
++      display.wallTransparency3d] : [];
+     if (same(key, this.wallBaseKey)) return;
+     this.wallBaseKey = key;
+     if (!input || !bounds || !(bounds.w > 0 && bounds.h > 0)) {
+@@ -1891,30 +1894,10 @@ export class Plan3dWorld {
+       ctx.scale(canvas.width / bounds.w, canvas.height / bounds.h);
+       ctx.translate(-bounds.x, -bounds.y);
+ 
+-      // The SVG hatch has a vertical stroke centred on the left tile edge,
+-      // clipped by the tile and rotated 45 degrees in plan coordinates.
+-      const tile = this.document.createElement('canvas');
+-      tile.width = tile.height = HATCH_BASE_STEP_UNITS;
+-      const stripe = tile.getContext('2d')!;
+-      stripe.fillStyle = display.color;
+-      stripe.fillRect(0, 0, 1, tile.height);
+-      const hatch = ctx.createPattern(tile, 'repeat')!;
+-      const projection = CANONICAL_VIEW_BASIS.canonicalToScene;
+-      const step = wallHatchSceneStep(projection);
+-      hatch.setTransform(new DOMMatrix().rotate(45).scale(step / tile.width));
+-      ctx.strokeStyle = display.color;
+-      ctx.lineWidth = 3 * projection;
+       for (const { d, fillRule } of input.paths) {
+         const path = new Path2D(d);
+         ctx.fillStyle = '#fff';
+         ctx.fill(path, fillRule);
+-        ctx.fillStyle = display.wallFill.c;
+-        ctx.globalAlpha = display.wallFill.a;
+-        ctx.fill(path, fillRule);
+-        ctx.globalAlpha = 1;
+-        ctx.fillStyle = hatch;
+-        ctx.fill(path, fillRule);
+-        ctx.stroke(path);
+       }
+       const texture = new CanvasTexture(canvas);
+       texture.colorSpace = SRGBColorSpace;
+@@ -1923,7 +1906,7 @@ export class Plan3dWorld {
+     this.wallBasePaints.push(paint);
+     // Bound resident raster memory per card, including after material edits.
+     if (this.wallBasePaints.length > 2) this.wallBasePaints.shift()!.texture.dispose();
+-    this.replace(this.wallBase, [this.planarInk(paint.texture, bounds, 0, 1, -.75)]);
++    this.replace(this.wallBase, [this.planarInk(paint.texture, bounds, 0, 1 - (display.wallTransparency3d ?? 0) / 100, -.75)]);
+     this.light.reflections.mark();
+   }
+ 
+@@ -2098,13 +2081,13 @@ export class Plan3dWorld {
+     return progress === 1 ? target : gate.from + (target - gate.from) * progress;
+   }
+ 
+-  private prepareGateLifts(panels: readonly IsoOpeningPanel[], palette: Record<string, string>,
++  private prepareGateLifts(panels: readonly IsoOpeningPanel[], palette: OpeningPalettes,
+     top: Paint, side: Paint, time: number, animate: boolean): void {
+     const ids = new Set<string>();
+     for (const { id, lift, finishPose } of panels) {
+       if (!lift) continue;
+       ids.add(id);
+-      const key = JSON.stringify([top, side, palette,
++      const key = JSON.stringify([top, side, palette.get(id),
+         lift.surfacesAt(0).map(surface => [surface.kind, surface.points])]);
+       const previous = this.liftingGates.get(id);
+       if (previous?.key === key && animate) {
+@@ -2393,12 +2376,9 @@ export class Plan3dWorld {
+     if (split) yield;
+     this.updateRooms(rooms);
+     this.updateRibbons(input.ribbons ?? [], sectionHeight);
+-    const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
+-    const top: Paint = { color: display.transparentWalls3d ? display.color : style.topHi,
+-      opacity: display.transparentWalls3d ? display.opacity : 1 };
+-    const wallOnPaper = new Color('#fff').lerp(new Color(display.wallFill.c), display.wallFill.a);
+-    const side: Paint = { color: display.transparentWalls3d ? display.wallFill.c : colorString(wallOnPaper),
+-      opacity: display.transparentWalls3d ? display.wallFill.a : 1, lit: true, shadeSides: true, grain: 'wall' };
++    const opacity = 1 - (display.wallTransparency3d ?? 0) / 100;
++    const top: Paint = { color: resolveFinish(this.architecturalFinishes?.wallCut)?.color ?? '#a2a8ae', opacity };
++    const side: Paint = { color: '#ffffff', opacity, lit: true, shadeSides: true, grain: 'wall' };
+     if (contrastColors) {
+       // CSS forced colours cannot recolour WebGL pixels. Use the resolved
+       // system ink and paper, including a light edge on a dark wall (or the
+@@ -2406,10 +2386,12 @@ export class Plan3dWorld {
+       Object.assign(top, { color: contrastColors.ink, opacity: 1 });
+       Object.assign(side, { color: contrastColors.ink, opacity: 1, lit: false });
+     }
+-    const palette = isoOpeningMaterialVars(display.openingAccent3d?.c, display.openingAccent3d?.a);
++    const tints = input.openingTints ?? [];
++    const tintKey = tints.length ? JSON.stringify(tints) : '';
++    const palette = new Map(tints.map(([id, color]) => [id, isoOpeningMaterialVars(color.c, color.a)] as const));
+     const mode = foregroundCutMode(physical, input.cameraCut);
+     const styleKey = [mode, authoredScale, top.color, side.color, top.opacity, side.opacity, display.hideOpenings,
+-      display.openingAccent3d?.c, display.openingAccent3d?.a];
++      tintKey];
+     const structureKey = [physical, this.wells, paper, !!contrastColors, this.paintPick, this.architecturalFinishes?.key, ...styleKey];
+     const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
+     this.updateStairs(input.stairs ?? [], authoredScale, contrastColors ? [] : input.rooms, floor, side);
+@@ -2499,18 +2481,18 @@ export class Plan3dWorld {
+       // Only changes to the underlying room contents invalidate its capture.
+       this.light.reflections.sceneChanged([sectionHeight, physical.walls, physical.wallHeightFootprints,
+         physical.floor, physical.openings, this.wells.outlines, paper, top.color, side.color, top.opacity, side.opacity,
+-        display.hideOpenings, display.openingAccent3d?.c, display.openingAccent3d?.a,
++        display.hideOpenings, tintKey,
+         this.architecturalFinishes?.key, input.modelAssetRevision], staticPanels === panels ? staticKeys : panels.map(panelKey));
+     }
+     if (!same(this.openingKey, openingKey)) {
+       const cut=this.cut;
+       const shown=display.hideOpenings ? [] : staticPanels;
+       const panelsFor = (items: readonly IsoOpeningPanel[]) => {
+-        if (!this.paintPick && !this.architecturalFinishes?.openings?.size)
++        if (!palette.size && !this.paintPick && !this.architecturalFinishes?.openings?.size)
+           return this.openingMeshes(items.flatMap(panel => panel.surfaces), palette, top, side);
+         const plain: IsoOpeningSurface[] = [], coated: Mesh[] = [];
+         for (const panel of items) {
+-          if (this.paintPick || this.architecturalFinishes?.openings?.has(panel.id))
++          if (this.paintPick || palette.has(panel.id) || this.architecturalFinishes?.openings?.has(panel.id))
+             coated.push(...this.openingMeshes(panel.surfaces, palette, top, side, panel));
+           else plain.push(...panel.surfaces);
+         }
+@@ -2560,7 +2542,7 @@ export class Plan3dWorld {
+     this.prepareGateLifts(display.hideOpenings ? [] : panels, palette, top, side, time, animateGates);
+     if(!this.liftingGates.size||!this.cut)this.replace(this.shadowGates,[]);
+     this.updateShadowGeometry();
+-    const enabled = display.transparentWalls3d && ((top.opacity > 0 && top.opacity < 1) || (side.opacity > 0 && side.opacity < 1))
++    const enabled = ((top.opacity > 0 && top.opacity < 1) || (side.opacity > 0 && side.opacity < 1))
+       && Array.isArray(physical.walls) && physical.walls.length > 0
+       && (this.furniture.children.length > 0 || this.modelGlass.length > 0);
+     if (enabled !== this.transparencyEnabled) {
+diff --git a/src/space-dialog.ts b/src/space-dialog.ts
+index a599435638e16cc34aac70ffc7e19d7b60d63e39..12bca73a821aa5731b7ae6880e179768ddf28c73 100644
+--- a/src/space-dialog.ts
++++ b/src/space-dialog.ts
+@@ -46,7 +46,7 @@ export interface SpaceDialogState {
+   nameColor: FillColorEntry;
+   wallFill: FillColorEntry;
+   lowerWalls3d?: SpaceDisplay['lowerWalls3d'];
+-  transparentWalls3d: boolean;
++  wallTransparency3d: number;
+   timeLighting3d: boolean;
+   constantLight3d: import('./plan-3d-sky').ConstantLight3d;
+   wallSectionHeight?: number;
+@@ -58,7 +58,6 @@ export interface SpaceDialogState {
+   windowSillDefault?: number;
+   windowHeightDefault?: number;
+   openingDefaultsInput?: Partial<Record<OpeningHeightDefaultKey, { text: string; badInput: boolean }>>;
+-  openingAccent3d?: FillColorEntry;
+   bgColor: string | null;
+   bgMode: SpaceBackgroundChoice;
+   /** Older plans could choose the base behind images independently. */
+diff --git a/src/structural-space-record.ts b/src/structural-space-record.ts
+index 06f5f2c817531505afc4816fb783bfcb4a2ba7d1..97bc9d330d5639fe4233937d54456fa40bc3abe8 100644
+--- a/src/structural-space-record.ts
++++ b/src/structural-space-record.ts
+@@ -10,7 +10,7 @@ export function structuralSpaceRecord(record: unknown, ...nonStructural: readonl
+ // masonry/clean-floor geometry. Visibility is still part of the contact and
+ // light consumers' own demand keys. Unknown compatible settings stay physical.
+ const DISPLAY_SETTINGS = new Set([
+-  'bg_mode', 'bg_color', 'room_color', 'room_opacity', 'name_color', 'wall_fill', 'transparent_walls_3d', 'device_shadows_3d', 'lower_walls_3d', 'time_lighting_3d',
++  'bg_mode', 'bg_color', 'room_color', 'room_opacity', 'name_color', 'wall_fill', 'wall_transparency_3d', 'transparent_walls_3d', 'device_shadows_3d', 'lower_walls_3d', 'time_lighting_3d',
+   'constant_light_3d', 'show_names', 'show_borders', 'hide_decor', 'hide_openings', 'fill_mode', 'custom_fill',
+   'glow_enabled', 'temp_min', 'temp_max', 'card_name_scale', 'card_label_scale',
+   'label_temp', 'label_hum', 'label_co2', 'label_lqi', 'label_light',
+diff --git a/src/surface-finish.ts b/src/surface-finish.ts
+index 7f50fb4255880095c940a00e3cadecdc5184fd96..abba353c3f43d1cbee4c60a4c60afb0eff222f82 100644
+--- a/src/surface-finish.ts
++++ b/src/surface-finish.ts
+@@ -26,7 +26,7 @@ export function columnFinishOf(value?: SurfaceFinish | string): SurfaceFinish |
+ }
+ 
+ export type WallFace = 'left' | 'right' | 'top' | 'start' | 'end';
+-export type OpeningPart = 'frame' | 'sill' | 'leaf_a' | 'leaf_b' | 'reveal';
++export type OpeningPart = 'frame' | 'sill' | 'leaf_a' | 'leaf_b' | 'leaf_edge' | 'reveal';
+ export type WallFinish = Partial<Record<WallFace, SurfaceFinish>>;
+ export type OpeningFinish = Partial<Record<OpeningPart, SurfaceFinish>>;
+ 
+@@ -48,6 +48,7 @@ export function finishAssetIds(config: { spaces?: readonly Record<string, unknow
+     if (value && typeof value === 'object') Object.values(value).forEach(add);
+   };
+   for (const space of config?.spaces ?? []) {
++    add(space.wall_cut_finish);
+     const graph = space.plan_graph as { edges?: unknown } | undefined;
+     for (const edge of records(graph?.edges)) addParts((edge.props as { finish?: unknown } | undefined)?.finish);
+     for (const room of records(space.rooms)) addParts(room.finish);
+@@ -59,7 +60,7 @@ export function finishAssetIds(config: { spaces?: readonly Record<string, unknow
+ 
+ export function retainOpeningFinish(opening: OpeningCfg): void {
+   if (!opening.finish) return;
+-  const { frame, sill, leaf_a, leaf_b, reveal } = opening.finish;
++  const { frame, sill, leaf_a, leaf_b, leaf_edge, reveal } = opening.finish;
+   const window = opening.type === 'window';
+   const leaves = opening.opening_features && 'leaves' in opening.opening_features ? opening.opening_features.leaves : [];
+   const hasLeaf = opening.type === 'door' || opening.type === 'gate' || window && leaves.some(leaf => leaf.door);
+@@ -69,6 +70,7 @@ export function retainOpeningFinish(opening: OpeningCfg): void {
+     ...(window && sill ? { sill } : {}),
+     ...(hasLeaf && leaf_a ? { leaf_a } : {}),
+     ...(hasLeaf && leaf_b ? { leaf_b } : {}),
++    ...(hasLeaf && leaf_edge ? { leaf_edge } : {}),
+   };
+   if (Object.keys(finish).length) opening.finish = finish;
+   else delete opening.finish;
+diff --git a/src/types.ts b/src/types.ts
+index ead1ebf3cf909c77312ce9a493db3deea5aaeebd..666f0c6e6b2266a19b558a05df71e05aad0d4093 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -357,6 +357,7 @@ export type OpeningFeatures = WindowOpeningFeatures | MotionOpeningFeatures;
+ export type SwingDoorPosition = 'auto' | 'negative' | 'positive' | 'center';
+ 
+ export interface OpeningCfg {
++  legacy_tint_3d?: { c: string; a: number };
+   finish?: OpeningFinish;
+   height_cm?: number;
+   sill_height_cm?: number;
+diff --git a/test/iso-wall-transparency.test.mjs b/test/iso-wall-transparency.test.mjs
+index b98f30d158a6cd612c15078fd5534f9642d1e681..473d25748f0da9ad9f50277e3fcae430463b53ee 100644
+--- a/test/iso-wall-transparency.test.mjs
++++ b/test/iso-wall-transparency.test.mjs
+@@ -4,18 +4,23 @@ import { savedSpaceDialogDraft, spaceDialogSettings } from '../test-build/editor
+ import { spaceDisplayOf } from '../test-build/logic.js';
+ import { physicalSpaceRecord } from '../test-build/structural-space-record.js';
+ 
+-test('#1518 space draft saves a local opt-in without changing colours or geometry identity', () => {
++test('#1518 space draft saves 3D transparency in percent without changing colours or geometry identity', () => {
+   const space={id:'s',title:'Default',settings:{wall_fill:{c:'#748eff',a:.35},room_color:'#743721',room_opacity:0}};
+-  assert.equal(spaceDisplayOf(space).transparentWalls3d,false);
++  assert.equal(spaceDisplayOf(space).wallTransparency3d,0);
+   const draft=savedSpaceDialogDraft(space);
+-  const settings=spaceDialogSettings({...draft,transparentWalls3d:true},space.settings);
++  const settings=spaceDialogSettings({...draft,wallTransparency3d:45},space.settings);
+   const confirmed={...space,settings};
+-  assert.equal(spaceDisplayOf(confirmed).transparentWalls3d,true);
+-  assert.equal(savedSpaceDialogDraft(confirmed).transparentWalls3d,true);
++  assert.equal(spaceDisplayOf(confirmed).wallTransparency3d,45);
++  assert.equal(savedSpaceDialogDraft(confirmed).wallTransparency3d,45);
+   assert.deepEqual(settings.wall_fill,space.settings.wall_fill);
+   assert.equal(settings.room_color,space.settings.room_color);
+   assert.equal(settings.room_opacity,space.settings.room_opacity);
+-  const disabled=spaceDialogSettings({...savedSpaceDialogDraft(confirmed),transparentWalls3d:false},settings);
++  assert.equal(spaceDisplayOf({settings:{...settings,wall_fill:{c:'#000000',a:1}}}).wallTransparency3d,45);
++  for (const [input,percent] of [[-1,0],[0,0],[100,100],[120,100]]) {
++    assert.equal(spaceDisplayOf({settings:{wall_transparency_3d:input}}).wallTransparency3d,percent);
++  }
++  const disabled=spaceDialogSettings({...savedSpaceDialogDraft(confirmed),wallTransparency3d:0},settings);
+   assert.equal(Object.hasOwn(disabled,'transparent_walls_3d'),false);
++  assert.equal(spaceDisplayOf({...space,settings:disabled}).wallTransparency3d,0);
+   assert.deepEqual(physicalSpaceRecord({...confirmed,settings:disabled}),physicalSpaceRecord(confirmed));
+ });
+diff --git a/test/room-appearance.test.mjs b/test/room-appearance.test.mjs
+index a090c2097334f78677691074d4061d75fa34310e..35a733d133e32ff05c38bc0ade255e746bf15b12 100644
+--- a/test/room-appearance.test.mjs
++++ b/test/room-appearance.test.mjs
+@@ -58,17 +58,9 @@ test('space drafts preserve legacy alpha and unknown colour siblings; fresh defa
+   assert.equal(saved.future,1);
+ });
+ 
+-test('the opening accent stays optional and edits preserve extension fields', () => {
+-  const legacy = {id:'legacy',title:'Floor',settings:{}};
+-  const draft = savedSpaceDialogDraft(legacy);
+-  assert.equal(draft.openingAccent3d,undefined);
++test('3D opening tint is no longer an editable space property', () => {
++  const floor = {id:'legacy',title:'Floor',settings:{}};
++  const draft = savedSpaceDialogDraft(floor);
++  assert.equal(Object.hasOwn(draft,'openingAccent3d'),false);
+   assert.equal(Object.hasOwn(spaceDialogSettings(draft),'opening_accent_3d'),false);
+-
+-  const accent = {c:'#e08030',a:0,future:7};
+-  const floor = {...legacy,settings:{opening_accent_3d:accent}};
+-  const loaded = savedSpaceDialogDraft(floor);
+-  assert.deepEqual(loaded.openingAccent3d,{c:'#e08030',a:0});
+-  const updated = spaceDialogSettings({...loaded,openingAccent3d:{c:'#152732',a:.35}},floor.settings);
+-  assert.deepEqual(updated.opening_accent_3d,{c:'#152732',a:.35,future:7});
+-  assert.deepEqual(floor.settings.opening_accent_3d,accent);
+ });

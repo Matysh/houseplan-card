@@ -1,0 +1,2347 @@
+diff --git a/demo/smoke_device_shadows_2053.mjs b/demo/smoke_device_shadows_2053.mjs
+index ab6f28b137ff4e3a41bd60320a14c147544da10b..a9540a8e271ba7635d64679bf30b5a9fbb7d84d4 100644
+--- a/demo/smoke_device_shadows_2053.mjs
++++ b/demo/smoke_device_shadows_2053.mjs
+@@ -1,4 +1,4 @@
+-// #2053: a live 3D frame follows the saved setting without replacing marker faces or room shadows.
++// Legacy plans cannot re-enable shadows on device icons.
+ import assert from 'node:assert/strict';
+ import { finish } from './serve.mjs';
+ import { startIsoPaintScene } from './helpers/iso-paint-scene.mjs';
+@@ -9,7 +9,7 @@ const { page, browser } = await startIsoPaintScene({
+   configureFixture({ config }) {
+     const space = config.spaces[0];
+     space.settings = { ...space.settings, show_names: true, transparent_walls_3d: false };
+-    delete space.settings.device_shadows_3d;
++    space.settings.device_shadows_3d = true;
+   },
+ });
+ try {
+@@ -24,9 +24,9 @@ try {
+       contacts: world.paintedContactShadows.length,
+     };
+   });
+-  assert.ok(view.markers.length > 0 && view.labels > 0 && view.contacts > view.labels);
++  assert.ok(view.markers.length > 0 && view.labels > 0 && view.contacts === view.labels);
+   const dlg = page.locator('houseplan-card hp-dialog[data-kind="space"][settings-layout]');
+-  for (const enabled of [false, true]) {
++  {
+     await page.evaluate(async () => {
+       const c = window.__isoPaint;
+       c._openSpaceDialog('edit', c._space);
+@@ -34,13 +34,12 @@ try {
+     });
+     await dlg.locator('[data-section-target="3d"]').click();
+     const shadows = dlg.locator('#space-device-shadows-3d');
+-    assert.equal(await shadows.isChecked(), !enabled);
+-    await shadows.setChecked(enabled);
++    assert.equal(await shadows.count(), 0);
+     await dlg.locator('[data-hp="dialog-confirm"]').click();
+-    await page.waitForFunction(({ enabled, contacts, labels }) => {
++    await page.waitForFunction(({ labels }) => {
+       const c = window.__isoPaint;
+-      return !c._spaceDialog && c._plan3dHost?.world.paintedContactShadows.length === (enabled ? contacts : labels);
+-    }, { enabled, ...view });
++      return !c._spaceDialog && c._plan3dHost?.world.paintedContactShadows.length === labels;
++    }, view);
+     const frame = await page.evaluate(() => {
+       const c = window.__isoPaint;
+       const frame = c._plan3dPresentation;
+@@ -54,11 +53,11 @@ try {
+         labelsCorrect: JSON.stringify(world.paintedContactShadows.slice(0, frame.labelShadows.length)) === JSON.stringify(frame.labelShadows),
+       };
+     });
+-    assert.equal(frame.saved, enabled ? undefined : false);
++    assert.equal(frame.saved, undefined);
+     assert.deepEqual(frame.markers, view.markers);
+     assert.ok(frame.labelsCorrect && frame.sameGeometry && frame.sameModelShadowKey);
+   }
+-  await finish(browser, { defaultOn: true, settingsSaveUpdatesFrame: true, otherShadowsAndGeometryKept: true });
++  await finish(browser, { legacyIgnored: true, switchRemoved: true, otherShadowsAndGeometryKept: true });
+ } finally {
+   await browser.close();
+ }
+diff --git a/demo/smoke_plan_3d_gpu.mjs b/demo/smoke_plan_3d_gpu.mjs
+index 32900932ca7b1d3922ffb06bf36b85767d4fe9d3..5403b8f72a232dd389d20ac207c580e667ec7b07 100644
+--- a/demo/smoke_plan_3d_gpu.mjs
++++ b/demo/smoke_plan_3d_gpu.mjs
+@@ -985,7 +985,7 @@ try {
+     world.present({ ...input, paper: '#dddddd', lights: [] });
+     await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
+     const unshadowed = [pixel(canvas, 100, 100), pixel(canvas, 132, 100)];
+-    world.presentContacts(input.physical.floor, { x: -100, y: -100, w: 200, h: 200 }, [], [[0, 0, 40, 32, .3]]);
++    world.presentContacts(input.physical.floor, { x: -100, y: -100, w: 200, h: 200 }, [[0, 0, 40, 32, .3]]);
+     await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
+     const shadowed = [pixel(canvas, 100, 100), pixel(canvas, 132, 100)];
+     lit.dispose();
+diff --git a/demo/ui-lab/app.mjs b/demo/ui-lab/app.mjs
+index 3aa974f98082c56f6313737dc0bef81a0d4cea9f..d61664f9f8c88845bd5db6aa4fd58549e2ac990d 100644
+--- a/demo/ui-lab/app.mjs
++++ b/demo/ui-lab/app.mjs
+@@ -1,6 +1,83 @@
+ import { installNetworkGuard, MAX_SESSION_BYTES, parseSession, saveBrowserSession, resetBrowserSession, serializeSession } from './session.mjs';
+ 
+ installNetworkGuard(window);
++
++// UI Lab: measure the browser frame following a camera draw. Time between
++// mouse events includes idle time, and WebGL submission can finish before the GPU.
++function adaptCameraResolution(host) {
++  const viewport = host.viewport;
++  const pixels = viewport.pixelSize;
++  const fullMotion = new URLSearchParams(location.search).has('fullMotion');
++  const step = .05, stableMs = 1000, trialMs = 500, retryMs = 3000;
++  let scale = 1, pending = 0, skip = 0, fastMs = 0, sampledAt = 0;
++  let trial = null, retryAt = 0;
++  const intervals = [];
++
++  function sample(now) {
++    pending = 0;
++    const ms = now - sampledAt;
++    if (host.disposed || document.hidden || ms >= 200) {
++      intervals.length = fastMs = 0;
++      return;
++    }
++    if (skip > 0) { skip--; return; }
++    if (!(ms > 0)) return;
++    intervals.push(ms);
++    if (intervals.length < 6) return;
++    // Drop one outlier on either side. React quickly below 55 FPS, but
++    // require sustained headroom before allocating a larger drawing buffer.
++    const elapsed = intervals.reduce((a, b) => a + b, 0);
++    const mean = (elapsed - Math.min(...intervals) - Math.max(...intervals)) / 4;
++    intervals.length = 0;
++    // At 60 Hz a stable frame cadence is the only signal to try more pixels.
++    fastMs = mean <= 1000 / 58 + .01 ? fastMs + 6 * mean : 0;
++    if (trial && now >= trial.until) trial = null;
++    let next = scale;
++    if (mean > 1000 / 55) {
++      if (trial) {
++        next = trial.previous;
++        trial = null;
++        retryAt = now + retryMs;
++      } else {
++        next = Math.max(.5, Math.floor(20 * scale * Math.sqrt(1000 / (64 * mean))) / 20);
++      }
++    } else if (scale < 1 && fastMs >= stableMs - 1 && now >= retryAt) {
++      trial = { previous: scale, until: now + trialMs };
++      next = Math.round(100 * (scale + step)) / 100;
++    }
++    if (next === scale) return;
++    scale = next;
++    fastMs = 0;
++    skip = 2; // The resize itself is not representative of steady frame time.
++  }
++
++  viewport.pixelSize = function(requested) {
++    if (!this.frame?.motion || fullMotion || window.__lab.fullMotionPixels) {
++      if (pending) cancelAnimationFrame(pending);
++      intervals.length = 0;
++      pending = skip = fastMs = retryAt = 0;
++      trial = null;
++      scale = 1;
++      return pixels.call(this, 1);
++    }
++    // Unscaled size queries (e.g. picking) are not camera paints.
++    if (requested === undefined) return pixels.call(this);
++    const start = document.timeline.currentTime;
++    if (start != null) {
++      // The next camera draw can run before our RAF callback in the same tick.
++      if (pending && start > sampledAt) {
++        cancelAnimationFrame(pending);
++        sample(start);
++      }
++      if (!pending) {
++        sampledAt = start;
++        pending = requestAnimationFrame(sample);
++      }
++    }
++    return pixels.call(this, scale);
++  };
++}
++
+ const notice = document.querySelector('#lab-notice');
+ let noticeTimer;
+ function notify(text) {
+@@ -35,6 +112,29 @@ try {
+     mountLampPanel(card, mock);
+   }
+   window.__lab = { panel, card, mock, notify, safety: window.__labSafety };
++  // Ground floor: the lamp body is already in WebGL. Empty keyboard targets
++  // only need a fresh DOM projection at rest, or while keyboard-focused.
++  const tunedHosts = new WeakSet();
++  card.shadowRoot.addEventListener('hp-3d-route-frame', event => {
++    const host = card._plan3dHost;
++    if (event.detail !== 'moving' || !host || tunedHosts.has(host)) return;
++    tunedHosts.add(host);
++    adaptCameraResolution(host);
++    const project = host.projectOverlays;
++    host.projectOverlays = function(camera, moving, changed = true) {
++      if (!moving || !this.free || this.world.paintPick || window.__lab.fullMotionDOM)
++        return project.call(this, camera, moving, changed);
++      const stage = this.canvas.closest('.stage');
++      const targets = changed === true ? stage?.querySelectorAll('[data-hp-world]') ?? [] : changed;
++      const visible = new Set();
++      for (const el of targets) {
++        if (el.matches('.lamp-target') && !el.childElementCount && !el.matches(':focus-within')) continue;
++        visible.add(el);
++      }
++      return project.call(this, camera, moving, visible);
++    };
++  }, true);
++  void import('./second-floor.mjs').then(({scheduleSecondFloor}) => scheduleSecondFloor(window.__lab));
+   const provenance = await (await fetch('/provenance.json')).json();
+   document.querySelector('#lab-provenance').textContent = `House Plan ${provenance.productVersion}\nCommit ${provenance.productCommit}\nFingerprint ${provenance.productFingerprint}\nHA Frontend ${provenance.frontendVersion}\nFurniture catalog ${provenance.furnitureCatalog?.version ?? 'unavailable'}\nDataset ${provenance.datasetId}\n${provenance.privateDataset ? 'Частный локальный снимок' : 'Синтетический демонстрационный план'}\nПодключение к HA отсутствует`;
+   // #1826: simplified furniture is not a loaded catalog; say why and how to recover.
+diff --git a/demo/ui-lab/second-floor.mjs b/demo/ui-lab/second-floor.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..477e0012b8f44bf16b18766656fc2e63cab48c4f
+--- /dev/null
++++ b/demo/ui-lab/second-floor.mjs
+@@ -0,0 +1,174 @@
++// UI Lab only. Use the same card pipeline and document renderer, then hand
++// the fully painted scene to the visible card. Never drive its navigation.
++const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
++const idle = () => new Promise(resolve => requestIdleCallback(resolve));
++const now = () => Math.round(performance.now());
++function settled(c) {
++  const h = c?._plan3dHost, v = h?.viewport;
++  return !!(c?._loadOk && c._mode === 'view' && !c._booting && !c._bootFading && !c._floorSwitch
++    && v?.keepsFullPixels && !v.blocked && v.painted?.complete && !v.refinement && !v.reveal.active
++    && !h.world.loading && !h.world.light.ledShadows.pending && !c._floorPreparation?.pending
++    && c._floorModelsReady() && c._spatial.hasCurrentPaint());
++}
++export async function scheduleSecondFloor(lab) {
++  const { card, mock } = lab;
++  const stats = lab.warm = {state:'waiting', pauses:0};
++  if (!window.requestIdleCallback || new URLSearchParams(location.search).has('noPrewarm')) {
++    stats.state = 'skipped'; return;
++  }
++  card.labDeferGeometry = true;
++  let shell, donor, stopped = false, lastBusy = now(), lastInput = now(), lastStage = 0;
++  const stop = new AbortController();
++  const observer = new PerformanceObserver(entries => {
++    for (const e of entries.getEntries()) if (e.duration > 80) lastBusy = e.startTime + e.duration;
++  });
++  if (PerformanceObserver.supportedEntryTypes.includes('longtask')) observer.observe({type:'longtask'});
++  const pause = () => {
++    lastInput = now();
++    if (donor && !donor.hasAttribute('data-warm-paused')) {
++      donor.toggleAttribute('data-warm-paused',true);
++      stats.pauses++;
++    }
++  };
++  for (const type of ['pointermove','pointerdown','wheel','keydown','touchstart','visibilitychange'])
++    document.addEventListener(type,pause,{capture:true, passive:true, signal:stop.signal});
++  const moving = () => {
++    const h = card._plan3dHost;
++    return document.hidden || !card.isConnected || h?.held || h?.orbiting || h?.coasting
++      || h?.zooming || h?.returning || h?.navigationFrame || card._modeTransitionBusy;
++  };
++  try {
++    let since = 0, refreshed;
++    while (card.isConnected) {
++      await sleep(220);
++      if (card._loadOk && (card._kiosk || card._hasFixedFloor || card._renderCfg?.spaces.length < 2)) {
++        stats.state = 'skipped'; return;
++      }
++      if (!settled(card) || moving()) { since = 0; continue; }
++      since ||= now();
++      const quiet = Math.max(since,lastBusy,lastInput);
++      // The final shadow reveal can leave the reflection probes pending
++      // until the first gesture. Finish that frame once even in a still tab.
++      const current = card._plan3dHost;
++      if (now()-quiet > 900 && refreshed !== current && current.world.light.reflections.dirty) {
++        await idle();
++        if (moving() || !settled(card) || card._plan3dHost !== current || now()-lastInput < 900) continue;
++        refreshed = current;
++        current.draw();
++        since = 0;
++        continue;
++      }
++      if (now()-quiet < 5000) continue;
++      await idle();
++      if (settled(card) && !moving() && now()-Math.max(lastInput,lastBusy) >= 5000) {
++        stats.settled = Math.round(quiet); break;
++      }
++    }
++    const host = card._plan3dHost, config = card._renderCfg, floor = card._space;
++    const target = config?.spaces.find(space => space.id !== floor)?.id;
++    const epoch = card._cfgEpoch, owner = card.planHost.authorityKey;
++    const valid = () => !stopped && card.isConnected && card._plan3dHost === host && card._space === floor
++      && card._mode === 'view' && card._cfgEpoch === epoch && card._renderCfg === config
++      && card.planHost.authorityKey === owner && card._loadOk && card.planHost.environment.permissions.read
++      && !card._floorSwitch && !host?.outputBlocked;
++    if (!target || !host || host.parked.size || !valid()) { stats.state = 'skipped'; return; }
++    stats.floor = target;
++    stats.begin = now();
++    stats.state = 'geometry';
++    card._warmNearbyFloors();
++    const available = () => !moving() && now()-lastInput > 1600 && settled(card);
++    // One background slice at a time. Foreground navigation owns the renderer.
++    let queue = Promise.resolve();
++    function gate(short = false) {
++      const turn = queue.then(() => waitForSlot(short));
++      queue = turn.catch(() => {});
++      return turn;
++    }
++    async function waitForSlot(short) {
++      while (valid()) {
++        await sleep(short ? 12 : Math.max(70, 135-(now()-lastStage)));
++        if (!available()) { await sleep(180); continue; }
++        await idle();
++        if (!valid()) return;
++        if (!available()) continue;
++        lastStage = now();
++        return;
++      }
++    }
++    await sleep(950);
++    await gate();
++    if (!valid()) { stats.state = 'skipped'; return; }
++    shell = document.createElement('div');
++    shell.inert = true;
++    shell.setAttribute('aria-hidden','true');
++    shell.style.cssText = 'position:fixed;inset:0;pointer-events:none;opacity:0;z-index:-1;overflow:hidden;contain:strict';
++    donor = document.createElement('houseplan-card');
++    donor.style.cssText = 'display:block;width:100%;height:100%';
++    donor.labWarmOwner = card;
++    donor.labWaitForIdle = gate;
++    // Keep Lit from building the next set of overlays during a gesture.
++    const schedule = donor.scheduleUpdate.bind(donor);
++    // Commit the DOM before starting layout reads and the spatial pass.
++    // Keep Lit's updateComplete pending across both parts.
++    const updated = donor.updated.bind(donor);
++    let afterCommit;
++    donor.updated = changes => { afterCommit = () => updated(changes); };
++    donor.scheduleUpdate = async () => {
++      await gate();
++      if (!valid()) return;
++      await schedule();
++      if (!afterCommit) return;
++      await gate(true);
++      const finish = afterCommit;
++      afterCommit = undefined;
++      if (valid()) finish();
++    };
++    donor.setConfig({type:'custom:houseplan-card',floor:target});
++    donor.hass = mock.hass;
++    shell.attachShadow({mode:'closed'}).append(donor);
++    stats.state = 'building';
++    stats.build = now();
++    document.body.append(shell);
++    let complete = 0;
++    let active = 0, lastCheck = now();
++    while (valid() && active < 60000) {
++      await sleep(170);
++      if (!valid()) break;
++      const paused = !available();
++      donor.toggleAttribute('data-warm-paused',paused);
++      const tick = now();
++      if (!paused) active += tick - lastCheck;
++      lastCheck = tick;
++      if (paused) { complete = 0; continue; }
++      const h = donor._plan3dHost;
++      if (h) {
++        stats.world ??= now();
++        stats.state = 'rendering';
++        stats.shared = h.viewport.output === host.viewport.output;
++        stats.target = h.presentation?.floorId;
++        stats.models = h.world.labModels.group.children.length;
++        stats.shadows = !h.viewport.refinement && !h.world.light.ledShadows.pending;
++        stats.reflections = !h.world.light.reflections.dirty;
++      }
++      if (donor._space !== target || !settled(donor) || h?.viewport.idlePending || h?.backgroundBusy || donor.isUpdatePending || afterCommit
++          || h?.world.light.reflections.dirty || h?.world.light.reflections.capturing) {
++        complete = 0; continue;
++      }
++      complete ||= now();
++      if (now()-Math.max(complete,lastBusy) < 1500) continue;
++      if (!stats.shared || !stats.shadows || !stats.reflections || !card.labAcceptPreparedFloor(donor, target)) break;
++      stats.state = 'ready';
++      stats.end = now();
++      return;
++    }
++    stats.state = valid() ? 'failed' : 'skipped';
++  } catch (e) {
++    stats.state = 'failed'; stats.error = String(e);
++  } finally {
++    stopped = true;
++    stop.abort();
++    observer.disconnect();
++    shell?.remove();
++    card.labDeferGeometry = false;
++  }
++}
+diff --git a/demo/ui-lab/server.mjs b/demo/ui-lab/server.mjs
+index 852c69a6225ca1cb252ab03f9012e1f755007d98..2fcda132ab60585f4755046337e80b08afefdf11 100644
+--- a/demo/ui-lab/server.mjs
++++ b/demo/ui-lab/server.mjs
+@@ -14,10 +14,10 @@ import { catalogSnapshot, loadFurnitureCatalog } from './furniture-catalog.mjs';
+ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+   '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.woff': 'font/woff', '.woff2': 'font/woff2' };
+-const labFiles = new Set(['index.html', 'app.mjs', 'mock-ha.mjs', 'session.mjs', 'ha-bootstrap.mjs', 'theme.css', 'lab.css', 'lamps.mjs',
++const labFiles = new Set(['index.html', 'app.mjs', 'second-floor.mjs', 'mock-ha.mjs', 'session.mjs', 'ha-bootstrap.mjs', 'theme.css', 'lab.css', 'lamps.mjs',
+   'plan-host.html', 'plan-host.mjs', 'furniture-gallery.html', 'furniture-gallery.css']);
+ const overrides = new Set(['houseplan-card.css', 'houseplan-panel.css', 'hp-dialog.css', 'ha-dialog.css']);
+-const csp = "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; font-src 'self' data:; img-src 'self' data: blob:; media-src 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'";
++const csp = "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; font-src 'self' data:; img-src 'self' data: blob:; media-src 'none'; object-src 'none'; worker-src 'self'; frame-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'";
+ const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
+   'Cross-Origin-Resource-Policy': 'same-origin', 'Content-Security-Policy': csp };
+ const fileReply = (root, name) => {
+diff --git a/src/card-plan-3d.ts b/src/card-plan-3d.ts
+index c5bbe5c999f457971f8f6f0f83d4cd2ca06ac97c..fcbf5feedaf6b9e03b1d9856146ceeda118350ad 100644
+--- a/src/card-plan-3d.ts
++++ b/src/card-plan-3d.ts
+@@ -463,7 +463,7 @@ export class CardPlan3d {
+       const face = this.runtime?.readPlan3dVacuumFace(puck, presentation.preset.rotDeg);
+       return id && center && face ? [{ id: vacuumPickId(id), center, diameter, height: height.top,
+         thickness: height.thickness, opacity: puck.classList.contains('stale') ? .45 : 1,
+-        contactShadow: false, moving: true, faces: [face] }] : [];
++        moving: true, faces: [face] }] : [];
+     });
+   }
+ 
+diff --git a/src/editors/space-dialog-draft.ts b/src/editors/space-dialog-draft.ts
+index 44bf0339bf1e89826ee26e2bac6db3fdb042e5a0..e8bc21447d3d008e0fc70929ced2680a4c5c1dfb 100644
+--- a/src/editors/space-dialog-draft.ts
++++ b/src/editors/space-dialog-draft.ts
+@@ -75,7 +75,7 @@ export function newSpaceDialogDraft(title: string): SpaceDialogState {
+     mode: 'create', title, planUrl: null, planFile: null,
+     ...initialSpaceDisplayDraft('draw'), hideDecor: false, hideOpenings: false, zeroWallStyle: 'dashed',
+     roomColor: DEFAULT_ROOM_COLOR, roomOpacity: DEFAULT_ROOM_OPACITY, fillMode: 'custom',
+-    nameColor: { ...DEFAULT_NAME_COLOR }, wallFill: { ...DEFAULT_WALL_FILL }, transparentWalls3d: false, deviceShadows3d: true, ...spaceLightingDraft(),
++    nameColor: { ...DEFAULT_NAME_COLOR }, wallFill: { ...DEFAULT_WALL_FILL }, transparentWalls3d: false, ...spaceLightingDraft(),
+     customFill: { ...DEFAULT_CUSTOM_FILL, a: 0 }, glowEnabled: true, ...spaceBackgroundDraft(),
+     tempMin: DEFAULT_TEMP_MIN, tempMax: DEFAULT_TEMP_MAX,
+     tempMinInput: String(DEFAULT_TEMP_MIN), tempMaxInput: String(DEFAULT_TEMP_MAX),
+@@ -94,7 +94,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, globalMode?: unknown, gene
+     source: sp.plan_url ? 'file' : 'draw', showBorders: disp.showBorders, showNames: disp.showNames,
+     zeroWallStyle: zeroWallStyleOf(sp), displayTouched: true,
+     hideDecor: disp.hideDecor, hideOpenings: disp.hideOpenings, roomColor: disp.color, roomOpacity: disp.opacity,
+-    nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d, deviceShadows3d: disp.deviceShadows3d, lowerWalls3d: disp.lowerWalls3d,
++    nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d, lowerWalls3d: disp.lowerWalls3d,
+     openingAccent3d: disp.openingAccent3d,
+     ...spaceLightingDraft(lightingSpaceOf(sp.settings, general)),
+     wallSectionHeight: typeof sp.settings?.wall_section_height_cm === 'number' ? sp.settings.wall_section_height_cm : undefined,
+@@ -162,8 +162,7 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
+   else delete settings.constant_light_3d;
+   if (d.transparentWalls3d) settings.transparent_walls_3d = true;
+   else delete settings.transparent_walls_3d;
+-  if (d.deviceShadows3d === false) settings.device_shadows_3d = false;
+-  else delete settings.device_shadows_3d;
++  delete settings.device_shadows_3d;
+   writeSpaceDeviceBatterySetting(settings, d.deviceBatteryMode);
+   return writeSpaceSignalVisibility(settings, d.showLqiMode);
+ }
+diff --git a/src/editors/space-form.ts b/src/editors/space-form.ts
+index 351e7da661b6845d7cd548b57d62d0bfc12ab88d..3b5bdf5b31fa1caa560fec8e5144716dc3c7c1d3 100644
+--- a/src/editors/space-form.ts
++++ b/src/editors/space-form.ts
+@@ -436,9 +436,6 @@ function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:strin
+         {value:'facade',label:st('space.lower_walls_3d.facade')},
+         {value:'nearest',label:st('space.lower_walls_3d.nearest')}],
+       onChange:v => set(port,{...d,lowerWalls3d:v === 'off' ? undefined : v})})});
+-  const shadows = toggleRow({id:id('device-shadows-3d'), title:st('space.device_shadows_3d'),
+-    caption:st('space.device_shadows_3d.help'), checked:d.deviceShadows3d,
+-    onChange:v => set(port,{...d,deviceShadows3d:v})});
+   const transparency = toggleRow({id:id('transparent-walls-3d'), title:st('space.transparent_walls_3d'),
+     help:port.northControl ? shelp('space.transparent_walls_3d.help') : nothing,
+     caption:port.northControl ? undefined : st('space.transparent_walls_3d.help'), checked:d.transparentWalls3d,
+@@ -453,11 +450,11 @@ function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:strin
+   const openingHeights = host._haOpeningHeightDefaultsApi === 1 ? defaults : [];
+   const rows: FormSectionContent[] = port.northControl ? [
+     html`${subsection({title:st('space.visibility')})}${wallVisibility}
+-      ${shadows}${transparency}`,
++      ${transparency}`,
+     html`<div class="hpf-space-pair">${heights}</div>`,
+     html`${subsection({title:st('space.openings_group')})}${accent}
+       ${openingHeights.length ? html`<div class="hpf-opening-heights">${openingHeights}</div>` : nothing}`,
+-  ] : [...heights, wallVisibility, shadows, transparency, accent, ...openingHeights];
++  ] : [...heights, wallVisibility, transparency, accent, ...openingHeights];
+   return formCard({id:'3d',title:st('space.section_3d'),body:spaceFormSections(port,rows)});
+ }
+ 
+diff --git a/src/finishes/floor-renderer.ts b/src/finishes/floor-renderer.ts
+index 693bca4dadbb530d498d4e8c56440f7d4a2ba43d..f1d5b37d5b74295cc3401257b4a051cb0ea6f917 100644
+--- a/src/finishes/floor-renderer.ts
++++ b/src/finishes/floor-renderer.ts
+@@ -1,3 +1,5 @@
++import { splitThresholds, type FloorPart, type Threshold } from './reflection-zones';
++import type { ProbeTransition } from './room-probes';
+ import { pendingScans, textureSize } from './library';
+ import { BufferAttribute, CanvasTexture, ClampToEdgeWrapping, Group, Mesh,
+   RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Material } from 'three';
+@@ -41,6 +43,7 @@ export class RoomFinishLayer {
+   private readonly images = new Map<string, { url: string; decoded?: HTMLImageElement; ready?: Promise<void> }>();
+   private inputs: readonly RoomFinishInput[] = [];
+   private scale = 1;
++  private strips = new Map<string,{geometry:unknown; thresholds:Threshold[]; parts:FloorPart[]}>();
+ 
+   constructor(private readonly document: Document, private readonly light: Plan3dLightField,
+     private readonly unitsPerCm: number, private readonly makeMesh: (geometry: unknown) => BufferGeometry,
+@@ -79,16 +82,36 @@ export class RoomFinishLayer {
+   private paint(): void {
+     const liveTextures = new Set<string>();
+     const liveRooms = new Set<string>();
++    const reflective=new Set(this.inputs.filter(input=>reflects(input.finish)).map(input=>input.id));
++    const thresholds=(this.light.reflections.thresholds ?? []).filter(t=>reflective.has(t.left)&&reflective.has(t.right));
++    const liveStrips=new Set<string>();
+     this.covered.clear();
+     for (const input of this.inputs) {
+       const finish = resolveFinish(input.finish);
+       if (!finish) continue;
+       const image = input.image && this.images.get(input.image.id)?.decoded;
+       if (finish.material === 'image' && !image) continue;
+-      liveRooms.add(input.id);
+       this.covered.add(input.id);
+-      this.addFloor(input, finish, image, liveTextures);
++      const portals=thresholds.filter(t=>t.left===input.id||t.right===input.id);
++      let parts:FloorPart[]=[{geometry:input.geometry}];
++      if (portals.length) {
++        liveStrips.add(input.id);
++        const old=this.strips.get(input.id);
++        if (old && old.geometry===input.geometry && old.thresholds.length===portals.length &&
++            portals.every((t,i)=>t===old.thresholds[i])) parts=old.parts;
++        else {
++          parts=splitThresholds(input.geometry,portals);
++          this.strips.set(input.id,{geometry:input.geometry,thresholds:portals,parts});
++        }
++      }
++      for (const {geometry,threshold} of parts) {
++        const transition=threshold && this.light.reflections.transition(threshold);
++        const key=JSON.stringify([input.id,threshold?.opening.id]);
++        liveRooms.add(key);
++        this.addFloor(key,{...input,geometry}, finish, image, liveTextures,transition,input.geometry);
++      }
+     }
++    for (const id of this.strips.keys()) if (!liveStrips.has(id)) this.strips.delete(id);
+     for (const [id, floor] of this.floors) {
+       if (liveRooms.has(id)) continue;
+       this.remove(floor);
+@@ -102,10 +125,10 @@ export class RoomFinishLayer {
+     }
+   }
+ 
+-  private addFloor(input: RoomFinishInput, finish: NonNullable<ReturnType<typeof resolveFinish>>,
+-    image: HTMLImageElement | undefined, liveTextures: Set<string>): void {
+-    const signature = JSON.stringify([finish, input.image?.id, this.scale]);
+-    const old = this.floors.get(input.id);
++  private addFloor(key:string, input: RoomFinishInput, finish: NonNullable<ReturnType<typeof resolveFinish>>,
++    image: HTMLImageElement | undefined, liveTextures: Set<string>, transition: ProbeTransition | undefined, fullGeometry: unknown): void {
++    const signature = JSON.stringify([finish, input.image?.id, this.scale, this.light.reflections.layoutRevision]);
++    const old = this.floors.get(key);
+     if (old && old.input.geometry === input.geometry && old.key === signature) {
+       const texture = old.mesh.material.userData.finishTextureKey;
+       if (typeof texture === 'string') liveTextures.add(texture);
+@@ -126,10 +149,17 @@ export class RoomFinishLayer {
+       minX = Math.min(minX, x); minY = Math.min(minY, y);
+       maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+     }
++    if (planar && input.geometry!==fullGeometry) {
++      // A fitted bitmap keeps its original frame across every cut.
++      for (const [x,z] of (fullGeometry as [number,number][][][]).flat(2)) {
++        const u=x*c+z*s, v=z*c-x*s;
++        minX=Math.min(minX,u); maxX=Math.max(maxX,u); minY=Math.min(minY,v); maxY=Math.max(maxY,v);
++      }
++    }
+     const spanX = maxX - minX, spanZ = maxY - minY;
+     if (!Number.isFinite(spanX) || !Number.isFinite(spanZ) || !(spanX > 0) || !(spanZ > 0)) {
+       geometry.dispose();
+-      this.floors.delete(input.id);
++      this.floors.delete(key);
+       return;
+     }
+     const textureKey = finish.material === 'paint' ? undefined : JSON.stringify([
+@@ -170,15 +200,15 @@ export class RoomFinishLayer {
+     geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+     const parameters = { color: map ? '#ffffff' : finish.color, map: map || null, transparent: true,
+       depthWrite: false, ...FLOOR_OFFSET };
+-    const probe = reflects(finish) ? this.light.reflections.floor(input.id) : undefined;
+-    const material = physicalFinish(this.light, finish, parameters, probe, false, true);
++    const probe = reflects(finish) ? transition?.from ?? this.light.reflections.floor(input.id) : undefined;
++    const material = physicalFinish(this.light, finish, parameters, probe, false, true, transition);
+     material.userData.finishTextureKey = textureKey;
+-    material.userData.floorBatchKey = JSON.stringify([textureKey, parameters.color, finish.material, finish.gloss, probe?.id]);
++    material.userData.floorBatchKey = JSON.stringify([textureKey, parameters.color, finish.material, finish.gloss, probe?.id, transition?.to.id, transition?.plane.toArray()]);
+     const mesh = new Mesh(geometry, material);
+     mesh.renderOrder = -2.5;
+     mesh.userData.plan3dPick = { occludes: false };
+     this.reshape = true;
+-    this.floors.set(input.id, { input, key: signature, mesh });
++    this.floors.set(key, { input, key: signature, mesh });
+   }
+ 
+   private renderBatches(): void {
+diff --git a/src/finishes/physical.ts b/src/finishes/physical.ts
+index 8a370874f74f42f887bf0c83297cc80955a9d862..bb8ff24fdba0aff051b799ab1bfe4af5a62dc98d 100644
+--- a/src/finishes/physical.ts
++++ b/src/finishes/physical.ts
+@@ -5,7 +5,7 @@ import type { Plan3dLightField } from '../plan-3d-light-field';
+ import type { SurfaceFinish } from '../surface-finish';
+ import { canSetGloss } from './catalog';
+ import { reliefs, type Relief } from './relief';
+-import { linkProbe, bindReflection, type RoomProbe } from './room-probes';
++import { linkProbe, bindReflection, type ProbeTransition, type RoomProbe } from './room-probes';
+ 
+ interface ReliefMaps { normalMap: DataTexture; roughnessMap: DataTexture; users: Set<Texture>; scanned: boolean }
+ // One pair per relief, shared by its colors on walls and floors.
+@@ -64,7 +64,7 @@ function trackFinish<T extends Material>(light: Plan3dLightField, material: T):
+   return material;
+ }
+ 
+-export function physicalFinish(light:Plan3dLightField, finish:SurfaceFinish, options:MeshStandardMaterialParameters, probe?: RoomProbe, shadeSides = false, floorPaint = false) {
++export function physicalFinish(light:Plan3dLightField, finish:SurfaceFinish, options:MeshStandardMaterialParameters, probe?: RoomProbe, shadeSides = false, floorPaint = false, transition?: ProbeTransition) {
+   const gloss=canSetGloss(finish) ? finish.gloss : 'matte';
+   const roughness=gloss==='gloss' ? .135 : gloss==='satin' ? .46 : .97;
+   const metal=finish.material==='metal';
+@@ -78,13 +78,13 @@ export function physicalFinish(light:Plan3dLightField, finish:SurfaceFinish, opt
+     clearcoatNormalMap:params.normalMap??null}) : new MeshStandardMaterial(params);
+   const material=light.physicalMaterial(source, shadeSides ? 'wall-finish' : 'finish');
+   source.dispose();
+-  if(probe) linkProbe(material,probe);
++  if(probe) linkProbe(material,probe,transition?.to);
+   trackFinish(light, material);
+   material.vertexColors=false;
+   material.userData.hpFinish=finish.material;
+   const compile=material.onBeforeCompile;
+   const key=material.customProgramCacheKey;
+-  material.customProgramCacheKey=()=>key()+':finish-v2'+(probe?':room':'');
++  material.customProgramCacheKey=()=>key()+':finish-v2'+(transition?':threshold':probe?':room':'');
+   material.onBeforeCompile=(shader, renderer)=>{
+     compile.call(material,shader,renderer);
+     shader.fragmentShader=shader.fragmentShader
+@@ -96,7 +96,7 @@ export function physicalFinish(light:Plan3dLightField, finish:SurfaceFinish, opt
+         #if defined(USE_CLEARCOAT) && defined(USE_ROUGHNESSMAP)
+           material.clearcoat *= 1.0 - texelRoughness.r;
+         #endif`);
+-    if(probe) bindReflection(shader,probe);
++    if(probe) bindReflection(shader,probe,transition);
+   };
+   return material;
+ }
+diff --git a/src/finishes/reflection-zones.ts b/src/finishes/reflection-zones.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d9bf4edd529502f61a368a72040d791095996ddc
+--- /dev/null
++++ b/src/finishes/reflection-zones.ts
+@@ -0,0 +1,88 @@
++import { difference, intersection, union } from 'polyclip-ts';
++import type { IsoOpeningBasis } from '../iso-openings';
++import type { PlanPoint } from '../iso-projection';
++
++type Ring = [number, number][];
++type Shape = Ring[][];
++type Room = {id: string; geometry: unknown};
++type Edge = {a: PlanPoint; b: PlanPoint};
++const eps = 1e-5;
++
++// Painted floor polygons reach the wall axis inside a threshold. Only a
++// shared segment outside those apertures denotes an imaginary partition.
++function overlap({a, b}: Edge, other: Edge): Edge | undefined {
++  const x = b[0]-a[0], z = b[1]-a[1], length = Math.hypot(x,z);
++  if (length <= eps) return;
++  const offset = (p: PlanPoint) => Math.abs((p[0]-a[0])*z-(p[1]-a[1])*x) / length;
++  if (offset(other.a)>eps || offset(other.b)>eps) return;
++  const along = (p: PlanPoint) => ((p[0]-a[0])*x+(p[1]-a[1])*z) / length;
++  const u = along(other.a), v = along(other.b);
++  const lo = Math.max(0,Math.min(u,v)), hi = Math.min(length,Math.max(u,v));
++  if (hi-lo <= eps) return;
++  const at = (d: number): PlanPoint => [a[0]+x*d/length,a[1]+z*d/length];
++  return {a:at(lo), b:at(hi)};
++}
++
++export interface Threshold {
++  opening: IsoOpeningBasis;
++  left: string;
++  right: string;
++}
++
++export function reflectionZones(rooms: readonly Room[], openings: readonly IsoOpeningBasis[]) {
++  const owner = new Map(rooms.map(r=>[r.id,r.id]));
++  const thresholds = new Map<string,Threshold>();
++  const edges = rooms.map(r => (r.geometry as Shape).flatMap(poly=>poly.flatMap(ring=>
++    ring.map((a,i)=>({a,b:ring[(i+1)%ring.length]})))));
++  const portals = openings.map(opening=>({opening,a:opening.axis.start,b:opening.axis.end}));
++  for (let i=0; i<rooms.length; i++) for (let j=0; j<i; j++) {
++    const left=rooms[i].id, right=rooms[j].id;
++    if (owner.get(left)===owner.get(right)) continue;
++    pair: for (const edge of edges[i]) for (const other of edges[j]) {
++      const shared=overlap(edge,other);
++      if (!shared) continue;
++      const portal=portals.find(p=>overlap(shared,p));
++      if (portal) {
++        const {opening}=portal;
++        if (opening.type!=='window' && opening.face.depth>eps) thresholds.set(opening.id,{opening,left,right});
++        if (opening.face.depth>eps) continue;
++      }
++      const from=owner.get(left), to=owner.get(right)!;
++      for (const [id,zone] of owner) if (zone===from) owner.set(id,to);
++      break pair;
++    }
++  }
++  const zones=rooms.filter(room=>owner.get(room.id)===room.id).map(room=>{
++    const geometries=rooms.filter(r=>owner.get(r.id)===room.id).map(r=>r.geometry as Shape);
++    if (geometries.length===1) return room;
++    // Remove internal edges also from the clear ceiling rectangle. Never
++    // replace an L-shaped space, columns or stair holes with a bounding box.
++    try { return {id:room.id,geometry:union(geometries[0],...geometries.slice(1))}; }
++    catch { return {id:room.id,geometry:geometries.flat()}; }
++  });
++  return {zones,owner,thresholds:[...thresholds.values()].filter(t=>owner.get(t.left)!==owner.get(t.right))};
++}
++
++export interface FloorPart {
++  geometry: unknown;
++  threshold?: Threshold;
++}
++
++// Clip only the painted floor, never the pick geometry. Each small strip
++// reads just two captures even in a hall with many adjoining rooms.
++export function splitThresholds(geometry: unknown, thresholds: readonly Threshold[]): FloorPart[] {
++  let rest = geometry as Shape;
++  const parts: FloorPart[]=[];
++  for (const threshold of thresholds) {
++    const {selectedStart:a, selectedEnd:b, oppositeEnd:c, oppositeStart:d}=threshold.opening.face;
++    const strip: Shape = [[[a,b,c,d,a].map(([x,z])=>[x,z])]];
++    try {
++      const patch=intersection(rest,strip);
++      if (!patch.length) continue;
++      rest=difference(rest,strip);
++      parts.push({geometry:patch,threshold});
++    } catch { /* Leave a degenerate threshold in its original floor. */ }
++  }
++  if(rest.length) parts.push({geometry:rest});
++  return parts;
++}
+diff --git a/src/finishes/room-probes.ts b/src/finishes/room-probes.ts
+index d58ae193453585c4bf1c914f1603760456b2f28a..e12b10cfa9e818b7c508a30bb5339be9db965269 100644
+--- a/src/finishes/room-probes.ts
++++ b/src/finishes/room-probes.ts
+@@ -1,3 +1,5 @@
++import type { IsoOpeningBasis } from '../iso-openings';
++import { reflectionZones, type Threshold } from './reflection-zones';
+ import { CubeCamera, Group, InstancedMesh, LinearMipmapLinearFilter, Mesh, Plane, Vector3, Vector4, WebGLCubeRenderTarget,
+   type Material, type Object3D, type Scene, type WebGLRenderer, type BufferGeometry, type MeshStandardMaterial, type PerspectiveCamera } from 'three';
+ 
+@@ -100,49 +102,73 @@ export class RoomProbe {
+   contains(x:number,z:number){return this.polygons.some(([r,...holes])=>inside(r,x,z)&&!holes.some(h=>inside(h,x,z)));}
+   release(){this.target?.dispose();this.target=undefined;this.map.value=null;this.enabled.value=0;this.stamp=-1;}
+ }
+-const bindings=new WeakMap<Material,RoomProbe>();
+-export function linkProbe(material:Material,probe:RoomProbe){bindings.set(material,probe);}
+-export function bindReflection(shader:Parameters<MeshStandardMaterial['onBeforeCompile']>[0],p:RoomProbe){
++export interface ProbeTransition {from:RoomProbe;to:RoomProbe;plane:Vector4}
++const bindings=new WeakMap<Material,RoomProbe[] >();
++export function linkProbe(material:Material,probe:RoomProbe,other?:RoomProbe){bindings.set(material,other?[probe,other]:[probe]);}
++export function bindReflection(shader:Parameters<MeshStandardMaterial['onBeforeCompile']>[0],p:RoomProbe, transition?:ProbeTransition){
+   Object.assign(shader.uniforms,{hpRoomCube:p.map,hpRoomWeight:p.enabled,hpRoomEye:{value:p.center},
+     hpRoomMin:{value:p.low},hpRoomMax:{value:p.high},hpRoomClear:{value:p.clear}});
++  if (transition) {
++    const q=transition.to;
++    Object.assign(shader.uniforms,{hpNextCube:q.map,hpNextWeight:q.enabled,hpNextEye:{value:q.center},
++      hpNextMin:{value:q.low},hpNextMax:{value:q.high},hpNextClear:{value:q.clear},hpThreshold:{value:transition.plane}});
++  }
+   shader.fragmentShader=shader.fragmentShader
+     .replace('#include <common>',`#include <common>
+       uniform samplerCube hpRoomCube;
+       uniform float hpRoomWeight;
+       uniform vec3 hpRoomMin,hpRoomMax,hpRoomEye;
+-      uniform vec4 hpRoomClear;`)
+-    .replace('#include <opaque_fragment>',`
+-      if(hpRoomWeight>0.0 && roughnessFactor<.72){
+-        // Parallax-correct the room capture against the enclosure in world coordinates.
+-        vec3 ray=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);
++      uniform vec4 hpRoomClear;
++      ${transition?`
++      uniform samplerCube hpNextCube;
++      uniform float hpNextWeight;
++      uniform vec3 hpNextMin,hpNextMax,hpNextEye;
++      uniform vec4 hpNextClear,hpThreshold;`:''}
++      vec3 hpRoomSample(samplerCube probeCube, vec3 probeMin, vec3 probeMax, vec3 probeEye,
++                        vec4 probeClear, vec3 world, vec3 ray, float rough) {
+         vec3 side=step(vec3(0.),ray);
+-        vec3 origin=clamp(vHpWorld,hpRoomMin+.01,hpRoomMax-.01);
+-        vec3 t=(mix(hpRoomMin,hpRoomMax,side)-origin)/((2.*side-1.)*max(abs(ray),vec3(.00001)));
+-        vec3 lookup=origin+ray*min(t.x,min(t.y,t.z))-hpRoomEye;
+-        float blur=clamp(roughnessFactor*10.-.25,0.,6.);
++        vec3 origin=clamp(world,probeMin+.01,probeMax-.01);
++        vec3 t=(mix(probeMin,probeMax,side)-origin)/((2.*side-1.)*max(abs(ray),vec3(.00001)));
++        vec3 lookup=origin+ray*min(t.x,min(t.y,t.z))-probeEye;
++        float blur=clamp(rough*10.-.25,0.,6.);
+         // Four texels across a face: a picture or a door cannot tint the whole glow.
+-        float far=log2(float(textureSize(hpRoomCube,0).x)*.25);
+-        vec4 walls=textureLod(hpRoomCube,vec3(1.,0.,0.),far)+textureLod(hpRoomCube,vec3(-1.,0.,0.),far)
+-          +textureLod(hpRoomCube,vec3(0.,0.,1.),far)+textureLod(hpRoomCube,vec3(0.,0.,-1.),far);
++        float far=log2(float(textureSize(probeCube,0).x)*.25);
++        vec4 walls=textureLod(probeCube,vec3(1.,0.,0.),far)+textureLod(probeCube,vec3(-1.,0.,0.),far)
++          +textureLod(probeCube,vec3(0.,0.,1.),far)+textureLod(probeCube,vec3(0.,0.,-1.),far);
+         vec3 fill=walls.rgb/max(walls.a,.01);
+         // The plan is open from above. A ceiling lit like the walls gives a floor
+         // seen from above a soft glow there.
+         if(ray.y>0. && t.y<=min(t.x,t.z)){
+-          vec2 away=(lookup.xz+hpRoomEye.xz-hpRoomClear.xy)/hpRoomClear.zw;
++          vec2 away=(lookup.xz+probeEye.xz-probeClear.xy)/probeClear.zw;
+           float glow=3.2*exp(-3.*dot(away,away));
+           // Pale walls are bright already. Keep the floor color under their glow.
+           float peak=max(fill.r,max(fill.g,fill.b));
+           fill*=1.+glow/(1.+6.*pow(peak,4.));
+         }
+         // The capture is transparent wherever it met no surface.
+-        vec4 seen=textureLod(hpRoomCube,lookup,blur);
++        vec4 seen=textureLod(probeCube,lookup,blur);
+         vec3 room=seen.rgb+fill*(1.-min(seen.a,1.));
++        return room;
++      }`)
++    .replace('#include <opaque_fragment>',`
++      if(${transition?'max(hpRoomWeight,hpNextWeight)':'hpRoomWeight'}>0.0 && roughnessFactor<.72){
++        vec3 ray=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);
++        vec3 room=hpRoomSample(hpRoomCube,hpRoomMin,hpRoomMax,hpRoomEye,hpRoomClear,vHpWorld,ray,roughnessFactor);
++        float weight=hpRoomWeight;
++        ${transition?`
++        // Both half-thresholds use the same signed distance and probe order,
++        // even while the two captures become ready on different frames.
++        float distanceToAxis=dot(vHpWorld.xz,hpThreshold.xy)+hpThreshold.z;
++        float blend=smoothstep(-hpThreshold.w,hpThreshold.w,distanceToAxis);
++        vec3 adjacent=hpRoomSample(hpNextCube,hpNextMin,hpNextMax,hpNextEye,hpNextClear,vHpWorld,ray,roughnessFactor);
++        weight=mix(hpRoomWeight,hpNextWeight,blend);
++        room=mix(room*hpRoomWeight,adjacent*hpNextWeight,blend)/max(weight,.00001);`:''}
+         float grazing=pow(1.-saturate(dot(geometryViewDir,geometryNormal)),4.);
+         float sheen=(1.-smoothstep(.07,.67,roughnessFactor));
+         // Outside facades must never show the contents of the room behind them.
+         vec3 facing=normalize(vHpNormal)*(gl_FrontFacing?1.:-1.);
+         float insideRoom=step(-.01,dot(hpRoomEye-vHpWorld,facing));
+-        float mirror=min(.78,mix(.2+.5*grazing,.65+.3*grazing,metalnessFactor)*insideRoom*sheen)*hpRoomWeight;
++        float mirror=min(.78,mix(.2+.5*grazing,.65+.3*grazing,metalnessFactor)*insideRoom*sheen)*weight;
+         // Metal shows the room itself. Other finishes keep their color under the reflection.
+         outgoingLight=mix(outgoingLight*(1.-.5*mirror)+room*mirror,mix(outgoingLight,room,mirror),metalnessFactor);
+       }
+@@ -244,6 +270,10 @@ export class RoomReflections {
+   private layout='';
+   private sources: readonly ReflectionRoom[] = [];
+   private height = -1;
++  private openings?: readonly IsoOpeningBasis[];
++  private owner = new Map<string,string>();
++  thresholds: readonly Threshold[] = [];
++  layoutRevision = 0;
+   private sceneInputs: readonly unknown[] = [];
+   private sceneKey = "";
+   private skyKey='';
+@@ -257,19 +287,25 @@ export class RoomReflections {
+   private dirty=false;
+   private lightingTransition = false;
+   capturing=false;
+-  configure(rooms: readonly ReflectionRoom[], floor:unknown, height:number){
++  configure(rooms: readonly ReflectionRoom[], floor:unknown, height:number, openings?: readonly IsoOpeningBasis[]){
+     const shapes=rooms.length?rooms:[{id:'floor',geometry:floor}];
+-    if (this.height === height && this.sources.length === shapes.length && shapes.every((room, index) =>
++    if (this.openings === openings && this.height === height && this.sources.length === shapes.length && shapes.every((room, index) =>
+       room.id === this.sources[index].id && room.geometry === this.sources[index].geometry)) return;
+     this.height = height;
+     this.sources = shapes;
+-    const layout=JSON.stringify([height,shapes.map(r=>[r.id,r.geometry])]);
++    this.openings = openings;
++    const layout=JSON.stringify([height,shapes.map(r=>[r.id,r.geometry]),openings?.map(o=>[o.id,o.type,o.axis,o.face])]);
+     if(this.layout===layout)return;
+     this.layout=layout;
+     this.invalidate();
+     const previous=this.rooms;
+     this.rooms=[];
+-    for(const room of shapes){
++    const valid=shapes.filter(room=>(room.geometry as Ring[][])?.[0]?.[0]?.length);
++    const groups=openings && reflectionZones(valid,openings);
++    this.owner=groups?.owner ?? new Map();
++    this.thresholds=groups?.thresholds ?? [];
++    this.layoutRevision++;
++    for(const room of groups?.zones ?? valid){
+       const shape=room.geometry as Ring[][];
+       if(!shape?.[0]?.[0]?.length)continue;
+       const next=new RoomProbe(room.id,shape,height);
+@@ -297,7 +333,17 @@ export class RoomReflections {
+     }
+     return undefined;
+   }
+-  floor(id:string){return this.rooms.find(room=>room.id===id);}
++  floor(id:string){
++    const zone=this.owner.get(id) ?? id;
++    return this.rooms.find(room=>room.id===zone);
++  }
++  transition(t:Threshold): ProbeTransition | undefined {
++    const a=this.floor(t.left), b=this.floor(t.right);
++    if (!a || !b || a===b) return;
++    const {axis:{center:[x,z],normal:[nx,nz]},face:{depth}}=t.opening;
++    const positive=a.contains(x+nx*depth*.25,z+nz*depth*.25);
++    return {from:positive?b:a,to:positive?a:b,plane:new Vector4(nx,nz,-x*nx-z*nz,depth*.5)};
++  }
+   sceneChanged(structure: readonly unknown[], openings: readonly string[]): void {
+     // Openings are sorted for drawing in the current view. Capture identity
+     // uses their world-space geometry regardless of that draw order.
+@@ -315,15 +361,15 @@ export class RoomReflections {
+   mark(){this.revision++;this.dirty=true;}
+   invalidate(){this.programs.reset();this.rooms.forEach(r=>r.release());this.mark();}
+   render(renderer: WebGLRenderer, scene: Scene, omit: (Object3D | undefined)[],
+-    repaint?: () => void, prepareCapture?: () => (() => void) | void): void {
++    repaint?: () => void, prepareCapture?: () => (() => void) | void, linkOnly = false): void {
+     if (!this.dirty || this.capturing || this.lightingTransition) return;
+-    this.dirty=false;
++    if (!linkOnly) this.dirty=false;
+     const active=new Set<RoomProbe>();
+     scene.traverseVisible(obj=>{
+       if(!(obj instanceof Mesh))return;
+       for(const m of Array.isArray(obj.material)?obj.material:[obj.material]){
+         const probe=bindings.get(m);
+-        if(probe&&m.visible)active.add(probe);
++        if(probe&&m.visible)for(const p of probe)active.add(p);
+       }
+     });
+     for(const r of this.rooms)if(!active.has(r)&&r.target)r.release();
+@@ -332,7 +378,7 @@ export class RoomReflections {
+     const background=scene.background, hidden=omit.filter((o):o is Object3D=>!!o?.visible);
+     const target=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel();
+     const auto = renderer.autoClear, clip = renderer.clippingPlanes, xr = renderer.xr.enabled;
+-    if (repaint && this.programs.pending(renderer, repaint)) {
++    if (!linkOnly && repaint && this.programs.pending(renderer, repaint)) {
+       this.dirty = true;
+       return;
+     }
+@@ -352,9 +398,11 @@ export class RoomReflections {
+         renderer.clippingPlanes = [...clip, ...r.boundsPlanes];
+         const camera = new CubeCamera(.5, Math.max(1, r.low.distanceTo(r.high) * 2), r.target);
+         camera.position.copy(r.center);
+-        if (repaint) {
++        if (repaint || linkOnly) {
+           renderer.setRenderTarget(r.target);
+           this.programs.submit(renderer, scene, camera.children[0] as PerspectiveCamera);
++          // Never capture or stamp a probe during the shader-only pass.
++          if (linkOnly || !repaint) return;
+           waiting = this.programs.pending(renderer, repaint);
+           if (waiting) break;
+         }
+diff --git a/src/floor-cache-runtime.ts b/src/floor-cache-runtime.ts
+index 495416bcb1251087b25ccd7391cfb76b8206c500..658f53b9fa11fa5faf4f59a62e8c9edda9cb8d49 100644
+--- a/src/floor-cache-runtime.ts
++++ b/src/floor-cache-runtime.ts
+@@ -175,6 +175,23 @@ export class FloorCacheRuntime {
+     return selection.scope ? { scope: selection.scope, floor: String(selection.input.raw.id), key: selection.persistentKey } : null;
+   }
+ 
++  /** Idle, geometry-only preparation. No live light state or camera from the
++   * active floor can be adopted by a different floor. Navigation cancels it. */
++  async warmGeometry(input: FloorGeometryInput, persistentKey: string, current: () => boolean): Promise<void> {
++    if (this.disposed || this.pending || !this.selected || this.memory.has(persistentKey)
++        || this.scheduler.stage || this.memory.size >= 8 || !current()) return;
++    const generation = this.sequence;
++    try {
++      const result = await this.scheduler.run({ kind: 'geometry', input }, 'summary');
++      if (!result?.wire || this.disposed || generation !== this.sequence || !current()
++          || this.memory.has(persistentKey) || this.memory.size >= 8) return;
++      const frame = decodeGeometryValue(result.wire);
++      if (!isFloorGeometryFrame(frame, input)) return;
++      this.memory.set(persistentKey, { frame, wire: result.wire, payload: result.payload,
++        lightKey: '', light: undefined });
++    } catch { /* Optional work. Normal selection will retry on demand. */ }
++  }
++
+   private async prepareGeometry(selection: Selection, disk: CachePayload | null): GeometryResult {
+     const job: FloorJob = { kind: 'geometry', input: selection.input, disk, light: selection.light };
+     if (selection.input.projection !== 'iso' || !selection.scope) return this.scheduler.runWithOutcome(job);
+diff --git a/src/floor-cache-scheduler.ts b/src/floor-cache-scheduler.ts
+index b8bf9419a32fb1c3a4deb880fac1f34477ec27cf..a6c1f38230c094cf51c4c96cd88994b33a176e0f 100644
+--- a/src/floor-cache-scheduler.ts
++++ b/src/floor-cache-scheduler.ts
+@@ -106,7 +106,7 @@ export class FloorCacheScheduler {
+       // Speculative editor preparation must not defer an equally expensive
+       // synchronous migration into another visible frame on worker failure.
+       // The Plan endpoint uses its exact original fallback once.
+-      if (task.job.kind === 'wall-node-topology') { finish({ outcome: 'limited', result: null }); return; }
++      if (task.job.kind === 'wall-node-topology' || (task.job.kind === 'geometry' && task.priority === 'summary')) { finish({ outcome: 'limited', result: null }); return; }
+       active.stage = 'fallback-load';
+       this.metrics.fallbackJobs++;
+       const time = Math.min(FALLBACK_MS, started + WORKER_MS + FALLBACK_MS - this.now());
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index 58876b83b6f91d163fe45ba70e59bb1126cba27c..7ac6e687c36ee3d75d6e8f07e5fd1c664f81ed13 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -18,7 +18,7 @@ import { renderAgentEditEntry, renderAgentEditReview, renderAgentFloorDialog,
+   renderAgentFloorEmpty, renderAgentFloorEntry } from './agent-floor-dialog';
+ import { RoofWindowRuntime, type RoofWindowHost } from './roof-windows';
+ import { architecturalFloorTone } from './iso-architectural-tone';
+-import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewFailures, modelViewsReady, resumeModelViews,
++import { shareWarmAssets, clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewFailures, modelViewsReady, resumeModelViews,
+   visibleModelShapes, MODEL_WAIT_MS } from './model-assets';
+ import { FurnitureCatalogClient } from './furniture-catalog';
+ import { furnitureCatalogAboutStyles, renderFurnitureCatalogAbout } from './furniture-catalog-about';
+@@ -424,7 +424,7 @@ import type { PropertiesPlanPreview } from './editors/properties/editor';
+ import { StairViewRuntime, type StairViewHostPort } from './stairs-view';
+ import { cleanFloorForRoom, type CleanFloorResult } from './clean-floor';
+ import {
+-  cleanFloorFingerprint, floorGeometryKeyReader, floorPoolEntry, openingWallIndexKey, physicalBodiesKey, sunGeometryKey, sunRoomSettingsKey, wallUnionKey,
++  cleanFloorFingerprint, physicalFloorFingerprint, floorGeometryKeyReader, floorPoolEntry, openingWallIndexKey, physicalBodiesKey, sunGeometryKey, sunRoomSettingsKey, wallUnionKey,
+   wallUnionPoolEntry, writeWallUnionPool, WALL_UNION_POOL_LIMIT, type FloorKeySource, type SunWindow,
+ } from './floor-geometry-key';
+ import {
+@@ -2573,9 +2573,56 @@ export class HouseplanCard extends LitElement {
+     if (floor.statusFrame !== undefined) cancelAnimationFrame(floor.statusFrame);
+   }
+ 
++  labWarmOwner?: HouseplanCard;
++  labWaitForIdle?: () => Promise<void>;
++  labDeferGeometry = false;
++
++  labAcceptPreparedFloor(source: HouseplanCard, id: string): boolean {
++    if (source.labWarmOwner !== this || source._space !== id || !source._plan3dHost
++        || this._mode !== 'view' || !this._loadOk || !this.planHost.environment.permissions.read
++        || !this._plan3dHost?.takePreparedFloor(source._plan3dHost, id)) return false;
++    const prepared = source._floorPreparation?.preparedGeometryKey;
++    // The full scene has already passed the same first-frame checks. Use
++    // normal navigation only when our own matching geometry is ready.
++    if (prepared) this._presentedFloors.set(id, prepared);
++    shareWarmAssets(this, source);
++    shareWarmAssets(this._stockModelHost, source._stockModelHost);
++    return true;
++  }
++
++  private _warmedFloors = new WeakSet<object>();
++
++  private _warmNearbyFloors(): void {
++    const win = this.ownerDocument.defaultView;
++    const runtime = this._floorPreparation, config = this._renderCfg;
++    if (!win?.requestIdleCallback || !runtime || !config || this._hasFixedFloor || this._kiosk
++        || this._renderProjection !== 'iso' || config.spaces.length < 2) return;
++    const epoch = this._cfgEpoch, floor = this._space, authority = this.planHost.authorityKey;
++    const valid = () => this.isConnected && !this.ownerDocument.hidden && this._mode === 'view'
++      && this._loadOk && this._renderProjection === 'iso' && this._cfgEpoch === epoch && floor === this._space
++      && this.planHost.authorityKey === authority && this.planHost.environment.permissions.read
++      && runtime === this._floorPreparation && config === this._renderCfg;
++    const count = ((win.navigator as Navigator & {deviceMemory?: number}).deviceMemory ?? 4) <= 4 ? 1 : 3;
++    const others = config.spaces.filter(raw => raw.id !== floor && !this._warmedFloors.has(raw)).slice(0,count);
++    const schedule = () => {
++      const raw = others.shift();
++      if (!raw) return;
++      win.requestIdleCallback(() => {
++        if (!valid()) return;
++        this._warmedFloors.add(raw);
++        annotateSpaceGraphOpeningRuns(raw);
++        const keys = floorCacheKeys(raw, raw);
++        this._floorPrepareMemo.set(raw, { model: raw, epoch, keys });
++        void runtime.warmGeometry({ raw, projection: 'iso', floorKey: raw.id + '|' + physicalFloorFingerprint(raw),
++          cleanKey: raw.id + '|' + cleanFloorFingerprint(raw) }, keys.geometry + '|iso|' + keys.iso, valid).then(schedule);
++      });
++    };
++    if (others.length) win.setTimeout(schedule, 650);
++  }
++
+   private _syncFloorSwitch(): void {
+     const floor = this._floorSwitch;
+-    if (floor?.phase === 'leaving') return;
++    if (floor?.phase === 'leaving' || (floor && this._floorHolding)) return;
+     if (floor) this._releaseLeavingFloor(floor);
+     this._syncPresentedFloorScope();
+     const key = this._floorPreparation?.preparedGeometryKey;
+@@ -2593,7 +2640,10 @@ export class HouseplanCard extends LitElement {
+       && (this._renderProjection !== 'iso' || this._plan3dPaintedFloor === this._floorPaintKey()
+         && this._spatial.hasCurrentPaint());
+     if (ready) {
+-      if (key) this._presentedFloors.set(this._space, key);
++      if (key && this._presentedFloors.get(this._space) !== key) {
++        this._presentedFloors.set(this._space, key);
++        if (!this.labDeferGeometry) this._warmNearbyFloors();
++      }
+       if (floor?.phase !== 'waiting') return;
+       if (floor.statusFrame !== undefined) cancelAnimationFrame(floor.statusFrame);
+       floor.statusFrame = undefined;
+@@ -5684,7 +5734,7 @@ export class HouseplanCard extends LitElement {
+   /** Merge a patch into this card's warm entry. `create` is false everywhere
+    *  but the boot settle: a memo may only be BORN from a settled geometry. */
+   private _warmPatch(patch: Partial<WarmEntry>, create = false): void {
+-    if (this._kiosk) return;
++    if (this._kiosk || this.labWarmOwner) return;
+     // Temporary View chrome while an editor is being revived must not replace
+     // the very viewport/stage/header tuple that revival is still consuming.
+     if (this._warmViewportPending || this._warmModeRequest || this._floorPendingMode?.warm) return;
+@@ -7621,6 +7671,7 @@ export class HouseplanCard extends LitElement {
+    */
+   public readonly _furnitureCatalog = new FurnitureCatalogClient(this);
+   private readonly _stockModelHost = {
++    get waitForIdleModel(): (() => Promise<void>) | undefined { return this.card.labWaitForIdle; },
+     get planHost() { return this.card.planHost; },
+     requestUpdate() { return this.card.requestUpdate(); },
+     card: this,
+@@ -12979,7 +13030,6 @@ export class HouseplanCard extends LitElement {
+       opacity: dialog.roomOpacity,
+       ...spaceDraftAppearanceOf(dialog,this._curSpaceCfg,this._settings),
+       openingAccent3d: dialog.openingAccent3d,
+-      deviceShadows3d: dialog.deviceShadows3d,
+       fill: dialog.fillMode,
+       customFill: dialog.customFill ? customFillOf(dialog.customFill) : DEFAULT_CUSTOM_FILL,
+       glow: dialog.glowEnabled,
+@@ -15063,6 +15113,13 @@ export class HouseplanCard extends LitElement {
+     const failed = !!this._floorPreparation?.failed;
+     this._floorPassive = !failed;
+     if (!failed && this._floorSwitch?.phase === 'waiting') this._floorSwitch.showStatus = true;
++    // Keep the canvas (and its resident scenes) mounted until the new floor is ready.
++    if (!failed && this._floorSwitch?.phase === 'waiting' && this._plan3dHost
++        && this._desiredProjection === 'iso' && this._loadOk && this.planHost.environment.permissions.read
++        && this._floorSwitch.authority === this.planHost.authorityKey) {
++      this._floorHolding = true;
++      return this._renderPreparedFloorFrame(noChange);
++    }
+     const preview = this._floorPreparation?.preview || null;
+     const base = preview?.fit.base || [0, 0, NORM_W, NORM_W];
+     // A warm memo can be re-encoded for the fit packet because it carries
+@@ -15464,6 +15521,7 @@ export class HouseplanCard extends LitElement {
+           'furn.hardware': finishes.posts, 'furn.trim': finishes.handrail } : undefined,
+         stock: { opacity: 1, finishes: description.finishes, spiral: volume.descending ? 'down' : 'up' } });
+     }
++    if (this.labWarmOwner) shareWarmAssets(this._stockModelHost, this.labWarmOwner._stockModelHost);
+     const customAssets = loadedModelAssets(this);
+     const customShapes = visibleModelShapes(this, models);
+     const stockSelection = spatial && (!models.length || this._floorModelsReady())
+@@ -15517,7 +15575,8 @@ export class HouseplanCard extends LitElement {
+         // The resolver creates fresh arrays on every call, including a no-op
+         // redraw. Key the captured ink by value so a frame-settle update
+         // cannot repeatedly cancel the same in-flight decode.
+-        const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, RENDER_UNITS_PER_CM, decor, disp.hideDecor, modelRevision(this),
++        const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, RENDER_UNITS_PER_CM, decor, disp.hideDecor,
++          ...decor.flatMap(shape => shape.kind === 'model3d' ? [shape.id, modelStatus(this, shape.id), customAssets.get(shape.asset_id)?.topView] : []),
+           useFurnitureVolume, catalogueState, this._furnitureCatalog.revision, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
+           ...decor.flatMap(shape => shape.kind === 'text' && !neutral ? [this._renderDeviceSnapshot?.facts.get(`decor:${space.id}:${shape.id}`)]
+             : shape.kind === 'image' ? [this._display(this._decorAssets.get(shape.asset_id)?.url)] : [])];
+@@ -15616,7 +15675,7 @@ export class HouseplanCard extends LitElement {
+         ? isoRuntime.reducedPointShadowIds(lights, lightRooms.map(({ poly }) => poly))
+         : undefined;
+       this._spatial.presentation = {
+-        navigation,
++        floorId: space.id, floorEpoch: this._cfgEpoch, navigation,
+         preset: isoCameraFor(this._rotationForProjection('iso')),
+         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
+         sectionHeight, cameraHeight: isoScene.cameraHeight,
+diff --git a/src/i18n/settings/de.json b/src/i18n/settings/de.json
+index 4d7b06ad7d3c184ec0a504462d9424eda590bcba..b9b07c8e896df9aca658dd6d1ad519e81691eecb 100644
+--- a/src/i18n/settings/de.json
++++ b/src/i18n/settings/de.json
+@@ -644,8 +644,6 @@
+   "gs.furniture_invalid": "Das Paket konnte nicht überprüft werden.",
+   "gs.furniture_ready": "Möbelkatalog {version} ist installiert.",
+   "room.basics": "Allgemein",
+-  "space.device_shadows_3d": "Schatten der Gerätesymbole",
+-  "space.device_shadows_3d.help": "Schatten unter Gerätesymbolen in der 3D-Ansicht dieses Bereichs anzeigen.",
+   "room.name_required": "Gib einen Raumnamen ein.",
+   "room.preview": "Vorschau der Beschriftung",
+   "room.preview_hidden": "Raumbeschriftungen sind in diesem Bereich ausgeschaltet.",
+diff --git a/src/i18n/settings/en.json b/src/i18n/settings/en.json
+index 9889096e748546fe3b89cd04c0a3a5fbeabb55af..1ab27053227203cc17660c1beee2bccf1b6894fe 100644
+--- a/src/i18n/settings/en.json
++++ b/src/i18n/settings/en.json
+@@ -644,8 +644,6 @@
+   "space.default_opening_height.help": "Used for openings without an individual value. Leave empty to restore the original height. Applies only to 3D.",
+   "space.default_opening_height.help.aria": "Help: default opening heights",
+   "room.basics": "Basics",
+-  "space.device_shadows_3d": "Device icon shadows",
+-  "space.device_shadows_3d.help": "Show shadows beneath device icons in this space in 3D.",
+   "room.name_required": "Enter the room name.",
+   "room.preview": "Label preview",
+   "room.preview_hidden": "Room labels are turned off in this space.",
+diff --git a/src/i18n/settings/es.json b/src/i18n/settings/es.json
+index fa07d58d9c87c13a3f50ca0a1f2dd8a09f93838d..2ac894f9deac4ed89a8bfe55392e2ede1f8327f5 100644
+--- a/src/i18n/settings/es.json
++++ b/src/i18n/settings/es.json
+@@ -644,8 +644,6 @@
+   "space.default_opening_height.help": "Se usa en aberturas sin valor individual. Déjalo vacío para recuperar la altura original. Solo se aplica en 3D.",
+   "space.default_opening_height.help.aria": "Ayuda: alturas predeterminadas de aberturas",
+   "room.basics": "Datos básicos",
+-  "space.device_shadows_3d": "Sombras de los iconos de dispositivos",
+-  "space.device_shadows_3d.help": "Mostrar sombras bajo los iconos de los dispositivos de este espacio en 3D.",
+   "room.name_required": "Escribe el nombre de la habitación.",
+   "room.preview": "Vista previa de la etiqueta",
+   "room.preview_hidden": "Las etiquetas de las habitaciones están desactivadas en este espacio.",
+diff --git a/src/i18n/settings/fr.json b/src/i18n/settings/fr.json
+index 0f4ce498968d61dfd8b693041ca3660f315971ac..b65d694ef9caa22ede04d3329e6f62ba3c258c74 100644
+--- a/src/i18n/settings/fr.json
++++ b/src/i18n/settings/fr.json
+@@ -644,8 +644,6 @@
+   "gs.furniture_invalid": "Impossible de vérifier le paquet.",
+   "gs.furniture_ready": "Le catalogue de meubles {version} est installé.",
+   "room.basics": "Général",
+-  "space.device_shadows_3d": "Ombres des icônes des appareils",
+-  "space.device_shadows_3d.help": "Afficher les ombres sous les icônes des appareils dans la vue 3D de cet espace.",
+   "room.name_required": "Saisissez le nom de la pièce.",
+   "room.preview": "Aperçu du libellé",
+   "room.preview_hidden": "Les libellés des pièces sont désactivés dans cet espace.",
+diff --git a/src/i18n/settings/nl.json b/src/i18n/settings/nl.json
+index 8a891088b9ae8e881821fd9ff0c64e3f411ae702..a5c5f3d925dbde44ab47fa18fb1d6b6e64348487 100644
+--- a/src/i18n/settings/nl.json
++++ b/src/i18n/settings/nl.json
+@@ -644,8 +644,6 @@
+   "space.default_opening_height.help": "Wordt gebruikt voor openingen zonder eigen waarde. Laat leeg om de oorspronkelijke hoogte te herstellen. Geldt alleen voor 3D.",
+   "space.default_opening_height.help.aria": "Hulp: standaardhoogtes van openingen",
+   "room.basics": "Algemeen",
+-  "space.device_shadows_3d": "Schaduwen van apparaatpictogrammen",
+-  "space.device_shadows_3d.help": "Toon in 3D schaduwen onder de apparaatpictogrammen in deze ruimte.",
+   "room.name_required": "Vul de kamernaam in.",
+   "room.preview": "Voorbeeld van het label",
+   "room.preview_hidden": "Kamerlabels zijn uitgeschakeld in deze ruimte.",
+diff --git a/src/i18n/settings/ru.json b/src/i18n/settings/ru.json
+index 0242ed67f7c73b68f1e91fed5c539eae1fb6c0b6..96c7c77f063ea572da04adef12dc91827aa6c1d4 100644
+--- a/src/i18n/settings/ru.json
++++ b/src/i18n/settings/ru.json
+@@ -644,8 +644,6 @@
+   "space.default_opening_height.help": "Для проёмов без индивидуального значения. Пустое поле возвращает исходную высоту. Влияет только на 3D.",
+   "space.default_opening_height.help.aria": "Подсказка: высота проёмов по умолчанию",
+   "room.basics": "Основное",
+-  "space.device_shadows_3d": "Тени иконок устройств",
+-  "space.device_shadows_3d.help": "На тени мебели и подписей комнат не влияет.",
+   "room.name_required": "Введите название комнаты.",
+   "room.preview": "Пример подписи",
+   "room.preview_hidden": "Подписи комнат выключены в настройках пространства.",
+diff --git a/src/i18n/settings/tr.json b/src/i18n/settings/tr.json
+index 19bbc15ded73e47086c1f60b4da81e50ace86938..86e9fb728bf77334fdf33659f988ace6ef48fce0 100644
+--- a/src/i18n/settings/tr.json
++++ b/src/i18n/settings/tr.json
+@@ -644,8 +644,6 @@
+   "space.default_opening_height.help": "Kendi değeri olmayan açıklıklarda kullanılır. Orijinal yüksekliğe dönmek için boş bırakın. Yalnızca 3D için geçerlidir.",
+   "space.default_opening_height.help.aria": "Yardım: varsayılan açıklık yükseklikleri",
+   "room.basics": "Temel bilgiler",
+-  "space.device_shadows_3d": "Cihaz simgesi gölgeleri",
+-  "space.device_shadows_3d.help": "3B görünümde bu alandaki cihaz simgelerinin altında gölge göster.",
+   "room.name_required": "Oda adını girin.",
+   "room.preview": "Etiket önizlemesi",
+   "room.preview_hidden": "Bu alanda oda etiketleri kapalı.",
+diff --git a/src/lab-models.ts b/src/lab-models.ts
+index 3ef7338537265608412685f74cc3e6ac3a731860..92a0eff241d828ff0cb269a364cae1fa582ef8b6 100644
+--- a/src/lab-models.ts
++++ b/src/lab-models.ts
+@@ -233,7 +233,7 @@ async function batchModelGeometry({ scene, parser }: GLTF): Promise<number> {
+ }
+ 
+ export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer, thumbnailOnly = false,
+-  previews = true, cacheScope?: string): Promise<LoadedModelAsset> {
++  previews = true, cacheScope?: string, idle?: (short?: boolean) => Promise<void>): Promise<LoadedModelAsset> {
+   const loaderBytes = modelLoaderBytes(bytes);
+   const manager = new LoadingManager();
+   // GLTFLoader makes object URLs for the buffer-view PNGs/JPEGs. It never gets
+@@ -257,7 +257,11 @@ export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer
+         if (!thumbnailOnly && cacheScope) keepModelPreviews(cacheScope, asset);
+       }
+     }
+-    else if (record.contactShadows) await prepareStockModelShadows(asset, cacheScope);
++    else if (record.contactShadows) await prepareStockModelShadows(asset, cacheScope, idle);
++    if (!previews && !thumbnailOnly && idle) {
++      await idle(true);
++      stockShadowGeometry(asset);
++    }
+   } catch { /* The model remains available when the preview context is unavailable. */ }
+   return asset;
+ }
+diff --git a/src/logic.ts b/src/logic.ts
+index 9fbe7f70b14bdc37862ca6b26592b06f032f514f..45ed7c173ee0eb394cb18ec151bf72d3a3ca89e6 100644
+--- a/src/logic.ts
++++ b/src/logic.ts
+@@ -1277,7 +1277,6 @@ export interface SpaceDisplay {
+   nameColor: FillColorEntry;
+   wallFill: FillColorEntry;
+   lowerWalls3d?: 'facade' | 'nearest';
+-  deviceShadows3d: boolean;
+   transparentWalls3d: boolean;
+   openingAccent3d?: FillColorEntry;
+   fill: RoomFillMode;
+@@ -1414,7 +1413,6 @@ export function spaceDisplayOf(spaceCfg: unknown, general?: unknown): SpaceDispl
+   return {
+     ...spaceAppearanceOf(spaceCfg, general),
+     lowerWalls3d: s.lower_walls_3d === 'facade' || s.lower_walls_3d === 'nearest' ? s.lower_walls_3d : undefined,
+-    deviceShadows3d: s.device_shadows_3d !== false,
+     transparentWalls3d: s.transparent_walls_3d === true,
+     openingAccent3d: s.opening_accent_3d == null ? undefined
+       : customFillOf(s.opening_accent_3d, { c: '#ffffff', a: 1 }),
+diff --git a/src/model-assets.ts b/src/model-assets.ts
+index 74e01b2067920c1d3b394108f35789ef78d04030..ed327c6f9d4bbfd8644ccef254d1626ae0efde7d 100644
+--- a/src/model-assets.ts
++++ b/src/model-assets.ts
+@@ -60,6 +60,7 @@ export interface LoadedModelAsset {
+ }
+ 
+ export interface ModelAssetHost {
++  readonly waitForIdleModel?: () => Promise<void>;
+   readonly planHost: PlanHost;
+   requestUpdate(): unknown;
+ }
+@@ -160,6 +161,17 @@ function releaseFloorAssets(state: FloorModels): void {
+   state.releases.clear(); state.cached.clear(); state.loaded.clear();
+ }
+ 
++// The temporary UI Lab viewport belongs to the same mock session.
++export function shareWarmAssets(host: ModelAssetHost, source: ModelAssetHost): void {
++  const target = floor(host);
++  for (const [id, asset] of floor(source).loaded) {
++    if (target.loaded.has(id) || target.cached.has(id)) continue;
++    target.resolve.set(id, asset.record);
++    target.cached.set(id, { asset, release: ownModelAsset(asset) });
++  }
++  trimModelCache(target);
++}
++
+ export function clearModelViews(host: ModelAssetHost): void {
+   const state = floors.get(host);
+   if (!state) return;
+@@ -337,7 +349,7 @@ export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow, preview
+     const bytes = await fetchAsset(host, row, signal);
+     const { decodeModelAsset } = await import('./lab-models');
+     if (signal.aborted || !ownsFloor(host, state)) throw Error('context-changed');
+-    const asset = await decodeModelAsset(row, bytes, false, previews, host.planHost.cacheScope).catch(() => {
++    const asset = await decodeModelAsset(row, bytes, false, previews, host.planHost.cacheScope, host.waitForIdleModel).catch(() => {
+       throw new ModelLoadError('decode-error');
+     });
+     if (signal.aborted || !ownsFloor(host, state)) {
+@@ -511,8 +523,10 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
+         const unique = [...new Map(shapes.map(shape => [shape.asset_id, shape])).values()];
+         // Each group shares one fetch and decoder promise per asset. A whole
+         // floor swaps in once after the bounded group jobs have settled.
+-        for (let begin = 0; begin < unique.length && live(); begin += 4) {
+-          const hashes = new Set(unique.slice(begin, begin + 4).map(shape => shape.asset_id));
++        const batch = host.waitForIdleModel ? 1 : 4;
++        for (let begin = 0; begin < unique.length && live(); begin += batch) {
++          if (host.waitForIdleModel) { await host.waitForIdleModel(); if (!live()) return; }
++          const hashes = new Set(unique.slice(begin, begin + batch).map(shape => shape.asset_id));
+           await Promise.all(shapes.filter(shape => hashes.has(shape.asset_id)).map(prepare));
+         }
+       } else {
+diff --git a/src/plan-3d-free-camera.ts b/src/plan-3d-free-camera.ts
+index d797964ae4e61f128582372810fe6bc43d582fb1..b736eadcdd6a125ad379dbc77f2a208fee9ddbbe 100644
+--- a/src/plan-3d-free-camera.ts
++++ b/src/plan-3d-free-camera.ts
+@@ -125,11 +125,8 @@ export class Plan3dFreeCamera {
+   }
+ 
+   dolly(amount:number,x:number,y:number): void {
+-    const p=this.camera.position,distance=p.distanceTo(this.focus);
+-    const outside=Math.hypot(Math.max(this.bounds.x-p.x,0,p.x-this.bounds.x-this.bounds.w),
+-      Math.max(this.bounds.y-p.z,0,p.z-this.bounds.y-this.bounds.h));
+-    const max=Math.max(150*this.cm,Math.min(Math.hypot(this.bounds.w,this.bounds.h)*.1,outside*.25));
+-    this.moveAlongRay(x,y,amount,{ step: Math.max(25*this.cm,Math.min(max,distance*.15))*amount });
++    if (!Number.isFinite(amount) || !amount) return;
++    this.moveAlongRay(x,y,amount,{wheel:true});
+   }
+ 
+   pinch(scale:number,x:number,y:number): void {
+@@ -139,13 +136,32 @@ export class Plan3dFreeCamera {
+     this.moveAlongRay(x,y,Math.log(scale)/.15,{ scale });
+   }
+ 
+-  private moveAlongRay(x:number,y:number,amount:number,move:{step:number}|{scale:number}): void {
++  private moveAlongRay(x:number,y:number,amount:number,move:{wheel:true}|{scale:number}): void {
+     const camera=this.camera,p=camera.position;
+     const forward=camera.getWorldDirection(new Vector3()),distance=p.distanceTo(this.focus);
+     const ray=new Vector3(x*2-1,1-y*2,.5).unproject(camera).sub(p).normalize();
+     // Scale is inversely proportional to depth. Correct for an off-centre
+     // ray so the point between the fingers stays put and ratios compose.
+-    const step='step' in move ? move.step : Math.sign(amount)*Math.max(25*this.cm*Math.abs(amount),
++    let step:number;
++    if ('wheel' in move) {
++      // Follow the floor point under the pointer. The camera's saved orbit
++      // pivot may be above the floor, especially after panning.
++      const rise = Math.max(0,p.y-this.minimum);
++      const walking = 25*this.cm*amount;
++      const t = Math.min(1,rise/(140*this.cm));
++      const blend = t*t*(3-2*t);
++      const depth = distance/Math.max(.1,ray.dot(forward));
++      const down = Math.min(1,Math.max(0,(-ray.y-.12)/.18));
++      const anchor = depth + down*down*(3-2*down)*(p.y/Math.max(.12,-ray.y)-depth);
++      const ratio = Math.pow(1.13, -Math.max(-12,Math.min(12,amount)));
++      const proportional = anchor*(1-ratio);
++      const walkingMix = Math.min(1,Math.max(0,(rise-60*this.cm)/(80*this.cm)));
++      const weight = down*blend + (1-down)*walkingMix;
++      step = weight*proportional + (1-weight)*walking;
++      // Zooming out must also leave the walking plane directly under a
++      // top-down camera. Limit runaway scroll well beyond the overview.
++      if (step < 0) step = Math.max(step,-Math.max(0,Math.hypot(this.bounds.w,this.bounds.h)*100-distance));
++    } else step = Math.sign(amount)*Math.max(25*this.cm*Math.abs(amount),
+       distance*Math.abs(1-1/move.scale)/ray.dot(forward));
+     const delta=ray.multiplyScalar(step);
+     delta.y=Math.max(delta.y,this.minimum-p.y);
+diff --git a/src/plan-3d-host.ts b/src/plan-3d-host.ts
+index a7e1bffc73681cd46de35fabeb9d7b38569c52d5..4dca372f1f1930cdf59fa4d5e6accb4e4e71bb4a 100644
+--- a/src/plan-3d-host.ts
++++ b/src/plan-3d-host.ts
+@@ -1,3 +1,4 @@
++import { samePlan3dValues } from './plan-3d-dom-changes';
+ import type { PaintWorldHit } from './finishes/picking';
+ import { Box3, Frustum, Matrix4, Mesh, Raycaster, Vector2, Vector3, type Camera, type Object3D, type Scene } from 'three';
+ import { plan3dCamera, plan3dFloorFrustum, plan3dPaintBounds, plan3dPointAtHeight } from './plan-3d-camera';
+@@ -26,6 +27,8 @@ export const ZOOM_REST_MS = 400;
+ const COLD_STAIR_DEFER_COUNT = 24;
+ 
+ export interface Plan3dPresentation {
++  floorId?: string;
++  floorEpoch?: number;
+   world: Plan3dWorldInput;
+   preset: Readonly<IsoCamera>;
+   bounds: ViewRect;
+@@ -69,10 +72,122 @@ function projectBox(box: readonly number[], camera: Camera) {
+   return out;
+ }
+ 
++// A lab background viewport can hand its rendered world to the main viewport.
++// Callbacks must follow the world without keeping the temporary card alive.
++const repaintWorld = new WeakMap<Plan3dWorld, () => void>();
++const assetIds = new WeakMap<object, number>();
++let assetSerial = 0;
++function makeResidentWorld(doc: Document, offset: number): Plan3dWorld {
++  const world: Plan3dWorld = new Plan3dWorld(doc, offset, () => repaintWorld.get(world)?.());
++  return world;
++}
++
+ /** Joins the 3D camera to the viewport already used by House Plan gestures.
+  * Updating viewBox only changes the crop. Existing geometry stays resident. */
+ export class Plan3dHost {
+-  private readonly world: Plan3dWorld;
++  private world: Plan3dWorld;
++  private readonly parked = new Map<string, Plan3dWorld>();
++  private readonly inputs = new WeakMap<Plan3dWorld, Plan3dPresentation>();
++  private readonly redrawWorld = () => { if (!this.disposed) this.draw(); };
++
++  private newWorld(): Plan3dWorld {
++    const world = makeResidentWorld(this.canvas.ownerDocument, this.normalOffset);
++    repaintWorld.set(world, this.redrawWorld);
++    return world;
++  }
++
++  takePreparedFloor(source: Plan3dHost, id: string): boolean {
++    const scene = source.world, input = source.inputs.get(scene);
++    if (!input || input.floorId !== id || this.disposed || source.disposed || scene.loading
++        || this.canvas.ownerDocument !== source.canvas.ownerDocument || this.presentation?.floorId === id
++        || this.parked.size || !source.viewport.keepsFullPixels || this.outputBlocked || source.outputBlocked) return false;
++    source.cancelAnimation();
++    source.cancelCameraDraw();
++    source.captions.group.removeFromParent();
++    source.zigbeeRoutes?.group.removeFromParent();
++    source.world = source.newWorld();
++    repaintWorld.delete(scene);
++    scene.releaseCaptureSource();
++    this.inputs.set(scene, { ...input, navigation: undefined, world: { ...input.world, floorInk: undefined } });
++    this.parked.set(id, scene);
++    return true;
++  }
++
++  private clearParked(): void {
++    for (const world of this.parked.values()) world.dispose();
++    this.parked.clear();
++  }
++
++  private switchWorld(next: Plan3dPresentation): boolean {
++    const prev = this.presentation;
++    if (!prev) return false;
++    const valid = prev.floorEpoch === next.floorEpoch;
++    if (!valid) this.clearParked();
++    if (prev.floorId === next.floorId) return false;
++
++    this.cancelAnimation();
++    this.cancelCameraDraw();
++    this.cancelReturn();
++    const win = this.canvas.ownerDocument.defaultView;
++    win?.clearTimeout(this.settle);
++    win?.clearTimeout(this.zoomRest);
++    this.zooming = this.saveFreePose = false;
++    this.wheelRect = this.frame = this.lastExactPick = this.paintedMarkers = undefined;
++    this.markerFrame = '';
++    this.depthBounds.makeEmpty();
++    this.captionsDirty = this.dirtyProjection = true;
++    this.zigbeeRoutes?.hide();
++    this.captions.group.removeFromParent();
++    this.zigbeeRoutes?.group.removeFromParent();
++
++    const old = this.world;
++    this.world = (next.floorId && this.parked.get(next.floorId)) || this.newWorld();
++    repaintWorld.delete(old);
++    repaintWorld.set(this.world, this.redrawWorld);
++    if (next.floorId) this.parked.delete(next.floorId);
++    this.world.addViewOverlay(this.captions.group);
++    if (this.zigbeeRoutes) this.world.addViewOverlay(this.zigbeeRoutes.group);
++    if (valid && prev.floorId && next.floorId) {
++      this.parked.set(prev.floorId, old);
++      const memory = (win?.navigator as (Navigator & {deviceMemory?: number}) | undefined)?.deviceMemory ?? 4;
++      const limit = memory <= 4 ? 1 : 3;
++      while (this.parked.size > limit) {
++        const [id, world] = this.parked.entries().next().value!;
++        this.parked.delete(id);
++        world.dispose();
++      }
++    } else old.dispose();
++    return true;
++  }
++
++  // Restored geometry packets get fresh JS identities. Preserve static mesh keys
++  // while still feeding live device, door, lighting and finish inputs every time.
++  private residentInput(next: Plan3dPresentation): Plan3dPresentation {
++    if (!next.floorId) return next;
++    const prev = this.inputs.get(this.world);
++    const input = { ...next.world };
++    if (prev && prev.lightScope && prev.lightScope === next.lightScope) {
++      const prior = prev.world;
++      input.physical = prior.physical;
++      if (samePlan3dValues(prior.stairs, input.stairs)) input.stairs = prior.stairs;
++      if (prior.rooms !== input.rooms && prior.rooms.length === input.rooms.length) {
++        input.rooms = input.rooms.map((room, i) => {
++          const geometry = prior.rooms[i].geometry;
++          return room.geometry !== geometry && JSON.stringify(room.geometry) === JSON.stringify(geometry)
++            ? { ...room, geometry } : room;
++        });
++      }
++    }
++    if (input.modelAssets) {
++      input.modelAssetRevision = JSON.stringify(Array.from(input.modelAssets, ([key, asset]) => {
++        if (!assetIds.has(asset)) assetIds.set(asset, ++assetSerial);
++        return [key, assetIds.get(asset)];
++      }).sort(([a],[b]) => String(a).localeCompare(String(b))));
++    }
++    const current = { ...next, world: input };
++    this.inputs.set(this.world, current);
++    return current;
++  }
+   private readonly viewport: Plan3dViewport;
+   private readonly captions: Plan3dCaptionLayer;
+   private captionsDirty: true | ReadonlySet<HTMLElement> | undefined = true;
+@@ -260,7 +375,10 @@ export class Plan3dHost {
+     if(kind!=='orbit')this.orbitSamples=[];
+     const free=this.startFree();if(!free)return false;
+     const box=this.viewport.layoutSize();
+-    if(kind==='orbit') { this.orbiting=true; this.holdRoutes(); free.orbit(a,b,box.width,box.height); }
++    // A changed pose invalidates the pick cache on every frame. Defer hover
++    // and Zigbee GPU reads until the full-quality pose has been painted.
++    this.holdRoutes();
++    if(kind==='orbit') { this.orbiting=true; free.orbit(a,b,box.width,box.height); }
+     else if(kind==='pan') { this.held=true; free.pan(a,b,box.width,box.height); }
+     else if(kind==='pinch') { this.held=true; free.pinch(a,x,y); }
+     else free.dolly(a,x,y);
+@@ -454,18 +572,18 @@ export class Plan3dHost {
+   }
+ 
+   constructor(readonly canvas: HTMLCanvasElement, readonly view: SVGSVGElement,
+-    normalOffset: number, private readonly onFailure: (phase: Plan3dFailurePhase) => void,
++    private readonly normalOffset: number, private readonly onFailure: (phase: Plan3dFailurePhase) => void,
+     onPaint: (markers: ReadonlySet<string>, outlines: ReadonlySet<string>, complete: boolean, stamp?: string) => void,
+     onOutput?: (event: Plan3dOutputEvent) => void, onRefine?: (pending: boolean) => void) {
+     const document = canvas.ownerDocument;
+-    this.world = new Plan3dWorld(document, normalOffset, () => this.draw());
++    this.world = this.newWorld();
+     this.captions = new Plan3dCaptionLayer(document);
+     this.world.addViewOverlay(this.captions.group);
+     try {
+       this.viewport = new Plan3dViewport(canvas, phase => this.fail(phase), (frame) => {
+         if (canvas.hasAttribute('data-hp-plan-3d-ready') || frame.complete)
+           onPaint(this.markerIds, this.outlineMembers, !!frame.complete, frame.stamp);
+-        if (canvas.hasAttribute('data-hp-plan-3d-ready')) this.routesPainted(frame.camera);
++        if (!frame.motion && canvas.hasAttribute('data-hp-plan-3d-ready')) this.routesPainted(frame.camera);
+         if (frame.complete && !frame.motion && this.saveFreePose && this.free
+             && !this.held && !this.orbiting && !this.coasting && !this.returning && !this.returnPending) {
+           this.saveFreePose = false;
+@@ -481,7 +599,7 @@ export class Plan3dHost {
+         this.dirtyProjection = true;
+         this.draw();
+       }, (event) => {
+-        if (event === 'webgl-lost') this.world.invalidatePhysicalShadows();
++        if (event === 'webgl-lost') { this.clearParked(); this.world.invalidatePhysicalShadows(); }
+         if (event === 'webgl-lost' || event === 'canvas-lost') {
+           this.zigbeeRoutes?.hide();
+           this.routeSceneDirty = true;
+@@ -511,6 +629,16 @@ export class Plan3dHost {
+     outlines: readonly Plan3dOutline[] = [], stamp?: string,
+     changed: true | ReadonlySet<HTMLElement> = true, sceneChanged = true): void {
+     if (this.disposed) return;
++    const gate = this.viewport.idleGate;
++    if (gate) {
++      // Keep just the latest pending floor while the card and models settle.
++      const pending = !!this.backgroundPresent;
++      this.crop = crop;
++      this.backgroundPresent = () => this.assemblePresentation(presentation, this.crop ?? crop, markers, outlines,
++        stamp, true, pending || sceneChanged, true, !this.presentation);
++      if (!this.backgroundBuilding) void this.prepareBackground(presentation, gate);
++      return;
++    }
+     const doc = this.canvas.ownerDocument;
+     const win = doc.defaultView;
+     if (!this.presentation && win && (this.startupGeometry || (presentation.world.stairs?.length ?? 0) >= COLD_STAIR_DEFER_COUNT)) {
+@@ -526,11 +654,39 @@ export class Plan3dHost {
+     this.presentNow(presentation, crop, markers, outlines, stamp, changed, sceneChanged);
+   }
+ 
+-  private presentNow(presentation: Plan3dPresentation, crop: ViewRect, markers: readonly Plan3dMarker[],
++  private async prepareBackground(first: Plan3dPresentation, gate: (short?: boolean) => Promise<void>): Promise<void> {
++    this.backgroundBuilding = true;
++    try {
++      await this.world.primeFinishes(first.world);
++      while (this.backgroundPresent && !this.disposed) {
++        await gate();
++        if (this.disposed) break;
++        const build = this.backgroundPresent;
++        this.backgroundPresent = undefined;
++        for (const _step of build()) {
++          await gate(true);
++          if (this.disposed) return;
++        }
++      }
++    } catch {
++      this.backgroundPresent = undefined;
++      if (!this.disposed) this.fail('resource');
++    } finally {
++      this.backgroundBuilding = false;
++    }
++  }
++
++  private presentNow(...args: Parameters<Plan3dHost['assemblePresentation']>): void {
++    for (const _step of this.assemblePresentation(...args)) { /* visible card */ }
++  }
++
++  private *assemblePresentation(presentation: Plan3dPresentation, crop: ViewRect, markers: readonly Plan3dMarker[],
+     outlines: readonly Plan3dOutline[], stamp: string | undefined, changed: true | ReadonlySet<HTMLElement>,
+-    sceneChanged: boolean, deferDraw = false): void {
++    sceneChanged: boolean, deferDraw = false, split = false): Generator<void> {
+     try {
++      if (this.switchWorld(presentation)) sceneChanged = changed = true;
+       if (sceneChanged || !this.presentation) {
++        presentation = this.residentInput(presentation);
+         const now = this.now();
+         this.light.set(presentation.world.lights, presentation.lightScope ?? '', now,
+           presentation.animateLights === true, presentation.world.sky, presentation.aperturesEnabled);
+@@ -540,14 +696,16 @@ export class Plan3dHost {
+         const cameraCut = presentation.world.display.lowerWalls3d;
+         const lighting = this.light.frame(now);
+         this.world.setLightingTransition(lighting.active);
+-        this.world.present({ ...presentation.world, cameraCut, lights: lighting.sources,
+-          sky: this.light.skyAt(now) }, now, animateGates);
++        const input = { ...presentation.world, cameraCut, lights: lighting.sources, sky: this.light.skyAt(now) };
++        if (split) {
++          yield* this.world.assembleHidden(input, now, animateGates);
++          yield;
++        } else this.world.present(input, now, animateGates);
+         this.world.presentRoomHover(presentation.world.roomHover, presentation.world.visualScale, presentation.sectionHeight);
+       }
+       this.world.presentOutlines(outlines, presentation.sectionHeight);
+       const contrast = !!presentation.world.contrastColors;
+       this.world.presentContacts(presentation.world.physical.floor, presentation.bounds,
+-        contrast || presentation.world.display.deviceShadows3d === false ? [] : markers,
+         contrast ? [] : presentation.labelShadows ?? []);
+       this.outlineMembers = new Set(outlines.filter(outline => outline.outline).flatMap(outline => outline.members));
+       this.presentation = presentation;
+@@ -634,7 +792,18 @@ export class Plan3dHost {
+     this.draw();
+   }
+ 
+-  private draw(immediate = false, cameraOnly = false): void {
++  private draw(immediate = false, cameraOnly = false, idlePass = false): void {
++    const gate = !idlePass && !this.disposed && this.viewport.idleGate;
++    if (gate) {
++      if (!this.backgroundDraw) {
++        this.backgroundDraw = true;
++        void gate().then(() => {
++          this.backgroundDraw = false;
++          if (!this.disposed && !this.backgroundPresent && !this.backgroundBuilding) this.draw(true, false, true);
++        });
++      }
++      return;
++    }
+     const started=this.now();
+     const { presentation, crop } = this;
+     if (this.disposed || !presentation || !crop) return;
+@@ -715,6 +884,7 @@ export class Plan3dHost {
+         scene: this.world.scene, camera, motion: cameraOnly, sectionHeight: this.free && camera.position.y<sectionHeight ? 0 : sectionHeight,
+         complete: !this.world.loading, stamp: cameraOnly ? undefined : this.stamp,
+       };
++      this.world.cameraMoving = cameraOnly;
+       this.viewport.present(this.frame, immediate);
+       if(cameraOnly&&immediate&&this.free) {
+         this.cameraFrameTimes.push(Math.round((this.now()-started)*10)/10);
+@@ -1183,16 +1353,34 @@ export class Plan3dHost {
+       world.visualScale, world.contrastColors?.ink)) this.viewport.present({ ...this.frame });
+   }
+ 
++  private backgroundCaptures = 0;
++  private backgroundPresent?: () => Generator<void>;
++  private backgroundBuilding = false;
++  private backgroundDraw = false;
++
++  get backgroundBusy(): boolean {
++    return !!this.backgroundPresent || this.backgroundBuilding || this.backgroundDraw || this.backgroundCaptures > 0;
++  }
++
+   async snapshot(presentation: Plan3dPresentation, view: ViewRect, size: readonly [number, number],
+     signal: AbortSignal, portable: boolean): Promise<{ image: Blob | null; full?: { image: Blob; rect: ViewRect } }> {
+     if (this.disposed || signal.aborted) return { image: null };
++    const gate = this.viewport.idleGate;
+     const world = this.world.createSnapshotWorld();
++    if (gate) this.backgroundCaptures++;
+     try {
+-      world.present(presentation.world);
++      if (gate) { await world.primeFinishes(presentation.world); await gate(); }
++      if (this.disposed || signal.aborted) return { image: null };
++      if (gate) {
++        for (const _step of world.assembleHidden(presentation.world)) {
++          await gate(true);
++          if (this.disposed || signal.aborted) return { image: null };
++        }
++      } else world.present(presentation.world);
+       if (!await world.ready() || this.disposed || signal.aborted) return { image: null };
+       const { bounds, content, preset, cameraHeight = presentation.sectionHeight } = presentation;
+       const camera = plan3dCamera(preset, bounds, content, cameraHeight, view);
+-      const image = await this.viewport.snapshot({ scene: world.scene, camera }, { width: size[0], height: size[1] });
++      const image = await this.viewport.snapshot({ scene: world.scene, camera }, { width: size[0], height: size[1] }, signal);
+       if (signal.aborted || this.disposed) return { image: null };
+       if (!portable) return { image };
+       const rect = plan3dPaintBounds(camera, view, snapshotBoxes(world.scene));
+@@ -1202,10 +1390,11 @@ export class Plan3dHost {
+       const scale = 1500 / Math.max(rect.w, rect.h);
+       const full = await this.viewport.snapshot({
+         scene: world.scene, camera: plan3dCamera(preset, bounds, content, cameraHeight, rect),
+-      }, { width: Math.max(1, Math.round(rect.w * scale)), height: Math.max(1, Math.round(rect.h * scale)) });
++      }, { width: Math.max(1, Math.round(rect.w * scale)), height: Math.max(1, Math.round(rect.h * scale)) }, signal);
+       if (signal.aborted || this.disposed) return { image: null };
+       return { image, full: full ? { image: full, rect } : undefined };
+     } finally {
++      if (gate) this.backgroundCaptures--;
+       world.dispose();
+     }
+   }
+@@ -1233,6 +1422,7 @@ export class Plan3dHost {
+     this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-room-captions');
+     this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-routes-moving');
+     this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-overlay-motion');
++    this.clearParked();
+     this.viewport.dispose();
+     this.zigbeeRoutes?.dispose();
+     this.captions.dispose();
+diff --git a/src/plan-3d-markers.ts b/src/plan-3d-markers.ts
+index 347c6a626ef3a3a005595ad2808973fb5a2747c2..de8becdf053e58d0dcabc2ec4f615c03a4a39a18 100644
+--- a/src/plan-3d-markers.ts
++++ b/src/plan-3d-markers.ts
+@@ -28,7 +28,6 @@ export interface Plan3dMarker {
+   height: number;
+   thickness?: number;
+   opacity?: number;
+-  contactShadow?: false;
+   moving?: true;
+   faces: readonly Plan3dMarkerFace[];
+ }
+diff --git a/src/plan-3d-viewport.ts b/src/plan-3d-viewport.ts
+index 96fa7584c7f1f00881d1e0b0d0a48a0d7e1dedb2..ae384dc3339831bbb069177c60c98fe5989f30a1 100644
+--- a/src/plan-3d-viewport.ts
++++ b/src/plan-3d-viewport.ts
+@@ -371,14 +371,40 @@ class Plan3dOutput {
+     if (this.shaderFailure) throw new Plan3dRenderError(this.shaderFailure);
+   }
+ 
+-  compileFirstFrame(frame: Plan3dFrame, current: () => boolean): Promise<unknown> | undefined {
++  /** A startup capture is a separate world with its own material variants.
++   * Submit them after binding the environment map, before any synchronous
++   * shader queries. Never hold renderer state across an idle boundary. */
++  async prepareIdleSnapshot(frame: Plan3dFrame, current: () => boolean): Promise<boolean> {
++    const renderer = this.renderer;
++    if (!renderer || this.unavailable || !current()) return false;
++    if (REVISION !== '187' || !renderer.extensions.has('KHR_parallel_shader_compile')) return true;
++    const valid = () => current() && this.renderer === renderer && !this.unavailable;
++    preparePlan3dColorScene(frame.scene, frame.camera, renderer);
++    renderer.compile(frame.scene, frame.camera);
++    const deadline = performance.now() + 7500;
++    let waiting = unfinishedLinks(renderer);
++    while (waiting.length) {
++      if (performance.now() >= deadline) return false;
++      await new Promise<void>(resolve => setTimeout(resolve, 40));
++      if (!valid()) return false;
++      waiting = unfinishedLinks(renderer, waiting);
++    }
++    return valid();
++  }
++
++  compileFirstFrame(frame: Plan3dFrame, current: () => boolean, foreground = true): Promise<unknown> | undefined {
+     if (REVISION !== '187') return undefined;
+     const renderer = this.rendererFor({ width: 1, height: 1 });
+     if (!renderer.extensions.has('KHR_parallel_shader_compile')) return undefined;
+     const submit = (): Promise<unknown> => {
+       // Camera-dependent color batches are created on demand. Submit their
+       // programs with the rest of the scene, without running GPU depth passes.
+-      preparePlan3dColorScene(frame.scene, frame.camera, renderer);
++      // Link the linear cube-target variants alongside the visible scene.
++      // No depth reveal will request another paint on floors without shadows.
++      const light = plan3dSceneLight(frame.scene);
++      const linkProbes = foreground && frame.complete !== false && !frame.motion && !light?.depthWanted;
++      if (linkProbes) light?.releaseDepth();
++      preparePlan3dColorScene(frame.scene, frame.camera, renderer, linkProbes);
+       // Do not call render or inspect link status on the main thread. The
+       // viewport will take a new turn when Three's completion polls finish.
+       return renderer.compileAsync(frame.scene, frame.camera);
+@@ -681,10 +707,19 @@ export class Plan3dViewport {
+     this.onRefine?.(false);
+   }
+ 
++  get idleGate(): ((short?: boolean) => Promise<void>) | undefined {
++    return ((this.canvas.getRootNode() as ShadowRoot).host as (Element & {labWaitForIdle?: () => Promise<void>}) | undefined)?.labWaitForIdle;
++  }
++
++  private idlePending = false;
+   private pollRefinement(): void {
+     const refinement = this.refinement, { painted } = this;
+     const window = this.canvas.ownerDocument.defaultView;
+     if (!refinement || !window) return;
++    if (this.idleGate && (this.canvas.getRootNode() as ShadowRoot).host.hasAttribute('data-warm-paused')) {
++      refinement.timer = window.setTimeout(() => this.pollRefinement(), 250);
++      return;
++    }
+     const light = painted && this.output.heldLight(painted);
+     if (painted && !light) { this.stopRefinement(); return; }
+     const now = window.performance.now(), visible = this.visible && !this.canvas.ownerDocument.hidden;
+@@ -802,7 +837,7 @@ export class Plan3dViewport {
+   /** Reuse the settled camera, picking and overlays. A pending scene update
+    * always wins, and the next full paint invalidates the projected bounds. */
+   paintPulse(frame: Plan3dFrame, rings: readonly Plan3dPulseRing[]): void {
+-    if (this.disposed || !this.visible || this.blocked || this.recoveryPending ||
++    if (this.disposed || this.idleGate || !this.visible || this.blocked || this.recoveryPending ||
+         !this.painted || this.frame !== this.painted) return;
+     const size = this.pixelSize();
+     if (!this.fullCopy || this.reveal.active || this.painted.motion || frame.camera !== this.painted.camera ||
+@@ -816,7 +851,17 @@ export class Plan3dViewport {
+     if (!this.output.draw(this.painted, this.context, size, false, area) && this.context.isContextLost?.()) this.canvasLost();
+   }
+ 
+-  paint(): void {
++  paint(idle = false): void {
++    const gate = this.idleGate;
++    if (!idle && gate && !this.disposed) {
++      if (this.idlePending) return;
++      this.idlePending = true;
++      void gate().then(() => {
++        this.idlePending = false;
++        if (!this.disposed && !this.canvas.ownerDocument.hidden) this.paint(true);
++      });
++      return;
++    }
+     const frame = this.frame;
+     const { width, height } = this.cssSize;
+     if (!frame || frame === this.painted || !this.visible || width <= 0 || height <= 0 || this.disposed) return;
+@@ -837,7 +882,7 @@ export class Plan3dViewport {
+         const submission = window?.performance.now() ?? 0;
+         // A newer view of the same floor waits for these links as well.
+         const links = this.output.compileFirstFrame(frame,
+-          () => this.frame?.scene === frame.scene && !this.disposed);
++          () => this.frame?.scene === frame.scene && !this.disposed, !this.idleGate);
+         if (links) {
+           this.initialBudget.worked((window?.performance.now() ?? 0) - submission);
+           this.initialBudget.workInProgress(true);
+@@ -902,8 +947,16 @@ export class Plan3dViewport {
+     }
+   }
+ 
+-  snapshot(frame: Plan3dFrame, size: Size): Promise<Blob | null> {
+-    if (this.disposed || this.blocked || this.recoveryPending) return Promise.resolve(null);
++  async snapshot(frame: Plan3dFrame, size: Size, signal?: AbortSignal): Promise<Blob | null> {
++    const current = () => !this.disposed && !this.blocked && !this.recoveryPending && !signal?.aborted;
++    if (!current()) return null;
++    const gate = this.idleGate;
++    if (gate) {
++      await gate();
++      if (!await this.output.prepareIdleSnapshot(frame, current)) return null;
++      await gate();
++      if (!current()) return null;
++    }
+     const canvas = this.canvas.ownerDocument.createElement('canvas');
+     const context = canvas.getContext('2d');
+     if (!context) return Promise.resolve(null);
+diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
+index 59242c15ee543e601736f131a9ae253ad07e0915..258e343e60910a69ac919432723f154e7259ea71 100644
+--- a/src/plan-3d-world.ts
++++ b/src/plan-3d-world.ts
+@@ -1,3 +1,4 @@
++import { samePlan3dValues } from './plan-3d-dom-changes';
+ import { resolveFinish } from './finishes/catalog';
+ import type { PaintVisualSelection, PaintVisualTarget } from './finishes/editor';
+ import type { PaintOutline } from './finishes/outline';
+@@ -595,16 +596,16 @@ export function plan3dSceneLight(scene: Scene): Plan3dLightField | undefined {
+   return lightFields.get(scene);
+ }
+ 
+-const colorPreparers = new WeakMap<Scene, (camera: Camera, renderer: WebGLRenderer) => void>();
++const colorPreparers = new WeakMap<Scene, (camera: Camera, renderer: WebGLRenderer, linkProbes: boolean) => void>();
+ 
+-export function preparePlan3dColorScene(scene: Scene, camera: Camera, renderer: WebGLRenderer): void {
++export function preparePlan3dColorScene(scene: Scene, camera: Camera, renderer: WebGLRenderer, linkProbes = false): void {
+   const prepare = colorPreparers.get(scene);
+   if (!prepare) return;
+   // Three updates the transforms before calling onBeforeRender, but its
+   // compile traversal does neither. Use the same view to assemble the batches.
+   if (scene.matrixWorldAutoUpdate) scene.updateMatrixWorld();
+   if (!camera.parent && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld();
+-  prepare(camera, renderer);
++  prepare(camera, renderer, linkProbes);
+ }
+ 
+ const modelFallbacks = new WeakMap<Scene, () => boolean>();
+@@ -767,10 +768,11 @@ export class Plan3dWorld {
+       this.contacts, this.roomHover, this.markers.group, this.markerGlass);
+     this.scene.add(this.ground, this.joinedCut, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor,
+       this.stairRimBacking, this.floorInk, this.wallBase, this.ribbons, this.furnitureBatches.group);
+-    colorPreparers.set(this.scene, (camera, renderer) => {
++    colorPreparers.set(this.scene, (camera, renderer, linkProbes) => {
+       // The environment map selects another program. Assign it before the
+       // links are submitted, or the first draw waits for them (#2136).
+       this.prepareModelMaterials(renderer);
++      if (linkProbes) this.prepareReflections(renderer, true);
+       this.prepareColorScene(camera);
+     });
+     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
+@@ -794,23 +796,30 @@ export class Plan3dWorld {
+       this.labModels.prepareAmbient(_renderer);
+       if (!this.snapshot && !this.paintPick && !this.furnitureLoading && !this.cutMoving && !this.gatesMoving
+           && !this.light.depthHeld) {
+-        this.light.reflections.render(_renderer, this.scene,
+-          [this.viewOverlays, this.ground, this.architecture], this.changed, () => {
+-            this.labModels.instances.prepare();
+-            // The main-view batches can carry copies of the device outlines.
+-            // Draw the physical originals from the probe's own viewpoint.
+-            const restoreFurniture = this.furnitureBatches.suspend();
+-            const restoreTransparency = this.transparency.suspend();
+-            return () => {
+-              restoreTransparency?.();
+-              restoreFurniture?.();
+-            };
+-          });
++        this.prepareReflections(_renderer);
+       }
+       this.prepareColorScene(camera);
+     };
+   }
+ 
++  cameraMoving = false;
++
++  private prepareReflections(renderer: WebGLRenderer, linkOnly = false): void {
++    if (this.cameraMoving || this.snapshot || this.paintPick || this.furnitureLoading) return;
++    this.light.reflections.render(renderer, this.scene,
++      [this.viewOverlays, this.ground, this.architecture], this.changed, () => {
++        this.labModels.instances.prepare();
++        // The main-view batches can carry copies of the device outlines.
++        // Draw the physical originals from the probe's own viewpoint.
++        const restoreFurniture = this.furnitureBatches.suspend();
++        const restoreTransparency = this.transparency.suspend();
++        return () => {
++          restoreTransparency?.();
++          restoreFurniture?.();
++        };
++      }, linkOnly);
++  }
++
+   /** Information and editing ink paint in View but are absent from room captures. */
+   addViewOverlay(...objects: Object3D[]): void { this.viewOverlays.add(...objects); }
+ 
+@@ -851,20 +860,8 @@ export class Plan3dWorld {
+     return this.markers.screenCoreSilhouettes(ids, camera, box);
+   }
+ 
+-  /** One bounded floor texture, not one transparent GPU object per badge.
+-   * It changes with world positions, not with the view or light intensity. */
+-  presentContacts(floor: unknown, box: ViewRect, markers: readonly Plan3dMarker[], labels: readonly Plan3dContactShadow[]): void {
+-    const dots: Plan3dContactShadow[] = [...labels];
+-    for (const { center, diameter, faces, contactShadow } of markers) {
+-      // A floor-bound moving puck must not join this static floor texture.
+-      if (contactShadow === false) continue;
+-      for (const face of faces) {
+-        const angle = face.angle ?? 0, c = Math.cos(angle), s = Math.sin(angle);
+-        const dx = (face.left + face.right) * diameter / 2, dy = (face.top + face.bottom) * diameter / 2;
+-        dots.push([center[0] + c * dx - s * dy, center[1] + s * dx + c * dy,
+-          (face.right - face.left + .42) * diameter, (face.bottom - face.top + .42) * diameter, .28, angle]);
+-      }
+-    }
++  /** Furniture and room labels share one bounded floor texture. */
++  presentContacts(floor: unknown, box: ViewRect, dots: readonly Plan3dContactShadow[]): void {
+     const { x, y, w, h } = box;
+     const modelShadows=this.labModels.shadows;
+     const key = [floor, this.wells, x, y, w, h, this.labModels.shadowKey];
+@@ -898,7 +895,7 @@ export class Plan3dWorld {
+         context.filter=`blur(${Math.max(.75,blurCm*sh.unit*density)}px)`;context.globalAlpha=alpha;
+         context.drawImage(mask,-sh.w/2,-sh.h/2,sh.w,sh.h);
+       };
+-      // Same floor/depth stratum as device and room-label shadows. There is
++      // Same floor/depth stratum as room-label shadows. There is
+       // no screen-space displacement, so panning/turning cannot detach it.
+       const lift=Math.min(1,sh.elevation/15);
+       paint(sh.mask,4+Math.min(sh.elevation,240)*.055,.14+.12*lift);
+@@ -1059,7 +1056,14 @@ export class Plan3dWorld {
+     if (meshes.length) target.add(...meshes);
+   }
+ 
+-  private updateArchitectureFinishes(input: Plan3dWorldInput, height: number): void {
++  // A hidden floor can wait for its finish modules before building the walls once.
++  async primeFinishes(input: Plan3dWorldInput): Promise<void> {
++    if (this.architecturalFinishes || input.contrastColors || !input.architectureFinish) return;
++    if (!this.architectureFinishReady) this.updateArchitectureFinishes(input, 0, true);
++    await this.architectureFinishReady;
++  }
++
++  private updateArchitectureFinishes(input: Plan3dWorldInput, height: number, prepareOnly = false): void {
+     this.finishInput = input;
+     const finishes = input.contrastColors ? undefined : input.architectureFinish;
+     const runtime = this.architecturalFinishes;
+@@ -1070,6 +1074,7 @@ export class Plan3dWorld {
+           if (this.floorFinishDisposed || !this.finishInput) return;
+           const repaint = () => {
+             if (!this.finishInput || this.floorFinishDisposed) return;
++            if (this.assembling) { this.refreshFinishes = true; return; }
+             this.structureKey = [];
+             this.present(this.finishInput);
+             this.changed?.();
+@@ -1079,11 +1084,11 @@ export class Plan3dWorld {
+           const outline = new PaintOutline();
+           this.addViewOverlay(outline.group);
+           this.architecturalFinishes = { classes, materials, outline };
+-          repaint();
++          if (!prepareOnly) repaint();
+         }, () => { this.architectureFinishReady = undefined; });
+       return;
+     }
+-    const key = finishes ? JSON.stringify([height, finishes]) : undefined;
++    const key = finishes ? JSON.stringify([height, this.light.reflections.layoutRevision, finishes]) : undefined;
+     if (runtime.key === key) return;
+     if (runtime.scope !== finishes?.scope) runtime.materials.dispose();
+     runtime.key = key;
+@@ -1251,8 +1256,12 @@ export class Plan3dWorld {
+       if (!batch) batches.set(key, batch = { paint, faces: [], id, part });
+       batch.faces.push(face);
+     }
++    // A single leaf shares its cut plane. Batch its opaque finish faces before
++    // clipping, keeping panes sortable and individual paint targets intact.
++    const finishes = panel && !this.paintPick && coatings && coated.length > 1
++      ? coatings.materials.batch(coated) : coated;
+     return [...batches.values()].map(({ paint, faces, id, part }) =>
+-      mark(this.mesh(planFaceMesh(faces), [paint]), id, part)).concat(translucent, coated);
++      mark(this.mesh(planFaceMesh(faces), [paint]), id, part)).concat(translucent, finishes);
+   }
+ 
+   private wallMeshes(walls: readonly Polygon[], shell: ReturnType<typeof plan3dWallShell>, height: number,
+@@ -1998,9 +2007,18 @@ export class Plan3dWorld {
+     }, FLOOR_DETAIL_DELAY_MS);
+   }
+ 
++  releaseCaptureSource(): void {
++    // Drop the SVG capture callback bound to the background DOM.
++    if (this.finishInput) this.finishInput = { ...this.finishInput, floorInk: undefined };
++  }
++
+   private updateFloorInk(input: Plan3dFloorInk | undefined): void {
+     const key = input ? [this.wells, ...input.key] : [];
+     if (same(key, this.floorInkKey)) return;
++    if (this.floorInkTexture && key[0] === this.floorInkKey[0] && samePlan3dValues(key, this.floorInkKey)) {
++      this.floorInkKey = key;
++      return;
++    }
+     this.floorInkKey = key;
+     this.cancelFloorDetail();
+     this.floorInkWork?.controller.abort();
+@@ -2308,12 +2326,31 @@ export class Plan3dWorld {
+   }
+ 
+   present(input: Plan3dWorldInput, time = 0, animateGates = false): void {
++    // Visible worlds are committed synchronously, with no intermediate paints.
++    for (const _stage of this.assemble(input, time, animateGates, false)) { /* drain */ }
++  }
++
++  private assembling = false;
++  private refreshFinishes = false;
++
++  *assembleHidden(input: Plan3dWorldInput, time = 0, animateGates = false): Generator<void> {
++    this.assembling = true;
++    try {
++      do {
++        this.refreshFinishes = false;
++        yield* this.assemble(input, time, animateGates, true);
++        if (this.refreshFinishes) { this.structureKey = []; yield; }
++      } while (this.refreshFinishes);
++    } finally { this.assembling = false; }
++  }
++
++  private *assemble(input: Plan3dWorldInput, time: number, animateGates: boolean, split: boolean): Generator<void> {
+     const { physical, display, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
+     const basis = CANONICAL_VIEW_BASIS;
+     const sectionHeight = physical.wallHeight ?? sceneWallSectionHeight(basis);
+     if (!this.paintPick && input.paintPick) this.light.reflections.invalidate();
+     this.paintPick = input.paintPick === true;
+-    if (!this.snapshot) this.light.reflections.configure(input.rooms, physical.floor, sectionHeight);
++    if (!this.snapshot) this.light.reflections.configure(input.rooms, physical.floor, sectionHeight, physical.openings);
+     this.updateArchitectureFinishes(input, sectionHeight);
+     if (this.roofWindows.present(input.roofWindows ?? [], sectionHeight, display.color)) this.light.reflections.mark();
+     const paper = contrastColors?.paper ?? input.paper;
+@@ -2329,6 +2366,7 @@ export class Plan3dWorld {
+       this.wells = new StairWells(outlines);
+       if (input.backdrop) this.backdropKey = undefined;
+     }
++    if (split) yield;
+     const previousModels = this.labModels.shadowKey;
+     const models = input.modelShapes ?? [];
+     const spirals = (input.stairs ?? []).filter(({ catalog, volume }) => catalog && volume.descending);
+@@ -2345,12 +2383,14 @@ export class Plan3dWorld {
+       this.light.reflections.mark();
+     }
+     this.labModels.setAlerts(new Map(Object.entries(input.lampAlerts ?? {})), !!input.lampStill);
++    if (split) yield;
+     this.updateBackdrop(input.backdrop);
+     this.updateFloorInk(input.floorInk);
+     this.updateWallBase(input.wallBase, display);
+     const rooms = contrastColors ? [] : outlines.length
+       ? input.rooms.map(room => ({ ...room, geometry: this.wells.cut(room.geometry) })) : input.rooms;
+     this.updateRoomFinishes(rooms);
++    if (split) yield;
+     this.updateRooms(rooms);
+     this.updateRibbons(input.ribbons ?? [], sectionHeight);
+     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
+@@ -2397,6 +2437,7 @@ export class Plan3dWorld {
+         caps: plan3dWallCaps(shell.bands, shell.varied).flatMap(cap => cap.polygons.map(wall => horizontal(wall, cap.high))),
+         sides: plan3dCladWallSides(shell.bands, surfaces).map(side => [side]),
+       } : undefined;
++      if (split) yield;
+       const masonry = this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 },
+         lowWallHeights, undefined, { physical, hidden: display.hideOpenings });
+       const meshes = [
+@@ -2441,10 +2482,12 @@ export class Plan3dWorld {
+       this.replace(this.architecture, edges);
+       this.structureKey = structureKey;
+     }
++    if (split) yield;
+     this.updateFloor(this.structure.children[0] as Mesh, this.wells.cut(physical.floor), floor, contrastColors ? [] : input.rooms);
+     this.updateStairRimBacking(input.stairs ?? [], physical.floor, this.stairRimMasonry, floor, side,
+       contrastColors ? [] : input.rooms);
+ 
++    if (split) yield;
+     const staticPanels = this.liftingGates.size || panels.some(panel => panel.lift)
+       ? panels.filter(panel => !panel.lift) : panels;
+     const panelKey = (panel: IsoOpeningPanel) => JSON.stringify(
+@@ -2486,6 +2529,7 @@ export class Plan3dWorld {
+       }
+       this.openingKey = openingKey;
+     }
++    if (split) yield;
+     this.furnitureLoading = furniture.some(item => !item.fallback)
+       && (input.furnitureVolumeState ?? FURNITURE_VOLUME_RUNTIME.state()) === 'pending';
+     const furnitureKey = [decorWidth, decorHeight, visualScale, input.furnitureVolumeState,
+diff --git a/src/space-dialog.ts b/src/space-dialog.ts
+index 4fb1f361f24c4a8434f594b65d9ebb70336e9fb1..a599435638e16cc34aac70ffc7e19d7b60d63e39 100644
+--- a/src/space-dialog.ts
++++ b/src/space-dialog.ts
+@@ -47,7 +47,6 @@ export interface SpaceDialogState {
+   wallFill: FillColorEntry;
+   lowerWalls3d?: SpaceDisplay['lowerWalls3d'];
+   transparentWalls3d: boolean;
+-  deviceShadows3d: boolean;
+   timeLighting3d: boolean;
+   constantLight3d: import('./plan-3d-sky').ConstantLight3d;
+   wallSectionHeight?: number;
+diff --git a/src/stock-model-shadow.ts b/src/stock-model-shadow.ts
+index fa8c83698928699ee787df5c713d1b4382eb9346..c64d08eebfac5943d88f748eb48b2c46f375e064 100644
+--- a/src/stock-model-shadow.ts
++++ b/src/stock-model-shadow.ts
+@@ -68,7 +68,7 @@ function below(points: readonly Point[], height: number): Point[] {
+ 
+ /** Project the loaded mesh once into two small CPU bitmaps. Clipping the
+  * second projection near the bottom retains separate contacts under legs. */
+-export async function prepareStockModelShadows(asset: LoadedModelAsset, scope?: string): Promise<void> {
++export async function prepareStockModelShadows(asset: LoadedModelAsset, scope?: string, idle?: (short?: boolean) => Promise<void>): Promise<void> {
+   const [x, y, z] = asset.min;
+   const [w, h, d] = asset.size;
+   if (!(w > 0 && h > 0 && d > 0)) return;
+@@ -99,25 +99,31 @@ export async function prepareStockModelShadows(asset: LoadedModelAsset, scope?:
+   }
+   const silhouette = new Path2D(), contacts = new Path2D();
+   const floor = y + h * .025;
+-  asset.scene.traverseVisible(object => {
+-    if (!(object instanceof Mesh)) return;
++  const meshes: Mesh[] = [];
++  asset.scene.traverseVisible(object => { if (object instanceof Mesh) meshes.push(object); });
++  let slice = performance.now();
++  for (const object of meshes) {
+     const geometry = object.geometry;
+     const position = geometry.getAttribute('position');
+     const index = geometry.getIndex();
+     const count = index?.count ?? position?.count ?? 0;
+-    if (!position || count < 3) return;
++    if (!position || count < 3) continue;
+     const world = new Vector3();
+     const points = Array.from({ length: position.count }, (_, i): Point => {
+       world.fromBufferAttribute(position, i).applyMatrix4(object.matrixWorld);
+       return [world.x, world.y, world.z];
+     });
+     for (let i = 0; i + 2 < count; i += 3) {
++      if (idle && i % 3072 === 0 && performance.now() - slice >= 8) {
++        await idle(true);
++        slice = performance.now();
++      }
+       const triangle = [points[index ? index.getX(i) : i],
+         points[index ? index.getX(i + 1) : i + 1], points[index ? index.getX(i + 2) : i + 2]];
+       trace(silhouette, triangle);
+       if (triangle.some(point => point[1] <= floor)) trace(contacts, below(triangle, floor));
+     }
+-  });
++  }
+   const paint = (context: CanvasRenderingContext2D, path: Path2D) => {
+     context.setTransform(width / w, 0, 0, height / d, -x * width / w, -z * height / d);
+     context.fillStyle = 'rgb(28,32,38)';
+diff --git a/test/device-shadows-3d.test.mjs b/test/device-shadows-3d.test.mjs
+index 5d08f80a14e7163bb727c586e8ad4d1526c73085..c027fa7913d93bf9bebed9f5e4e510805ee83a2b 100644
+--- a/test/device-shadows-3d.test.mjs
++++ b/test/device-shadows-3d.test.mjs
+@@ -4,25 +4,20 @@ import { newSpaceDialogDraft, savedSpaceDialogDraft, spaceDialogSettings } from
+ import { spaceDisplayOf } from '../test-build/logic.js';
+ import { physicalSpaceRecord } from '../test-build/structural-space-record.js';
+ 
+-test('device shadows default on, are local to a space, and round-trip through the dialog', () => {
+-  const space={id:'a',title:'A',settings:{fill_mode:'custom',wall_fill:{c:'#717171',a:.63},custom_fill:{c:'#445e73',a:1},future_setting:42}};
+-  assert.equal(newSpaceDialogDraft(false).deviceShadows3d,true);
+-  assert.equal(spaceDisplayOf(space).deviceShadows3d,true);
+-  const settings=spaceDialogSettings({...savedSpaceDialogDraft(space,false),deviceShadows3d:false},space.settings);
+-  const saved={...space,settings};
+-  assert.equal(spaceDisplayOf(saved).deviceShadows3d,false);
+-  assert.equal(savedSpaceDialogDraft(saved,false).deviceShadows3d,false);
+-  assert.equal(spaceDisplayOf({id:'b',settings:{}}).deviceShadows3d,true);
+-  assert.equal(spaceDisplayOf(space).deviceShadows3d,true);
+-  assert.deepEqual(settings.wall_fill,space.settings.wall_fill);
+-  assert.deepEqual(settings.custom_fill,space.settings.custom_fill);
+-  assert.equal(settings.future_setting,42);
+-  const enabled=spaceDialogSettings({...savedSpaceDialogDraft(saved,false),deviceShadows3d:true},settings);
+-  assert.equal(Object.hasOwn(enabled,'device_shadows_3d'),false);
+-  assert.equal(spaceDisplayOf({...space,settings:enabled}).deviceShadows3d,true);
+-  assert.deepEqual(physicalSpaceRecord(saved),physicalSpaceRecord({...saved,settings:enabled}));
+-});
+-
+-test('only the boolean false disables shadows in old or malformed configs', () => {
+-  for(const value of [undefined,null,0,'false',true]) assert.equal(spaceDisplayOf({settings:{device_shadows_3d:value}}).deviceShadows3d,true);
++test('3D device shadows are absent from new spaces and ignored in legacy plans', () => {
++  assert.ok(!('deviceShadows3d' in newSpaceDialogDraft(false)));
++  for (const value of [undefined, null, 0, 'false', true, false]) {
++    const space = {id:'a', title:'A', settings:{device_shadows_3d:value, future_setting:42,
++      wall_fill:{c:'#717171',a:.63},custom_fill:{c:'#445e73',a:1},fill_mode:'custom'}};
++    assert.ok(!('deviceShadows3d' in spaceDisplayOf(space)));
++    const draft = savedSpaceDialogDraft(space,false);
++    assert.ok(!('deviceShadows3d' in draft));
++    const settings = spaceDialogSettings(draft,space.settings);
++    assert.ok(!('device_shadows_3d' in settings));
++    assert.deepEqual(settings.wall_fill,space.settings.wall_fill);
++    assert.deepEqual(settings.custom_fill,space.settings.custom_fill);
++    assert.equal(settings.future_setting,42);
++    assert.deepEqual(physicalSpaceRecord({...space,settings}),
++      physicalSpaceRecord({...space,settings:{...settings,device_shadows_3d:value}}));
++  }
+ });
+diff --git a/test/first-motion-probes.test.mjs b/test/first-motion-probes.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..dab5020ad4d2b077b8f5de10c23669bd21f1503e
+--- /dev/null
++++ b/test/first-motion-probes.test.mjs
+@@ -0,0 +1,40 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { Mesh, MeshStandardMaterial, PlaneGeometry, Scene, WebGLCoordinateSystem } from 'three';
++import { RoomReflections, linkProbe } from '../test-build/finishes/room-probes.js';
++
++test('linking probe materials leaves the first capture pending and restores the color target', () => {
++  const probes = new RoomReflections();
++  probes.configure([{ id:'a', geometry:[[[[0,0],[80,0],[80,80],[0,80]]]] }], [], 80);
++  const scene = new Scene(), mesh = new Mesh(new PlaneGeometry(), new MeshStandardMaterial());
++  const overlay = new Mesh(), room = probes.floor('a');
++  linkProbe(mesh.material, room);
++  scene.add(mesh, overlay);
++  const previous = {}, clip = [];
++  let target = previous, programs = 0, faces = 0, restored = false;
++  const renderer = {
++    coordinateSystem:WebGLCoordinateSystem, xr:{ enabled:false }, clippingPlanes:clip, autoClear:false,
++    extensions:new Set(['KHR_parallel_shader_compile']), info:{ programs:[] },
++    compile() {
++      programs++;
++      assert.notEqual(target, previous);
++      assert.equal(overlay.visible, false);
++    },
++    getRenderTarget: () => target, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0,
++    setRenderTarget(texture) { target = texture; },
++    render() { faces++; },
++  };
++  probes.mark();
++  probes.render(renderer, scene, [overlay], () => {}, () => () => { restored = true; }, true);
++  assert.equal(programs, 1);
++  assert.equal(faces, 0);
++  assert.equal(overlay.visible, true);
++  assert.equal(restored, true);
++  assert.equal(renderer.clippingPlanes, clip);
++  assert.equal(target, previous);
++  assert.equal(room.map.value, null);
++  probes.render(renderer, scene, [overlay], () => {});
++  assert.equal(faces, 6);
++  assert.equal(programs, 1);
++  assert.ok(room.map.value);
++});
+diff --git a/test/floor-cache-runtime.test.mjs b/test/floor-cache-runtime.test.mjs
+index 782c3f8c850728d6569e3f4b9264ae659f271533..157fac4300504deea269d35440ddd09f53c0ce3f 100644
+--- a/test/floor-cache-runtime.test.mjs
++++ b/test/floor-cache-runtime.test.mjs
+@@ -313,3 +313,31 @@ test('#1454 a late light-only refresh cannot cross navigation or authority retir
+   h.reads[1].resolve(null);await flush();h.jobs[2].resolve(await result(next.input));await flush();
+   assert.deepEqual(h.hydrated,['A','B']);assert.equal(h.owner.pending,false);h.owner.dispose();
+ });
++
++test('idle floor preparation retains geometry only, and navigation refreshes current lighting', async () => {
++  const authority = {}, a = selection('A', authority), b = selection('B', authority), h = harness(a);
++  await ready(h, a);
++  const idle = h.owner.warmGeometry(b.input, b.persistentKey, () => true);
++  assert.equal(h.jobs.at(-1).priority, 'summary');
++  h.jobs.at(-1).resolve(await result(b.input));
++  await idle;
++  assert.deepEqual(h.hydrated, ['A']);
++  h.set(b);
++  assert.equal(h.owner.ensure(), true);
++  assert.equal(h.owner.metrics.memoryHits, 1);
++  assert.deepEqual(h.hydrated, ['A', 'B']);
++  assert.equal(h.frames.at(-1).light, undefined);
++  assert.equal(h.jobs.at(-1).job.kind, 'light');
++  h.owner.dispose();
++});
++
++test('idle preparation cannot repopulate another session after invalidation', async () => {
++  const authority = {}, a = selection('A', authority), b = selection('B', authority), h = harness(a);
++  await ready(h, a);
++  const idle = h.owner.warmGeometry(b.input, b.persistentKey, () => true);
++  h.owner.invalidate();
++  h.jobs.at(-1).resolve(await result(b.input));
++  await idle;
++  assert.equal(h.owner.memory.has(b.persistentKey), false);
++  h.owner.dispose();
++});
+diff --git a/test/plan-3d-free-camera.test.mjs b/test/plan-3d-free-camera.test.mjs
+index 9cf5269b41d4ca93acab777da27320bf2dce1a2f..3ae0f6654cffda2e471e26465f63f032a5df8b59 100644
+--- a/test/plan-3d-free-camera.test.mjs
++++ b/test/plan-3d-free-camera.test.mjs
+@@ -259,3 +259,23 @@ test('#1650: a lower cut uses automatic rendering without discarding the authore
+     assert.equal(markerHeightDraftValid({...draft,heightTouched:true,heightText:'245'},false,limit),false);
+   }
+ });
++
++test('wheel scales the floor about the pointer at the same ratio on different floors and restores the view', () => {
++  for (const turn of [0,45,90,270]) for (const factor of [1,3]) {
++    const pose = make(turn).state();
++    pose.position = pose.position.map(v => v*factor);
++    const free = make(turn, pose);
++    const original = free.camera.clone();
++    const [x,y] = [.65,.72];
++    const anchor = plan3dPointAtHeight(original,x,y,0);
++    const p = new Vector3(anchor[0],0,anchor[1]);
++    const q = p.clone().add(new Vector3(1,0,0).applyQuaternion(original.quaternion));
++    const span = camera => q.clone().project(camera).x - p.clone().project(camera).x;
++    for (const step of [.5,.5]) { free.dolly(step,x,y); free.update(aspect); }
++    approximate(span(free.camera)/span(original),1.13);
++    approximate(p.clone().project(free.camera).x,2*x-1);
++    approximate(p.clone().project(free.camera).y,1-2*y);
++    free.dolly(-1,x,y); free.update(aspect);
++    sameScreenPoints(original,free.camera);
++  }
++});
+diff --git a/test/ui-lab-server.test.mjs b/test/ui-lab-server.test.mjs
+index 2aa1e34d3b2721ff87a121941bc016f2cc58634c..855a0a9ae1018abba94e1e9bcc43fb996d7ff52b 100644
+--- a/test/ui-lab-server.test.mjs
++++ b/test/ui-lab-server.test.mjs
+@@ -180,6 +180,7 @@ test('UI Lab serves actual bundle and authentic-loader shim without HA bootstrap
+   assert.equal(JSON.parse((await http(server, '/ha-runtime.json')).body).modules.dialog, '2');
+   assert.equal((await http(server, '/frontend_latest/core.js')).status, 404);
+   assert.match(root.headers['content-security-policy'], /connect-src 'self' blob:;/);
++  assert.match(root.headers['content-security-policy'], /worker-src 'self';/);
+   assert.match(root.headers['content-security-policy'], /frame-ancestors 'none';/);
+   assert.equal(root.headers['cross-origin-resource-policy'], 'same-origin');
+   assert.equal(root.headers['cache-control'], 'no-store');
