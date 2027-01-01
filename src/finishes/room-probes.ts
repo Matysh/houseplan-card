@@ -73,14 +73,21 @@ export function bindReflection(shader:Parameters<MeshStandardMaterial['onBeforeC
         vec3 t=(mix(hpRoomMin,hpRoomMax,side)-origin)/((2.*side-1.)*max(abs(ray),vec3(.00001)));
         vec3 lookup=origin+ray*min(t.x,min(t.y,t.z))-hpRoomEye;
         float blur=clamp(roughnessFactor*10.-.25,0.,6.);
-        vec4 walls=textureLod(hpRoomCube,vec3(1.,-.25,0.),4.)+textureLod(hpRoomCube,vec3(-1.,-.25,0.),4.)
-          +textureLod(hpRoomCube,vec3(0.,-.25,1.),4.)+textureLod(hpRoomCube,vec3(0.,-.25,-1.),4.);
+        // Four texels across a face: a picture or a door cannot tint the whole glow.
+        float far=log2(float(textureSize(hpRoomCube,0).x)*.25);
+        vec4 walls=textureLod(hpRoomCube,vec3(1.,0.,0.),far)+textureLod(hpRoomCube,vec3(-1.,0.,0.),far)
+          +textureLod(hpRoomCube,vec3(0.,0.,1.),far)+textureLod(hpRoomCube,vec3(0.,0.,-1.),far);
         vec3 fill=walls.rgb/max(walls.a,.01);
         // The plan is open from above. A ceiling lit like the walls gives a floor
         // seen from above a soft glow there.
         if(ray.y>0. && t.y<=min(t.x,t.z)){
-          vec2 away=lookup.xz/max(.5*(hpRoomMax.xz-hpRoomMin.xz),vec2(.01));
-          fill*=1.+3.2*exp(-3.*dot(away,away));
+          // The eye of an L-shaped room is off center. Fade out at the walls on each side.
+          vec2 reach=mix(hpRoomEye.xz-hpRoomMin.xz,hpRoomMax.xz-hpRoomEye.xz,step(vec2(0.),lookup.xz));
+          vec2 away=lookup.xz/max(reach,vec2(.01));
+          float glow=3.2*exp(-3.*dot(away,away));
+          // Pale walls are bright already. Keep the floor color under their glow.
+          float peak=max(fill.r,max(fill.g,fill.b));
+          fill*=1.+glow/(1.+6.*pow(peak,4.));
         }
         // The capture is transparent wherever it met no surface.
         vec4 seen=textureLod(hpRoomCube,lookup,blur);
@@ -149,10 +156,10 @@ class CapturePrograms {
     // compile() also visits hidden objects. Offer it only the new visible ones.
     const batch = new Group();
     batch.traverse = visit => objects.forEach(visit);
-    const known = new Set(programsOf(renderer));
     renderer.compile(batch, camera, scene);
-    // Two-sided glass adds two programs for one material.
-    for (const program of programsOf(renderer)) if (!known.has(program)) this.waiting.push(program);
+    // Two-sided glass adds two programs for one material, and another card on
+    // this renderer may have submitted the same program a moment ago.
+    this.waiting = programsOf(renderer).filter(program => !program.isReady());
   }
 
   /** True while links are outstanding; wakes the caller once when they finish. */

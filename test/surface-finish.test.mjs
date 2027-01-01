@@ -584,6 +584,18 @@ test('#2146 reflections wait for their programs while the room keeps painting', 
   await new Promise(resolve => setTimeout(resolve, 60));
   draw();
   assert.equal(faces, 18, 'a restored context is not held up by its lost programs');
+  // Another card on the same renderer has just submitted the same program.
+  let shared = false;
+  renderer.info.programs = [{ isReady: () => shared }];
+  renderer.compile = () => new Set();
+  floor.material.needsUpdate = true;
+  reflections.mark();
+  draw();
+  assert.equal(faces, 18, 'a program submitted elsewhere is awaited too');
+  shared = true;
+  await new Promise(resolve => setTimeout(resolve, 60));
+  draw();
+  assert.equal(faces, 24);
   reflections.invalidate();
 });
 
