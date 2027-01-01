@@ -30,6 +30,9 @@ export const planStyles = css`
     .stage:is([data-hp-startup-pending],[data-hp-floor-switch-waiting],[data-hp-3d-recovery-waiting]) > :is(.zoomwrap,.zoombadge,.homearrow) {
       visibility:hidden;
     }
+    .stage[data-hp-floor-switch-retained]:not([data-hp-3d-recovery-waiting]) > .zoomwrap > canvas[data-hp-plan-3d-ready] {
+      visibility: visible;
+    }
     .stage:is([data-hp-floor-switch-entering],[data-hp-3d-recovery-entering]) > .zoomwrap {
       animation: hp-floor-switch-in 180ms ease-out both;
     }

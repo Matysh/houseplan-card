@@ -33,6 +33,21 @@ try {
   });
   const result = [];
   for (const id of ['lab_upper', 'lab_ground', 'lab_upper']) {
+    await page.evaluate(id => {
+      const card = window.__lab.card;
+      const canvas = card.shadowRoot.querySelector('canvas[data-hp-plan-3d]');
+      window.hpFloorGaps = 0;
+      const sample = () => {
+        if (card._space === id && !card._floorSwitch && card._spatial.hasCurrentPaint()) return;
+        const wrap = canvas.closest('.zoomwrap');
+        const style = getComputedStyle(canvas);
+        if (!wrap || !canvas.isConnected || style.visibility !== 'visible' || Number(getComputedStyle(wrap).opacity) < .99) {
+          window.hpFloorGaps++;
+        }
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    }, id);
     await select(id);
     await wait(id);
     result.push(await page.evaluate(id => {
@@ -43,10 +58,11 @@ try {
         scene: host.world === (id === 'lab_upper' ? window.upper : window.ground),
         renderer: host.viewport.output.renderer === window.startRenderer,
         dormant: host.parked.size,
+        emptyFrames: window.hpFloorGaps,
       };
     }, id));
   }
-  assert.ok(result.every(step => step.host && step.scene && step.renderer && step.dormant === 1), JSON.stringify(result));
+  assert.ok(result.every(step => step.host && step.scene && step.renderer && step.dormant === 1 && step.emptyFrames === 0), JSON.stringify(result));
   assert.ok(workers.some(worker => worker.origin === url.origin && worker.pathname.includes('floor-worker-')));
   assert.equal(await page.evaluate(() => window.__lab.card.houseplanFloorCacheDiagnostics().cache.scheduler.fallbackJobs), 0);
   await page.evaluate(() => {

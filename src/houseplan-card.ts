@@ -707,6 +707,7 @@ type FixedFloorState = FixedFloorSelection | { kind: 'pending'; value: unknown }
 interface FloorSwitchPresentation {
   floor: string;
   authority: PlanHost['authorityKey'];
+  retained3d?: boolean;
   phase: 'leaving' | 'waiting' | 'entering';
   outgoing?: { node: HTMLElement; animation: Animation; wasInert: boolean };
   statusFrame?: number;
@@ -2606,9 +2607,17 @@ export class HouseplanCard extends LitElement {
   }
 
   private _startFloorSwitch(node: HTMLElement | null, opacity: number): void {
-    const floor: FloorSwitchPresentation = { floor: this._space, authority: this.planHost.authorityKey, phase: 'waiting' };
+    const retained3d = this._desiredProjection === 'iso' && this._plan3dHost?.keepsFullPixels === true
+      && !this._plan3dHost.outputBlocked;
+    const floor: FloorSwitchPresentation = { floor: this._space, authority: this.planHost.authorityKey,
+      phase: 'waiting', retained3d };
     this._floorSwitch = floor;
-    if (node?.animate) {
+    if (retained3d) {
+      // The canvas still has the outgoing pixels. Hold them at full opacity
+      // while the requested floor gets geometry, models and its first copy.
+      const stage = this._stageEl;
+      if (stage) stage.inert = true;
+    } else if (node?.animate) {
       cancelHouseplanViewportPaint(this);
       const animation = node.animate([{ opacity }, { opacity: 0 }], { ...controlMotion.leave, fill: 'forwards' });
       floor.outgoing = { node, animation, wasInert: node.inert };
@@ -2901,7 +2910,7 @@ export class HouseplanCard extends LitElement {
       if (floor?.phase !== 'waiting') return;
       if (floor.statusFrame !== undefined) cancelAnimationFrame(floor.statusFrame);
       floor.statusFrame = undefined;
-      if (this._reducedMotion) this._cancelFloorSwitch();
+      if (this._reducedMotion || floor.retained3d) this._cancelFloorSwitch();
       else floor.phase = 'entering';
       this.requestUpdate();
     } else if (floor?.phase === 'waiting' && !floor.showStatus && floor.statusFrame === undefined
@@ -10878,6 +10887,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _stagePointerDown(ev: PointerEvent, cameraOnly?: 'drawing' | 'draft'): void {
+    this._floor3dIdle?.input();
     if (!sceneGestureFromPath(ev.composedPath())) return;
     if (this._navigation3d && ev.pointerType === 'mouse' && ev.button === 1) return;
     this._editorRuntime?._clearRoomFaceHover();
@@ -15898,7 +15908,7 @@ export class HouseplanCard extends LitElement {
         : undefined;
       this._spatial.presentation = {
         floorId: space.id, floorEpoch: this._cfgEpoch, floorAuthority: authority, floorConnection: environment.connectionRevision,
-        floorGeometry: this._floorPreparation?.preparedGeometryKey, navigation,
+        floorGeometry: this._floorPreparation?.preparedGeometryKey, retainPreviousFrame: this._floorSwitch?.retained3d, navigation,
         preset: isoCameraFor(this._rotationForProjection('iso')),
         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
         sectionHeight, cameraHeight: isoScene.cameraHeight,
@@ -16356,6 +16366,7 @@ export class HouseplanCard extends LitElement {
           ?data-hp-3d-recovery-entering=${this._spatial.entering}
           ?data-hp-startup-pending=${this._startupPending}
           ?data-hp-floor-switch-waiting=${this._floorSwitch?.phase === 'waiting'}
+          ?data-hp-floor-switch-retained=${this._floorSwitch?.retained3d && this._floorSwitch?.phase === 'waiting'}
           ?data-hp-floor-switch-entering=${this._floorSwitch?.phase === 'entering'}
           ?data-hp-startup-finish=${this._bootFading}
           style=${styleMap({

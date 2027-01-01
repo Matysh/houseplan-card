@@ -17,6 +17,7 @@ export interface Plan3dFrame {
   camera: Camera;
   motion?: boolean;
   complete?: boolean;
+  holdIncomplete?: boolean;
   stamp?: string;
   sectionHeight?: number;
 }
@@ -888,7 +889,7 @@ export class Plan3dViewport {
     const { width, height } = this.cssSize;
     if (!frame || frame === this.painted || !this.visible || width <= 0 || height <= 0 || this.disposed) return;
     if (this.context.isContextLost?.()) this.canvasLost();
-    if (this.blocked || this.recoveryPending && frame.complete === false) return;
+    if (this.blocked || (this.recoveryPending || frame.holdIncomplete && this.fullCopy) && frame.complete === false) return;
     // Nobody sees a frame before the first complete one. Drawing the scene
     // again for every texture and model that arrives only delays that one.
     if (!this.initialComplete && this.warmedUp && frame.complete === false) return;

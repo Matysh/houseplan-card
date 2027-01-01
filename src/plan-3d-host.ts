@@ -28,6 +28,7 @@ const COLD_STAIR_DEFER_COUNT = 24;
 
 export interface Plan3dPresentation {
   floorId?: string;
+  retainPreviousFrame?: boolean;
   floorEpoch?: number;
   floorGeometry?: string;
   floorAuthority?: object;
@@ -141,7 +142,7 @@ export class Plan3dHost {
     finally { if (!retained) world.dispose(); }
   }
 
-  private compatibleFloor(left: Plan3dPresentation, right: Plan3dPresentation): boolean {
+  private sameFloorAuthority(left: Plan3dPresentation, right: Plan3dPresentation): boolean {
     return left.floorEpoch === right.floorEpoch
       && left.floorAuthority === right.floorAuthority && left.floorConnection === right.floorConnection;
   }
@@ -149,7 +150,7 @@ export class Plan3dHost {
   private switchWorld(next: Plan3dPresentation): boolean {
     const prev = this.presentation;
     if (!prev) return false;
-    const valid = this.compatibleFloor(prev, next);
+    const valid = this.sameFloorAuthority(prev, next);
     if (!valid) this.clearParked();
     if (prev.floorId === next.floorId) return false;
 
@@ -172,7 +173,7 @@ export class Plan3dHost {
     const resident = next.floorId ? this.parked.get(next.floorId) : undefined;
     const cached = resident && this.inputs.get(resident);
     if (next.floorId) this.parked.delete(next.floorId);
-    if (cached && cached.floorGeometry && cached.floorGeometry === next.floorGeometry && this.compatibleFloor(cached, next)) {
+    if (cached && cached.floorGeometry && cached.floorGeometry === next.floorGeometry && this.sameFloorAuthority(cached, next)) {
       this.world = resident!;
     } else {
       resident?.dispose();
@@ -193,7 +194,7 @@ export class Plan3dHost {
     if (!next.floorId) return next;
     const prev = this.inputs.get(world);
     const input = { ...next.world };
-    if (prev && this.compatibleFloor(prev, next) && prev.floorGeometry && prev.floorGeometry === next.floorGeometry
+    if (prev && this.sameFloorAuthority(prev, next) && prev.floorGeometry && prev.floorGeometry === next.floorGeometry
         && prev.lightScope && prev.lightScope === next.lightScope) {
       const prior = prev.world;
       input.physical = prior.physical;
@@ -864,7 +865,8 @@ export class Plan3dHost {
       }
       this.frame = {
         scene: this.world.scene, camera, motion: cameraOnly, sectionHeight: this.free && camera.position.y<sectionHeight ? 0 : sectionHeight,
-        complete: !this.world.loading, stamp: cameraOnly ? undefined : this.stamp,
+        complete: !this.world.loading, holdIncomplete: presentation.retainPreviousFrame,
+        stamp: cameraOnly ? undefined : this.stamp,
       };
       this.world.cameraMoving = cameraOnly;
       this.viewport.present(this.frame, immediate);
