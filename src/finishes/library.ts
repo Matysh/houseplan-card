@@ -1,6 +1,6 @@
 import { layBrick } from './brick';
 import type { SurfaceFinish } from '../surface-finish';
-import { reliefs } from './relief';
+import { reliefFor, reliefs } from './relief';
 
 import { finishMedia, finishPreviewOrder } from './media';
 import { sampleFor, type FinishSample } from './samples';
@@ -66,13 +66,10 @@ export function applySample(ctx: CanvasRenderingContext2D, finish:SurfaceFinish,
   const hex=finish.variant==='hexagon', ceramic=finish.material==='tile';
   const rotate=finish.variant==='board'||finish.variant==='stripe';
   let detail=reliefs.get(canvas);
-  if(!preview&&!detail) {
-    const normals=new Uint8Array(side*side*4), surface=new Uint8Array(normals.length);
+  if(!preview&&!detail) detail=reliefFor(canvas,finish,side,({normals,surface})=>{
     new Uint32Array(normals.buffer).fill(0xffff8080);
     new Uint32Array(surface.buffer).fill(0xff00ff00);
-    detail={normals,surface};
-    reliefs.set(canvas,detail);
-  }
+  });
   const brick=finish.material==='brick', jacquard=finish.variant==='pattern';
   const channels=[0,1,2];
   if(brick&&!preview)channels.push(...(sample.file==='Bricks051'?[3]:[3,4]));
@@ -85,11 +82,15 @@ export function applySample(ctx: CanvasRenderingContext2D, finish:SurfaceFinish,
     if (previewIndex === -1) return;
     if(brick){
       layBrick(ctx,finish,sample.file,images.map(image=>read(image, preview ? 64 : scanSide, false, previewIndex)),detail);
+      if(detail)detail.scanned=true;
       scanIds.set(canvas,sample.file);
       return;
     }
     const size=ceramic ? (preview ? 64 : scanSide) : side;
-    const maps=images.map(image=>read(image,size,rotate,previewIndex));
+    // Another color of this finish may have composed the shared relief already.
+    const compose=!preview&&!!detail&&!detail.scanned;
+    const maps=images.map((image,index)=>!compose&&(index===1||index===2)
+      ? new Uint8ClampedArray(0) : read(image,size,rotate,previewIndex));
     const [base,normals,rough]=maps;
     const motif=jacquard && !preview ? maps[maps.length-1] : undefined;
     const pixels=ctx.getImageData(0,0,side,side), color=pixels.data;
@@ -97,7 +98,7 @@ export function applySample(ctx: CanvasRenderingContext2D, finish:SurfaceFinish,
     let avgRough=0;
     for(let i=0;i<base.length;i+=16){
       mean[0]+=base[i];mean[1]+=base[i+1];mean[2]+=base[i+2];
-      if(rough)avgRough+=rough[i];
+      if(compose)avgRough+=rough[i];
     }
     for(let c=0;c<3;c++)mean[c]/=base.length/16;
     avgRough/=base.length/16;
@@ -134,7 +135,7 @@ export function applySample(ctx: CanvasRenderingContext2D, finish:SurfaceFinish,
         const value=layout ? color[i+c] : rgb[c];
         color[i+c]=value+weight*change*(.55+.45*Math.min(1,value/120));
       }
-      if (preview || !mask || !vector) continue;
+      if (!compose || !mask || !vector) continue;
       let nx=normals[at]-127.5,ny=normals[at+1]-127.5;
       if(rotate) [nx,ny]=[-ny,nx];
       if(ceramic) [nx,ny]=[(nx-ny)*Math.SQRT1_2,(nx+ny)*Math.SQRT1_2];
@@ -148,6 +149,7 @@ export function applySample(ctx: CanvasRenderingContext2D, finish:SurfaceFinish,
       mask[i+1]=Math.min(255,Math.max(150,222+(rough[at]-avgRough)*.92));
     }
     ctx.putImageData(pixels,0,0);
+    if(compose)detail!.scanned=true;
     scanIds.set(canvas,sample.file);
   }).catch(() => { /* Keep the base color and any tile or mortar layout. */ });
   pendingScans.set(canvas,task);

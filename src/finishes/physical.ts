@@ -4,21 +4,28 @@ import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshPhysicalMateri
 import type { Plan3dLightField } from '../plan-3d-light-field';
 import type { SurfaceFinish } from '../surface-finish';
 import { canSetGloss } from './catalog';
-import { reliefs } from './relief';
+import { reliefs, type Relief } from './relief';
 import { linkProbe, bindReflection, type RoomProbe } from './room-probes';
 
-const maps = new WeakMap<Texture, { normalMap: DataTexture; roughnessMap: DataTexture }>();
+interface ReliefMaps { normalMap: DataTexture; roughnessMap: DataTexture; users: Set<Texture>; scanned: boolean }
+// One pair per relief, shared by its colors on walls and floors.
+const maps = new WeakMap<Relief, ReliefMaps>();
 function layers(light:Plan3dLightField,map?: Texture | null) {
   if (!map) return;
-  const cached=maps.get(map);
-  if(cached) return cached;
   const canvas=map.image as HTMLCanvasElement;
   const detail=reliefs.get(canvas);
   if(!detail) return;
+  let pair=maps.get(detail);
+  if(!pair) maps.set(detail,pair=createMaps(detail,canvas,map.flipY));
+  if(!pair.users.has(map)) useMaps(light,map,canvas,detail,pair);
+  return { normalMap:pair.normalMap, roughnessMap:pair.roughnessMap };
+}
+
+function createMaps(detail: Relief, canvas: HTMLCanvasElement, flipY: boolean): ReliefMaps {
   const channel=(pixels: Uint8Array)=>{
     const tex=new DataTexture(pixels,canvas.width,canvas.height);
     tex.wrapS=tex.wrapT=RepeatWrapping;
-    tex.flipY=map.flipY;
+    tex.flipY=flipY;
     tex.generateMipmaps=true;
     tex.magFilter=LinearFilter;
     tex.minFilter=LinearMipmapLinearFilter;
@@ -26,21 +33,26 @@ function layers(light:Plan3dLightField,map?: Texture | null) {
     tex.needsUpdate=true;
     return tex;
   };
-  const pair={normalMap:channel(detail.normals),roughnessMap:channel(detail.surface)};
+  return {normalMap:channel(detail.normals),roughnessMap:channel(detail.surface),users:new Set(),scanned:detail.scanned};
+}
+
+function useMaps(light:Plan3dLightField, map: Texture, canvas: HTMLCanvasElement, detail: Relief, pair: ReliefMaps): void {
+  pair.users.add(map);
   map.anisotropy=4;
-  maps.set(map,pair);
   void pendingScans.get(canvas)?.then(()=>{
     const id=scanIds.get(canvas);
-    if(!id||maps.get(map)!==pair)return;
+    if(!id||!pair.users.has(map))return;
     map.name=id;
-    map.needsUpdate=pair.normalMap.needsUpdate=pair.roughnessMap.needsUpdate=true;
+    map.needsUpdate=true;
+    if(!pair.scanned)pair.scanned=pair.normalMap.needsUpdate=pair.roughnessMap.needsUpdate=true;
     light.reflections.mark();
     light.finishReady?.();
   });
   map.addEventListener('dispose',()=>{
-    pair.normalMap.dispose();pair.roughnessMap.dispose();maps.delete(map);
+    if(!pair.users.delete(map)||pair.users.size)return;
+    pair.normalMap.dispose();pair.roughnessMap.dispose();
+    if(maps.get(detail)===pair)maps.delete(detail);
   });
-  return pair;
 }
 export function reflects(finish:SurfaceFinish) {
   return canSetGloss(finish) && (finish.gloss==='gloss'||finish.gloss==='satin');

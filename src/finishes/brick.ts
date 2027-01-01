@@ -65,7 +65,7 @@ export function layBrick(ctx:CanvasRenderingContext2D, finish:SurfaceFinish, id:
         out[q+k]=color*occluded*face+mortar[k]*mortarShade*(1-face);
       }
       out[q+3]=255;
-      if(!detail)continue;
+      if(!detail||detail.scanned)continue;
       const {normals,surface}=detail;
       const bump=face*Math.min(1,.74+.32*roughness);
       normals[q]=128+(normal[p]-128)*bump;
@@ -77,7 +77,7 @@ export function layBrick(ctx:CanvasRenderingContext2D, finish:SurfaceFinish, id:
     }
   }
   ctx.putImageData(frame,0,0);
-  if(!detail)return;
+  if(!detail||detail.scanned)return;
   // Compose the scanned tangent normals with the joint profile in centimetres.
   const vec=detail.normals;
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){

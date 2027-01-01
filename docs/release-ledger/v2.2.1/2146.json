@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2146,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "userAffected": false,
+  "rationale": "Reduces memory use and first-display blocking of the scanned finishes and room reflections introduced in the 2.3.0 cycle by #2145."
+}

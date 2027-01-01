@@ -1,5 +1,5 @@
-import { Color, CubeCamera, LinearMipmapLinearFilter, Mesh, Plane, Vector3, WebGLCubeRenderTarget,
-  type Material, type Object3D, type Scene, type WebGLRenderer, type BufferGeometry, type MeshStandardMaterial } from 'three';
+import { Color, CubeCamera, Group, InstancedMesh, LinearMipmapLinearFilter, Mesh, Plane, Vector3, WebGLCubeRenderTarget,
+  type Material, type Object3D, type Scene, type WebGLRenderer, type BufferGeometry, type MeshStandardMaterial, type PerspectiveCamera } from 'three';
 
 type Ring = [number,number][];
 type ReflectionRoom = { id: string; geometry: unknown };
@@ -86,7 +86,92 @@ export function bindReflection(shader:Parameters<MeshStandardMaterial['onBeforeC
       #include <opaque_fragment>`);
 }
 
+const LINK_POLL_MS = 40;
+/** A driver that never reports completion must not cost the reflections. */
+const LINK_LIMIT_MS = 15_000;
+
+type LinkedProgram = { isReady(): boolean };
+
+/** Captures render into a linear target with extra clipping planes, so every
+ * visible material needs another program. Link those in the background and
+ * keep painting the room without new reflections until they are ready.
+ * Drivers without parallel linking get one program per turn instead. */
+class CapturePrograms {
+  private linked = [new WeakMap<Material, number>(), new WeakMap<Material, number>()];
+  private waiting: LinkedProgram[] = [];
+  private yielding = false;
+  private deadline = 0;
+  private timer?: ReturnType<typeof setTimeout>;
+
+  /** Bind the capture state before calling: Three keys programs by it. */
+  submit(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
+    const fresh = new Map<Object3D, () => void>();
+    scene.traverseVisible(object => {
+      if (!(object instanceof Mesh)) return;
+      const linked = this.linked[object instanceof InstancedMesh ? 1 : 0];
+      const materials: Material[] = Array.isArray(object.material) ? object.material : [object.material];
+      if (materials.every(material => linked.get(material) === material.version)) return;
+      fresh.set(object, () => materials.forEach(material => linked.set(material, material.version)));
+    });
+    if (!fresh.size) return;
+    this.deadline = performance.now() + LINK_LIMIT_MS;
+    if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+      this.compile(renderer, scene, camera, [...fresh.keys()]);
+      fresh.forEach(done => done());
+      return;
+    }
+    const programs = () => renderer.info.programs?.length ?? 0;
+    const before = programs();
+    for (const [object, done] of fresh) {
+      this.compile(renderer, scene, camera, [object]);
+      done();
+      if (programs() === before) continue;
+      this.yielding = true;
+      return;
+    }
+  }
+
+  private compile(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, objects: Object3D[]): void {
+    // compile() also visits hidden objects. Offer it only the new visible ones.
+    const batch = new Group();
+    batch.traverse = visit => objects.forEach(visit);
+    for (const material of renderer.compile(batch, camera, scene)) {
+      const { currentProgram } = renderer.properties.get(material) as { currentProgram?: LinkedProgram };
+      if (currentProgram) this.waiting.push(currentProgram);
+    }
+  }
+
+  /** True while links are outstanding; wakes the caller once when they finish. */
+  pending(wake: () => void): boolean {
+    if (this.timer !== undefined) return true;
+    if (!this.yielding && this.settled()) return false;
+    this.yielding = false;
+    const poll = () => {
+      this.timer = undefined;
+      if (this.settled()) wake();
+      else this.timer = setTimeout(poll, LINK_POLL_MS);
+    };
+    this.timer = setTimeout(poll, LINK_POLL_MS);
+    return true;
+  }
+
+  private settled(): boolean {
+    this.waiting = performance.now() > this.deadline ? [] : this.waiting.filter(program => !program.isReady());
+    return !this.waiting.length;
+  }
+
+  /** A restored context or a disposed world has no use for earlier links. */
+  reset(): void {
+    this.linked = [new WeakMap(), new WeakMap()];
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    this.yielding = false;
+    this.waiting = [];
+  }
+}
+
 export class RoomReflections {
+  private readonly programs = new CapturePrograms();
   private rooms:RoomProbe[]=[];
   private layout='';
   private sources: readonly ReflectionRoom[] = [];
@@ -162,7 +247,7 @@ export class RoomReflections {
     this.lightingTransition = active;
   }
   mark(){this.revision++;this.dirty=true;}
-  invalidate(){this.rooms.forEach(r=>r.release());this.mark();}
+  invalidate(){this.programs.reset();this.rooms.forEach(r=>r.release());this.mark();}
   render(renderer: WebGLRenderer, scene: Scene, omit: (Object3D | undefined)[],
     repaint?: () => void, prepareCapture?: () => void): void {
     if (!this.dirty || this.capturing || this.lightingTransition) return;
@@ -181,6 +266,11 @@ export class RoomReflections {
     const background=scene.background, hidden=omit.filter((o):o is Object3D=>!!o?.visible);
     const target=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel();
     const auto = renderer.autoClear, clip = renderer.clippingPlanes, xr = renderer.xr.enabled;
+    if (repaint && this.programs.pending(repaint)) {
+      this.dirty = true;
+      return;
+    }
+    let waiting = false;
     this.capturing=true;
     try{
       prepareCapture?.();
@@ -195,6 +285,12 @@ export class RoomReflections {
         renderer.clippingPlanes = [...clip, ...r.boundsPlanes];
         const camera = new CubeCamera(.5, Math.max(1, r.low.distanceTo(r.high) * 2), r.target);
         camera.position.copy(r.center);
+        if (repaint) {
+          renderer.setRenderTarget(r.target);
+          this.programs.submit(renderer, scene, camera.children[0] as PerspectiveCamera);
+          waiting = this.programs.pending(repaint);
+          if (waiting) break;
+        }
         camera.update(renderer,scene);
         r.stamp=this.revision;
       }
@@ -205,9 +301,10 @@ export class RoomReflections {
       renderer.xr.enabled = xr;
       scene.background=background;
       for(const object of hidden)object.visible=true;
-      for(const r of active){r.map.value=r.target?.texture??null;r.enabled.value=r.target?1:0;}
+      for(const r of active){const ready=r.target&&r.stamp>=0;r.map.value=ready?r.target!.texture:null;r.enabled.value=ready?1:0;}
       this.capturing=false;
     }
-    if(repaint&&todo.length>1){this.dirty=true;queueMicrotask(repaint);}
+    if(waiting)this.dirty=true;
+    else if(repaint&&todo.length>1){this.dirty=true;queueMicrotask(repaint);}
   }
 }

@@ -329,7 +329,7 @@ test('#2145 cube refresh waits for the final light frame and captures all active
   let target = null;
   let prepared = 0, queued = 0, intensity = 0;
   const renderer = {
-    coordinateSystem:WebGLCoordinateSystem, xr:{ enabled:false }, clippingPlanes:[], autoClear:false,
+    coordinateSystem:WebGLCoordinateSystem, xr:{ enabled:false }, clippingPlanes:[], autoClear:false, extensions:new Set(['KHR_parallel_shader_compile']), compile: () => new Set(),
     getRenderTarget: () => target, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0,
     setRenderTarget(texture) { target = texture; },
     render(_scene, camera) { captured.push([Math.round(camera.getWorldPosition(camera.position.clone()).x), intensity]); },
@@ -514,4 +514,132 @@ test('#2145 roof windows report when real visible geometry is added, replaced or
   assert.equal(windows.present([{...window,angle:80}],100,'#111111'),true);
   assert.equal(windows.present([],100,'#111111'),true);
   assert.equal(windows.present([],105,'#111111'),false);
+});
+
+test('#2146 reflections wait for their programs while the room keeps painting', async () => {
+  const { RoomReflections, linkProbe } = await import('../test-build/finishes/room-probes.js');
+  const { Mesh, MeshStandardMaterial, PlaneGeometry, Scene, WebGLCoordinateSystem } = await import('three');
+  const reflections = new RoomReflections();
+  reflections.configure([{ id:'room', geometry:[[[[0,0],[80,0],[80,80],[0,80]]]] }], [], 80);
+  const room = reflections.floor('room');
+  const scene = new Scene(), background = scene.background;
+  const floor = new Mesh(new PlaneGeometry(), new MeshStandardMaterial());
+  linkProbe(floor.material, room);
+  const hidden = new Mesh(new PlaneGeometry(), new MeshStandardMaterial());
+  hidden.visible = false;
+  scene.add(floor, hidden);
+  let target = null, faces = 0, ready = false;
+  const compiled = [];
+  const renderer = {
+    coordinateSystem:WebGLCoordinateSystem, xr:{ enabled:false }, clippingPlanes:[], autoClear:false,
+    extensions:new Set(['KHR_parallel_shader_compile']),
+    properties:{ get: () => ({ currentProgram:{ isReady: () => ready } }) },
+    getRenderTarget: () => target, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0,
+    setRenderTarget(texture) { target = texture; },
+    compile(batch) {
+      const materials = new Set();
+      batch.traverse(object => materials.add(object.material));
+      compiled.push({ materials:[...materials], target:!!target, planes:this.clippingPlanes.length });
+      return materials;
+    },
+    render() { faces++; },
+  };
+  let wake;
+  const woken = new Promise(resolve => { wake = resolve; });
+  const draw = () => reflections.render(renderer, scene, [], wake);
+  draw();
+  draw();
+  assert.equal(faces, 0, 'no capture blocks on unfinished links');
+  assert.deepEqual(compiled, [{ materials:[floor.material], target:true, planes:4 }]);
+  assert.equal(room.map.value, null, 'an empty cube is never sampled');
+  assert.equal(target, null);
+  assert.equal(renderer.clippingPlanes.length, 0);
+  assert.equal(scene.background, background);
+  ready = true;
+  await woken;
+  draw();
+  assert.equal(faces, 6);
+  assert.ok(room.map.value);
+  reflections.mark();
+  draw();
+  assert.equal(faces, 12, 'a light change captures at once with linked programs');
+  assert.equal(compiled.length, 1);
+  ready = false;
+  floor.material.needsUpdate = true;
+  reflections.mark();
+  const previous = room.map.value;
+  draw();
+  assert.equal(compiled.length, 2);
+  assert.equal(room.map.value, previous, 'the last capture stays until the new one is ready');
+  reflections.invalidate();
+});
+
+test('#2146 colors of one finish share relief until the last one is disposed', async () => {
+  const { reliefFor, reliefs } = await import('../test-build/finishes/relief.js');
+  const { physicalFinish } = await import('../test-build/finishes/physical.js');
+  const { MeshStandardMaterial, Texture } = await import('three');
+  const tile = color => ({ material:'tile', variant:'square', cell_cm:[30,30], layout:'grid', color, gloss:'matte', joint:{ mm:2, color } });
+  const canvas = () => ({ width:8, height:8 });
+  let fills = 0;
+  const add = (finish) => {
+    const image = canvas();
+    reliefFor(image, finish, 8, () => fills++);
+    return new Texture(image);
+  };
+  const [red, blue, wide] = [tile('#aa0000'), tile('#0000aa'), { ...tile('#aa0000'), joint:{ mm:5, color:'#aa0000' } }].map(add);
+  assert.equal(fills, 2, 'color is not part of the relief, joint width is');
+  assert.equal(reliefs.get(red.image), reliefs.get(blue.image));
+  const light = { reflections:{ mark() {} }, material:options => new MeshStandardMaterial(options), physicalMaterial:source => source.clone() };
+  const [a, b, c] = [red, blue, wide].map(map => physicalFinish(light, tile('#ffffff'), { map }));
+  assert.equal(a.normalMap, b.normalMap);
+  assert.equal(a.roughnessMap, b.roughnessMap);
+  assert.notEqual(a.normalMap, c.normalMap);
+  let released = 0;
+  a.normalMap.addEventListener('dispose', () => released++);
+  red.dispose();
+  assert.equal(released, 0);
+  blue.dispose();
+  assert.equal(released, 1);
+});
+
+test('#2146 a driver without parallel links gets one reflection program per turn', async () => {
+  const { RoomReflections, linkProbe } = await import('../test-build/finishes/room-probes.js');
+  const { Mesh, MeshStandardMaterial, PlaneGeometry, Scene, WebGLCoordinateSystem } = await import('three');
+  const reflections = new RoomReflections();
+  reflections.configure([{ id:'room', geometry:[[[[0,0],[80,0],[80,80],[0,80]]]] }], [], 80);
+  const scene = new Scene(), programs = [];
+  // The first two materials use the same program.
+  const kinds = ['wall', 'wall', 'floor'].map(name => Object.assign(new MeshStandardMaterial(), { name }));
+  for (const material of kinds) {
+    const mesh = new Mesh(new PlaneGeometry(), material);
+    linkProbe(material, reflections.floor('room'));
+    scene.add(mesh);
+  }
+  let faces = 0, wake = () => {};
+  const visits = [];
+  const renderer = {
+    coordinateSystem:WebGLCoordinateSystem, xr:{ enabled:false }, clippingPlanes:[], autoClear:false,
+    extensions:new Set(), info:{ programs }, properties:{ get: () => ({ currentProgram:{ isReady: () => true } }) },
+    getRenderTarget: () => null, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0, setRenderTarget() {},
+    compile(batch) {
+      batch.traverse(({ material }) => {
+        visits.push(material);
+        if (!programs.includes(material.name)) programs.push(material.name);
+      });
+      return new Set();
+    },
+    render() { faces++; },
+  };
+  const turn = () => new Promise(resolve => {
+    wake = resolve;
+    reflections.render(renderer, scene, [], () => wake());
+  });
+  await turn();
+  assert.deepEqual([programs, faces], [['wall'], 0]);
+  await turn();
+  assert.deepEqual([programs, faces], [['wall', 'floor'], 0]);
+  reflections.render(renderer, scene, [], () => wake());
+  assert.equal(faces, 6);
+  assert.deepEqual(visits, kinds, 'a linked material is not submitted again');
+  reflections.invalidate();
 });
