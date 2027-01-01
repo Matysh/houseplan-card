@@ -227,16 +227,6 @@ if(!screenOnly) {
       out.freeWarmRoundtrip=free.free&&free.pose.length===7&&[fromFlat,fromEditor]
         .every(frame=>frame.free&&close(frame.pose,free.pose,1e-7)&&frame.zoom===free.zoom&&equal(frame.stored,free.stored));
       await rotate(page);
-      await iso(page,false);
-      await fit(page);
-      const flatCamera = await snapshot(page);
-      await iso(page,true);
-      for (let turn=0;turn<3;turn++) await rotate(page);
-      const isoCamera = await snapshot(page);
-      await iso(page,false);
-      const reopenedFlat = await snapshot(page);
-      out.manualFlatCameraKeepsItsAngle = ((Math.round(isoCamera.rotation / 90) * 90) % 360) !== flatCamera.rotation
-        && reopenedFlat.rotation === flatCamera.rotation && close(reopenedFlat.worldCenter,flatCamera.worldCenter);
     }
     if(!roundtripOnly) {
     await page.evaluate(()=>window.__hpTest.setServerConfig(cfg=>{
@@ -262,6 +252,37 @@ if(!screenOnly) {
     detail.borderless = borderless;
     }
   } finally { await finish(browser); }
+}
+
+if (!hiddenOnly && !screenOnly) {
+  const {page,browser} = await start();
+  try {
+    await page.evaluate(() => {
+      const card = window.__card, view = document.createElement('hui-view');
+      view.style.display = 'block';
+      card.parentNode.insertBefore(view, card);
+      view.append(card);
+    });
+    await settled(page);
+    await iso(page,false);
+    const stage = await page.locator('.stage:not([inert])').first().boundingBox();
+    await page.mouse.move(stage.x + stage.width * .4, stage.y + stage.height * .45);
+    await page.mouse.wheel(0,-160);
+    await settled(page);
+    await page.waitForFunction(() => window.__card._savedCardViewport('flat')?.zoom > 1);
+    const flatCamera = await snapshot(page);
+    await iso(page,true);
+    for (let turn=0;turn<3;turn++) await rotate(page);
+    const isoCamera = await snapshot(page);
+    await iso(page,false);
+    const reopenedFlat = await snapshot(page);
+    out.manualFlatCameraKeepsItsAngle = ((Math.round(isoCamera.rotation / 90) * 90) % 360) !== flatCamera.rotation
+      && reopenedFlat.rotation === flatCamera.rotation && close(reopenedFlat.worldCenter,flatCamera.worldCenter);
+    await finish(browser);
+  } catch (error) {
+    await browser.close();
+    throw error;
+  }
 }
 
 if(screenOnly || (!roundtripOnly && !hiddenOnly)) {
