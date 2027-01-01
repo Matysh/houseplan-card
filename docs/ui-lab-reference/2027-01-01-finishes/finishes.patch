@@ -507,7 +507,7 @@ index 4ecda4f57a9ca4b45bcb95f00ac194264614adef..218849b5bcd7c7c7c0028ac547b9c04e
      ...(walls.length && { allWalls, graph: space.plan_graph }) };
  }
 diff --git a/src/finishes/session.ts b/src/finishes/session.ts
-index ba581c028cca1f63b4ced8456ef8b774d809970f..46e07dfd649179fe5488d182e4e20836ec23b704 100644
+index ba581c028cca1f63b4ced8456ef8b774d809970f..b81805229d1bbbf65d69cc7b4c90cd986ca92b62 100644
 --- a/src/finishes/session.ts
 +++ b/src/finishes/session.ts
 @@ -59,7 +59,7 @@ class PaintSession implements EditorSession {
@@ -519,19 +519,16 @@ index ba581c028cca1f63b4ced8456ef8b774d809970f..46e07dfd649179fe5488d182e4e20836
        plainRooms: true,
        finish: (address, saved) => editor.visual(address, saved),
        object: (record, collection) => editor.objectVisual(record, collection),
-@@ -110,7 +110,11 @@ class PaintSession implements EditorSession {
+@@ -109,6 +109,9 @@ class PaintSession implements EditorSession {
+   hit(event: MouseEvent): SurfaceSelection | undefined {
      const hit = this.host._plan3dHost?.paintPick(event.clientX, event.clientY), space = this.host._spaceModel();
      if (!hit || !space) return undefined;
-     const sectionHeight = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, this.host._curSpaceCfg);
--    return resolveSurfaceSelection(hit, space, this.rooms, RENDER_UNITS_PER_CM, this.host._openingsR, sectionHeight);
-+    const selected = resolveSurfaceSelection(hit, space, this.rooms, RENDER_UNITS_PER_CM, this.host._openingsR, sectionHeight);
-+    // Include lintels and joined corners even when there is no unique edge owner.
-+    if (hit.kind === 'wall' && Math.abs(hit.normal[1]) > .9 && selected?.kind !== 'column')
++    // Column tops, lintels and joined corners all belong to the same horizontal cut.
++    if (hit.kind === 'wall' && Math.abs(hit.normal[1]) > .9)
 +      return { kind: 'wallCut', id: 'all' };
-+    return selected;
+     const sectionHeight = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, this.host._curSpaceCfg);
+     return resolveSurfaceSelection(hit, space, this.rooms, RENDER_UNITS_PER_CM, this.host._openingsR, sectionHeight);
    }
- 
-   beforeLeave(next: () => void): void { this.editor.beforeLeave(next); }
 diff --git a/src/finishes/strings.ts b/src/finishes/strings.ts
 index aadcf45b8de5081bb42bfa7ee2fa9779a914bc6e..043630fde0b1245afd3f92c71f461e452336d5d8 100644
 --- a/src/finishes/strings.ts
@@ -663,6 +660,19 @@ index 861e95166da417aca0d763b01865294d99df7353..fda3d0a4a3c7903898bb51f7d1599f7a
    }) };
  }
  
+diff --git a/src/finishes/wall-faces.ts b/src/finishes/wall-faces.ts
+index 765b35a36c75f1026b4df23de1023f80f565761c..8f0e929f91431ac46d2727fd93e3dee35042ad6a 100644
+--- a/src/finishes/wall-faces.ts
++++ b/src/finishes/wall-faces.ts
+@@ -200,7 +200,7 @@ export class MasonryFinishFaces {
+       if (!columnFinishOf(column.finish)) continue;
+       const ring = columnBody(column, unitsPerCm).map(([x, y]): Point => [x, y]);
+       const pigment = () => columnFinishOf(this.columnsById.get(column.id)?.finish)!;
+-      this.caps.push({ ring, pigment });
++      // The top shares the space's wall cut. Only the perimeter has its own finish.
+       let distance = 0;
+       for (let i = 0; i < ring.length; i++) {
+         const a = ring[i], b = ring[(i + 1) % ring.length];
 diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
 index 7ac6e687c36ee3d75d6e8f07e5fd1c664f81ed13..c4c3ae7b2f7ad1ae52d12e3a86def296775d1c3d 100644
 --- a/src/houseplan-card.ts
@@ -1232,7 +1242,7 @@ index 45ed7c173ee0eb394cb18ec151bf72d3a3ca89e6..56fb82864e87dc7b62cdf5c9f77eb7a9
      showNames: s.show_names ?? noPlan,
      color: safeStoredColor(s.room_color, DEFAULT_ROOM_COLOR),
 diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
-index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df95264d7ffc5 100644
+index 258e343e60910a69ac919432723f154e7259ea71..eded3047ed61ec02a4ae53e72c90c716d1df2154 100644
 --- a/src/plan-3d-world.ts
 +++ b/src/plan-3d-world.ts
 @@ -18,9 +18,8 @@ import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, Doub
@@ -1314,21 +1324,17 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
      for (const owner of [...(finishes?.walls ?? []), ...(finishes?.openings ?? [])]) {
        Object.values(owner.finish ?? {}).forEach(count);
      }
-@@ -1164,6 +1171,13 @@ export class Plan3dWorld {
+@@ -1164,6 +1171,9 @@ export class Plan3dWorld {
      const projections: FinishProjection[] = rooms.filter(row => floors.has(row.id)).map(row => ({
        finish: target, basis: 'flat', faces: polygons(row.geometry).map(polygon => horizontal(polygon, 0)),
      }));
 +    if (this.paintGeometry && selection.addresses.some(row => row.kind === 'wallCut')) {
-+      const caps = this.paintGeometry.caps;
-+      const faces = owners.columns.length ? new runtime.classes.MasonryFinishFaces([],
-+        owners.columns.map(column => ({ ...column, finish: target })),
-+        CANONICAL_VIEW_BASIS.sceneUnitsPerCm, height).splitCaps(caps).plain : caps;
-+      projections.push({ finish: target, basis: 'flat', faces });
++      projections.push({ finish: target, basis: 'flat', faces: this.paintGeometry.caps });
 +    }
      if (this.paintGeometry && (parts.size || columns.size)) {
        const wall = new runtime.classes.MasonryFinishFaces(
          owners.walls.filter(item => parts.has(item.id)).map(item => ({ ...item, finish: parts.get(item.id) })),
-@@ -1204,7 +1218,7 @@ export class Plan3dWorld {
+@@ -1204,7 +1214,7 @@ export class Plan3dWorld {
      return meshes;
    }
  
@@ -1337,7 +1343,7 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
      top: Paint, side: Paint, panel?: Pick<IsoOpeningPanel, 'id' | 'finishPose'>): Mesh[] {
      const batches = new Map<string, { paint: Paint; faces: Face[]; id?: string; part?: OpeningPart }>();
      const translucent: Mesh[] = [];
-@@ -1224,7 +1238,7 @@ export class Plan3dWorld {
+@@ -1224,7 +1234,7 @@ export class Plan3dWorld {
        const useFacing = translucentMasonry && !reveal && surface.masonrySide !== undefined;
        if (translucentMasonry && (surface.masonrySide === 'join'
          || (!reveal && !useFacing && surface.hiddenInTranslucentMasonry))) continue;
@@ -1346,7 +1352,7 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
        const paint = useFacing ? { ...color, front: true } : color;
        const points = surface.points.map(({ point: [x, y], z }): Plan3dVertex => [x, y, z]);
        const face: Face = [useFacing && surface.masonrySide === 'reverse' ? points.reverse() : points];
-@@ -1296,34 +1310,17 @@ export class Plan3dWorld {
+@@ -1296,34 +1306,17 @@ export class Plan3dWorld {
      const wallFaces = prepared ? [] : plan3dCladWallSides(shell.bands, surfaces);
      const cutSides = intactSides && plan3dSplitCutWallSides(wallFaces, intactSides);
      const section = { ...top, front: side.front };
@@ -1389,7 +1395,7 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
      };
      const upright = (cutSides?.sides ?? wallFaces).map(face => [face]);
      if (authority && masonry && !prepared) {
-@@ -1334,10 +1331,16 @@ export class Plan3dWorld {
+@@ -1334,10 +1327,16 @@ export class Plan3dWorld {
      clad(lowCaps, side.lit ? { ...top, lit: true, shadeSides: true } : top, prepared?.low ?? masonry?.splitCaps(lowCaps), true);
      clad(upright, side, prepared?.upright ?? masonry?.splitSides(upright));
      if (cutSides?.sections.length) {
@@ -1410,7 +1416,7 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
        }
      }
      if (coated.length) meshes.push(...(caps ? coated : this.architecturalFinishes!.materials.batch(coated)));
-@@ -1868,7 +1871,7 @@ export class Plan3dWorld {
+@@ -1868,7 +1867,7 @@ export class Plan3dWorld {
    private updateWallBase(input: WallBase | null | undefined, display: SpaceDisplay): void {
      const bounds = input?.bounds;
      const key = input && bounds ? [this.wells, input.paths, bounds.x, bounds.y, bounds.w, bounds.h,
@@ -1419,7 +1425,7 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
      if (same(key, this.wallBaseKey)) return;
      this.wallBaseKey = key;
      if (!input || !bounds || !(bounds.w > 0 && bounds.h > 0)) {
-@@ -1891,30 +1894,10 @@ export class Plan3dWorld {
+@@ -1891,30 +1890,10 @@ export class Plan3dWorld {
        ctx.scale(canvas.width / bounds.w, canvas.height / bounds.h);
        ctx.translate(-bounds.x, -bounds.y);
  
@@ -1450,7 +1456,7 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
        }
        const texture = new CanvasTexture(canvas);
        texture.colorSpace = SRGBColorSpace;
-@@ -1923,7 +1906,7 @@ export class Plan3dWorld {
+@@ -1923,7 +1902,7 @@ export class Plan3dWorld {
      this.wallBasePaints.push(paint);
      // Bound resident raster memory per card, including after material edits.
      if (this.wallBasePaints.length > 2) this.wallBasePaints.shift()!.texture.dispose();
@@ -1459,7 +1465,7 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
      this.light.reflections.mark();
    }
  
-@@ -2098,13 +2081,13 @@ export class Plan3dWorld {
+@@ -2098,13 +2077,13 @@ export class Plan3dWorld {
      return progress === 1 ? target : gate.from + (target - gate.from) * progress;
    }
  
@@ -1475,7 +1481,7 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
          lift.surfacesAt(0).map(surface => [surface.kind, surface.points])]);
        const previous = this.liftingGates.get(id);
        if (previous?.key === key && animate) {
-@@ -2393,12 +2376,9 @@ export class Plan3dWorld {
+@@ -2393,12 +2372,9 @@ export class Plan3dWorld {
      if (split) yield;
      this.updateRooms(rooms);
      this.updateRibbons(input.ribbons ?? [], sectionHeight);
@@ -1491,7 +1497,7 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
      if (contrastColors) {
        // CSS forced colours cannot recolour WebGL pixels. Use the resolved
        // system ink and paper, including a light edge on a dark wall (or the
-@@ -2406,10 +2386,12 @@ export class Plan3dWorld {
+@@ -2406,10 +2382,12 @@ export class Plan3dWorld {
        Object.assign(top, { color: contrastColors.ink, opacity: 1 });
        Object.assign(side, { color: contrastColors.ink, opacity: 1, lit: false });
      }
@@ -1506,7 +1512,7 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
      const structureKey = [physical, this.wells, paper, !!contrastColors, this.paintPick, this.architecturalFinishes?.key, ...styleKey];
      const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
      this.updateStairs(input.stairs ?? [], authoredScale, contrastColors ? [] : input.rooms, floor, side);
-@@ -2499,18 +2481,18 @@ export class Plan3dWorld {
+@@ -2499,18 +2477,18 @@ export class Plan3dWorld {
        // Only changes to the underlying room contents invalidate its capture.
        this.light.reflections.sceneChanged([sectionHeight, physical.walls, physical.wallHeightFootprints,
          physical.floor, physical.openings, this.wells.outlines, paper, top.color, side.color, top.opacity, side.opacity,
@@ -1528,7 +1534,7 @@ index 258e343e60910a69ac919432723f154e7259ea71..78b68cbe95aaa338b5a15dec9b4df952
              coated.push(...this.openingMeshes(panel.surfaces, palette, top, side, panel));
            else plain.push(...panel.surfaces);
          }
-@@ -2560,7 +2542,7 @@ export class Plan3dWorld {
+@@ -2560,7 +2538,7 @@ export class Plan3dWorld {
      this.prepareGateLifts(display.hideOpenings ? [] : panels, palette, top, side, time, animateGates);
      if(!this.liftingGates.size||!this.cut)this.replace(this.shadowGates,[]);
      this.updateShadowGeometry();
