@@ -115,7 +115,7 @@ export function newSpaceCopySeed(now = Date.now(), random = Math.random()): stri
 const COPY_KEYS = [
   'settings', 'zero_wall_style', 'cell_cm', 'coordinate_version', 'view_box',
   'plan_url', 'plan_aspect', 'plan_x', 'plan_y', 'plan_scale',
-  'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity',
+  'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity', 'wall_cut_finish', 'finish_appearance_version',
 ] as const;
 
 /**
@@ -193,8 +193,9 @@ export function createSpaceCopyCandidate(
       ? wallMap.get(host.id)
       : host.kind === 'partition' ? partitionMap.get(host.id) : undefined;
     if (!mapped) throw new SpaceCopyError('opening_host_unknown');
+    const { legacy_tint_3d: _tint, legacy_leaf_edge_3d: _edges, ...copy } = clone(opening);
     const copied: SpaceRecord = {
-      ...clone(opening),
+      ...copy,
       id: nextId('co'),
       host: { ...clone(host), kind: 'partition', id: mapped },
     };

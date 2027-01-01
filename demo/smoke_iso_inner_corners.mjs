@@ -18,9 +18,15 @@ const { page, browser } = await startIsoPaintScene({
     // the same authoritative graph, with its current derived wall coordinates.
     fixture.config.spaces = lab.spaces.map(space => {
       const projected = projectGraphSpace(space, space.plan_graph).space;
-      return space.id !== 'lab_ground' ? projected : {
-        ...projected, settings: { ...space.settings, show_names: false, transparent_walls_3d: true,
-          room_opacity: .38, wall_fill: { c: '#7d98a8', a: .36 }, glow_enabled: false },
+      // Exercise the closed masonry shell without the lab fixture’s uploaded
+      // assets or its camera-dependent facade cut.
+      const decor = (projected.decor ?? []).filter(item => item.kind !== 'model3d' && item.kind !== 'image');
+      return {
+        ...projected, decor,
+        ...(space.id === 'lab_ground' && {
+          settings: { ...space.settings, show_names: false, wall_transparency_3d: 64,
+            glow_enabled: false, lower_walls_3d: undefined },
+        }),
       };
     });
   },

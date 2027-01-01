@@ -103,7 +103,7 @@ export async function writeWallNode(
     const response = await sendHouseplanWrite<{ config: ServerConfig; rev: number }>(writeHass, {
       type: history.kind === 'delete' ? 'houseplan/wall/node_delete' : 'houseplan/wall/node_move', space_id: history.beforeSpace.id,
       expected_rev: revision, intent: history.intent, direction: history.direction,
-      ...(host._haSurfaceFinishApi === 1 ? { surface_finish_api: 1 } : {}),
+      ...(host._haSurfaceFinishApi === 2 ? { surface_finish_api: 2 } : {}),
       ...(history.direction === 'undo' ? { before_space: history.beforeSpace } : {}),
     }, { isCurrent: () => authorityCurrent() && (!guard || guard.accept()),
       canDispatch: () => nodeBasisHolds(host, basis) && (!guard || guard.send()) });

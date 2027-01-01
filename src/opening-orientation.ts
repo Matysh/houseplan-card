@@ -58,7 +58,7 @@ export function transportOpeningOrientations<T extends Space>(before: Space, aft
     const swingPosition = source.type === 'door' ? source.swing_position : undefined;
     const manualSide = swingPosition === 'negative' || swingPosition === 'positive';
     const extended = features?.version === 1 || (source.type === 'window' && features?.version === 2);
-    if (!extended && !manualSide && !source.finish) continue;
+    if (!extended && !manualSide && !source.finish && !opening.legacy_leaf_edge_3d) continue;
     // Malformed imported extensions belong to schema validation.
     if (extended && source.type === 'window' && (!('leaves' in features)
       || !Array.isArray(features.leaves))) continue;
@@ -74,10 +74,9 @@ export function transportOpeningOrientations<T extends Space>(before: Space, aft
       opening.angle = transformed.angle;
       opening.opening_features = transformed.opening_features;
     }
-    if (source.finish) {
-      const reversed = Math.cos((opening.angle - intended) * Math.PI / 180) < 0;
-      opening.finish = reversed ? reverseOpeningFinish(source.finish) : source.finish;
-    }
+    const reversed = Math.cos((opening.angle - intended) * Math.PI / 180) < 0;
+    if (source.finish) opening.finish = reversed ? reverseOpeningFinish(source.finish) : source.finish;
+    if (reversed && opening.legacy_leaf_edge_3d) opening.legacy_leaf_edge_3d = reverseOpeningFinish(opening.legacy_leaf_edge_3d);
     if (manualSide) opening.swing_position = swingDoorPositionInBasis(swingPosition, intended, opening.angle);
     if (!extended || motionOpeningFeatures(source)?.mechanism !== 'slide') continue;
     const previous = openingFaceNormal(before, source), radians = delta * Math.PI / 180;

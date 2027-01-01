@@ -16,6 +16,7 @@ from .coordinate_canonicalization import (
     canonicalize_config_geometry,
     canonicalize_layout_geometry,
 )
+from .house_resources import FilesystemHouseResources
 
 
 class ThreadCpuExecutor:
@@ -74,6 +75,7 @@ class MemoryPlanStorage:
     def __init__(self, config_data: dict, layout_data: dict):
         self.config_data = copy.deepcopy(config_data)
         self.layout_data = copy.deepcopy(layout_data)
+        self.house: FilesystemHouseResources | None = None
         self.cache = CommandCache()
         self.lock = asyncio.Lock()
 
@@ -137,7 +139,7 @@ class MemoryPlanTransaction:
                   "layout": copy.deepcopy(target["layout"]) if house else canonicalize_layout_geometry(target["layout"]),
                   "rev": target["layout_rev"]}
         if house:
-            resources = getattr(self.storage, "house", None)
+            resources = self.storage.house
             if resources is None:
                 raise CommandError("not_ready")
             try:

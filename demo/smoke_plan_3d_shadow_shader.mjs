@@ -44,7 +44,7 @@ try {
       physical: { walls: [rect(-65, -5, -24, 5), rect(24, -5, 65, 5), rect(-25, 27, 25, 33)],
         floor: [rect(-100, -100, 100, 100)], openings: [window],
         openingSurfaces: projectIsoOpeningStructure(window, undefined, true).map(face => ({ ...face, id: window.id })) },
-      display: { color: '#888888', opacity: 1, transparentWalls3d: false, wallFill: { c: '#515151', a: .6 } },
+      display: { color: '#888888', opacity: 1, wallTransparency3d: 0, wallFill: { c: '#515151', a: .6 } },
       paper: '#101010', rooms: [], panels: [], furniture: [], cellCm: 5, visualScale: 1, decorWidth: 1000, decorHeight: 1000,
     };
     const lamp = { points: [[-16, 48]], height: 65, radius: 150, color: '#ffac50', intensity: .8,

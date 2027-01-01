@@ -357,6 +357,8 @@ export type OpeningFeatures = WindowOpeningFeatures | MotionOpeningFeatures;
 export type SwingDoorPosition = 'auto' | 'negative' | 'positive' | 'center';
 
 export interface OpeningCfg {
+  legacy_tint_3d?: { c: string; a: number };
+  legacy_leaf_edge_3d?: Pick<OpeningFinish, 'leaf_a' | 'leaf_b'>;
   finish?: OpeningFinish;
   height_cm?: number;
   sill_height_cm?: number;

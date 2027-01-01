@@ -7,7 +7,8 @@ import type { WallFinish } from './surface-finish';
 
 type Side = 'left' | 'right';
 type Props = Record<string, unknown> | undefined;
-const LONG = ['left', 'right', 'top'] as const;
+// Per-edge top finishes are archives for downgrade and do not constrain geometry.
+const LONG = ['left', 'right'] as const;
 const compact = (finish: WallFinish): WallFinish | undefined => {
   const entries = Object.entries(finish).filter(([, value]) => value !== undefined);
   return entries.length ? Object.fromEntries(entries) : undefined;
@@ -49,7 +50,7 @@ export function splitFinish(first: GraphEdge, second: GraphEdge): void {
  * two different assignments are reported, never overwritten silently. */
 export function mergeFinish(target: Props, source: Props, reverse: boolean): { finish: WallFinish; conflicts: string[] } {
   const a = finishOf(target), b = oriented(source, reverse), finish: WallFinish = { ...a }, conflicts: string[] = [];
-  for (const face of ['left', 'right', 'top', 'start', 'end'] as const) {
+  for (const face of ['left', 'right', 'start', 'end'] as const) {
     if (b[face] === undefined) continue;
     if (a[face] === undefined) finish[face] = b[face];
     else if (!jsonValueEqual(a[face], b[face])) conflicts.push(face);

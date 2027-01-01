@@ -80,7 +80,7 @@ test('help accessibility copy is derived from every literal help consumer', () =
   // #948 removes the three redundant fill/backup/maintenance help popups.
   // #945 v7 restores field-specific help; keep every accessible name counted.
   // #1777 adds the help for hiding foreground walls in 3D.
-  assert.equal(consumers.derivedHelpAria.size, 40, '#1806 adds accessible help for wall transparency');
+  assert.equal(consumers.derivedHelpAria.size, 39, '#2161 removes the shared opening tint and keeps wall transparency help');
   assert.equal(consumers.derivedHelpAria.has('space.cell_cm.help.aria'), false);
   for (const key of ['marker.height.help.aria', 'space.wall_section_height.help.aria',
     'space.default_opening_height.help.aria', 'space.room_label_height.help.aria',

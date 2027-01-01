@@ -50,6 +50,7 @@ from .coordinate_canonicalization import (
     canonicalize_layout_geometry,
 )
 from .deletion_layout import deletion_layout_candidate
+from .finish_appearance import plan_finish_appearance_pending
 from .furniture_workstation import guard_workstation_write
 from .graph_validation_scope import graph_validation_scope
 from .graph_write import (
@@ -88,8 +89,10 @@ from .space_copy import is_saved_space_copy
 from .space_delete import _space_delete_target
 from .surface_finish import (
     SURFACE_FINISH_API,
+    SURFACE_FINISH_VERSION,
     SurfaceFinishClientOutdated,
     guard_surface_finish_write,
+    require_finish_appearance_ready,
 )
 from .validation import (
     CONFIG_SCHEMA,
@@ -133,7 +136,7 @@ PLAN_APIS = {"wall_node_move_api": 1, "wall_node_merge_api": 1, "wall_node_attac
              "scene_heights_api": SCENE_HEIGHTS_API, "opening_height_defaults_api": OPENING_HEIGHT_DEFAULTS_API,
              "opening_span_height_api": OPENING_SPAN_HEIGHT_API, "wall_segment_height_api": 1,
              "decor_assets_api": DECOR_ASSETS_API_VERSION, "furniture_workstation_api": 1, "furniture_tv_mount_api": 1,
-             "model_assets_api": MODEL_ASSETS_API, "coordinate_api": 1, "light_models_api": LIGHT_MODELS_API, LIGHTING_API: 1, SURFACE_FINISH_API: 1}
+             "model_assets_api": MODEL_ASSETS_API, "coordinate_api": 1, "light_models_api": LIGHT_MODELS_API, LIGHTING_API: 1, SURFACE_FINISH_API: SURFACE_FINISH_VERSION}
 
 
 _ROOM_LABEL_FIELDS = frozenset({"x", "y", "s", "k"})
@@ -359,6 +362,8 @@ class PlanCommands:
             "integration_version": environment.identity.integration_version,
             "frontend_fingerprint": environment.identity.frontend_fingerprint,
             "build": environment.identity.build, **PLAN_APIS,
+            **({SURFACE_FINISH_API: 1, "finish_appearance_recovery": True}
+               if plan_finish_appearance_pending(config) else {}),
             **({"room_label_layout_patch_api": 1} if environment.policy is CommandPolicy.PLAN_ONLY else {}),
             **({"house_transfer_api": 1} if environment.house is not None else {}),
             **({"graph_migration": {"version": 1, "source_available": True}}
@@ -581,6 +586,7 @@ class PlanCommands:
                 check_config_write_size(candidate)
             assert candidate is not None
             try:
+                require_finish_appearance_ready(previous or {})
                 guard_opening_features_write(candidate, previous, message.get("opening_features_api"))
                 guard_workstation_write(candidate, previous, message.get("furniture_workstation_api"))
                 guard_model_assets_write(candidate, previous, message.get("model_assets_api"))

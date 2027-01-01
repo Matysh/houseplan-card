@@ -12,7 +12,7 @@ def reverse_wall_finish(finish: dict) -> dict:
 def same_finish_through(first: dict, second: dict, *, reverse: bool) -> bool:
     if reverse:
         second = reverse_wall_finish(second)
-    return all(first.get(face) == second.get(face) for face in ("left", "right", "top"))
+    return all(first.get(face) == second.get(face) for face in ("left", "right"))
 
 
 def set_finish(record: dict, finish: dict) -> None:
@@ -38,7 +38,7 @@ def joined_wall_finish(kept: dict, removed: dict, *, starts_at_seam: bool, rever
     outer = "start" if starts_at_seam else "end"
     joined = {key: value for key, value in kept.items() if key != outer}
     if take_removed:
-        for face in ("left", "right", "top"):
+        for face in ("left", "right"):
             if face in other:
                 joined[face] = other[face]
             else:

@@ -8,13 +8,17 @@ import type { Stair } from '../stairs';
 import { paintObjectColor, savedObjectColor, type PaintObjectCollection } from './object-color';
 
 export type FinishAddress =
+  | { kind: 'wallCut'; id: 'all' }
   | { kind: 'floor'; id: string }
   | { kind: 'column'; id: string }
   | { kind: 'wall'; edge: EdgeRef; face: WallFace }
   | { kind: 'opening'; id: string; part: OpeningPart }
+  | { kind: 'openingTint'; id: string }
   | { kind: 'object'; id: string; collection: PaintObjectCollection; part: string };
 
 export interface FinishSpace {
+  wall_cut_finish?: SurfaceFinish;
+  finish_appearance_version?: 1;
   plan_graph?: PlanGraph;
   rooms: RoomCfg[];
   wall_columns?: WallColumnCfg[];
@@ -36,12 +40,19 @@ const keyOf = (address: FinishAddress): string => address.kind === 'wall'
 
 export function findFinish(space: FinishSpace, address: FinishAddress): SurfaceFinish | string | undefined {
   switch (address.kind) {
+    case 'wallCut': return space.wall_cut_finish;
     case 'floor':
       return space.rooms.find(room => room.id === address.id)?.finish?.floor;
     case 'column':
       return space.wall_columns?.find(column => column.id === address.id)?.finish;
-    case 'opening':
-      return space.openings?.find(opening => opening.id === address.id)?.finish?.[address.part];
+    case 'opening': {
+      const opening = space.openings?.find(item => item.id === address.id);
+      if (address.part === 'leaf_edge' && opening?.legacy_leaf_edge_3d && !opening.finish?.leaf_edge)
+        return JSON.stringify(opening.legacy_leaf_edge_3d);
+      return opening?.finish?.[address.part];
+    }
+    case 'openingTint':
+      return JSON.stringify(space.openings?.find(item => item.id === address.id)?.legacy_tint_3d);
     case 'object': {
       const row = address.collection === 'stairs' ? space.stairs?.find(item => item.id === address.id)
         : decorPaintable(space.decor?.find(item => item.id === address.id));
@@ -75,6 +86,11 @@ export function updateFinishes<T extends FinishSpace>(space: T, changes: readonl
     const value = columnFinishOf(stored);
     if (!jsonValueEqual(findFinish(space, address) ?? null, expected ?? null)) throw new Error('stale-surface-finish');
     switch (address.kind) {
+      case 'wallCut':
+        result = { ...result };
+        if (value) result.wall_cut_finish = value;
+        else delete result.wall_cut_finish;
+        break;
       case 'floor':
         if (!result.rooms.some(room => room.id === address.id)) throw new Error('missing-surface');
         result = { ...result, rooms: result.rooms.map(room => room.id === address.id
@@ -85,6 +101,15 @@ export function updateFinishes<T extends FinishSpace>(space: T, changes: readonl
         result = { ...result, wall_columns: result.wall_columns.map(column => column.id === address.id
           ? optionalFinish(column, stored) : column) };
         break;
+      case 'openingTint': {
+        if (!result.openings?.some(opening => opening.id === address.id)) throw new Error('missing-surface');
+        result = { ...result, openings: result.openings.map(opening => {
+          if (opening.id !== address.id) return opening;
+          const { legacy_tint_3d: _legacy, ...clean } = opening;
+          return typeof stored === 'string' ? { ...clean, legacy_tint_3d: JSON.parse(stored) } : clean;
+        }) };
+        break;
+      }
       case 'opening': {
         if (!result.openings?.some(opening => opening.id === address.id)) throw new Error('missing-surface');
         result = { ...result, openings: result.openings.map(opening => {
@@ -92,7 +117,10 @@ export function updateFinishes<T extends FinishSpace>(space: T, changes: readonl
           const finish = { ...opening.finish };
           if (value) finish[address.part] = value;
           else delete finish[address.part];
-          return optionalFinish(opening, finish);
+          const clean = optionalFinish(opening, finish);
+          if (address.part !== 'leaf_edge') return clean;
+          const { legacy_leaf_edge_3d: _legacy, ...edge } = clean;
+          return typeof stored === 'string' ? { ...edge, legacy_leaf_edge_3d: JSON.parse(stored) } : edge;
         }) };
         break;
       }

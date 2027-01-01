@@ -489,6 +489,8 @@ def exact_pair_write(pending: dict[str, Any]) -> bool:
         return "scale_source" in pending
     if pending.get("kind") in {"lighting_migration", "lighting_migration_rollback"}:
         return "lighting_source" in pending
+    if pending.get("kind") in {"finish_appearance_migration", "finish_appearance_migration_rollback"}:
+        return "finish_appearance_source" in pending
     return pending.get("kind") in {"house_import", "house_import_rollback"} and "house_files" in pending
 
 
@@ -701,9 +703,29 @@ async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -
 
 
 async def async_migrate_lighting(runtime: HouseplanData, pair: ResolvedStorePair) -> ResolvedStorePair:
-    """Start from the recovered, verified graph; update settings, not geometry."""
-    from .core.command_ports import PairCommitFailure
     from .core.lighting_settings import LIGHTING_BACKUP, materialize_plan_lighting
+
+    return await _async_migrate_appearance(runtime, pair, "lighting_migration",
+                                          "lighting_source", LIGHTING_BACKUP, materialize_plan_lighting)
+
+
+async def async_migrate_finish_appearance(runtime: HouseplanData, pair: ResolvedStorePair) -> ResolvedStorePair:
+    from .core.finish_appearance import (
+        FINISH_APPEARANCE_BACKUP,
+        materialize_plan_finish_appearance,
+    )
+
+    return await _async_migrate_appearance(runtime, pair, "finish_appearance_migration",
+                                          "finish_appearance_source", FINISH_APPEARANCE_BACKUP,
+                                          materialize_plan_finish_appearance)
+
+
+async def _async_migrate_appearance(
+    runtime: HouseplanData, pair: ResolvedStorePair, kind: str, source_key: str, backup_key: str,
+    materialize: Callable[[dict], dict],
+) -> ResolvedStorePair:
+    """Verify a download-ready before-image, then converge both stores."""
+    from .core.command_ports import PairCommitFailure
     from .import_export import ImportFailure
     from .plan_graph_source import load_source, logical_source, save_source
     from .websocket_api import _commit_pair
@@ -713,7 +735,7 @@ async def async_migrate_lighting(runtime: HouseplanData, pair: ResolvedStorePair
     config = cd.get("config") or {}
     if hass is None or pair.coordinate_failure or not config.get("spaces"):
         return pair
-    candidate = await hass.async_add_executor_job(materialize_plan_lighting, config)
+    candidate = await hass.async_add_executor_job(materialize, config)
     if candidate is config:
         return pair
     layout = ld.get("layout") or {}
@@ -724,28 +746,28 @@ async def async_migrate_lighting(runtime: HouseplanData, pair: ResolvedStorePair
         source = await hass.async_add_executor_job(logical_source, cd, ld)
         reference = await save_source(hass, source)
         if await load_source(hass, reference) != source:
-            raise ValueError("lighting migration source differs")
+            raise ValueError("appearance migration source differs")
     except (ValueError, OSError) as error:
-        _LOGGER.warning("House Plan lighting backup unavailable; leaving plan unchanged", exc_info=error)
+        _LOGGER.warning("House Plan %s backup unavailable; leaving plan unchanged", kind, exc_info=error)
         return pair
 
-    target = {"kind": "lighting_migration", "lighting_source": reference, "config": candidate, "layout": layout,
-              "config_rev": cr + 1, "layout_rev": lr, "final_metadata": {**previous, LIGHTING_BACKUP: reference}}
-    rollback = {"kind": "lighting_migration_rollback", "lighting_source": reference, "config": config,
+    target = {"kind": kind, source_key: reference, "config": candidate, "layout": layout,
+              "config_rev": cr + 1, "layout_rev": lr, "final_metadata": {**previous, backup_key: reference}}
+    rollback = {"kind": kind + "_rollback", source_key: reference, "config": config,
                 "layout": layout, "config_rev": cr, "layout_rev": lr, "final_metadata": previous}
     try:
         await _commit_pair(runtime, target, rollback)
     except PairCommitFailure as error:
         if error.recovery_pending:
             raise
-        _LOGGER.warning("House Plan lighting migration rolled back; will retry at setup")
+        _LOGGER.warning("House Plan %s rolled back; will retry at setup", kind)
         return pair
     except ImportFailure as error:
-        _LOGGER.warning("House Plan lighting migration rejected; leaving plan unchanged (%s)", error.code)
+        _LOGGER.warning("House Plan %s rejected; leaving plan unchanged (%s)", kind, error.code)
         return pair
     return ResolvedStorePair(await runtime.config_store.async_load() or {},
                              await runtime.store.async_load() or {},
-                             pair.recovered_kind or "lighting_migration")
+                             pair.recovered_kind or kind)
 
 
 async def async_resolve_pending_pair(runtime: HouseplanData, *, startup: bool = False) -> ResolvedStorePair:

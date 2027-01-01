@@ -30,6 +30,7 @@ from .coordinate_units import CELL_CM_MAX as CELL_CM_MAX
 from .coordinate_units import CELL_CM_MIN as CELL_CM_MIN
 from .coordinate_units import source_plan_span_cm
 from .decor_assets import ASSET_ID_RE, BACKGROUND_IMAGE_SLOTS
+from .finish_appearance import finish_appearance_version, wall_transparency_percent
 from .furniture_workstation import (
     validate_workstation_shape,
     validate_workstation_space,
@@ -81,6 +82,7 @@ from .scene_heights import (
     preserve_scene_heights,
 )
 from .surface_finish import (
+    LEGACY_LEAF_EDGE_SCHEMA,
     OPENING_FINISH_SCHEMA,
     ROOM_FINISH_SCHEMA,
     WALL_FINISH_SCHEMA,
@@ -1802,6 +1804,7 @@ SPACE_DISPLAY_SCHEMA = vol.Schema(
         vol.Optional("name_color"): _APPEARANCE_COLOR,
         vol.Optional("wall_fill"): _APPEARANCE_COLOR,
         vol.Optional("transparent_walls_3d"): bool,
+        vol.Optional("wall_transparency_3d"): wall_transparency_percent,
         vol.Optional("device_shadows_3d"): bool,
         # #1777: absent = walls keep their height; the reader ignores unknown values.
         vol.Optional("lower_walls_3d"): vol.In(["facade", "nearest"]),
@@ -2421,6 +2424,8 @@ SPACE_SCHEMA = vol.All(vol.Schema(
         # #931: absence is fully opaque; null is not a stored alpha value.
         vol.Optional("plan_opacity"): vol.All(_finite_number, vol.Range(min=0.0, max=1.0)),
         vol.Required("view_box"): _view_box,
+        vol.Optional("wall_cut_finish"): validate_finish,
+        vol.Optional("finish_appearance_version"): finish_appearance_version,
         vol.Required("rooms"): vol.All([ROOM_SCHEMA], vol.Length(max=MAX_ROOMS)),
         vol.Optional("decor"): vol.All([DECOR_SCHEMA], vol.Length(max=MAX_DECOR)),
         vol.Optional("stairs"): vol.All([STAIR_SCHEMA], vol.Length(max=MAX_STAIRS)),
@@ -2444,6 +2449,8 @@ SPACE_SCHEMA = vol.All(vol.Schema(
                     vol.Optional("flip_h"): bool,
                     vol.Optional("flip_v"): bool,
                     vol.Optional("finish"): OPENING_FINISH_SCHEMA,
+                    vol.Optional("legacy_tint_3d"): _APPEARANCE_COLOR,
+                    vol.Optional("legacy_leaf_edge_3d"): LEGACY_LEAF_EDGE_SCHEMA,
                     vol.Optional("opening_features"): OPENING_FEATURES_SCHEMA,
                     vol.Optional("host"): OPENING_HOST_SCHEMA,
                 },

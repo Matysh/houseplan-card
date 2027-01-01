@@ -157,6 +157,22 @@ try {
   assert.equal(await panel.locator('[data-empty]').count(), 1);
   assert.equal(await leadingSpace(), '0px');
   await capture(page, 'desktop-idle');
+  const cut = await visibleSurface(page, 'wallCut');
+  await page.mouse.click(cut.x, cut.y);
+  await panel.getByText('Wall cross-section', { exact: true }).waitFor();
+  const cutPreview = await page.evaluate(() => {
+    const session = window.__isoPaint._editorSessions.session;
+    const editor = session.editor;
+    const part = editor.target.sections[0];
+    editor.set(part, { material: 'paint', color: '#0055aa' });
+    return { selected: editor.target.selection, edits: editor.edits(), preview: editor.visual(part.address) };
+  });
+  assert.deepEqual(cutPreview.selected, { kind:'wallCut', id:'all' });
+  assert.equal(cutPreview.edits.length, 1);
+  assert.deepEqual(cutPreview.edits[0].address, cutPreview.selected);
+  assert.equal(cutPreview.preview.color, '#0055aa');
+  await page.evaluate(() => window.__isoPaint._editorSessions.session.editor.abandon());
+  await panel.locator('[data-empty]').waitFor();
   const position = await visibleSurface(page, 'floor');
   const canvas = page.locator('houseplan-card canvas[data-hp-plan-3d-ready]');
   const before = await canvas.boundingBox();
@@ -253,7 +269,7 @@ try {
   assert.equal(await saved.jsonValue(), true);
   const written = await page.evaluate(() => window.__paintConfigWrites);
   assert.equal(written.length, 1);
-  assert.equal(written[0].surface_finish_api, 1);
+  assert.equal(written[0].surface_finish_api, 2);
   assert.equal(written[0].expected_rev, 1);
   await panel.locator('[data-empty]').waitFor();
   await page.waitForFunction(() => window.__isoPaint._editorSessions.acceptsInput && window.__isoPaint._plan3dHost?.world.paintPick);
@@ -374,7 +390,7 @@ const grouped = await startIsoPaintScene({
     if (graphRoom) graphRoom.room = floorId;
     fixture.config.spaces.push(neighbor);
     floor.openings.find(opening => opening.type === 'door').finish = Object.fromEntries(
-      ['leaf_a', 'leaf_b', 'frame', 'reveal'].map(part => [part, finishToCopy]));
+      ['leaf_a', 'leaf_b', 'leaf_edge', 'frame', 'reveal'].map(part => [part, finishToCopy]));
   },
 });
 try {
@@ -453,14 +469,14 @@ try {
   const writeCount = () => page.evaluate(() => window.__paintConfigWrites.length);
 
   await pick(openings.door[0]);
-  await common.getByRole('button', { name: 'Use space settings', exact: true }).click();
+  await common.getByRole('button', { name: 'Original finish', exact: true }).click();
   await common.getByRole('group', { name: 'Color', exact: true })
     .getByRole('button', { name: finishToCopy.color, exact: true }).click();
   assert.deepEqual(await edits(), [], 'the chosen color matches all saved parts of the selected door');
   await doorGroup.check();
   const copied = await edits();
   assert.deepEqual(new Set(copied.map(edit => edit.address.id)), new Set(openings.door.slice(1)));
-  assert.equal(copied.length, 4 * (openings.door.length - 1));
+  assert.equal(copied.length, 5 * (openings.door.length - 1));
   assert.ok(copied.every(edit => edit.after.material === 'paint' && edit.after.color === finishToCopy.color));
   await headings.nth(1).click();
   await material('metal').click();
@@ -483,7 +499,7 @@ try {
   const recent = common.getByRole('group', { name: 'Recently used colors' });
   assert.equal(await recent.getByRole('button', { name: chosenColor, exact: true }).count(), 1);
   assert.equal(await recent.getByRole('button').first().getAttribute('aria-label'), chosenColor);
-  assert.equal(await (await edits()).length, 4);
+  assert.equal(await (await edits()).length, 5);
   await headings.nth(1).click();
   await material('metal').click();
   await headings.nth(1).click();
@@ -497,12 +513,12 @@ try {
   await doorGroup.check();
   const allDoors = await edits();
   assert.deepEqual(new Set(allDoors.map(edit => edit.address.id)), new Set(openings.door));
-  assert.equal(allDoors.length, 4 * openings.door.length);
+  assert.equal(allDoors.length, 5 * openings.door.length);
   assert.equal(allDoors.filter(edit => edit.after.material === 'metal').length, openings.door.length);
-  assert.equal(allDoors.filter(edit => edit.after.material === 'wood').length, 3 * openings.door.length);
+  assert.equal(allDoors.filter(edit => edit.after.material === 'wood').length, 4 * openings.door.length);
   assert.ok(allDoors.every(edit => edit.after.color === sharedColor), 'common color preserves selected materials across the whole draft');
   await doorGroup.uncheck();
-  assert.equal((await edits()).length, 4);
+  assert.equal((await edits()).length, 5);
   await doorGroup.check();
   await page.locator('houseplan-card [data-mode="paint"]').click();
   assert.equal(await selected(), door.id);
@@ -541,7 +557,7 @@ try {
   const windows = await edits();
   assert.deepEqual(new Set(windows.map(edit => edit.address.id)), new Set(openings.window));
   const composite = windows.filter(edit => edit.address.id === openings.window.at(-1));
-  assert.deepEqual(new Set(composite.map(edit => edit.address.part)), new Set(['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b']));
+  assert.deepEqual(new Set(composite.map(edit => edit.address.part)), new Set(['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b', 'leaf_edge']));
   const moved = await page.evaluate(() => {
     const host = window.__isoPaint._plan3dHost;
     const seed = host.viewport.painted.camera;

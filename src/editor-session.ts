@@ -11,7 +11,7 @@ import type { SpaceDisplay } from './logic';
 import type { Plan3dWorldInput } from './plan-3d-world';
 import type { PlanHost } from './plan-host';
 import type { SurfaceFinish } from './surface-finish';
-import type { SpaceModel } from './types';
+import type { OpeningCfg, SpaceModel } from './types';
 
 /** Changes a session makes to the ordinary View scene while it is open. */
 export interface EditorScene {
@@ -21,6 +21,8 @@ export interface EditorScene {
   readonly plainRooms: boolean;
   /** Draft value of one architectural surface. */
   finish(address: FinishAddress, saved?: SurfaceFinish): SurfaceFinish | undefined;
+  /** Opening fallbacks may be cleared by a paint draft. */
+  opening?(record: OpeningCfg): OpeningCfg;
   /** Draft colours of a decor item or stair. */
   object<T extends SurfaceMaps & { id: string }>(record: T, collection: PaintObjectCollection): T;
   /** Extra inputs of the 3D world, such as the selection outline. */

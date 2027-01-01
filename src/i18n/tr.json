@@ -680,7 +680,7 @@
   "space.zero_wall_style.help": "Kesik çizgili sıfır kalınlıklı duvarlar ışımayı ve güneş ışınlarını geçirir; düz çizgililer ise alanı olmayan bir engel gibi keser. Seçim, çizgisi Görünüm modunda gizli olsa bile mekândaki bu tür tüm duvarları etkiler.",
   "space.zero_wall_style.help.aria": "Yardım: sıfır kalınlıklı duvar stili",
   "space.show_names": "Oda adlarını göster",
-  "space.room_color": "Duvar tarama rengi (3D’de duvarların üstü)",
+  "space.room_color": "Duvar tarama rengi (2D)",
   "space.opacity": "Opaklık",
   "space.fill_label": "Oda dolgusu",
   "space.fill_mode.help": "“Özel renk” yalnızca görünüştür; “Işık”, “Sıcaklık” ve “LQI” güncel Home Assistant verilerini kullanır. Işıma ayrıca açılır.",

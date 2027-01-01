@@ -1277,8 +1277,8 @@ export interface SpaceDisplay {
   nameColor: FillColorEntry;
   wallFill: FillColorEntry;
   lowerWalls3d?: 'facade' | 'nearest';
-  transparentWalls3d: boolean;
-  openingAccent3d?: FillColorEntry;
+  wallTransparency3d: number;
+  legacyWallAppearance?: { transparent: boolean; tint?: FillColorEntry };
   fill: RoomFillMode;
   /** Resolved space-level custom fill; rooms may override it. */
   customFill: FillColorEntry;
@@ -1413,11 +1413,14 @@ export function spaceDisplayOf(spaceCfg: unknown, general?: unknown): SpaceDispl
   return {
     ...spaceAppearanceOf(spaceCfg, general),
     lowerWalls3d: s.lower_walls_3d === 'facade' || s.lower_walls_3d === 'nearest' ? s.lower_walls_3d : undefined,
-    transparentWalls3d: s.transparent_walls_3d === true,
-    openingAccent3d: s.opening_accent_3d == null ? undefined
-      : customFillOf(s.opening_accent_3d, { c: '#ffffff', a: 1 }),
+    wallTransparency3d: typeof s.wall_transparency_3d === 'number' && Number.isFinite(s.wall_transparency_3d)
+      ? Math.min(100, Math.max(0, Math.round(s.wall_transparency_3d))) : 0,
     showBorders: s.show_borders ?? noPlan,
     showNames: s.show_names ?? noPlan,
+    ...(s.transparent_walls_3d !== undefined || s.opening_accent_3d != null ? { legacyWallAppearance: {
+      transparent: s.transparent_walls_3d === true,
+      tint: s.opening_accent_3d == null ? undefined : customFillOf(s.opening_accent_3d, { c: '#ffffff', a: 1 }),
+    } } : {}),
     color: safeStoredColor(s.room_color, DEFAULT_ROOM_COLOR),
     opacity: typeof s.room_opacity === 'number' ? Math.min(1, Math.max(0, s.room_opacity)) : DEFAULT_ROOM_OPACITY,
     fill: ['lqi', 'light', 'temp', 'custom'].includes(s.fill_mode as string) ? s.fill_mode as RoomFillMode : 'none',

@@ -151,7 +151,7 @@ test('#2057 two unequal wall finishes meet at the outside mitre of the actual sh
     const { geometry } = physicalBodySet(space, 1);
     const shell = plan3dWallShell(geometry, [], 40);
     const faces = plan3dWallSideFaces(shell.bands).map(ring => [ring]);
-    const finishScene = architectureFinishScene(space, [], () => undefined);
+    const finishScene = architectureFinishScene(space, [], () => undefined, undefined, undefined, true);
     const masonry = new MasonryFinishFaces(finishScene.walls, [], 1, 40, finishScene.graph, finishScene.allWalls);
     const parts = masonry.splitSides(faces);
     for (const [index, plane] of outerPlanes.entries()) {
@@ -719,4 +719,23 @@ test('#2147 the ceiling glow is measured by a rectangle that no wall enters', as
   assert.equal(reflections.floor('room'), probe);
   eyeIsCentered(probe);
   assert.deepEqual(shader.uniforms.hpRoomClear.value.toArray(), [50, 30, 50, 30], 'bound materials follow a new layout');
+});
+
+test('#2161 clears the legacy tint and edge snapshots in the same change and restores both on undo', async () => {
+  const { SurfaceFinishDraft, updateFinishes } = await import('../test-build/finishes/draft.js');
+  const opening = {
+    id: 'glazed', type: 'door', light_transparent: true,
+    legacy_tint_3d: { c: '#123456', a: .4 },
+    legacy_leaf_edge_3d: { leaf_a: { material: 'paint', color: '#181818' } },
+  };
+  const space = { rooms: [], openings: [opening], finish_appearance_version: 1 };
+  const draft = new SurfaceFinishDraft(space);
+  draft.set({ kind: 'openingTint', id: opening.id }, undefined, true);
+  draft.set({ kind: 'opening', id: opening.id, part: 'leaf_edge' }, { material: 'paint', color: '#191919' }, true);
+  const changes = draft.edits();
+  const updated = updateFinishes(space, changes);
+  assert.deepEqual(updated.openings[0].finish, { leaf_edge: { material: 'paint', color: '#191919' } });
+  assert.equal(updated.openings[0].legacy_tint_3d, undefined);
+  assert.equal(updated.openings[0].legacy_leaf_edge_3d, undefined);
+  assert.deepEqual(updateFinishes(updated, changes, 'undo'), space);
 });

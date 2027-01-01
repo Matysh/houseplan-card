@@ -362,11 +362,11 @@ test('#1787 the floor, room and rotated image share one opening and recover afte
   const paints = () => world.stairs.children.filter(c => c.isMesh && c.userData.plan3dPick)
     .map(c => c.material.color.getHexString());
   show(stair);
-  assert.deepEqual(paints(), ['557788','88949b','ababab']);
+  assert.deepEqual(paints(), ['557788','88949b','ffffff']);
   settings.display.wallFill.c = '#123456';
   settings.rooms[0].color = '#284a68';
   show(stair);
-  assert.deepEqual(paints(), ['284a68','88949b','123456']);
+  assert.deepEqual(paints(), ['284a68','88949b','ffffff']);
   settings.rooms[0].opacity = .5;
   show(stair);
   assert.equal(paints()[0], '91a2b1');
@@ -380,7 +380,7 @@ test('#1787 the floor, room and rotated image share one opening and recover afte
   }
   Object.assign(stair, {x:.9,y:.8,length:.39,width:.16,angle:36});
   show(stair); check(500,500,true); check(900,800,false);
-  assert.deepEqual(paints(), ['ab7531','88949b','123456']);
+  assert.deepEqual(paints(), ['ab7531','88949b','ffffff']);
   stair.direction = 'forward';
   show(stair); check(900,800,true);
   stair.direction = 'backward';

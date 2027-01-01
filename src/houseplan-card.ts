@@ -596,6 +596,20 @@ function floorLightOverpass(space: SpaceModel, cut: number) {
   return heights.size ? { heights, axes, cut } : undefined;
 }
 
+function plan3dDisplay(saved: SpaceDisplay, legacyFinish: boolean): SpaceDisplay {
+  if (saved.legacyWallAppearance) return saved;
+  if (legacyFinish) return { ...saved, legacyWallAppearance: { transparent: false } };
+  const opacity = 1 - saved.wallTransparency3d / 100;
+  return { ...saved, color: '#a2a8ae', opacity, wallFill: { c: '#ffffff', a: opacity } };
+}
+
+function hasPlan3dWallBase(display: SpaceDisplay): boolean {
+  const legacy = display.legacyWallAppearance;
+  return legacy ? legacy.transparent && (display.opacity > 0 || display.wallFill.a > 0)
+    && (display.opacity < 1 || display.wallFill.a < 1)
+    : display.wallTransparency3d > 0 && display.wallTransparency3d < 100;
+}
+
 function projectPlan3dRooms(space: SpaceModel, display: SpaceDisplay, fills: RoomFillFrame['byRoom'],
   geometryOf: (id: string, room: RoomCfg) => unknown,
   finishImage: import('./finishes/scene').FinishImageOf,
@@ -2712,7 +2726,8 @@ export class HouseplanCard extends LitElement {
     input: import('./floor-geometry-frame').FloorGeometryInput, geometry: string, frame: FloorGeometryFrame,
     gate: () => Promise<void>, current: () => boolean): Promise<void> {
     const saved = frame.iso!;
-    const display = spaceDisplayOf(raw, this._settings);
+    const legacyFinish = this._haSurfaceFinishApi === 1 && !raw.finish_appearance_version;
+    const display = plan3dDisplay(spaceDisplayOf(raw, this._settings), legacyFinish);
     const lighting = lightingSpaceOf(raw.settings, this._settings), palette = fillColorsOf(this._settings, lighting);
     const openings = geometryOpenings(raw, space, RENDER_UNITS_PER_CM, NORM_W);
     const section = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, raw);
@@ -2781,8 +2796,7 @@ export class HouseplanCard extends LitElement {
           return floor?.geom ?? (floor && [[floor.floor]]);
         };
         const rooms = projectPlan3dRooms(space, display, fills.byRoom, roomGeometry, this._finishImageSource);
-        const wallBase = display.transparentWalls3d && (display.opacity > 0 || display.wallFill.a > 0)
-          && (display.opacity < 1 || display.wallFill.a < 1) ? saved.wallBase.value : null;
+        const wallBase = hasPlan3dWallBase(display) ? saved.wallBase.value : null;
         const windows = display.hideOpenings ? [] : ((raw.roof_windows ?? []) as import('./roof-window-geometry').RoofWindow[]).filter(window => {
           const room = space.rooms.find(room => window.room_id === room.id);
           return room && roofFits(window, inner.get(`${frame.floorKey}|${room.id}|${cutsKey}`) ?? roomPoly(room) ?? [], frame.bodies.all);
@@ -2802,7 +2816,12 @@ export class HouseplanCard extends LitElement {
             wallBase: wallBase && { paths: wallBase.paths, bounds: content }, roofWindows: windows,
             panels: iso.resolveIsoOpeningPanels(iso.resolveIsoDecorationLayers(display), scene, openings, opening => this._openingAmt(opening),
               opening => resolveOpeningVisual(opening, readOpening, this._openingAmt(opening))),
-            rooms, architectureFinish: architectureFinishScene(space, openings, this._finishImageSource),
+            openingTints: openings.flatMap(opening => {
+              const tint = opening.legacy_tint_3d ?? display.legacyWallAppearance?.tint;
+              return tint ? [[opening.id, tint] as const] : [];
+            }),
+            rooms, architectureFinish: architectureFinishScene(space, openings, this._finishImageSource, undefined,
+              raw.wall_cut_finish, legacyFinish),
             furniture: furniture.filter(item => !stockIds.has(item.record.id)),
             furnitureVolumeState: enabled && furniture.length ? FURNITURE_VOLUME_RUNTIME.state() : undefined,
             stairs: stairs.map(item => ({ ...item, catalog: !!item.volume.helix && stockIds.has('stair:' + item.id) })),
@@ -12106,7 +12125,7 @@ export class HouseplanCard extends LitElement {
         ...(this._haModelAssetsApi === 1 ? { model_assets_api: 1 } : {}),
         ...(this._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
         ...(this._haPlanLightingApi === 1 ? { plan_lighting_api: 1 } : {}),
-        ...(this._haSurfaceFinishApi === 1 ? { surface_finish_api: 1 } : {}),
+        ...(this._haSurfaceFinishApi === 2 ? { surface_finish_api: 2 } : {}),
         ...(this._haFurnitureWorkstationApi ? { furniture_workstation_api: this._haFurnitureWorkstationApi } : {}),
         ...(graph_change ? {graph_change} : {}),
         ...(contactLayout?{contact_layout:contactLayout}:{}),
@@ -13361,7 +13380,7 @@ export class HouseplanCard extends LitElement {
       color: dialog.roomColor,
       opacity: dialog.roomOpacity,
       ...spaceDraftAppearanceOf(dialog,this._curSpaceCfg,this._settings),
-      openingAccent3d: dialog.openingAccent3d,
+      wallTransparency3d: dialog.wallTransparency3d,
       fill: dialog.fillMode,
       customFill: dialog.customFill ? customFillOf(dialog.customFill) : DEFAULT_CUSTOM_FILL,
       glow: dialog.glowEnabled,
@@ -13448,10 +13467,10 @@ export class HouseplanCard extends LitElement {
       return this._editorRuntime._renderOpeningDragBodies(disp, true);
     if (disp && !disp.showBorders && (this._mode === 'view' || this._mode === 'devices'))
       return svg`` as unknown as TemplateResult;
-    // With both masonry surfaces explicitly invisible, keep the floor
-    // continuous through the wall footprint. A translucent wall still has
-    // a full base; openings and the physical model are unchanged in both cases.
-    if (this._renderProjection === 'iso' && disp.transparentWalls3d && disp.wallFill.a === 0 && disp.opacity === 0)
+    // The 2D hatch never participates in the 3D wall base.
+    if (this._renderProjection === 'iso' && (disp.legacyWallAppearance
+      ? disp.legacyWallAppearance.transparent && disp.wallFill.a === 0 && disp.opacity === 0
+      : disp.wallTransparency3d === 100))
       return svg`` as unknown as TemplateResult;
     const united = this._renderProjection === 'iso'
       ? this._isoWallBaseGeometry() : this._wallUnionGeometry();
@@ -15698,7 +15717,9 @@ export class HouseplanCard extends LitElement {
     }));
     // #780 r1 M1: a strip keeps its value badge at the anchor; no icon, pulse or slot.
     const ledDevs = !sessionScene && leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
-    const disp = this._spaceDisplayForRender();
+    const display = this._spaceDisplayForRender();
+    const legacyFinish = this._haSurfaceFinishApi === 1 && !this._curSpaceCfg?.finish_appearance_version;
+    const disp = iso ? plan3dDisplay(display, legacyFinish) : display;
     if (!wantsCatalog) this._furnitureCatalog.update(iso && this._mode === 'view');
     const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
     // The warm panel snapshot contains placements, not decoded meshes. An
@@ -15831,8 +15852,8 @@ export class HouseplanCard extends LitElement {
       const content = this._frameOf();
       // Ground-level masonry is shared with the 2D plan. It includes window
       // aprons but not door thresholds. Only translucent 3D exposes this ink.
-      const wallBase = disp.transparentWalls3d && (disp.opacity > 0 || disp.wallFill.a > 0)
-        && (disp.opacity < 1 || disp.wallFill.a < 1) ? this._isoWallBaseGeometry() : null;
+      const legacyWall = disp.legacyWallAppearance;
+      const wallBase = hasPlan3dWallBase(disp) ? this._isoWallBaseGeometry() : null;
       const floorInk = (neutral: boolean): import('./plan-3d-world').Plan3dFloorInk | undefined => {
         const bounds = content.all, decor = this._decorList;
         const volumeCatalog = useFurnitureVolume && !disp.hideDecor && decor.some(shape => shape.kind === 'furniture');
@@ -15878,7 +15899,8 @@ export class HouseplanCard extends LitElement {
       };
       const cuts = this._openCuts(), union = this._wallUnionGeometry()?.roomGeom;
       const roomFloorPaint = this._roomFloorPaintFor(space, true);
-      const architectureFinish = architectureFinishScene(space, this._openingsR, this._finishImageSource, sessionScene);
+      const architectureFinish = architectureFinishScene(space, this._openingsR, this._finishImageSource, sessionScene,
+        this._curSpaceCfg?.wall_cut_finish, legacyFinish);
       const rooms3d = (fills: RoomFillFrame) => projectPlan3dRooms(space, disp, fills.byRoom, (id, room) => {
         const prepared = roomFloorPaint.get(id)?.geometry;
         if (prepared) return prepared;
@@ -15939,6 +15961,11 @@ export class HouseplanCard extends LitElement {
           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
           roomHover: this._spatialRoomHoverPaint(roomHover, content.all),
           panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems,
+          openingTints: this._openingsR.flatMap(opening => {
+            const record = sessionScene?.opening?.(opening) ?? opening;
+            const tint = record.legacy_tint_3d ?? legacyWall?.tint;
+            return tint ? [[opening.id, tint] as const] : [];
+          }),
           rooms: paintedRoomInputs, architectureFinish, ...sessionScene?.world(space, this._reducedMotion),
           furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
           furnitureVolumeState: useFurnitureVolume && furniture3d.length ? FURNITURE_VOLUME_RUNTIME.state() : undefined,
@@ -16005,7 +16032,7 @@ export class HouseplanCard extends LitElement {
               const floorPaint = planRoom ? new Map<string, RoomFloorPaint>() : this._roomFloorPaintFor(sceneSpace, true);
               // Continue the existing room colour below translucent structure.
               // Hit testing and light still use the physical clean floor.
-              const visibleFloor = !planRoom && iso && isoLayers?.structural && disp.transparentWalls3d
+              const visibleFloor = !planRoom && iso && isoLayers?.structural && (disp.legacyWallAppearance?.transparent ?? disp.wallTransparency3d > 0)
                 ? this._roomFloorPaintFor(sceneSpace, true, true) : null;
               const polyCache = new Map<any, number[][] | null>();
               const polyOf = (rr: any) => {
@@ -16286,12 +16313,12 @@ export class HouseplanCard extends LitElement {
                 opacity=${space.bg.opacity ?? 1} transform=${backdropPaint.transform ?? nothing} preserveAspectRatio="none"></image>`
             : nothing),
           keep('rooms', () => renderRooms('view', true, roomFills, true)),
-          keep('decor', () => disp.hideDecor ? nothing : this._renderDecorLayer(undefined, flatView)),
+          keep('decor', () => display.hideDecor ? nothing : this._renderDecorLayer(undefined, flatView)),
           keep('stairs', () => this._stairsView.renderLayer()),
           ...modeLayers.filter(layer => layer.id === 'zero-view'),
-          keep('walls', () => this._renderWallBodies(disp, true)),
-          keep('openings', () => disp.hideOpenings ? nothing : this._renderOpenings(disp, undefined, false)),
-          keep('led', () => this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, flatView, 'all', true)),
+          keep('walls', () => this._renderWallBodies(display, true)),
+          keep('openings', () => display.hideOpenings ? nothing : this._renderOpenings(display, undefined, false)),
+          keep('led', () => this._ledRt(space)?.renderLedLayerFor(this as never, space, display.glow, flatView, 'all', true)),
         ];
         const icon = iconCqw(iconPct, space, flatView.w, this._effectiveKioskScale.icon).toFixed(3);
         const baseIcon = iconCqw(deviceBasePct, space, flatView.w, this._effectiveKioskScale.icon).toFixed(3);
@@ -16304,7 +16331,7 @@ export class HouseplanCard extends LitElement {
             ${ledDevs.map(device => this._ledBadge(device, flatView, undefined, rotation))}
             ${this._renderVacuums(this._renderVacuumDevices, flatView, space.id, perspectiveSize, rotation)}
             ${this._renderOpeningLocks(flatView, undefined, undefined, rotation)}
-            ${disp.showNames ? space.rooms.map(room => this._renderRoomLabel(room, space, flatView, disp, undefined, undefined, rotation)) : nothing}
+            ${display.showNames ? space.rooms.map(room => this._renderRoomLabel(room, space, flatView, display, undefined, undefined, rotation)) : nothing}
           </div></div>`;
       };
     }
@@ -16391,7 +16418,7 @@ export class HouseplanCard extends LitElement {
             ...(markerCamera ? isoTileDepthStyles(markerCamera) : {}),
             '--wall-fill': disp.wallFill.c, '--wall-fill-op': String(disp.wallFill.a),
             '--iso-wall-side-op': iso ? String(disp.wallFill.a) : undefined,
-            '--hp-slide-opacity': iso && disp.transparentWalls3d && (disp.opacity < 1 || disp.wallFill.a < 1) ? '1' : undefined,
+            '--hp-slide-opacity': iso && (disp.legacyWallAppearance?.transparent ?? disp.wallTransparency3d > 0) ? '1' : undefined,
           })}
           @click=${(e: MouseEvent) => this._markupClick(e)}
           @hp-3d-route-frame=${(event: CustomEvent) => {

@@ -26,7 +26,7 @@ export function columnFinishOf(value?: SurfaceFinish | string): SurfaceFinish | 
 }
 
 export type WallFace = 'left' | 'right' | 'top' | 'start' | 'end';
-export type OpeningPart = 'frame' | 'sill' | 'leaf_a' | 'leaf_b' | 'reveal';
+export type OpeningPart = 'frame' | 'sill' | 'leaf_a' | 'leaf_b' | 'leaf_edge' | 'reveal';
 export type WallFinish = Partial<Record<WallFace, SurfaceFinish>>;
 export type OpeningFinish = Partial<Record<OpeningPart, SurfaceFinish>>;
 
@@ -48,18 +48,24 @@ export function finishAssetIds(config: { spaces?: readonly Record<string, unknow
     if (value && typeof value === 'object') Object.values(value).forEach(add);
   };
   for (const space of config?.spaces ?? []) {
+    add(space.wall_cut_finish);
     const graph = space.plan_graph as { edges?: unknown } | undefined;
     for (const edge of records(graph?.edges)) addParts((edge.props as { finish?: unknown } | undefined)?.finish);
     for (const room of records(space.rooms)) addParts(room.finish);
-    for (const opening of records(space.openings)) addParts(opening.finish);
+    for (const opening of records(space.openings)) {
+      addParts(opening.finish);
+      addParts(opening.legacy_leaf_edge_3d);
+    }
     for (const column of records(space.wall_columns)) add(column.finish);
   }
   return [...ids];
 }
 
 export function retainOpeningFinish(opening: OpeningCfg): void {
+  if (opening.type !== 'door' || !opening.light_transparent) delete opening.legacy_leaf_edge_3d;
+  if (opening.type === 'passage') delete opening.legacy_tint_3d;
   if (!opening.finish) return;
-  const { frame, sill, leaf_a, leaf_b, reveal } = opening.finish;
+  const { frame, sill, leaf_a, leaf_b, leaf_edge, reveal } = opening.finish;
   const window = opening.type === 'window';
   const leaves = opening.opening_features && 'leaves' in opening.opening_features ? opening.opening_features.leaves : [];
   const hasLeaf = opening.type === 'door' || opening.type === 'gate' || window && leaves.some(leaf => leaf.door);
@@ -69,6 +75,7 @@ export function retainOpeningFinish(opening: OpeningCfg): void {
     ...(window && sill ? { sill } : {}),
     ...(hasLeaf && leaf_a ? { leaf_a } : {}),
     ...(hasLeaf && leaf_b ? { leaf_b } : {}),
+    ...(hasLeaf && leaf_edge ? { leaf_edge } : {}),
   };
   if (Object.keys(finish).length) opening.finish = finish;
   else delete opening.finish;

@@ -64,7 +64,7 @@ function setup({ reverse = false, finishes = [red, blue], end = [100, 100], dire
   const shell = plan3dWallShell(geometry, [], sectionHeight, footprints);
   const caps = plan3dWallCaps(shell.bands, shell.varied)
     .flatMap(row => row.polygons.map(polygon => polygon.map(ring => ring.map(([x, y]) => [x, y, row.high]))));
-  const scene = architectureFinishScene(space, [], () => undefined);
+  const scene = architectureFinishScene(space, [], () => undefined, undefined, undefined, true);
   const masonry = new MasonryFinishFaces(scene.walls, [], 1, sectionHeight, scene.graph, scene.allWalls);
   return { caps, masonry, space };
 }
@@ -167,3 +167,12 @@ for (const [sectionHeight, heights, top, finishes, higher, finish] of [
     }
   });
 }
+
+test('#2161 current walls use one cut and leave retired top assignments out of the paint layer', () => {
+  const { space } = setup();
+  const current = architectureFinishScene(space, [], () => undefined, undefined, red);
+  assert.equal(current.wallCut, red);
+  assert.deepEqual(current.walls, []);
+  assert.equal(space.partitions[0].finish.top, red);
+  assert.equal(space.partitions[1].finish.top, blue);
+});

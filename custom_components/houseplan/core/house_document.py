@@ -15,6 +15,7 @@ import voluptuous as vol
 
 from .backup_archive import image_refs, strict_json
 from .constants import DEFAULT_CONFIG, MAX_EXPORT_BYTES
+from .finish_appearance import materialize_plan_finish_appearance
 from .furniture_workstation import (
     remap_workstation_items,
     repair_workstations,
@@ -38,7 +39,11 @@ from .input_policy import checkpoint
 from .pair_admission import admit_pair
 from .plan_format import ObsoletePlanFormat, require_supported_plan_format
 from .plan_graph import project_graph_space
-from .surface_finish import SURFACE_FINISH_API, space_has_surface_finish
+from .surface_finish import (
+    SURFACE_FINISH_API,
+    SURFACE_FINISH_VERSION,
+    required_surface_finish_api,
+)
 from .validation import (
     CONFIG_SCHEMA,
     LAYOUT_SCHEMA,
@@ -178,8 +183,9 @@ def export_document(identity, config_data, layout_data, card_version="", build=N
     stamp = datetime.now(UTC)
     required_api = dict(REQUIRED_API)
     required_api[LIGHTING_TRANSFER_API] = 1
-    if any(space_has_surface_finish(space) for space in config.get("spaces") or []):
-        required_api[SURFACE_FINISH_API] = 1
+    finish_api = required_surface_finish_api(config)
+    if finish_api:
+        required_api[SURFACE_FINISH_API] = finish_api
     furniture_api = required_workstation_api(config)
     if furniture_api:
         required_api["furniture_workstation_api"] = furniture_api
@@ -216,7 +222,7 @@ def parse_document(raw, *, workstation_repairs=None):
     if (set(required) - {"house_transfer_api", "furniture_workstation_api", LIGHTING_TRANSFER_API, SURFACE_FINISH_API}
             or required["house_transfer_api"] != 1
             or required.get(LIGHTING_TRANSFER_API, 1) != 1
-            or required.get(SURFACE_FINISH_API, 1) != 1
+            or required.get(SURFACE_FINISH_API, 1) not in (1, SURFACE_FINISH_VERSION)
             or required.get("furniture_workstation_api", 1) not in (1, 2)):
         raise fail("unsupported-transfer")
     if document.get("transfer") != {"plan_only": True} or type(document["transfer"].get("plan_only")) is not bool:
@@ -252,7 +258,7 @@ def parse_document(raw, *, workstation_repairs=None):
         raise fail("invalid_config") from error
     if required_workstation_api(incoming) > required.get("furniture_workstation_api", 0):
         raise fail("unsupported-transfer")
-    if any(space_has_surface_finish(space) for space in incoming.get("spaces") or [] if isinstance(space, dict)) and SURFACE_FINISH_API not in required:
+    if required_surface_finish_api(incoming) > required.get(SURFACE_FINISH_API, 0):
         raise fail("unsupported-transfer")
     repaired = repair_workstations(incoming)
     config, layout = _privacy(incoming, payload["layout"])
@@ -297,6 +303,7 @@ def build_merge(document, current_config, current_layout):
         raise fail("invalid_config") from error
     from .lighting_settings import materialize_space_lighting
 
+    incoming = materialize_plan_finish_appearance(incoming)
     spaces = [materialize_space_lighting(space) for space in incoming["spaces"]]
     used = {str(item["id"]) for space in [*existing, *spaces]
             for collection in [[space], *(space.get(name) or [] for name, _ in COLLECTIONS)]

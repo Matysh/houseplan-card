@@ -131,7 +131,7 @@ for (const motion of motions.filter(value => !args.some(arg => motions.includes(
         const first = c._space;
         // An unsaved colour is settled before the dialog of a new floor opens.
         await flat(true); await tab('paint');
-        c._haSurfaceFinishApi = 1; // the stand's server does not announce it
+        c._haSurfaceFinishApi = 2; // the stand's server does not announce it
         const paint = c._editorSessions.session.editor;
         paint.pick({ kind: 'floor', id: c._spaceModel().rooms[0].id });
         paint.set(paint.target.sections[0], { material: 'paint', color: '#336699' });

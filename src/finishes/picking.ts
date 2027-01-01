@@ -10,6 +10,7 @@ export type PaintWorldHit =
   | { kind: 'opening' | 'object'; id: string; approach?: readonly [number, number, number]; point: readonly [number, number, number]; normal: readonly [number, number, number] };
 
 export type SurfaceSelection =
+  | { kind: 'wallCut'; id: 'all' }
   | { kind: 'floor'; id: string }
   | { kind: 'column'; id: string }
   | { kind: 'opening'; id: string; side?: 'leaf_a' | 'leaf_b' }

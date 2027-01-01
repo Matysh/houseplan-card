@@ -1,5 +1,24 @@
 # Config compatibility registry
 
+## Independent 3D finishes (#2161)
+
+`surface_finish_api: 2` protects the shared space `wall_cut_finish`, opening
+`finish.leaf_edge`, saved opening tint and edge snapshots, and integer
+`settings.wall_transparency_3d` (0–100). Clients with API 1 may keep these values
+intact through ordinary edits. The transfer format is JSON 7 or ZIP with
+`required_api.surface_finish_api: 2` when the extended format is used.
+Previous files remain readable.
+
+Startup stores and verifies a before-image, then commits the conversion as a
+recoverable pair. Space `finish_appearance_version: 1` makes conversion
+idempotent after a reset. Distinct or partial legacy wall tops remain in the
+backup and the shared cut starts neutral. If the backup or write fails, the
+stored pair stays available in its previous appearance and appearance writes
+wait for a successful restart. The download command is
+`houseplan/export/create` with `kind: "full"`, `migration_source: true` and
+`migration_source_kind: "finishes"`. Restore that source with the compatible
+integration and frontend if rolling back the migration.
+
 ## Space lighting and background (#2036)
 
 An unmarked space gets the previous effective values from its own and then

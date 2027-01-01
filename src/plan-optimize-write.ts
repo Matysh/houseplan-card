@@ -78,7 +78,7 @@ export async function commitPlanOptimization(
     ...(host._haModelAssetsApi === 1 ? { model_assets_api: 1 } : {}),
     ...(host._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
     ...(host._haPlanLightingApi === 1 ? { plan_lighting_api: 1 } : {}),
-    ...(host._haSurfaceFinishApi === 1 ? { surface_finish_api: 1 } : {}),
+    ...(host._haSurfaceFinishApi === 2 ? { surface_finish_api: 2 } : {}),
     config,
     layout,
     expected_config_rev: expectedConfigRev,

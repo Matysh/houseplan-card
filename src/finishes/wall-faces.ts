@@ -155,7 +155,7 @@ export class MasonryFinishFaces {
   private key(wall: PaintedWall): string { return (wall.finishKind ?? '') + ':' + wall.id; }
 
   constructor(walls: readonly PaintedWall[], columns: readonly WallColumnCfg[], unitsPerCm: number, sectionHeight: number,
-    graph?: PlanGraph, allWalls: readonly PaintedWall[] = walls) {
+    graph?: PlanGraph, allWalls: readonly PaintedWall[] = walls, legacyColumnTops = false) {
     this.restyle(walls, columns);
     let rooms: ReturnType<typeof faceRooms> | undefined;
     let resolved: Map<string, PaintedWall> | undefined;
@@ -200,7 +200,7 @@ export class MasonryFinishFaces {
       if (!columnFinishOf(column.finish)) continue;
       const ring = columnBody(column, unitsPerCm).map(([x, y]): Point => [x, y]);
       const pigment = () => columnFinishOf(this.columnsById.get(column.id)?.finish)!;
-      this.caps.push({ ring, pigment });
+      if (legacyColumnTops) this.caps.push({ ring, pigment });
       let distance = 0;
       for (let i = 0; i < ring.length; i++) {
         const a = ring[i], b = ring[(i + 1) % ring.length];

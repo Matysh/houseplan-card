@@ -44,7 +44,7 @@ class PaintSession implements EditorSession {
       save: (scope, revision, edits) => saveEditorSpace(host, runtime, {
         scope, revision, historyName: host._t('mode.paint'),
         owns: () => controls.current(scope) && this.interactive,
-        change: space => updateFinishes(space, edits),
+        change: space => ({ ...updateFinishes(space, edits), finish_appearance_version: 1 }),
       }),
       reload: () => host._reloadConfigOnly(true),
       images: () => host._decorAssetCatalog.map(image => ({ id: image.asset_id, label: image.name,
@@ -59,9 +59,10 @@ class PaintSession implements EditorSession {
     });
     this.scene = {
       display: { showBorders: true, showNames: false, hideDecor: false, hideOpenings: false,
-        transparentWalls3d: false, lowerWalls3d: undefined, glow: false },
+        wallTransparency3d: 0, lowerWalls3d: undefined, glow: false },
       plainRooms: true,
       finish: (address, saved) => editor.visual(address, saved),
+      opening: record => editor.openingVisual(record),
       object: (record, collection) => editor.objectVisual(record, collection),
       world: (space, reducedMotion) => ({
         paintPick: true,
@@ -76,7 +77,7 @@ class PaintSession implements EditorSession {
     };
   }
 
-  get interactive(): boolean { return this.host._haSurfaceFinishApi === 1; }
+  get interactive(): boolean { return this.host._haSurfaceFinishApi === 2; }
 
   private get language() { return langOf(this.host._presentation, this.host._config?.language); }
 
@@ -109,6 +110,9 @@ class PaintSession implements EditorSession {
   hit(event: MouseEvent): SurfaceSelection | undefined {
     const hit = this.host._plan3dHost?.paintPick(event.clientX, event.clientY), space = this.host._spaceModel();
     if (!hit || !space) return undefined;
+    // Column tops, lintels and joined corners all belong to the same horizontal cut.
+    if (hit.kind === 'wall' && Math.abs(hit.normal[1]) > .9)
+      return { kind: 'wallCut', id: 'all' };
     const sectionHeight = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, this.host._curSpaceCfg);
     return resolveSurfaceSelection(hit, space, this.rooms, RENDER_UNITS_PER_CM, this.host._openingsR, sectionHeight);
   }

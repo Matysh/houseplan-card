@@ -65,7 +65,7 @@ export async function startIsoPaintScene({width=1480,height=1080,referenceRoot,b
             throw Error('Unexpected mutating or unsupported WS call: '+message.type);
           }
           if(message.type==='houseplan/config/get')return{config:structuredClone(config),rev:revision,can_write:true,
-            ...(fixture.editableFinishes ? { surface_finish_api: 1, coordinate_api: 1 } : {}),
+            ...(fixture.editableFinishes ? { surface_finish_api: 2, coordinate_api: 1 } : {}),
             device_contact_api:1,plan_graph_api:1,...(fixture.decorAssets?{decor_assets_api:1}:{})};
           if(message.type==='houseplan/layout/get')return{layout:structuredClone(fixture.layout),rev:1};
           if(message.type==='config/device_registry/list')return Object.values(fixture.devices);
@@ -80,7 +80,7 @@ export async function startIsoPaintScene({width=1480,height=1080,referenceRoot,b
         await new Promise(resolve=>setTimeout(resolve,20));
       }
       await card.updateComplete;
-      if(window.__isoPaintWrites.length)throw Error('Paint fixture attempted a write during startup');
+      if(window.__isoPaintWrites.length)throw Error('Paint fixture attempted unsupported calls during startup: '+window.__isoPaintWrites.join(', '));
     },fixture);
     await settleIsoPaint(env.page);
     env.provenance={browser:env.browser.version(),node:process.version,viewport:{width,height},dpr,

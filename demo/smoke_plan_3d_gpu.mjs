@@ -271,7 +271,7 @@ try {
           openingSurfaces: projectIsoOpeningStructure(basis, undefined, true).map(surface => ({ ...surface, id: basis.id })) };
         for (const opacity of [1, .6]) {
           plan.present({ ...input, physical, cellCm: 5, lights: [],
-            display: { color: '#282828', opacity, wallFill: { c: '#282828', a: opacity }, transparentWalls3d: opacity < 1 } });
+            display: { color: '#282828', opacity, wallFill: { c: '#282828', a: opacity }, wallTransparency3d: Math.round(100 * (1 - opacity)) } });
           for (const x of [40, 160]) for (const angle of [0, 35]) {
             const radians = angle * Math.PI / 180, direction = x === 40 ? 1 : -1;
             // The higher probe looks through a fixed gate's lintel on the
@@ -367,7 +367,9 @@ try {
       async function frame(lights, facing = true) {
         p.position.set(facing ? 145 : -145, 130, 50);
         p.lookAt(0, 33, 0); p.updateMatrixWorld(true);
-        w.present({ ...input, physical, lights });
+        // A dark wall keeps the brightness probes clear of highlight clipping.
+        const display = { ...input.display, legacyWallAppearance: { transparent: false } };
+        w.present({ ...input, physical, lights, display });
         await new Promise(resolve => { painted = resolve; lit.present({ scene: w.scene, camera: p }); });
         const px = (x, y, z) => {
           const v = new T.Vector3(x,y,z).project(p);
@@ -418,8 +420,8 @@ try {
       };
       const readings = [];
       try {
-        for (const transparentWalls3d of [false, true]) {
-          const display = { ...input.display, transparentWalls3d, wallFill: { c: '#515151', a: .6 } };
+        for (const wallTransparency3d of [0, 40]) {
+          const display = { ...input.display, wallTransparency3d, wallFill: { c: '#515151', a: .6 } };
           for (const lights of [[], [sun]]) {
             plan.present({ ...input, display, physical, lights });
             await render(wall);
@@ -430,7 +432,7 @@ try {
         // The probe lies behind this interior partition along the light ray.
         // The camera is on the receiver side and still sees that floor pixel.
         const blockingWall = [[[[-25, 27], [25, 27], [25, 33], [-25, 33]]]];
-        const display = { ...input.display, transparentWalls3d: false };
+        const display = { ...input.display, wallTransparency3d: 0 };
         plan.present({ ...input, display, physical, lights: [sun] });
         await render(wall);
         const litFloor = sample(wall, 14, 0, 52);
@@ -682,7 +684,7 @@ try {
       const plan = new Plan3dWorld(document, .005);
       const rect = (z) => [[[-90, z], [90, z], [90, z + 4], [-90, z + 4]]];
       const back = rect(-22), front = rect(22);
-      const display = { color: '#1c2430', opacity: .55, wallFill: { c: '#28323c', a: .62 }, transparentWalls3d: true };
+      const display = { color: '#1c2430', opacity: .55, wallFill: { c: '#28323c', a: .62 }, wallTransparency3d: 38 };
       const stair = { ...stairs[0], volume: { ...stairs[0].volume, height: 14,
         faces: [{ name: 'tread', cap: true, vertices: [[-15, -12, 14], [15, -12, 14], [15, 12, 14], [-15, 12, 14]] }] } };
       const prop = { id: 'furniture', kind: 'furniture', symbol: 'fridge', x: .3, y: .3, w: .05, h: .05 };
@@ -747,7 +749,7 @@ try {
       const plan = new Plan3dWorld(document, .005);
       const shape = { id: 'pane', kind: 'model3d', asset_id: row.asset_id,
         x: -.4, y: -.1, w: .8, h: .2, height_cm: 54, elevation_cm: 6, angle: 90 };
-      const display = { color: '#3366ae', opacity: .43, wallFill: { c: '#175fce', a: .51 }, transparentWalls3d: true };
+      const display = { color: '#3366ae', opacity: .43, wallFill: { c: '#175fce', a: .51 }, wallTransparency3d: 49 };
       // Keep the 54 cm pane, 6 cm lift and the camera/wall in the same
       // physical basis. At the old camera height the pane clips entirely.
       const authoredToCurrent = 5;

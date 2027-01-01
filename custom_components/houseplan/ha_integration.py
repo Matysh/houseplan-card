@@ -34,6 +34,7 @@ from .plans import collect_attachments, collect_plans, sweep_upload_temps
 from .repairs import async_check_plan_files, report_plan_upgrade
 from .store import (
     HouseplanConfigEntry,
+    async_migrate_finish_appearance,
     async_migrate_lighting,
     async_migrate_scale,
     async_resolve_pending_pair,
@@ -197,6 +198,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HouseplanConfigEntry) ->
             interrupted = resolved.recovered_kind
             resolved = await async_migrate_scale(data, resolved)
             resolved = await async_migrate_lighting(data, resolved)
+            resolved = await async_migrate_finish_appearance(data, resolved)
         except Exception as err:  # noqa: BLE001 - retain the original pair/intent for retry
             raise ConfigEntryNotReady("House Plan storage migration could not complete; retry setup") from err
         if resolved.recovered_kind is not None:
@@ -211,6 +213,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HouseplanConfigEntry) ->
                 _LOGGER.info("House Plan: migrated plan coordinates to centimetres")
             elif resolved.recovered_kind == "lighting_migration":
                 _LOGGER.info("House Plan: moved lighting and background settings to spaces")
+            elif resolved.recovered_kind == "finish_appearance_migration":
+                _LOGGER.info("House Plan: migrated 3D finishes")
 
     report_plan_upgrade(hass, resolved.coordinate_failure, resolved.coordinate_diagnostic)
     if resolved.coordinate_failure:

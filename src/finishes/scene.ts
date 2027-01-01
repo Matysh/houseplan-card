@@ -8,7 +8,7 @@ type FinishImage = { id: string; url: string; width: number; height: number };
 export type FinishImageOf = (finish: SurfaceFinish | undefined) => FinishImage | undefined;
 
 const FACES: readonly WallFace[] = ['left', 'right', 'top', 'start', 'end'];
-const PARTS: readonly OpeningPart[] = ['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b'];
+const PARTS: readonly OpeningPart[] = ['frame', 'reveal', 'sill', 'leaf_a', 'leaf_b', 'leaf_edge'];
 
 const draftParts = <K extends string>(keys: readonly K[], value: (key: K) => SurfaceFinish | undefined) => {
   const result = keys.flatMap(key => {
@@ -19,7 +19,8 @@ const draftParts = <K extends string>(keys: readonly K[], value: (key: K) => Sur
 };
 
 export function architectureFinishScene(space: SpaceModel, openings: readonly OpeningCfg[], imageOf: FinishImageOf,
-  draft?: EditorScene): Plan3dWorldInput['architectureFinish'] {
+  draft?: EditorScene, savedCut?: SurfaceFinish, legacy = false): Plan3dWorldInput['architectureFinish'] {
+  const wallCut = draft ? draft.finish({ kind: 'wallCut', id: 'all' }, savedCut) : savedCut;
   const wallFinish = <T extends WallSegmentEntry | PartitionCfg>(wall: T, kind: 'wall' | 'partition') => ({
     ...wall, finishKind: kind,
     ...(draft && { finish: draftParts(FACES, face =>
@@ -27,16 +28,24 @@ export function architectureFinishScene(space: SpaceModel, openings: readonly Op
   });
   const allWalls = [...(space.wall_segments ?? []).map(wall => wallFinish(wall, 'wall')),
     ...(space.partitions ?? []).map(wall => wallFinish(wall, 'partition'))];
-  const walls = allWalls.filter(wall => !!wall.finish);
+  const walls = legacy ? allWalls.filter(wall => !!wall.finish) : allWalls.flatMap(wall => {
+    if (!wall.finish) return [];
+    const { top: _oldSection, ...finish } = wall.finish;
+    return Object.keys(finish).length ? [{ ...wall, finish }] : [];
+  });
   const columns = (space.wall_columns ?? []).flatMap(column => {
     const saved = columnFinishOf(column.finish);
     const finish = draft ? draft.finish({ kind: 'column', id: column.id }, saved) : saved;
     return finish ? [finish === column.finish ? column : { ...column, finish }] : [];
   });
-  const coated = openings.map(opening => draft ? { ...opening, finish: draftParts(PARTS, part =>
-    draft.finish({ kind: 'opening', id: opening.id, part }, opening.finish?.[part])) } : opening)
-    .filter(opening => !!opening.finish);
-  if (!walls.length && !columns.length && !coated.length) return undefined;
+  const coated = openings.map(opening => {
+    const source = draft?.opening?.(opening) ?? opening;
+    const finish = draft ? draftParts(PARTS, part =>
+      draft.finish({ kind: 'opening', id: opening.id, part }, opening.finish?.[part])) : opening.finish;
+    const legacyEdges = legacy && opening.type === 'door' && opening.light_transparent ? opening.finish : source.legacy_leaf_edge_3d;
+    return { ...source, finish, legacy_leaf_edge_3d: legacyEdges };
+  }).filter(opening => opening.finish || opening.legacy_leaf_edge_3d);
+  if (!wallCut && !walls.length && !columns.length && !coated.length) return undefined;
 
   const images = new Map<string, FinishImage>();
   const addImage = (finish: SurfaceFinish | undefined) => {
@@ -44,7 +53,9 @@ export function architectureFinishScene(space: SpaceModel, openings: readonly Op
     if (image) images.set(image.id, image);
   };
   for (const owner of [...walls, ...coated]) Object.values(owner.finish ?? {}).forEach(addImage);
+  for (const opening of coated) Object.values(opening.legacy_leaf_edge_3d ?? {}).forEach(addImage);
   for (const column of columns) addImage(columnFinishOf(column.finish));
-  return { scope: space.id, walls, columns, openings: coated, images: [...images.values()],
+  addImage(wallCut);
+  return { scope: space.id, legacy, wallCut, walls, columns, openings: coated, images: [...images.values()],
     ...(walls.length && { allWalls, graph: space.plan_graph }) };
 }

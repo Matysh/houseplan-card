@@ -26,7 +26,7 @@ const FIRST: Partial<Record<FinishRole, BuiltInMaterial[]>> = {
   leaf: ['paint', 'wood', 'metal'],
   sill: ['paint', 'wood', 'metal'],
 };
-const IMAGE_ROLES: FinishRole[] = ['wall', 'floor', 'leaf', 'column', 'sill', 'reveal'];
+const IMAGE_ROLES: FinishRole[] = ['top', 'wall', 'floor', 'leaf', 'column', 'sill', 'reveal'];
 
 export function materialsFor(role: FinishRole): readonly FinishMaterial[] {
   const materials: FinishMaterial[] = [...new Set([...(FIRST[role] ?? ['paint', 'wallpaper', 'plaster']),

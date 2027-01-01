@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "7f6f11efceff6ea4cee8176e8080e946deef23045091894aac4222deef6c5dac",
+  "matchesSha256": "279de41a4599f3e90d5fd537b5dd06f62463aa2fe4fb2a64ba94771dc907a815",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -9397,6 +9397,926 @@
       "kind": "branch",
       "owner": "space-lighting",
       "reason": "Per-space lighting migration and its older settings projection (#2036)."
+    },
+    {
+      "id": "4800aa160314d6ac6fe61f89",
+      "path": "custom_components/houseplan/core/finish_appearance.py",
+      "line": 52,
+      "text": "def _legacy_leaf_edges(opening: dict) -> dict:",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "33e31fe5e7a4a58616af41de",
+      "path": "custom_components/houseplan/core/finish_appearance.py",
+      "line": 56,
+      "text": "if \"leaf_edge\" in finish or \"legacy_leaf_edge_3d\" in opening:",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "addbcad549c5dfeaf328cec4",
+      "path": "custom_components/houseplan/core/finish_appearance.py",
+      "line": 68,
+      "text": "_legacy_leaf_edges(opening) for opening in _rows(space, \"openings\")",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "01454c0d6dad8ec1fe29581d",
+      "path": "custom_components/houseplan/core/finish_appearance.py",
+      "line": 99,
+      "text": "opening.setdefault(\"legacy_tint_3d\", accent)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "7b66d4e4a606fec23d58cc7b",
+      "path": "custom_components/houseplan/core/finish_appearance.py",
+      "line": 100,
+      "text": "edges = _legacy_leaf_edges(opening)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "2f0e1606deee176cefbad515",
+      "path": "custom_components/houseplan/core/finish_appearance.py",
+      "line": 102,
+      "text": "opening[\"legacy_leaf_edge_3d\"] = edges",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "6bb51167413b694d1027f55d",
+      "path": "custom_components/houseplan/core/import_export.py",
+      "line": 442,
+      "text": "(\"id\", \"type\", \"x\", \"y\", \"angle\", \"length\", \"finish\", \"legacy_tint_3d\", \"legacy_leaf_edge_3d\")",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "60cb5ca033819d656bdf1896",
+      "path": "custom_components/houseplan/core/opening_orientation.py",
+      "line": 105,
+      "text": "if not extended and not manual_side and not source.get(\"finish\") and not opening.get(\"legacy_leaf_edge_3d\"):",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "b7225bfa3384f0fa3daabedd",
+      "path": "custom_components/houseplan/core/opening_orientation.py",
+      "line": 124,
+      "text": "legacy = opening.get(\"legacy_leaf_edge_3d\")",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "aac05da579bd7bb66972dc55",
+      "path": "custom_components/houseplan/core/opening_orientation.py",
+      "line": 125,
+      "text": "if reverse and isinstance(legacy, dict):",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "6f1d543f3145b08ba6dd31eb",
+      "path": "custom_components/houseplan/core/opening_orientation.py",
+      "line": 126,
+      "text": "opening[\"legacy_leaf_edge_3d\"] = {keys.get(key, key): value for key, value in legacy.items()}",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "cca0c11d655ff722236071ca",
+      "path": "custom_components/houseplan/core/space_copy.py",
+      "line": 67,
+      "text": "item.pop(\"legacy_tint_3d\", None)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "c8797bb4625c2da17c942c7a",
+      "path": "custom_components/houseplan/core/space_copy.py",
+      "line": 68,
+      "text": "item.pop(\"legacy_leaf_edge_3d\", None)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "5237549f13c26a770eb42b46",
+      "path": "custom_components/houseplan/core/surface_finish.py",
+      "line": 83,
+      "text": "LEGACY_LEAF_EDGE_SCHEMA = _parts((\"leaf_a\", \"leaf_b\"))",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "53710855f0eaf7137babc889",
+      "path": "custom_components/houseplan/core/surface_finish.py",
+      "line": 123,
+      "text": "legacy = record.get(\"legacy_leaf_edge_3d\")",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "c9fe02aea07eb32989bc5b4d",
+      "path": "custom_components/houseplan/core/surface_finish.py",
+      "line": 124,
+      "text": "if location.startswith(\"openings.\") and isinstance(legacy, dict):",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "61db9b24a4a775e2517f7295",
+      "path": "custom_components/houseplan/core/surface_finish.py",
+      "line": 125,
+      "text": "for key, part in legacy.items():",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "785fe87391dd5d4fc97fe969",
+      "path": "custom_components/houseplan/core/surface_finish.py",
+      "line": 127,
+      "text": "yield f\"{location}.legacy_leaf_edge_3d.{key}\", part",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "a65456fdbe9ccdf73fc2b5b2",
+      "path": "custom_components/houseplan/core/surface_finish.py",
+      "line": 145,
+      "text": "if (\"legacy_tint_3d\" in record or \"legacy_leaf_edge_3d\" in record",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "66e74aa3a0a1534b5c823f8c",
+      "path": "custom_components/houseplan/core/surface_finish.py",
+      "line": 195,
+      "text": "if \"legacy_tint_3d\" in opening:",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "7d39fae0e419f843da263313",
+      "path": "custom_components/houseplan/core/surface_finish.py",
+      "line": 196,
+      "text": "saved[f\"openings.{opening.get('id')}.legacy_tint_3d\"] = opening[\"legacy_tint_3d\"]",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "9edb6e6de5f4c06acb1099ae",
+      "path": "custom_components/houseplan/core/validation.py",
+      "line": 85,
+      "text": "LEGACY_LEAF_EDGE_SCHEMA,",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "c5a9e907e34c16202304adfc",
+      "path": "custom_components/houseplan/core/validation.py",
+      "line": 2452,
+      "text": "vol.Optional(\"legacy_tint_3d\"): _APPEARANCE_COLOR,",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "7a0ae7074142631985a3c344",
+      "path": "custom_components/houseplan/core/validation.py",
+      "line": 2453,
+      "text": "vol.Optional(\"legacy_leaf_edge_3d\"): LEGACY_LEAF_EDGE_SCHEMA,",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "0febec8109fb1af606697b69",
+      "path": "src/finishes/draft.ts",
+      "line": 50,
+      "text": "if (address.part === 'leaf_edge' && opening?.legacy_leaf_edge_3d && !opening.finish?.leaf_edge)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "7a9956f2bbe579891d93b014",
+      "path": "src/finishes/draft.ts",
+      "line": 51,
+      "text": "return JSON.stringify(opening.legacy_leaf_edge_3d);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "262437df502d2053935c1be8",
+      "path": "src/finishes/draft.ts",
+      "line": 55,
+      "text": "return JSON.stringify(space.openings?.find(item => item.id === address.id)?.legacy_tint_3d);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "7292c5c719820631a42c6e8d",
+      "path": "src/finishes/draft.ts",
+      "line": 108,
+      "text": "const { legacy_tint_3d: _legacy, ...clean } = opening;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "35adc9d37e6fe4c247d2a747",
+      "path": "src/finishes/draft.ts",
+      "line": 109,
+      "text": "return typeof stored === 'string' ? { ...clean, legacy_tint_3d: JSON.parse(stored) } : clean;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "4d4d98ea57022bdd39dbdad6",
+      "path": "src/finishes/draft.ts",
+      "line": 122,
+      "text": "const { legacy_leaf_edge_3d: _legacy, ...edge } = clean;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "feec845eb9599c407b0382ea",
+      "path": "src/finishes/draft.ts",
+      "line": 123,
+      "text": "return typeof stored === 'string' ? { ...edge, legacy_leaf_edge_3d: JSON.parse(stored) } : edge;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "dcb5cfec25390ac2750f9814",
+      "path": "src/finishes/editor.ts",
+      "line": 261,
+      "text": "legacy_leaf_edge_3d: edge ? undefined : opening.legacy_leaf_edge_3d,",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "3a9798e7b2bcb66012f11cf1",
+      "path": "src/finishes/editor.ts",
+      "line": 262,
+      "text": "legacy_tint_3d: tint ? undefined : opening.legacy_tint_3d,",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "df161ab82dc22737a58a7280",
+      "path": "src/finishes/editor.ts",
+      "line": 414,
+      "text": "const tint = opening?.legacy_tint_3d;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "4f6de6258d0d8a68ffed5419",
+      "path": "src/finishes/editor.ts",
+      "line": 418,
+      "text": "const legacy = opening?.legacy_leaf_edge_3d;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "e0c15a600576b41e0f291538",
+      "path": "src/finishes/editor.ts",
+      "line": 419,
+      "text": "const old = resolveFinish(legacy?.leaf_a ?? legacy?.leaf_b);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "ed8e4418f511d5ac3e52ed3e",
+      "path": "src/finishes/opening-faces.ts",
+      "line": 43,
+      "text": "pose?: IsoOpeningPanel['finishPose'], legacyEdges?: Pick<OpeningFinish, 'leaf_a' | 'leaf_b'>): FinishProjection | undefined {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "4dfca62610127ebc13082bd8",
+      "path": "src/finishes/opening-faces.ts",
+      "line": 48,
+      "text": "if (!style && part === 'leaf_edge' && legacyEdges && pose",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "2d30972818c541371b2d238c",
+      "path": "src/finishes/opening-faces.ts",
+      "line": 51,
+      "text": "style = legacyEdges[part];",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "9c940f78e678bcb5c909043d",
+      "path": "src/finishes/scene.ts",
+      "line": 22,
+      "text": "draft?: EditorScene, savedCut?: SurfaceFinish, legacy = false): Plan3dWorldInput['architectureFinish'] {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "d9b887e772dc3618f088481c",
+      "path": "src/finishes/scene.ts",
+      "line": 31,
+      "text": "const walls = legacy ? allWalls.filter(wall => !!wall.finish) : allWalls.flatMap(wall => {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "7178f10851b04c3603459cf7",
+      "path": "src/finishes/scene.ts",
+      "line": 45,
+      "text": "const legacyEdges = legacy && opening.type === 'door' && opening.light_transparent ? opening.finish : source.legacy_leaf_edge_3d;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "e3bcb40212c8f136d7dbc604",
+      "path": "src/finishes/scene.ts",
+      "line": 46,
+      "text": "return { ...source, finish, legacy_leaf_edge_3d: legacyEdges };",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "4f1747217b9c9f16d1e8a122",
+      "path": "src/finishes/scene.ts",
+      "line": 47,
+      "text": "}).filter(opening => opening.finish || opening.legacy_leaf_edge_3d);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "cc0970e6c5c7630e5b867ccf",
+      "path": "src/finishes/scene.ts",
+      "line": 56,
+      "text": "for (const opening of coated) Object.values(opening.legacy_leaf_edge_3d ?? {}).forEach(addImage);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "b8761e1575c1586dc7a2dc37",
+      "path": "src/finishes/scene.ts",
+      "line": 59,
+      "text": "return { scope: space.id, legacy, wallCut, walls, columns, openings: coated, images: [...images.values()],",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "84b27ee719b8c5e046659452",
+      "path": "src/finishes/wall-faces.ts",
+      "line": 158,
+      "text": "graph?: PlanGraph, allWalls: readonly PaintedWall[] = walls, legacyColumnTops = false) {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "f09d4fa929d481a2e5ab7637",
+      "path": "src/finishes/wall-faces.ts",
+      "line": 203,
+      "text": "if (legacyColumnTops) this.caps.push({ ring, pigment });",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "c7c23d47b240f5a1f263331a",
+      "path": "src/houseplan-card.ts",
+      "line": 13070,
+      "text": "if (this._renderProjection === 'iso' && (disp.legacyWallAppearance",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "d0c8ffca4369514c285d2446",
+      "path": "src/houseplan-card.ts",
+      "line": 13071,
+      "text": "? disp.legacyWallAppearance.transparent && disp.wallFill.a === 0 && disp.opacity === 0",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "9424b81a4ae8ef074e696a35",
+      "path": "src/houseplan-card.ts",
+      "line": 15325,
+      "text": "const legacyFinish = this._haSurfaceFinishApi === 1 && !this._curSpaceCfg?.finish_appearance_version;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "2b1bf7b7f3ab74a00ec1f3d0",
+      "path": "src/houseplan-card.ts",
+      "line": 15510,
+      "text": "const legacyWall = disp.legacyWallAppearance;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "61a7a898bbc6e237deba114d",
+      "path": "src/houseplan-card.ts",
+      "line": 15658,
+      "text": "const tint = record.legacy_tint_3d ?? legacyWall?.tint;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "8bc0a55059ae9307ca8d11e8",
+      "path": "src/houseplan-card.ts",
+      "line": 15727,
+      "text": "const visibleFloor = !planRoom && iso && isoLayers?.structural && (disp.legacyWallAppearance?.transparent ?? disp.wallTransparency3d > 0)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "bed76a04b256220dd25c12ac",
+      "path": "src/houseplan-card.ts",
+      "line": 16112,
+      "text": "'--hp-slide-opacity': iso && (disp.legacyWallAppearance?.transparent ?? disp.wallTransparency3d > 0) ? '1' : undefined,",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "83c1c0f9434f67c63fc2eaf3",
+      "path": "src/logic.ts",
+      "line": 1282,
+      "text": "legacyWallAppearance?: { transparent: boolean; tint?: FillColorEntry };",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "9e8a5e4776c94b13b6949e18",
+      "path": "src/logic.ts",
+      "line": 1422,
+      "text": "...(s.transparent_walls_3d !== undefined || s.opening_accent_3d != null ? { legacyWallAppearance: {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "cb78e62e03d2fc7a8002c434",
+      "path": "src/opening-orientation.ts",
+      "line": 61,
+      "text": "if (!extended && !manualSide && !source.finish && !opening.legacy_leaf_edge_3d) continue;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "16e3dd4e78377edc0c615d14",
+      "path": "src/opening-orientation.ts",
+      "line": 79,
+      "text": "if (reversed && opening.legacy_leaf_edge_3d) opening.legacy_leaf_edge_3d = reverseOpeningFinish(opening.legacy_leaf_edge_3d);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "f09e97e724a73be02777a723",
+      "path": "src/plan-3d-world.ts",
+      "line": 142,
+      "text": "legacy?: boolean;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "287780bde4a9dd0cd3bc775d",
+      "path": "src/plan-3d-world.ts",
+      "line": 667,
+      "text": "openings?: Map<string, { finish?: OpeningFinish; legacy_leaf_edge_3d?: Pick<OpeningFinish, 'leaf_a' | 'leaf_b'> }>;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "c00207e021a8a2e8ab600efb",
+      "path": "src/plan-3d-world.ts",
+      "line": 1098,
+      "text": "const topology = finishes && JSON.stringify([height, finishes.legacy,",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "d089fa4e64e0165b45fd3725",
+      "path": "src/plan-3d-world.ts",
+      "line": 1108,
+      "text": "CANONICAL_VIEW_BASIS.sceneUnitsPerCm, height, finishes.graph, finishes.allWalls, finishes.legacy);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "11332e468d94ec2f7059b715",
+      "path": "src/plan-3d-world.ts",
+      "line": 1121,
+      "text": "for (const opening of finishes?.openings ?? []) Object.values(opening.legacy_leaf_edge_3d ?? {}).forEach(count);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "e65674ff5670796e9d161c2b",
+      "path": "src/plan-3d-world.ts",
+      "line": 1244,
+      "text": "surface, face, finish.finish ?? {}, panel?.finishPose, finish.legacy_leaf_edge_3d);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "62e18e74f8a5894c6fc09cbd",
+      "path": "src/plan-3d-world.ts",
+      "line": 1864,
+      "text": "display.wallTransparency3d, display.legacyWallAppearance?.transparent ? display.wallFill.a : undefined] : [];",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "cde07a2c83d63f01a3e8dca5",
+      "path": "src/plan-3d-world.ts",
+      "line": 2339,
+      "text": "const legacy = display.legacyWallAppearance;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "03f9a5c3ab8cd0333c79fe9e",
+      "path": "src/plan-3d-world.ts",
+      "line": 2340,
+      "text": "const top: Paint = { color: legacy",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "a6ed4ba9df22c532fe0c084e",
+      "path": "src/plan-3d-world.ts",
+      "line": 2341,
+      "text": "? legacy.transparent ? display.color : isoWallMaterial(display.color, display.wallFill.c, display.opacity).topHi",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "121f2da213e612cf626a930b",
+      "path": "src/plan-3d-world.ts",
+      "line": 2343,
+      "text": "opacity: legacy ? legacy.transparent ? display.opacity : 1 : opacity };",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "4b6ccee6a30f06ddb0d5c590",
+      "path": "src/plan-3d-world.ts",
+      "line": 2344,
+      "text": "const side: Paint = { color: legacy",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "bbfe66272df2cb4eef8c9f97",
+      "path": "src/plan-3d-world.ts",
+      "line": 2345,
+      "text": "? legacy.transparent ? display.wallFill.c : colorString(new Color('#fff').lerp(new Color(display.wallFill.c), display.wallFill.a))",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "dc7536d35e19695c6a76784e",
+      "path": "src/plan-3d-world.ts",
+      "line": 2347,
+      "text": "opacity: legacy ? legacy.transparent ? display.wallFill.a : 1 : opacity, lit: true, shadeSides: true, grain: 'wall' };",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "4cb3a356486beed80805129f",
+      "path": "src/space-copy.ts",
+      "line": 196,
+      "text": "const { legacy_tint_3d: _tint, legacy_leaf_edge_3d: _edges, ...copy } = clone(opening);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "7172d915bd8f84f75af907aa",
+      "path": "src/structural-space-record.ts",
+      "line": 68,
+      "text": "const display = ['swing_position', 'legacy_tint_3d', 'legacy_leaf_edge_3d'];",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "70ab5165a0c6a8b3a1728fe4",
+      "path": "src/surface-finish.ts",
+      "line": 58,
+      "text": "addParts(opening.legacy_leaf_edge_3d);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "99052fb890b7bb3e25d4aeb5",
+      "path": "src/surface-finish.ts",
+      "line": 66,
+      "text": "if (opening.type !== 'door' || !opening.light_transparent) delete opening.legacy_leaf_edge_3d;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "e1b90be7da006f39848fa5af",
+      "path": "src/surface-finish.ts",
+      "line": 67,
+      "text": "if (opening.type === 'passage') delete opening.legacy_tint_3d;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "c8157f1e6d0cf17fc3802e4f",
+      "path": "src/types.ts",
+      "line": 360,
+      "text": "legacy_tint_3d?: { c: string; a: number };",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "f7f8b4155f7830279a828e06",
+      "path": "src/types.ts",
+      "line": 361,
+      "text": "legacy_leaf_edge_3d?: Pick<OpeningFinish, 'leaf_a' | 'leaf_b'>;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "e30f90e4f63df7d7f4068d15",
+      "path": "src/houseplan-card.ts",
+      "line": 599,
+      "text": "function plan3dDisplay(saved: SpaceDisplay, legacyFinish: boolean): SpaceDisplay {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "e4dd92f9b749ef6333fa1d96",
+      "path": "src/houseplan-card.ts",
+      "line": 600,
+      "text": "if (saved.legacyWallAppearance) return saved;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "78cbcdab8f7bfdccc7ede267",
+      "path": "src/houseplan-card.ts",
+      "line": 601,
+      "text": "if (legacyFinish) return { ...saved, legacyWallAppearance: { transparent: false } };",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "9f43d843aa23ed0af2c71d1a",
+      "path": "src/houseplan-card.ts",
+      "line": 607,
+      "text": "const legacy = display.legacyWallAppearance;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "803de154c3aa1589e6c77264",
+      "path": "src/houseplan-card.ts",
+      "line": 608,
+      "text": "return legacy ? legacy.transparent && (display.opacity > 0 || display.wallFill.a > 0)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "168bc95fbf526e8f523bb032",
+      "path": "src/houseplan-card.ts",
+      "line": 2729,
+      "text": "const legacyFinish = this._haSurfaceFinishApi === 1 && !raw.finish_appearance_version;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "f2bb74a72935a988f9fb0810",
+      "path": "src/houseplan-card.ts",
+      "line": 2730,
+      "text": "const display = plan3dDisplay(spaceDisplayOf(raw, this._settings), legacyFinish);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "da6088b32a2ac155e67a6633",
+      "path": "src/houseplan-card.ts",
+      "line": 2820,
+      "text": "const tint = opening.legacy_tint_3d ?? display.legacyWallAppearance?.tint;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "3f2e6faf987e2573072763ec",
+      "path": "src/houseplan-card.ts",
+      "line": 2824,
+      "text": "raw.wall_cut_finish, legacyFinish),",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "669e34ec86bf320f6fa3b8cd",
+      "path": "src/houseplan-card.ts",
+      "line": 15722,
+      "text": "const disp = iso ? plan3dDisplay(display, legacyFinish) : display;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "fff558382d0337f4dc242411",
+      "path": "src/houseplan-card.ts",
+      "line": 15903,
+      "text": "this._curSpaceCfg?.wall_cut_finish, legacyFinish);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "1118353d020e411827ba6dfa",
+      "path": "src/plan-3d-world.ts",
+      "line": 1910,
+      "text": "this.replace(this.wallBase, [this.planarInk(paint.texture, bounds, 0, display.legacyWallAppearance?.transparent ? display.wallFill.a : 1 - (display.wallTransparency3d ?? 0) / 100, -.75)]);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
     }
   ],
   "sourceTrees": {

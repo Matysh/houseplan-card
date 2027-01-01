@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 from .command_ports import CommandEnvironment, CommandPolicy, HostIdentity
 from .content_files import FilesystemContent
+from .finish_appearance import materialize_plan_finish_appearance
 from .graph_write import prepare_graph_candidate
 from .house_resources import FilesystemHouseResources
 from .import_leases import DictionaryImportLeases
@@ -54,6 +55,7 @@ class ReferencePlanHost:
         # Bootstrap a synthetic fixture only. Persistent hosts load and recover
         # their authoritative pair before exposing command ports.
         config = normalize_room_appearance(CONFIG_SCHEMA(prepare_graph_candidate(copy.deepcopy(config), {}, force=True)))
+        config = materialize_plan_finish_appearance(config)
         self.storage = MemoryPlanStorage({"config": config, "rev": 1}, {"layout": {}, "rev": 1})
         self.authority = MemoryAuthority(owner_id=owner, current_owner=owner,
                                          scope_id=scope, current_scope=scope)

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finish all wall cuts and column tops together, paint door leaf edges, and reuse materials without changing surface colors. Set 3D wall transparency separately. Unfinished 3D walls now start white with a neutral cut. [#2161](https://github.com/Matysh/houseplan-card/issues/2161)
 - Reuse 3D floors for faster switching, keep camera movement responsive and smooth reflections across open room boundaries. Device icons no longer cast contact shadows. [#2160](https://github.com/Matysh/houseplan-card/issues/2160)
 
 - Show a 3D plan several seconds sooner when the browser has to prepare its shaders, for example after an update. Exact shadows fade in a moment later, with the loading indicator visible until then. [#2158](https://github.com/Matysh/houseplan-card/issues/2158)

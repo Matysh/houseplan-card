@@ -5,10 +5,26 @@ import type { FinishProjection } from './wall-faces';
 
 type Face = readonly (readonly Plan3dVertex[])[];
 
+function leafSide(ring: readonly Plan3dVertex[], pose: NonNullable<IsoOpeningPanel['finishPose']>): 'leaf_a' | 'leaf_b' {
+  const centre = ring.reduce((sum, [x, y]) =>
+    sum + (y - pose.hinge[1]) * pose.tangent[0] - (x - pose.hinge[0]) * pose.tangent[1], 0) / ring.length;
+  return centre >= 0 ? pose.front : pose.front === 'leaf_a' ? 'leaf_b' : 'leaf_a';
+}
+
 export function paintableOpeningPart(surface: IsoOpeningSurface, ring: readonly Plan3dVertex[],
   pose?: IsoOpeningPanel['finishPose']): OpeningPart | undefined {
   const kind = surface.kind;
   let part: OpeningPart;
+  if (kind === 'leaf-edge' || kind === 'leaf-top') return 'leaf_edge';
+  // A glazed door uses separate prisms for its rails and stiles. Only the
+  // outside perimeter belongs to the edge, never the glazing or hardware.
+  if (pose && (kind === 'door-stile' || kind === 'door-rail')) {
+    const along = ring.map(([x, y]) =>
+      (x - pose.hinge[0]) * pose.tangent[0] + (y - pose.hinge[1]) * pose.tangent[1]);
+    if ([0, pose.length].some(end => along.every(x => Math.abs(x - end) < 1e-5)) ||
+        [pose.bottom, pose.top].some(end => ring.every(p => Math.abs(p[2] - end) < 1e-5)))
+      return 'leaf_edge';
+  }
   if (kind === 'jamb-reveal' || kind === 'opening-lintel-underside') part = 'reveal';
   else if (kind === 'window-sill' || kind === 'window-sill-side') part = 'sill';
   else if (kind === 'door-frame' || kind === 'window-frame-side' || kind === 'window-frame-top' ||
@@ -17,19 +33,23 @@ export function paintableOpeningPart(surface: IsoOpeningSurface, ring: readonly 
     if (kind === 'leaf-front' || kind === 'leaf-back') {
       part = kind === 'leaf-front' ? pose.front : pose.front === 'leaf_a' ? 'leaf_b' : 'leaf_a';
     } else {
-      const centre = ring.reduce((sum, [x, y]) =>
-        sum + (y - pose.hinge[1]) * pose.tangent[0] - (x - pose.hinge[0]) * pose.tangent[1], 0) / ring.length;
-      part = centre >= 0 ? pose.front : pose.front === 'leaf_a' ? 'leaf_b' : 'leaf_a';
+      part = leafSide(ring, pose);
     }
   } else return;
   return part;
 }
 
 export function openingFinishProjection(surface: IsoOpeningSurface, face: Face, finish: OpeningFinish,
-  pose?: IsoOpeningPanel['finishPose']): FinishProjection | undefined {
-  const ring = face[0], part = paintableOpeningPart(surface, ring, pose);
+  pose?: IsoOpeningPanel['finishPose'], legacyEdges?: Pick<OpeningFinish, 'leaf_a' | 'leaf_b'>): FinishProjection | undefined {
+  const ring = face[0];
+  let part = paintableOpeningPart(surface, ring, pose);
   if (!part) return;
-  const style = finish[part];
+  let style = finish[part];
+  if (!style && part === 'leaf_edge' && legacyEdges && pose
+    && (surface.kind === 'door-stile' || surface.kind === 'door-rail')) {
+    part = leafSide(ring, pose);
+    style = legacyEdges[part];
+  }
   if (!style) return;
   const flat = ring.every(vertex => vertex[2] === ring[0][2]);
   if (flat) return { finish: style, faces: [face], basis: 'flat' };

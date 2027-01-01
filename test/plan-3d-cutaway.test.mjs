@@ -81,7 +81,7 @@ test('#2132 the cut follows jambs without opening a hole in the standing wall', 
     const top = { color: '#dddddd', opacity };
     const side = { color: '#555555', opacity };
     world.joinCut(cut,jambs,top,side,new Set());
-    const detail = cut.bindOpening(basis.id, world.openingMeshes(jambs,{},top,side));
+    const detail = cut.bindOpening(basis.id, world.openingMeshes(jambs,new Map(),top,side));
     const ray = new Raycaster();
     const hits = (height, z, meshes) => {
       ray.set(new Vector3(1.73,height,z+12),new Vector3(0,0,-1));
@@ -418,7 +418,7 @@ test('#1777 the card and the 3D world share one cut decision from the space data
 test('#1777 wall mode is per space, off by default, and survives saving and reopening',async()=>{
   const {newSpaceDialogDraft,savedSpaceDialogDraft,spaceDialogSettings}=await import('../test-build/editors/space-dialog-draft.js');
   const {spaceDisplayOf}=await import('../test-build/logic.js');
-  const space={id:'a',title:'A',settings:{transparent_walls_3d:true}};
+  const space={id:'a',title:'A',settings:{wall_transparency_3d:45}};
   assert.equal(newSpaceDialogDraft('New').lowerWalls3d,undefined);
   assert.equal(spaceDisplayOf(space).lowerWalls3d,undefined);
   assert.equal(savedSpaceDialogDraft({...space,settings:{lower_walls_3d:true}}).lowerWalls3d,undefined);
@@ -426,7 +426,7 @@ test('#1777 wall mode is per space, off by default, and survives saving and reop
   for(const mode of ['facade','nearest',undefined]){
     settings=spaceDialogSettings({...draft,lowerWalls3d:mode},settings);
     assert.equal(settings.lower_walls_3d,mode);
-    assert.equal(settings.transparent_walls_3d,true);
+    assert.equal(settings.wall_transparency_3d,45);
     const saved={...space,settings};
     draft=savedSpaceDialogDraft(saved);
     assert.equal(draft.lowerWalls3d,mode);

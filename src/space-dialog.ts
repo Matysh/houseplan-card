@@ -46,7 +46,7 @@ export interface SpaceDialogState {
   nameColor: FillColorEntry;
   wallFill: FillColorEntry;
   lowerWalls3d?: SpaceDisplay['lowerWalls3d'];
-  transparentWalls3d: boolean;
+  wallTransparency3d: number;
   timeLighting3d: boolean;
   constantLight3d: import('./plan-3d-sky').ConstantLight3d;
   wallSectionHeight?: number;
@@ -58,7 +58,6 @@ export interface SpaceDialogState {
   windowSillDefault?: number;
   windowHeightDefault?: number;
   openingDefaultsInput?: Partial<Record<OpeningHeightDefaultKey, { text: string; badInput: boolean }>>;
-  openingAccent3d?: FillColorEntry;
   bgColor: string | null;
   bgMode: SpaceBackgroundChoice;
   /** Older plans could choose the base behind images independently. */

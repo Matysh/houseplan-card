@@ -75,7 +75,7 @@ export function newSpaceDialogDraft(title: string): SpaceDialogState {
     mode: 'create', title, planUrl: null, planFile: null,
     ...initialSpaceDisplayDraft('draw'), hideDecor: false, hideOpenings: false, zeroWallStyle: 'dashed',
     roomColor: DEFAULT_ROOM_COLOR, roomOpacity: DEFAULT_ROOM_OPACITY, fillMode: 'custom',
-    nameColor: { ...DEFAULT_NAME_COLOR }, wallFill: { ...DEFAULT_WALL_FILL }, transparentWalls3d: false, ...spaceLightingDraft(),
+    nameColor: { ...DEFAULT_NAME_COLOR }, wallFill: { ...DEFAULT_WALL_FILL }, wallTransparency3d: 0, ...spaceLightingDraft(),
     customFill: { ...DEFAULT_CUSTOM_FILL, a: 0 }, glowEnabled: true, ...spaceBackgroundDraft(),
     tempMin: DEFAULT_TEMP_MIN, tempMax: DEFAULT_TEMP_MAX,
     tempMinInput: String(DEFAULT_TEMP_MIN), tempMaxInput: String(DEFAULT_TEMP_MAX),
@@ -94,8 +94,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, globalMode?: unknown, gene
     source: sp.plan_url ? 'file' : 'draw', showBorders: disp.showBorders, showNames: disp.showNames,
     zeroWallStyle: zeroWallStyleOf(sp), displayTouched: true,
     hideDecor: disp.hideDecor, hideOpenings: disp.hideOpenings, roomColor: disp.color, roomOpacity: disp.opacity,
-    nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d, lowerWalls3d: disp.lowerWalls3d,
-    openingAccent3d: disp.openingAccent3d,
+    nameColor: disp.nameColor, wallFill: disp.wallFill, wallTransparency3d: disp.wallTransparency3d, lowerWalls3d: disp.lowerWalls3d,
     ...spaceLightingDraft(lightingSpaceOf(sp.settings, general)),
     wallSectionHeight: typeof sp.settings?.wall_section_height_cm === 'number' ? sp.settings.wall_section_height_cm : undefined,
     roomLabelHeightCm: roomLabelHeightOverrideCm(sp.settings),
@@ -127,10 +126,6 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
     room_color: d.roomColor, room_opacity: d.roomOpacity, bg_color: d.bgColor || undefined,
     name_color: { ...((previous?.name_color as Record<string, unknown> | undefined) || {}), ...appearance.nameColor },
     wall_fill: { ...((previous?.wall_fill as Record<string, unknown> | undefined) || {}), ...appearance.wallFill },
-    ...(d.openingAccent3d ? { opening_accent_3d: {
-      ...(previous?.opening_accent_3d as Record<string, unknown> | undefined),
-      ...d.openingAccent3d,
-    } } : {}),
     bg_mode: background.background_images.mode === 'off' ? background.bg_mode : d.bgImageBase ?? background.bg_mode,
     north_deg: d.northDeg ?? undefined, sun_rays: d.sunRays,
     sun_ray_origin: d.sunRayOrigin, moon: d.moon, glow_radius_cm: d.glowRadiusCm,
@@ -160,8 +155,9 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
   else delete settings.time_lighting_3d;
   if (d.constantLight3d === 'night' || d.constantLight3d === 'twilight') settings.constant_light_3d = d.constantLight3d;
   else delete settings.constant_light_3d;
-  if (d.transparentWalls3d) settings.transparent_walls_3d = true;
-  else delete settings.transparent_walls_3d;
+  delete settings.transparent_walls_3d;
+  if (d.wallTransparency3d > 0) settings.wall_transparency_3d = d.wallTransparency3d;
+  else delete settings.wall_transparency_3d;
   delete settings.device_shadows_3d;
   writeSpaceDeviceBatterySetting(settings, d.deviceBatteryMode);
   return writeSpaceSignalVisibility(settings, d.showLqiMode);

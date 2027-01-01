@@ -436,25 +436,30 @@ function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:strin
         {value:'facade',label:st('space.lower_walls_3d.facade')},
         {value:'nearest',label:st('space.lower_walls_3d.nearest')}],
       onChange:v => set(port,{...d,lowerWalls3d:v === 'off' ? undefined : v})})});
-  const transparency = toggleRow({id:id('transparent-walls-3d'), title:st('space.transparent_walls_3d'),
-    help:port.northControl ? shelp('space.transparent_walls_3d.help') : nothing,
-    caption:port.northControl ? undefined : st('space.transparent_walls_3d.help'), checked:d.transparentWalls3d,
-    onChange:v => set(port,{...d,transparentWalls3d:v})});
-  const accent = colorRow({label:st('space.opening_accent_3d'),help:shelp('space.opening_accent_3d.help'),
-    picker:colorField({hex:d.openingAccent3d?.c || '#ffffff',opacity:d.openingAccent3d?.a ?? 1,
-      picker:html`<hp-color-opacity data-hp="field" data-field=${id('opening-accent-3d')}
-        .label=${st('space.opening_accent_3d')} hide-label flat-swatch .opacityLabel=${t('space.opacity')}
-        .pickerLabels=${host._colorPickerLabels} .color=${d.openingAccent3d?.c || '#ffffff'} .opacity=${d.openingAccent3d?.a ?? 1}
-        @hp-color-opacity-change=${(e:CustomEvent<{color:string;opacity:number}>)=>set(port,{...d,openingAccent3d:{c:e.detail.color,a:e.detail.opacity}})}
-      ></hp-color-opacity>`})});
+  const transparency = field({label:st('space.transparent_walls_3d'), help:shelp('space.transparent_walls_3d.help'),
+    control:unitInput({id:id('wall-transparency-3d'),fieldId:'wall-transparency-3d',wide:!!port.northControl,
+      ariaLabel:st('space.transparent_walls_3d'),value:String(d.wallTransparency3d ?? 0),
+      min:0,max:100,step:1,unit:'%',placeholder:'0',
+      onInput:(raw, input) => {
+        if (raw === '') return;
+        const percent = Math.min(100, Math.max(0, Math.round(Number(raw))));
+        if (!Number.isFinite(percent)) return;
+        if (raw !== String(percent)) input.value = String(percent);
+        set(port,{...d,wallTransparency3d:percent});
+      },
+      onChange:(raw,input) => {
+        if (!raw) {
+          input.value = '0';
+          set(port,{...d,wallTransparency3d:0});
+        }
+      }})});
   const openingHeights = host._haOpeningHeightDefaultsApi === 1 ? defaults : [];
   const rows: FormSectionContent[] = port.northControl ? [
-    html`${subsection({title:st('space.visibility')})}${wallVisibility}
-      ${transparency}`,
+    html`${subsection({title:st('space.visibility')})}<div class="hpf-space-pair">${wallVisibility}${transparency}</div>`,
     html`<div class="hpf-space-pair">${heights}</div>`,
-    html`${subsection({title:st('space.openings_group')})}${accent}
-      ${openingHeights.length ? html`<div class="hpf-opening-heights">${openingHeights}</div>` : nothing}`,
-  ] : [...heights, wallVisibility, transparency, accent, ...openingHeights];
+    ...(openingHeights.length ? [html`${subsection({title:st('space.openings_group')})}
+      <div class="hpf-opening-heights">${openingHeights}</div>`] : []),
+  ] : [...heights, wallVisibility, transparency, ...openingHeights];
   return formCard({id:'3d',title:st('space.section_3d'),body:spaceFormSections(port,rows)});
 }
 

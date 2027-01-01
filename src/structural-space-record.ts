@@ -10,7 +10,7 @@ export function structuralSpaceRecord(record: unknown, ...nonStructural: readonl
 // masonry/clean-floor geometry. Visibility is still part of the contact and
 // light consumers' own demand keys. Unknown compatible settings stay physical.
 const DISPLAY_SETTINGS = new Set([
-  'bg_mode', 'bg_color', 'room_color', 'room_opacity', 'name_color', 'wall_fill', 'transparent_walls_3d', 'device_shadows_3d', 'lower_walls_3d', 'time_lighting_3d',
+  'bg_mode', 'bg_color', 'room_color', 'room_opacity', 'name_color', 'wall_fill', 'wall_transparency_3d', 'transparent_walls_3d', 'device_shadows_3d', 'lower_walls_3d', 'time_lighting_3d',
   'constant_light_3d', 'show_names', 'show_borders', 'hide_decor', 'hide_openings', 'fill_mode', 'custom_fill',
   'glow_enabled', 'temp_min', 'temp_max', 'card_name_scale', 'card_label_scale',
   'label_temp', 'label_hum', 'label_co2', 'label_lqi', 'label_light',
@@ -40,7 +40,7 @@ function physicalRecord(record: unknown, excluded: readonly string[]): unknown {
 /** Known source/placement fields that do not alter masonry (#1098).
  * plan_url/plan_aspect and unknown extensions deliberately remain significant. */
 export const PHYSICAL_PRESENTATION_FIELDS = [
-  'led_strips', 'stairs', 'plan_x', 'plan_y', 'plan_scale', 'plan_scale_x',
+  'led_strips', 'stairs', 'wall_cut_finish', 'finish_appearance_version', 'plan_x', 'plan_y', 'plan_scale', 'plan_scale_x',
   'plan_scale_y', 'plan_angle', 'plan_opacity',
 ] as const;
 
@@ -65,9 +65,10 @@ export function physicalSpaceRecord(record: unknown, ...nonStructural: readonly 
     ...(Array.isArray(structural.openings) ? { openings: structural.openings.map(opening => {
       const value = opening as Record<string, unknown> | null;
       const features = value?.opening_features as { version?: unknown } | undefined;
-      if (features?.version === 1) return physicalRecord(value, ['opening_features', 'swing_position']);
-      return value && typeof value === 'object' && 'swing_position' in value
-        ? physicalRecord(value, ['swing_position']) : opening;
+      const display = ['swing_position', 'legacy_tint_3d', 'legacy_leaf_edge_3d'];
+      if (features?.version === 1) return physicalRecord(value, ['opening_features', ...display]);
+      return value && typeof value === 'object' && display.some(key => key in value)
+        ? physicalRecord(value, display) : opening;
     }) } : {}),
   };
 }

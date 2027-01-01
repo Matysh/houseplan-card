@@ -142,6 +142,7 @@ def test_issue1037_appearance_survives_transfer_without_target_global_leak(tmp_p
     space = parsed["payload"]["config"]["spaces"][0]
     assert space["settings"]["name_color"] == {"c": "#456789", "a": 0.45}
     assert space["settings"]["wall_fill"] == {"c": "#112233", "a": 0}
+    # Parsing preserves the archived envelope until its blob references are verified.
     assert space["settings"]["opening_accent_3d"] == accent
     assert space["settings"]["transparent_walls_3d"] is True
     assert space["settings"]["lower_walls_3d"] == "nearest"
@@ -153,8 +154,8 @@ def test_issue1037_appearance_survives_transfer_without_target_global_leak(tmp_p
         target_before = copy.deepcopy(target["settings"])
         merged, _layout, _details = build_space_merge(parsed, target, {}, "skip")
         assert merged["spaces"][-1]["settings"]["wall_fill"] == {"c": "#112233", "a": 0}
-        assert merged["spaces"][-1]["settings"]["opening_accent_3d"] == accent
-        assert merged["spaces"][-1]["settings"]["transparent_walls_3d"] is True
+        assert "opening_accent_3d" not in merged["spaces"][-1]["settings"]
+        assert merged["spaces"][-1]["settings"]["wall_transparency_3d"] == 100
         assert merged["spaces"][-1]["settings"]["lower_walls_3d"] == "nearest"
         assert "transparent_walls_3d" not in merged["spaces"][0]["settings"]
         assert "lower_walls_3d" not in merged["spaces"][0]["settings"]
@@ -4116,3 +4117,25 @@ def test_device_shadows_setting_survives_transfer(tmp_path, kind, plan_only, ena
         current, {}, confirm_missing_content=True)
     assert sum(space.get("settings", {}).get("device_shadows_3d") is False
                for space in imported["spaces"]) == int(enabled is False)
+
+
+@pytest.mark.parametrize("cut", [None, {"material": "tile", "color": "#223344", "variant": "subway"}])
+def test_2161_current_space_json_preserves_cut_version_and_zero(tmp_path, cut):
+    config = _config()
+    space = config["spaces"][0]
+    space["finish_appearance_version"] = 1
+    space.setdefault("settings", {})["wall_transparency_3d"] = 0
+    if cut is not None:
+        space["wall_cut_finish"] = cut
+    document, _ = create_export(SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="same"),
+        {"config": config, "rev": 1}, {"layout": {}, "rev": 0}, kind="space", space_id="ground",
+        plan_only=True, card_version="review", config_root=tmp_path)
+    assert document["export_version"] == 7
+    imported = parse_document(json.dumps(document).encode())["payload"]["config"]["spaces"][0]
+    assert imported["settings"]["wall_transparency_3d"] == 0
+    assert imported.get("wall_cut_finish") == cut
+    assert imported["finish_appearance_version"] == 1
+    document["export_version"] = 6
+    with pytest.raises(ImportFailure) as failure:
+        parse_document(json.dumps(document).encode())
+    assert failure.value.code == "unsupported_export_version"

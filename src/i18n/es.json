@@ -680,7 +680,7 @@
   "space.zero_wall_style.help": "Las paredes discontinuas de grosor cero dejan pasar el halo de luz y los rayos del sol; las continuas los bloquean como barreras sin superficie. La elección afecta a todas estas paredes del espacio, aunque su línea esté oculta en la vista.",
   "space.zero_wall_style.help.aria": "Ayuda: estilo de paredes de grosor cero",
   "space.show_names": "Mostrar nombres de habitaciones",
-  "space.room_color": "Color del rayado de paredes (parte superior en 3D)",
+  "space.room_color": "Color del rayado de paredes (2D)",
   "space.opacity": "Opacidad",
   "space.fill_label": "Relleno de habitaciones",
   "space.fill_mode.help": "«Color personalizado» es solo estilo; «Luz», «Temperatura» y «LQI» usan datos actuales de Home Assistant. El halo se activa por separado.",

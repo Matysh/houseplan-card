@@ -508,3 +508,72 @@ def test_swing_door_position_round_trips_through_portable_copy_and_old_writer_sh
     edited = copy.deepcopy(source)
     edited["spaces"][0]["openings"][0]["type"] = "window"
     assert "swing_position" not in CONFIG_SCHEMA(edited)["spaces"][0]["openings"][0]
+
+
+async def test_2161_failed_migration_can_be_retried_and_preserves_a_downloadable_before_image(
+    hass, hass_ws_client, monkeypatch,
+):
+    from custom_components.houseplan import plan_graph_source
+    from custom_components.houseplan.core.finish_appearance import (
+        FINISH_APPEARANCE_BACKUP,
+    )
+    from custom_components.houseplan.store import (
+        async_migrate_finish_appearance,
+        async_resolve_pending_pair,
+    )
+
+    source = await setup_source(hass, "wall", 11)
+    space = source["spaces"][0]
+    tint = {"c": "#776655", "a": .35}
+    space.setdefault("settings", {}).update(
+        opening_accent_3d=tint, transparent_walls_3d=True, wall_fill={"c": "#ffffff", "a": .45},
+    )
+    runtime = get_data(hass)
+    await runtime.config_store.async_save({"rev": 7, "config": source})
+    await async_save_layout_state(runtime, {}, {}, 3)
+
+    async def disk_full(*_args):
+        raise OSError("no space left")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(plan_graph_source, "save_source", disk_full)
+        async with runtime.write_lock:
+            previous = await async_resolve_pending_pair(runtime)
+            failed = await async_migrate_finish_appearance(runtime, previous)
+        assert failed == previous
+    old_api = await hass_ws_client(hass)
+    await old_api.send_json_auto_id({"type": "houseplan/config/get"})
+    before = (await old_api.receive_json())["result"]
+    assert before["finish_appearance_recovery"] is True
+    assert before["config"]["spaces"][0]["settings"]["opening_accent_3d"] == tint
+    await old_api.send_json_auto_id({"type": "houseplan/config/set", "config": before["config"],
+                                     "expected_rev": before["rev"], "surface_finish_api": 2})
+    rejected = await old_api.receive_json()
+    assert rejected["error"]["code"] == "finish_appearance_recovery"
+
+    save_config = runtime.config_store.async_save
+
+    async def fail_new_config(data):
+        if data.get("config", {}).get("spaces", [{}])[0].get("finish_appearance_version"):
+            await disk_full()
+        return await save_config(data)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(runtime.config_store, "async_save", fail_new_config)
+        async with runtime.write_lock:
+            failed = await async_migrate_finish_appearance(runtime, previous)
+        assert failed == previous
+        assert await runtime.config_store.async_load() == previous.config_data
+        assert await runtime.store.async_load() == previous.layout_data
+
+    async with runtime.write_lock:
+        migrated = await async_migrate_finish_appearance(runtime, previous)
+        assert await async_migrate_finish_appearance(runtime, migrated) == migrated
+    assert migrated.config_data["rev"] == 8
+    original = await plan_graph_source.load_source(hass, migrated.layout_data[FINISH_APPEARANCE_BACKUP])
+    assert original["config"] == previous.config_data["config"]
+    await old_api.send_json_auto_id({"type": "houseplan/config/get"})
+    result = (await old_api.receive_json())["result"]
+    assert result["surface_finish_api"] == 2
+    assert result["config"]["spaces"][0]["settings"]["wall_transparency_3d"] == 55
+    assert result["config"]["spaces"][0]["openings"][0]["legacy_tint_3d"] == tint

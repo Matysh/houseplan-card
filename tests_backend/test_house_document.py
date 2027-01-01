@@ -168,3 +168,24 @@ def test_house_privacy_and_new_field_types_refuse_injection(mutation):
     mutation(document)
     with pytest.raises(ImportFailure):
         parse_document(json.dumps(document).encode())
+
+
+def test_2161_house_transfer_keeps_shared_cut_and_opening_edge():
+    config = source()
+    space = config["spaces"][0]
+    cut = {"material": "image", "image": {"asset_id": "1" * 64}}
+    edge = {"material": "wood", "color": "#112233"}
+    space.update(finish_appearance_version=1, wall_cut_finish=cut)
+    space["settings"]["wall_transparency_3d"] = 35
+    space["openings"][0]["finish"] = {"leaf_edge": edge}
+    document, _ = export_document(SimpleNamespace(instance_id="test-house", integration_version="test"),
+        {"config": config, "rev": 7}, {"layout": {}, "rev": 3}, "test")
+    assert document["required_api"]["surface_finish_api"] == 2
+    parsed = parse_document(json.dumps(document).encode())
+    plan, _, _ = build_merge(parsed, {"model_version": 11, "spaces": [], "markers": [], "settings": {}}, {})
+    saved = plan["spaces"][0]
+    assert saved["settings"]["wall_transparency_3d"] == 35
+    assert saved["finish_appearance_version"] == 1
+    assert saved["wall_cut_finish"] == cut
+    assert saved["openings"][0]["finish"]["leaf_edge"] == edge
+    assert plan["spaces"][1]["openings"][0]["legacy_tint_3d"] == {"c": "#e08030", "a": .35}

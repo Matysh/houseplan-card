@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "issue": 2161,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Adds an independent 3D wall presentation and new finish controls for openings and the shared masonry cut.",
+  "summary": {
+    "en": "Finish the wall cuts and column tops together, paint door edges, and reuse a material without changing the surface color. Set 3D wall transparency independently of the 2D plan.",
+    "ru": "Оформляйте срезы стен и верх колонн вместе, красьте торцы дверей и применяйте недавние материалы с сохранением цвета. У стен в 3D теперь своя настройка прозрачности."
+  },
+  "evidence": [
+    {
+      "frames": ["paint-editor/surfaces/*.png", "admin/settings/space-after-reload.png"],
+      "change": "Shared wall cut and door edge sections are available in Finishes. Space settings use a percentage field for 3D wall transparency."
+    }
+  ]
+}

@@ -42,6 +42,7 @@ from .content_index import (
 )
 from .coordinate_units import source_plan_span_cm
 from .decor_assets import background_image_refs
+from .finish_appearance import materialize_plan_finish_appearance
 from .furniture_workstation import merge_repair_reports as merge_workstation_reports
 from .furniture_workstation import (
     remap_workstation_items,
@@ -68,7 +69,7 @@ from .ports import PortableIdentity
 from .ports import PortableRuntime as PortableRuntime
 from .room_appearance import normalize_room_appearance as normalize_room_appearance
 from .scene_heights import opening_height_fields
-from .surface_finish import space_has_surface_finish, surface_finish_image_refs
+from .surface_finish import required_surface_finish_api, surface_finish_image_refs
 from .validation import CONFIG_SCHEMA as CONFIG_SCHEMA
 from .validation import LAYOUT_SCHEMA as LAYOUT_SCHEMA
 from .validation import MAX_CONFIG_BYTES as MAX_CONFIG_BYTES
@@ -98,13 +99,14 @@ FORMAT = "houseplan-export"
 
 # Full/space JSON version required by each furniture-link capability.
 FURNITURE_EXPORT_VERSIONS = (0, 4, 5)
-SURFACE_FINISH_EXPORT_VERSION = 6
+SURFACE_FINISH_EXPORT_VERSIONS = (0, 6, 7)
 
 
 def _portable_version(config: dict[str, Any], *, plain: int) -> int:
     """The JSON version a reader needs for this plan; `plain` when it uses no newer feature."""
-    if any(space_has_surface_finish(space) for space in config.get("spaces") or []):
-        return SURFACE_FINISH_EXPORT_VERSION
+    finish_version = SURFACE_FINISH_EXPORT_VERSIONS[required_surface_finish_api(config)]
+    if finish_version:
+        return finish_version
     return FURNITURE_EXPORT_VERSIONS[required_workstation_api(config)] or (EXPORT_VERSION if any(
         "opening_features" in opening for space in config.get("spaces") or []
         for opening in space.get("openings") or []
@@ -193,11 +195,11 @@ _DECOR_ASSET_MIME_TYPES = frozenset(_DECOR_ASSET_MIME_BY_SUFFIX.values())
 _SPACE_PLAN_FIELDS = (
     "id", "title", "cell_cm", "coordinate_version", "plan_url", "plan_aspect", "plan_x", "plan_y",
     "plan_scale", "plan_scale_x", "plan_scale_y", "plan_angle", "plan_opacity", "view_box",
-    "zero_wall_style",
+    "zero_wall_style", "wall_cut_finish", "finish_appearance_version",
 )
 _SPACE_DISPLAY_FIELDS = (
     "show_borders", "show_names", "room_color", "bg_color", "room_opacity", "name_color", "wall_fill",
-    "opening_accent_3d", "transparent_walls_3d", "device_shadows_3d", "lower_walls_3d", "wall_section_height_cm", "room_label_height_cm",
+    "opening_accent_3d", "transparent_walls_3d", "wall_transparency_3d", "device_shadows_3d", "lower_walls_3d", "wall_section_height_cm", "room_label_height_cm",
     "door_height_default_cm", "window_sill_default_cm", "window_height_default_cm",
     "fill_mode", "custom_fill", "glow_enabled", "temp_min", "temp_max",
     "show_lqi", "show_lqi_mode", "hide_decor", "hide_openings", "label_temp", "label_hum",
@@ -437,7 +439,7 @@ def _project_plan_only_space(space: dict[str, Any]) -> dict[str, Any]:
         projected["openings"] = [
             clear_opening_bindings(_pick_fields(
                 opening,
-                ("id", "type", "x", "y", "angle", "length", "finish")
+                ("id", "type", "x", "y", "angle", "length", "finish", "legacy_tint_3d", "legacy_leaf_edge_3d")
                 + (() if opening.get("type") == "passage" else ("flip_h", "flip_v"))
                 + (("light_transparent", "swing_position") if opening.get("type") == "door" else ())
                 + (("opening_features",) if "opening_features" in opening else ())
@@ -881,7 +883,7 @@ def parse_document(
             document["_agent_floor"] = True
     if not isinstance(document, dict) or document.get("format") != FORMAT:
         raise ImportFailure("invalid_format", "Not a House Plan export")
-    if type(document.get("export_version")) is not int or document["export_version"] not in (1, 2, EXPORT_VERSION, *FURNITURE_EXPORT_VERSIONS[1:], SURFACE_FINISH_EXPORT_VERSION):
+    if type(document.get("export_version")) is not int or document["export_version"] not in (1, 2, EXPORT_VERSION, *FURNITURE_EXPORT_VERSIONS[1:], *SURFACE_FINISH_EXPORT_VERSIONS[1:]):
         raise ImportFailure("unsupported_export_version", "Unsupported export version")
     if document.get("kind") not in ("full", "space"):
         raise ImportFailure("invalid_format", "Export kind must be full or space")
@@ -907,9 +909,7 @@ def parse_document(
         furniture_version = FURNITURE_EXPORT_VERSIONS[required_workstation_api(config_candidate)]
         if document["export_version"] < furniture_version:
             raise ImportFailure("unsupported_export_version", "The export version does not support these furniture links")
-        if document["export_version"] < SURFACE_FINISH_EXPORT_VERSION and any(
-            space_has_surface_finish(space) for space in config_candidate.get("spaces") or [] if isinstance(space, dict)
-        ):
+        if document["export_version"] < SURFACE_FINISH_EXPORT_VERSIONS[required_surface_finish_api(config_candidate)]:
             raise ImportFailure("unsupported_export_version", "This export version does not support surface finishes")
         workstations = merge_workstation_reports(workstation_repairs, repair_workstations(config_candidate))
         for space in config_candidate.get("spaces", []):
@@ -1538,7 +1538,7 @@ def build_space_merge(
     """Create the exact independent space copy used by preview and apply."""
     if duplicate_policy not in ("skip", "virtual"):
         raise ImportFailure("invalid_format", "Unknown duplicate policy")
-    incoming = _json_copy(document["payload"]["config"])
+    incoming = materialize_plan_finish_appearance(_json_copy(document["payload"]["config"]))
     spaces = incoming.get("spaces") or []
     if len(spaces) != 1:
         raise ImportFailure("invalid_config", "A space export must contain exactly one space")
@@ -2187,7 +2187,9 @@ def _materialize_import_candidate(
                 raise ImportFailure("invalid_config", "Cannot convert the imported plan to centimetres") from err
         from .lighting_settings import materialize_plan_lighting
 
-        imported_config = materialize_plan_lighting(imported_config)
+        # ZIP paths and source blobs have already been verified and staged.
+        # The new cut and edge snapshot may add references to the same images.
+        imported_config = materialize_plan_finish_appearance(materialize_plan_lighting(imported_config))
         prepared["payload"]["config"] = imported_config
     except (ObsoletePlanFormat, WallSegmentMigrationError, GraphError) as err:
         raise ImportFailure(err.code, str(err)) from err

@@ -24,6 +24,7 @@ from custom_components.houseplan.const import (
     STORAGE_VERSION,
 )
 from custom_components.houseplan.core.backup_archive import build_archive
+from custom_components.houseplan.core.finish_appearance import materialize_plan_finish_appearance
 from custom_components.houseplan.core.lighting_settings import materialize_plan_lighting
 from custom_components.houseplan.repairs import PLAN_UPGRADE_ISSUE
 
@@ -80,8 +81,11 @@ async def test_real_home_starts_with_the_same_physical_size_and_only_once(hass, 
     assert ir.async_get(hass).async_get_issue(DOMAIN, PLAN_UPGRADE_ISSUE) is None
     assert_same_home(name, config["config"], layout["layout"])
     if name not in corpus.CONVERTED:
-        assert config["config"] == materialize_plan_lighting(halves[0]["config"])
-        assert config["rev"] == halves[0]["rev"] + 1 and layout["rev"] == halves[1]["rev"]
+        lit = materialize_plan_lighting(halves[0]["config"])
+        finished = materialize_plan_finish_appearance(lit)
+        assert config["config"] == finished
+        assert config["rev"] == halves[0]["rev"] + 1 + (finished is not lit)
+        assert layout["rev"] == halves[1]["rev"]
         assert layout["layout"] == halves[1]["layout"]
         assert layout["lighting_migration_backup"]["store"].startswith("houseplan.plan_graph_source.")
         assert all(space["settings"]["plan_lighting_version"] == 1 for space in config["config"]["spaces"])

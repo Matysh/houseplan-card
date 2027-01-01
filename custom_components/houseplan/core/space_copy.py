@@ -14,7 +14,7 @@ from .opening_orientation import transport_opening_orientations
 COPY_KEYS = (
     "settings", "zero_wall_style", "cell_cm", "coordinate_version", "view_box", "plan_url", "plan_aspect",
     "plan_x", "plan_y", "plan_scale", "plan_scale_x", "plan_scale_y", "plan_angle",
-    "plan_opacity",
+    "plan_opacity", "wall_cut_finish", "finish_appearance_version",
 )
 
 
@@ -64,6 +64,8 @@ def space_copy_candidate(config: dict, source_id: str, title: str, seed: str,
         mapping = walls if host["kind"] == "wall" else partitions
         item = {**copy.deepcopy(opening), "id": new_id("co"),
                 "host": {**copy.deepcopy(host), "kind": "partition", "id": mapping[host["id"]]}}
+        item.pop("legacy_tint_3d", None)
+        item.pop("legacy_leaf_edge_3d", None)
         item = clear_opening_bindings(item)
         openings.append(item)
     selected_decor = [item for item in source.get("decor", [])

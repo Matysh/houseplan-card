@@ -440,7 +440,8 @@ async def _commit_pair(
     from .graph_write import prepare_graph_pair
     if (getattr(rt, "hass", None) is not None
             and pending.get("kind") not in {"house_import", "house_import_rollback",
-                                            "lighting_migration", "lighting_migration_rollback"}):
+                                            "lighting_migration", "lighting_migration_rollback",
+                                            "finish_appearance_migration", "finish_appearance_migration_rollback"}):
         from .plan_graph_exact import GraphError
         try:
             await prepare_graph_pair(rt, pending, rollback)
@@ -632,7 +633,7 @@ async def ws_marker_copy(hass: HomeAssistant, connection, msg: dict[str, Any]) -
         vol.Optional("card_version", default=""): str,
         vol.Optional("archive", default=False): bool,
         vol.Optional("migration_source", default=False): bool,
-        vol.Optional("migration_source_kind", default="config"): vol.In(["config", "graph", "scale", "lighting"]),
+        vol.Optional("migration_source_kind", default="config"): vol.In(["config", "graph", "scale", "lighting", "finishes"]),
         vol.Optional("plan_graph_migration_source", default=False): bool,
         vol.Optional("migration_source_sha256"): vol.All(str, vol.Match(r"^[0-9a-f]{64}$")),
     }

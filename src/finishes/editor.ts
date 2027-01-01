@@ -3,6 +3,8 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import '../hp-color-opacity';
 import { propertiesT, type PropertiesString } from '../editors/properties/strings';
+import { isoOpeningMaterialVars } from '../iso-materials';
+import type { OpeningCfg } from '../types';
 import type { langOf } from '../i18n';
 import { selectControl, toggleRow, unitInput } from '../editors/form-kit';
 import { propertiesHeader, propertiesHint } from '../editors/properties/header';
@@ -74,6 +76,34 @@ const addressKey = (address: FinishAddress) => address.kind === 'wall'
   : address.kind === 'object' ? JSON.stringify([address.kind, address.id, address.collection, address.part])
   : JSON.stringify([address.kind, address.id, address.kind === 'opening' ? address.part : '']);
 
+function recentStyle(material: BuiltInMaterial, value: unknown): SurfaceFinish | undefined {
+  if (!value || typeof value !== 'object') return;
+  const raw = value as Record<string, unknown>;
+  if (raw.material !== material) return;
+  const inRange = (x: unknown, min: number, max: number): x is number =>
+    typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max;
+  const pair = (x: unknown, min: number, max: number): x is [number, number] =>
+    Array.isArray(x) && x.length === 2 && x.every(n => inRange(n, min, max));
+  const joint = raw.joint as Record<string, unknown> | undefined;
+  const checked = resolveFinish({
+    material,
+    ...(typeof raw.variant === 'string' && { variant: raw.variant }),
+    ...(raw.gloss === 'matte' || raw.gloss === 'satin' || raw.gloss === 'gloss' ? { gloss: raw.gloss } : {}),
+    ...(raw.layout === 'grid' || raw.layout === 'half' ? { layout: raw.layout } : {}),
+    ...(pair(raw.cell_cm, 1, 600) && { cell_cm: raw.cell_cm }),
+    ...(pair(raw.offset_cm, -Number.MAX_VALUE, Number.MAX_VALUE) && { offset_cm: raw.offset_cm }),
+    ...(inRange(raw.angle, 0, 360) && raw.angle !== 360 && { angle: raw.angle }),
+    ...(inRange(raw.scale, .25, 4) && { scale: raw.scale }),
+    ...(joint && typeof joint === 'object' && { joint: {
+      ...(inRange(joint.mm, 0, 50) && { mm: joint.mm }),
+      ...(typeof joint.color === 'string' && /^#[0-9a-f]{6}$/i.test(joint.color) && { color: joint.color }),
+    } }),
+  });
+  if (!checked) return;
+  const { color: _base, ...style } = checked;
+  return style;
+}
+
 export class PaintEditor {
   private target?: PaintTarget;
   private baseline?: ReturnType<PaintEditorPort['baseline']>;
@@ -100,6 +130,8 @@ export class PaintEditor {
   private galleryPart?: PaintSection;
   private recent: string[] = [];
   private recentMaterials: BuiltInMaterial[] = [];
+  private readonly recentStyles = new Map<BuiltInMaterial, SurfaceFinish>();
+  private readonly peerColors = new Map<string, string>();
   private readonly samples = new Map<BuiltInMaterial, string>();
   private readonly previews = new Map<BuiltInMaterial, HTMLCanvasElement>();
   private preview = new Map<string, FinishChange>();
@@ -114,7 +146,25 @@ export class PaintEditor {
       const used = JSON.parse(localStorage.getItem('houseplan.paint.recent-materials') || '[]');
       if (Array.isArray(used)) this.recentMaterials = [...new Set(used.filter(key => typeof key === 'string'
         && Object.prototype.hasOwnProperty.call(FINISH_MATERIALS, key)))].slice(0, 6);
+      const styles = JSON.parse(localStorage.getItem('houseplan.paint.recent-styles') || '{}');
+      for (const key of this.recentMaterials) {
+        const style = styles?.[key];
+        const checked = recentStyle(key, style);
+        if (checked) this.recentStyles.set(key, checked);
+      }
     } catch { /* Storage can be disabled or cleared by the browser. */ }
+  }
+
+  private rememberStyle(value?: SurfaceFinish): void {
+    const finish = resolveFinish(value);
+    if (!finish || finish.material === 'image') return;
+    const { color: _surfaceColor, ...style } = finish;
+    const key = finish.material;
+    if (jsonValueEqual(this.recentStyles.get(key) ?? null, style)) return;
+    this.recentStyles.set(key, style);
+    try {
+      localStorage.setItem('houseplan.paint.recent-styles', JSON.stringify(Object.fromEntries(this.recentStyles)));
+    } catch { /* The in-memory list still works when storage is disabled. */ }
   }
 
   private rememberColor(color: string): void {
@@ -140,6 +190,16 @@ export class PaintEditor {
   }
 
   private edits(): FinishChange[] {
+    const edits = this.expandedEdits();
+    if (!this.peerColors.size) return edits;
+    return edits.filter(edit => {
+      const color = this.peerColors.get(addressKey(edit.address));
+      if (color && edit.after) edit.after = { ...edit.after, color };
+      return !jsonValueEqual(edit.before ?? null, edit.after ?? null);
+    });
+  }
+
+  private expandedEdits(): FinishChange[] {
     const draft = this.draft;
     if (!draft) return [];
     if (this.group && this.target?.openingType && this.commonColor && !this.commonFinish) {
@@ -156,6 +216,15 @@ export class PaintEditor {
     }
     const edits = draft.edits(address => this.related(address));
     if (this.group && this.commonFinish) {
+      if (!this.commonFinish.value && !this.commonColor) {
+        const ids = new Set((this.target?.sections.flatMap(section => section.group ?? []) ?? [])
+          .filter(address => address.kind === 'opening').map(address => address.id));
+        for (const id of ids) {
+          const address = { kind: 'openingTint', id } as const;
+          const before = findFinish(draft.baseline, address);
+          if (before) edits.push({ address, before });
+        }
+      }
       for (const address of this.target?.extraLeaves ?? []) {
         const before = findFinish(draft.baseline, address);
         const after = this.commonColor ? this.recolor(this.commonFinish.value, this.commonColor) : this.commonFinish.value;
@@ -182,6 +251,16 @@ export class PaintEditor {
   visual(address: FinishAddress, saved?: SurfaceFinish): SurfaceFinish | undefined {
     const edit = this.preview.get(addressKey(address));
     return edit ? edit.after : saved;
+  }
+
+  openingVisual(opening: OpeningCfg): OpeningCfg {
+    const { id } = opening;
+    const edge = this.preview.has(addressKey({ kind: 'opening', id, part: 'leaf_edge' }));
+    const tint = this.preview.has(addressKey({ kind: 'openingTint', id }));
+    return edge || tint ? { ...opening,
+      legacy_leaf_edge_3d: edge ? undefined : opening.legacy_leaf_edge_3d,
+      legacy_tint_3d: tint ? undefined : opening.legacy_tint_3d,
+    } : opening;
   }
 
   hover(selection?: SurfaceSelection): void {
@@ -249,6 +328,7 @@ export class PaintEditor {
     // A separate section keeps the shared material controls independent from the frame.
     const frame = this.target?.openingType && this.target.sections.find(s => s.label === 'frame');
     this.common = frame ? { ...frame } : undefined;
+    this.peerColors.clear();
     this.commonFinish = undefined;
     this.commonColor = undefined;
     this.overrides.clear();
@@ -321,17 +401,65 @@ export class PaintEditor {
     return section === this.common ? this.sharedValue().value : this.draft?.get(section.address);
   }
 
-  private paintAll(finish?: SurfaceFinish, colorOnly?: string): void {
+  private surfaceColor(address: FinishAddress): string {
+    const key = addressKey(address);
+    const value = this.preview.has(key) ? this.preview.get(key)?.after : this.draft?.get(address);
+    const color = resolveFinish(value)?.color ?? value?.color;
+    if (color) return color;
+    if (address.kind === 'wallCut') return '#a2a8ae';
+    if (address.kind === 'wall' || address.kind === 'column') return '#ffffff';
+    if (address.kind === 'opening') {
+      const saved = this.baseline?.space.openings?.find(opening => opening.id === address.id);
+      const opening = saved && this.openingVisual(saved);
+      const tint = opening?.legacy_tint_3d;
+      const palette = isoOpeningMaterialVars(tint?.c, tint?.a);
+      const part = address.part;
+      if (part === 'leaf_edge') {
+        const legacy = opening?.legacy_leaf_edge_3d;
+        const old = resolveFinish(legacy?.leaf_a ?? legacy?.leaf_b);
+        if (old) return old.color;
+      }
+      const glazed = opening?.type === 'door' && opening.light_transparent;
+      const slot = part === 'frame' ? opening?.type === 'window' ? 'window-frame' : 'door-frame'
+        : part === 'sill' ? 'sill-top' : part === 'reveal' ? 'reveal'
+        : glazed ? 'frame' : part === 'leaf_edge' ? 'edge' : 'leaf';
+      return palette['--iso-opening-' + slot];
+    }
+    if (address.kind === 'object') {
+      const original = this.baseline && findFinish(this.baseline.space, address);
+      const part = this.target?.sections.find(section => addressKey(section.address) === key);
+      const saved = typeof original === 'object' ? original.color : undefined;
+      if (saved) return saved;
+      if (part?.colorOnly) return part.colorOnly.original;
+    }
+    return '#e8e4de';
+  }
+
+  private preservePeers(peers: readonly FinishAddress[], keep: boolean): void {
+    for (const peer of peers) {
+      if (keep) this.peerColors.set(addressKey(peer), this.surfaceColor(peer));
+      else this.peerColors.delete(addressKey(peer));
+    }
+  }
+
+  private paintAll(finish?: SurfaceFinish, colorOnly?: string, recent = false): void {
     if (!this.target?.openingType || !this.draft || !this.host.enabled() || this.host.failure()) return;
+    this.peerColors.clear();
+    this.preservePeers(this.target.extraLeaves ?? [], recent);
     this.commonColor = colorOnly;
     if (!colorOnly) {
       this.commonFinish = { value: finish };
       this.overrides.clear();
       this.alternates.clear();
+      if (!finish && this.target.selection.kind === 'opening') {
+        this.draft.set({ kind: 'openingTint', id: this.target.selection.id }, undefined, true);
+      }
     }
     this.galleryPart = undefined;
-    for (const { address } of this.target.sections) {
-      if (colorOnly) this.draft.set(address, this.recolor(this.draft.get(address), colorOnly), true);
+    for (const { address, group } of this.target.sections) {
+      this.preservePeers(group ?? [], recent);
+      if (recent && finish) this.draft.set(address, { ...finish, color: this.surfaceColor(address) }, true);
+      else if (colorOnly) this.draft.set(address, this.recolor(this.draft.get(address), colorOnly), true);
       else this.draft.set(address, finish, true);
     }
     this.pulse = false;
@@ -339,9 +467,12 @@ export class PaintEditor {
     this.change();
   }
 
-  private set(section: PaintSection, finish?: SurfaceFinish): void {
+  private set(section: PaintSection, finish?: SurfaceFinish, recent = false): void {
     if (!this.host.enabled() || this.host.failure()) return;
-    if (section === this.common) return this.paintAll(finish);
+    this.rememberStyle(finish);
+    if (section === this.common) return this.paintAll(finish, undefined, recent);
+    this.preservePeers([...section.same, ...section.group ?? []], recent);
+    if (recent && finish) finish = { ...finish, color: this.surfaceColor(section.address) };
     const mixed = this.baseline && this.related(section.address).some(peer =>
       !jsonValueEqual(findFinish(this.baseline!.space, peer) ?? null, finish ?? null));
     if (this.target?.openingType) this.overrides.add(section);
@@ -386,7 +517,7 @@ export class PaintEditor {
     }
   }
 
-  private setMaterial(section: PaintSection, material?: FinishMaterial): void {
+  private setMaterial(section: PaintSection, material?: FinishMaterial, recent = false): void {
     const current = this.currentFinish(section);
     const key = section === this.common ? 'common' : addressKey(section.address);
     const cache = section === this.common ? this.sharedAlternates : this.alternates;
@@ -400,6 +531,10 @@ export class PaintEditor {
     if (material) {
       this.recentMaterials = [material, ...this.recentMaterials.filter(key => key !== material)].slice(0, 6);
       try { localStorage.setItem('houseplan.paint.recent-materials', JSON.stringify(this.recentMaterials)); } catch {}
+    }
+    if (recent && material) {
+      this.set(section, this.recentStyles.get(material) ?? defaultFinish(material), true);
+      return;
     }
     const former = material && cache.get(JSON.stringify([key, material]));
     this.set(section, former || (material ? defaultFinish(material, current?.color) : undefined));
@@ -524,7 +659,7 @@ export class PaintEditor {
         <button type="button" class="hp-prop-choice hp-paint-material ${inherited ? 'active' : ''}" aria-pressed=${inherited}
           @click=${() => this.setMaterial(section)}>
           <span class="hp-paint-swatch" aria-hidden="true"><ha-icon icon="mdi:layers-outline"></ha-icon></span>
-          <span>${text.inherit}</span>
+          <span>${section.address.kind === 'opening' || section.address.kind === 'wallCut' ? text.originalOpening : text.inherit}</span>
         </button>
         ${materialsHere.map(material => html`
           <button type="button" class="hp-prop-choice hp-paint-material ${key === material ? 'active' : ''}"
@@ -562,7 +697,7 @@ export class PaintEditor {
           ${this.recentMaterials.filter(material => materialsHere.includes(material)).map(material => html`<button type="button" class="hp-prop-choice hp-paint-color hp-paint-sample"
             aria-label=${text.materialNames[materials.indexOf(material)]} data-hp-tooltip=${text.materialNames[materials.indexOf(material)]}
             aria-pressed=${key === material} style=${styleMap({ backgroundImage: this.samples.get(material) })}
-            @click=${() => this.setMaterial(section, material)}></button>`)}
+            @click=${() => this.setMaterial(section, material, true)}></button>`)}
         </div>` : nothing}
       ${image && !this.host.images().some(item => item.id === image.asset_id) ? html`<p>${text.missing}</p>` : nothing}
       <div class="hp-prop-fields">
@@ -579,7 +714,7 @@ export class PaintEditor {
           }) : nothing}
         ${finish && canSetGloss(finish) ? this.select('paint-gloss', text.gloss, finish.gloss ?? 'matte', ['matte', 'satin', 'gloss'] as const,
           value => value === 'gloss' ? text.shiny : text[value], gloss => update({ gloss })) : nothing}
-        ${image && ['wall', 'floor', 'leaf'].includes(section.role) ? this.select('paint-fit', text.fit, image.fit ?? 'tile',
+        ${image && ['wall', 'floor', 'leaf', 'top'].includes(section.role) ? this.select('paint-fit', text.fit, image.fit ?? 'tile',
           ['cover', 'contain', 'stretch', 'tile'] as const, value => text[value], fit => update({ image: { ...image, fit } })) : nothing}
         ${finish && key !== 'paint' && (!image || imageTile || section.role === 'floor')
           ? this.number(text.angle + ' (°)', finish.angle ?? 0, 0, 359, angle => update({ angle })) : nothing}
@@ -644,7 +779,7 @@ export class PaintEditor {
     const finish = resolveFinish(raw);
     const color = finish?.color ?? section.colorOnly?.original;
     const label = section.colorOnly ? color
-      : finish ? text.materialNames[materials.indexOf(finish.material)] : raw ? text.unknownMaterial : text.inherit;
+      : finish ? text.materialNames[materials.indexOf(finish.material)] : raw ? text.unknownMaterial : section.address.kind === 'opening' || section.address.kind === 'wallCut' ? text.originalOpening : text.inherit;
     return html`<span class="hp-paint-section-value">
       ${color ? html`<span class="hp-paint-section-chip" style=${styleMap({ backgroundColor: color })} aria-hidden="true"></span>` : nothing}
       ${label}

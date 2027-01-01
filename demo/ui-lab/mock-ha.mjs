@@ -17,7 +17,27 @@ export async function createMockHa(notify) {
   const emit = (type, rev, extra) => queueMicrotask(() => {
     for (const fn of listeners.get(type) || []) fn({ event_type: type, data: { rev, ...extra } });
   });
-  const startingPlan = saved?.config || fixture.config;
+  const startingPlan = structuredClone(saved?.config || fixture.config);
+  // Migrate only this browser's lab snapshot. Keep the original shade per
+  // material, including under existing finishes, without tinting new doors.
+  for (const space of startingPlan.spaces) {
+    // Capture the previous opt-in once. Subsequent 2D edits have no 3D effect.
+    const settings = space.settings;
+    if (settings?.transparent_walls_3d === true && settings.wall_transparency_3d == null) {
+      const alpha = settings.wall_fill?.a ?? startingPlan.settings?.fill_colors?.wall_fill?.a;
+      settings.wall_transparency_3d = Number.isFinite(alpha)
+        ? Math.round(100 * (1 - Math.max(0, Math.min(1, alpha)))) : 0;
+    }
+    if (settings) delete settings.transparent_walls_3d;
+    const tint = space.settings?.opening_accent_3d;
+    if (tint == null) continue;
+    if (typeof tint.c === 'string' && tint.c.toLowerCase() !== '#ffffff' && tint.a !== 0) {
+      for (const opening of space.openings ?? []) {
+        opening.legacy_tint_3d ??= { c: tint.c, a: Number.isFinite(tint.a) ? tint.a : 1 };
+      }
+    }
+    delete space.settings.opening_accent_3d;
+  }
   const coordinateApi = startingPlan.spaces.every(space =>
     space.coordinate_version === 1 && (!Object.hasOwn(space,'cell_cm') || space.cell_cm === 1)) ? 1 : null;
   const store = createFixtureStore(startingPlan, saved?.layout || fixture.layout, emit,
@@ -101,7 +121,7 @@ export async function createMockHa(notify) {
       }
       const result = store.handle(message, Object.values(runtime.entities));
       if (result !== undefined) {
-        if (type === 'houseplan/config/get') return { ...result, integration_version: provenance.productVersion, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1, wall_segment_height_api: 1, surface_finish_api: 1, decor_assets_api: 1, model_assets_api: 1, light_models_api: 1, summary_panel_api: 1, external_screens_api: 3, wall_node_move_api: 1, radar_stage1_api: 1, zigbee_scan_api: 1, zigbee_maps_api: 1, virtual_lights: { rev: virtualRev, config_rev: store.configRev, off: [...virtualOff] } };
+        if (type === 'houseplan/config/get') return { ...result, integration_version: provenance.productVersion, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1, wall_segment_height_api: 1, surface_finish_api: 2, decor_assets_api: 1, model_assets_api: 1, light_models_api: 1, summary_panel_api: 1, external_screens_api: 3, wall_node_move_api: 1, radar_stage1_api: 1, zigbee_scan_api: 1, zigbee_maps_api: 1, virtual_lights: { rev: virtualRev, config_rev: store.configRev, off: [...virtualOff] } };
         if (type !== 'houseplan/layout/get' && !await persist()) throw Error('Локальная сессия не сохранена');
         return result;
       }

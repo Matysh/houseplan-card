@@ -680,7 +680,7 @@
   "space.zero_wall_style.help": "Gestreepte muren zonder dikte laten Gloed en zonnestralen door, doorgetrokken muren houden ze tegen als barrière zonder oppervlakte. De keuze geldt voor al deze muren op de verdieping, ook als hun lijn in de weergave verborgen is.",
   "space.zero_wall_style.help.aria": "Hulp: stijl van muren zonder dikte",
   "space.show_names": "Kamernamen tonen",
-  "space.room_color": "Arceerkleur van muren (bovenkant in 3D)",
+  "space.room_color": "Arceerkleur van muren (2D)",
   "space.opacity": "Dekking",
   "space.fill_label": "Kamervulling",
   "space.fill_mode.help": "“Eigen kleur” is opmaak, terwijl “Licht”, “Temperatuur” en “LQI” actuele gegevens uit Home Assistant gebruiken; Gloed schakel je apart in.",

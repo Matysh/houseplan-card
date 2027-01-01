@@ -170,7 +170,8 @@ export function adoptCardConfigCapabilities(
     ? null : capabilities.furniture_tv_mount_api === 1 ? 2 : 1;
   host._haCoordinateApi = capabilities.coordinate_api === 1 ? 1 : null;
   host._haPlanLightingApi = capabilities.plan_lighting_api === 1 ? 1 : null;
-  host._haSurfaceFinishApi = capabilities.surface_finish_api === 1 ? 1 : null;
+  host._haSurfaceFinishApi = capabilities.surface_finish_api === 1 || capabilities.surface_finish_api === 2
+    ? capabilities.surface_finish_api : null;
   host._haModelAssetsApi = capabilities.model_assets_api === 1 ? 1 : null;
   host._haLightModelsApi = capabilities.light_models_api === 1 ? 1 : null;
   host._haVacuumDockRestartApi = capabilities.vacuum_dock_restart_api === 1 ? 1 : null;
