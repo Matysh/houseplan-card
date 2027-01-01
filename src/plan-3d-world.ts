@@ -730,7 +730,7 @@ export class Plan3dWorld {
     );
     this.labModels = new LabModelWorld(changed, params => this.light.material(params),
       source => this.light.physicalMaterial(source, 'model'));
-    this.scene.add(this.labModels.group, this.labModels.stockBatches, this.labModels.fixtureCoats, this.roofWindows.group);
+    this.scene.add(this.labModels.group, this.labModels.stockBatches, this.roofWindows.group);
     this.scene.add(this.viewOverlays);
     lightFields.set(this.scene, this.light);
     modelFallbacks.set(this.scene, () => {
@@ -741,7 +741,8 @@ export class Plan3dWorld {
       return true;
     });
     this.markers = new Plan3dMarkerLayer(document);
-    this.addViewOverlay(this.labModels.fixturePicks, this.contacts, this.roomHover, this.markers.group, this.markerGlass);
+    this.addViewOverlay(this.labModels.fixturePicks, this.labModels.fixtureCoats,
+      this.contacts, this.roomHover, this.markers.group, this.markerGlass);
     this.scene.add(this.ground, this.joinedCut, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor,
       this.stairRimBacking, this.floorInk, this.wallBase, this.ribbons, this.furnitureBatches.group);
     colorPreparers.set(this.scene, (camera, renderer) => {

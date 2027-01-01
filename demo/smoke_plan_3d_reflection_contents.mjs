@@ -71,7 +71,7 @@ try {
         captions: host.captions.group, routes: scene.getObjectByName('zigbee-routes'),
         markers: world.markers.group, outlines: world.markerGlass, viewBatches: world.furnitureBatches.group,
         walls: world.structure, openings: world.openings, furnishings: world.furniture,
-        lampModel: world.labModels.group, litFixture: world.labModels.fixtureCoats, strip: world.ribbons,
+        lampModel: world.labModels.group, fixtureAlerts: world.labModels.fixtureCoats, strip: world.ribbons,
       };
       for (const [label, group] of Object.entries(roots)) group?.traverse(object => {
         if (!object.isMesh || marked.has(object)) return;
@@ -80,6 +80,9 @@ try {
         object.onBeforeRender = function (activeRenderer, ...args) {
           const pass = activeRenderer.getRenderTarget()?.isWebGLCubeRenderTarget ? 'capture' : 'view';
           seen[pass].add(label);
+          const material = args[3];
+          if (label === 'lampModel' && material?.emissiveIntensity > 0 && material.emissive?.getHex())
+            seen[pass].add('litLamp');
           draw.call(this, activeRenderer, ...args);
         };
       });
@@ -119,7 +122,7 @@ try {
       assert.ok(result.view.includes(label), `main view draws ${label}: ${result.view}`);
       assert.ok(!result.capture.includes(label), `room capture excludes ${label}: ${result.capture}`);
     }
-    for (const label of ['outlines', 'viewBatches'])
+    for (const label of ['outlines', 'viewBatches', 'fixtureAlerts'])
       assert.ok(!result.capture.includes(label), `room capture excludes ${label}: ${result.capture}`);
     for (const label of ['walls', 'openings', 'furnishings', 'lampModel', 'strip'])
       assert.ok(result.capture.includes(label), `capture draws ${label}: ${result.capture}`);
@@ -127,7 +130,7 @@ try {
 
   const first = await capture(-1);
   assertLayers(first);
-  assert.ok(first.capture.includes('litFixture'), 'the illuminated fixture is visible in the capture');
+  assert.ok(first.capture.includes('litLamp'), 'the illuminated fixture is visible in the capture');
   await clearDraws();
   await page.evaluate(() => window.__lamps.set('light.lamp_a', 'off'));
   const lampOff = await capture(first.stamp);
