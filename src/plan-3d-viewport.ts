@@ -46,6 +46,13 @@ export function precompilePlan3dStartup(document: Document): () => void {
   return outputFor(document).prepareStartup();
 }
 
+type LinkedProgram = { isReady(): boolean };
+const linkedPrograms = (renderer: WebGLRenderer) => (renderer.info.programs ?? []) as unknown as readonly LinkedProgram[];
+function unfinishedLinks(renderer: WebGLRenderer, among = linkedPrograms(renderer)): readonly LinkedProgram[] {
+  const live = linkedPrograms(renderer);
+  return among.filter(program => live.includes(program) && !program.isReady());
+}
+
 class ModelShaderError extends Plan3dRenderError {}
 
 /** The GPU canvas is detached. Each card keeps its last painted frame in a
@@ -177,20 +184,28 @@ class Plan3dOutput {
     const { scene, probe: receiver, dispose } = plan3dProbeShaderScene(this.document);
     const release = this.ownStartupScene(dispose);
     renderer.compile(receiver, this.pickCamera);
-    const waiting = (renderer.info.programs ?? []) as unknown as readonly { isReady(): boolean }[];
-    const exact = waiting[waiting.length - 1];
+    const programs = linkedPrograms(renderer), exact = programs[programs.length - 1];
     const compiling = renderer.compileAsync(scene, this.pickCamera);
     this.retainPrograms(renderer);
-    const window = this.document.defaultView!;
-    const probe = this.probe = new Plan3dShaderProbe(() => this.renderer !== renderer || this.unavailable || !exact || exact.isReady(), {
-      now: () => window.performance.now(),
-      setTimeout: (callback, delay) => window.setTimeout(callback, delay),
-    });
+    const probe = this.probe = this.watchLinks(renderer, exact ? [exact] : []);
     void Promise.all([compiling, probe.settled]).then(release, release);
     void probe.settled.then(cold => {
       if (cold && this.probe === probe && this.renderer === renderer && !this.unavailable) this.warmDirect(renderer);
     });
     return probe;
+  }
+
+  private watchLinks(renderer: WebGLRenderer, programs: readonly LinkedProgram[]): Plan3dShaderProbe {
+    const window = this.document.defaultView!;
+    let waiting = programs;
+    return new Plan3dShaderProbe(() => {
+      if (this.renderer !== renderer || this.unavailable) return 0;
+      waiting = unfinishedLinks(renderer, waiting);
+      return waiting.length;
+    }, {
+      now: () => window.performance.now(),
+      setTimeout: (callback, delay) => window.setTimeout(callback, delay),
+    });
   }
 
   /** The first cold frame draws without exact shadows. Link its usual
@@ -218,11 +233,9 @@ class Plan3dOutput {
     const { renderer } = this, light = this.heldLight(frame);
     if (!renderer || !light || this.unavailable) return undefined;
     const release = light.linkDepth(renderer, frame.scene, frame.camera);
-    let waiting = ((renderer.info.programs ?? []) as unknown as readonly { isReady(): boolean }[])
-      .filter(program => !program.isReady());
+    let waiting = unfinishedLinks(renderer);
     return { release, ready: () => {
-      const live = (renderer.info.programs ?? []) as unknown as readonly unknown[];
-      waiting = waiting.filter(program => live.includes(program) && !program.isReady());
+      waiting = unfinishedLinks(renderer, waiting);
       return !waiting.length;
     } };
   }
@@ -372,9 +385,20 @@ class Plan3dOutput {
     };
     try {
       const probe = this.probe ?? this.startProbe(renderer);
-      const choose = (cold: boolean) => {
-        if (cold) plan3dSceneLight(frame.scene)?.holdDepth();
-        return submit();
+      const light = plan3dSceneLight(frame.scene);
+      const choose = (cold: boolean): Promise<unknown> => {
+        if (cold) light?.holdDepth();
+        const links = submit();
+        if (cold || !light?.depthExact) return links;
+        // The cache can hold the probe and miss the rest: an interrupted first
+        // open, an update of some materials, an evicted entry. Judge the
+        // frame's own programs too. Their links go on and serve the shadows.
+        return this.watchLinks(renderer, unfinishedLinks(renderer)).settled.then(missing => {
+          if (!missing || this.renderer !== renderer || this.unavailable || !current()) return links;
+          probe.cold = true;
+          light.holdDepth();
+          return submit();
+        });
       };
       if (probe.cold !== undefined) return choose(probe.cold);
       return probe.settled.then(cold => {
@@ -553,7 +577,10 @@ class Plan3dOutput {
 const FIRST_FRAME_WAIT_MS = 12_000;
 const FIRST_FRAME_WORK_MS = 30_000;
 const REFINE_POLL_MS = 40;
-const MAX_REFINE_ROUNDS = 400;
+const REFINE_START_MS = 100;
+const MAX_REFINE_ROUNDS = 5;
+/** Visible time only, like the first-frame allowance. */
+const REFINE_LIMIT_MS = 30_000;
 const STILL_WAIT_MS = 4_000;
 
 export class Plan3dViewport {
@@ -577,7 +604,8 @@ export class Plan3dViewport {
   private initialComplete = false;
   private readonly firstFrameShaders = new Plan3dFirstFrameShaders<Plan3dFrame>();
   private readonly reveal: Plan3dShadowReveal;
-  private refinement?: { links?: { ready(): boolean; release(): void }; timer: number; since?: number; rounds: number };
+  private refinement?: { links?: { ready(): boolean; release(): void }; timer: number; looked: number; waited: number;
+    since?: number; rounds: number };
   /** One hidden frame has compiled the programs and filled the GPU. */
   private warmedUp = false;
 
@@ -635,9 +663,12 @@ export class Plan3dViewport {
   /** Exact shadows are linked after the plan is already on screen. */
   private refine(): void {
     if (this.refinement || !this.painted || !this.output.heldLight(this.painted)) return;
-    this.refinement = { timer: 0, rounds: 0 };
+    const window = this.canvas.ownerDocument.defaultView;
+    if (!window) return;
+    // Let the browser show this frame before the GPU gets the heavy sources.
+    this.refinement = { looked: window.performance.now(), waited: 0, rounds: 0,
+      timer: window.setTimeout(() => this.pollRefinement(), REFINE_START_MS) };
     this.onRefine?.(true);
-    this.pollRefinement();
   }
 
   private stopRefinement(): void {
@@ -656,22 +687,27 @@ export class Plan3dViewport {
     if (!refinement || !window) return;
     const light = painted && this.output.heldLight(painted);
     if (painted && !light) { this.stopRefinement(); return; }
-    const now = window.performance.now();
+    const now = window.performance.now(), visible = this.visible && !this.canvas.ownerDocument.hidden;
+    if (visible) refinement.waited += now - refinement.looked;
+    refinement.looked = now;
+    // A driver that never reports completion must not cost the shadows.
+    const overdue = refinement.waited > REFINE_LIMIT_MS;
     try {
-      if (painted && light && !this.blocked && (!refinement.links || refinement.links.ready())) {
-        // Something may have joined the plan during the long link. Look again
-        // until a pass finds nothing new, but not forever.
-        const last = refinement.links;
-        refinement.links = this.output.linkDepth(painted);
-        last?.release();
-        const settled = refinement.links?.ready() && !light.ledShadows.pending;
-        if (settled || ++refinement.rounds > MAX_REFINE_ROUNDS) {
+      if (painted && light && !this.blocked) {
+        if (!refinement.links) refinement.links = this.output.linkDepth(painted);
+        else if (visible && (overdue || refinement.links.ready() && !light.ledShadows.pending)) {
           refinement.since ??= now;
           // Fade over a still picture. Endless rotation must not wait forever.
           const still = !painted.motion && this.painted === this.frame;
-          if (this.visible && !this.canvas.ownerDocument.hidden && (still || now - refinement.since > STILL_WAIT_MS)) {
-            this.revealShadows(painted, still);
-            return;
+          if (still || now - refinement.since > STILL_WAIT_MS) {
+            // Something may have joined the plan during the long link.
+            const last = refinement.links;
+            refinement.links = this.output.linkDepth(painted);
+            last.release();
+            if (overdue || refinement.links?.ready() || ++refinement.rounds > MAX_REFINE_ROUNDS) {
+              this.revealShadows(painted, still);
+              return;
+            }
           }
         }
       }
@@ -799,7 +835,9 @@ export class Plan3dViewport {
     try {
       if (!this.initialComplete && this.firstFrameShaders.wait(frame, () => {
         const submission = window?.performance.now() ?? 0;
-        const links = this.output.compileFirstFrame(frame, () => this.frame === frame && !this.disposed);
+        // A newer view of the same floor waits for these links as well.
+        const links = this.output.compileFirstFrame(frame,
+          () => this.frame?.scene === frame.scene && !this.disposed);
         if (links) {
           this.initialBudget.worked((window?.performance.now() ?? 0) - submission);
           this.initialBudget.workInProgress(true);

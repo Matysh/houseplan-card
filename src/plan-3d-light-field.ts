@@ -1109,6 +1109,8 @@ export class Plan3dLightField {
     this.extendedEmitters = this.windowOptics = true;
   }
 
+  /** The receivers currently draw with exact programs. */
+  get depthExact(): boolean { return this.depthProgram; }
   get depthHeld(): boolean { return this.heldDepth; }
   get depthWanted(): boolean { return this.shadows.active || this.ledShadows.active; }
 

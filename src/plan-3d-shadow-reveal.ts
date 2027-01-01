@@ -65,10 +65,14 @@ export class Plan3dShadowReveal {
     const t = Math.min(1, (now - this.start) / SHADOW_REVEAL_MS);
     const { context } = this;
     context.save();
+    // A weighted sum, not one image over the other: a translucent pixel, such
+    // as the soft shadow around the home, would start with both layers.
+    const share = t * t * (3 - 2 * t);
     context.globalCompositeOperation = 'copy';
+    context.globalAlpha = share;
     context.drawImage(this.after, 0, 0);
-    context.globalCompositeOperation = 'source-over';
-    context.globalAlpha = 1 - t * t * (3 - 2 * t);
+    context.globalCompositeOperation = 'lighter';
+    context.globalAlpha = 1 - share;
     if (t < 1) context.drawImage(this.before, 0, 0);
     context.restore();
     if (t >= 1) { this.cancel(); return; }

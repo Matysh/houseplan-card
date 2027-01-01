@@ -1,5 +1,5 @@
-/** A cached program links in a few milliseconds, even on a tablet. Building
- * one exact-shadow receiver from source takes a second or more. */
+/** Cached programs load one after another in a few milliseconds each, even on
+ * a tablet. Building one exact-shadow receiver takes a second or more. */
 const COLD_LINK_MS = 400;
 const POLL_MS = 16;
 
@@ -8,20 +8,22 @@ export interface Plan3dProbeClock {
   setTimeout(callback: () => void, delay: number): unknown;
 }
 
-/** Tell from one link whether this browser already has the plan's programs.
- * Only a link still seen running after the limit is cold: a busy page that
- * could not look in time proves nothing and keeps the exact first frame. */
+/** Tell from running links whether this browser already has their programs.
+ * They are cold when none of them finishes for the whole limit. A page too
+ * busy to look in time proves nothing if something finished meanwhile. */
 export class Plan3dShaderProbe {
-  /** Undefined until the link has finished or outlived the limit. */
+  /** Undefined until every link has finished or the limit has passed. */
   cold?: boolean;
   readonly settled: Promise<boolean>;
 
-  constructor(ready: () => boolean, clock: Plan3dProbeClock) {
-    const start = clock.now();
+  constructor(unfinished: () => number, clock: Plan3dProbeClock) {
+    let left = unfinished(), since = clock.now();
     this.settled = new Promise(resolve => {
       const look = () => {
-        if (ready()) this.cold = false;
-        else if (clock.now() - start >= COLD_LINK_MS) this.cold = true;
+        const count = unfinished(), now = clock.now();
+        if (count !== left) { left = count; since = now; }
+        if (!count) this.cold = false;
+        else if (now - since >= COLD_LINK_MS) this.cold = true;
         if (this.cold === undefined) clock.setTimeout(look, POLL_MS);
         else resolve(this.cold);
       };

@@ -4,8 +4,9 @@ import { writeFileSync } from 'node:fs';
 import { startIsoPaintScene } from './helpers/iso-paint-scene.mjs';
 import { reportPageErrors } from './serve.mjs';
 
-const instrument = cold => {
-  const state = window.__exact = { ready: !cold, early: 0, used: 0, exactCaptures: 0, captures: 0 };
+const instrument = mode => {
+  // 'partial': the browser kept the startup probe and lost the other exact programs.
+  const state = window.__exact = { ready: mode === 'warm', early: 0, used: 0, exactCaptures: 0, captures: 0 };
   const getContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
     const gl = getContext.call(this, kind, ...args);
@@ -15,6 +16,7 @@ const instrument = cold => {
     const completion = native?.COMPLETION_STATUS_KHR ?? 0x91b1;
     const wrap = (name, run) => { const original = gl[name].bind(gl); gl[name] = (...args) => run(original, ...args); };
     const shaders = new WeakSet(), exact = new WeakSet();
+    let first;
     wrap('getExtension', (original, name) => name === 'KHR_parallel_shader_compile'
       ? native ?? { COMPLETION_STATUS_KHR: completion } : original(name));
     wrap('shaderSource', (original, shader, source) => {
@@ -22,11 +24,11 @@ const instrument = cold => {
       original(shader, source);
     });
     wrap('attachShader', (original, program, shader) => {
-      if (shaders.has(shader)) exact.add(program);
+      if (shaders.has(shader)) { exact.add(program); first ??= program; }
       original(program, shader);
     });
     wrap('getProgramParameter', (original, program, name) => name !== completion ? original(program, name)
-      : exact.has(program) ? state.ready : !native || original(program, name));
+      : exact.has(program) && !(mode === 'partial' && program === first) ? state.ready : !native || original(program, name));
     wrap('useProgram', (original, program) => {
       const capturing = window.__isoPaint?._plan3dHost?.world.light.reflections.capturing;
       if (program && capturing) { state.captures++; if (exact.has(program)) state.exactCaptures++; }
@@ -37,7 +39,7 @@ const instrument = cold => {
   };
 };
 
-async function open(cold, reducedMotion) {
+async function open(mode, reducedMotion) {
   const scene = await startIsoPaintScene({
     // Program order and a comparison within one browser: any Chromium can judge it.
     launchOptions: {}, width: 800, height: 600, browserArgs: ['--enable-unsafe-swiftshader'], reducedMotion,
@@ -62,7 +64,7 @@ async function open(cold, reducedMotion) {
       fixture.config.markers = ids.map(id => ({ id, binding: 'device:' + id, space: space.id, glow_radius_cm: 1000, height_cm: 130 }));
       fixture.layout = { lamp: { s: space.id, x: .7, y: .5 }, strip: { s: space.id, x: .3, y: .5 } };
     },
-    initScript: `(${instrument})(${cold})`,
+    initScript: `(${instrument})('${mode}')`,
   });
   await scene.page.waitForFunction(() => window.__isoPaint._plan3dHost?.viewport.painted?.complete
     && window.__isoPaint._plan3dHost.world.light.depthWanted);
@@ -83,7 +85,7 @@ const shot = async (page, name) => process.env.HP_SHOTS
   && writeFileSync(`${process.env.HP_SHOTS}/${name}.png`, await page.screenshot());
 
 async function warm() {
-  const { page, browser } = await open(false, 'no-preference');
+  const { page, browser } = await open('warm', 'no-preference');
   try {
     await settled(page);
     assert.equal(await pill(page), false, 'cached programs need no second status');
@@ -94,8 +96,8 @@ async function warm() {
   } finally { await browser.close(); }
 }
 
-async function cold(reducedMotion) {
-  const { page, browser } = await open(true, reducedMotion);
+async function cold(reducedMotion, mode = 'cold') {
+  const { page, browser } = await open(mode, reducedMotion);
   try {
     const first = await page.evaluate(() => ({ ...window.__exact, held: window.__isoPaint._plan3dHost.world.light.depthHeld,
       reflections: !!window.__isoPaint._plan3dHost.world.light.reflections.floor('test-room')?.map.value }));
@@ -109,6 +111,21 @@ async function cold(reducedMotion) {
       const { viewport } = window.__isoPaint._plan3dHost;
       const { canvas } = viewport, context = canvas.getContext('2d'), frames = [];
       let began = false;
+      const read = () => context.getImageData(0, 0, canvas.width, canvas.height).data;
+      const { reveal } = viewport, begin = reveal.begin.bind(reveal), painted = reveal.painted.bind(reveal);
+      let before;
+      reveal.begin = camera => { before = read(); begin(camera); };
+      reveal.painted = camera => {
+        painted(camera);
+        if (!before || !reveal.active) return;
+        // The first blend still is the old picture, translucent edges included.
+        const now = read();
+        let jump = 0, soft = 0;
+        for (let i = 0; i < now.length; i++) jump = Math.max(jump, Math.abs(now[i] - before[i]));
+        for (let i = 3; i < now.length; i += 4) if (before[i] > 8 && before[i] < 247) soft++;
+        window.__start = { jump, soft };
+        before = undefined;
+      };
       const sample = () => {
         if (viewport.reveal.active) {
           began = true;
@@ -130,15 +147,18 @@ async function cold(reducedMotion) {
     assert.equal(exact.exactCaptures, 0);
     await shot(page, 'cold-last-' + reducedMotion);
     assert.equal(await reportPageErrors(), false);
-    return { plain, last: await pixels(page), fading };
+    return { plain, last: await pixels(page), fading, start: await page.evaluate(() => window.__start) };
   } finally { await browser.close(); }
 }
 
-const [reference, moving, still] = await Promise.all([warm(), cold('no-preference'), cold('reduce')]);
-for (const { plain, last } of [moving, still]) {
+const [reference, moving] = await Promise.all([warm(), cold('no-preference')]);
+const [still, partial] = await Promise.all([cold('reduce'), cold('reduce', 'partial')]);
+for (const { plain, last } of [moving, still, partial]) {
   assert.ok(distance(plain, reference) > .5, 'the fixture has visible shadows to wait for');
   assert.ok(distance(last, reference) < .1, 'both ways end with the same picture: ' + distance(last, reference));
 }
 assert.ok(new Set(moving.fading.map(value => value.toFixed(3))).size > 2, 'shadows appear gradually');
+assert.ok(moving.start.soft > 100, 'the picture has translucent pixels to blend');
+assert.ok(moving.start.jump <= 1, 'the fade starts from the old picture: ' + moving.start.jump);
 assert.equal(still.fading.length, 0, 'reduced motion shows them at once');
 console.log(JSON.stringify({ shadows: distance(moving.plain, reference), fade: moving.fading.length }));

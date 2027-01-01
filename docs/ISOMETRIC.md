@@ -258,12 +258,14 @@ first-frame path.
 
 Exact shadow programs take a second or more each when the browser has no
 cached copy: after an update, in a new browser or after the cache was cleared.
-Startup links one of them as a probe. If it is still unfinished after 400 ms,
-the first frame uses the cheaper direct programs without exact shadows or room
-reflections (#2158). The exact ones then link on temporary materials while the
+Startup links one of them as a probe, and a frame that passes it also watches
+its own programs, because the cache can be partial. If no watched link finishes
+for 400 ms, the first frame uses the cheaper direct programs without exact
+shadows or room reflections (#2158). The exact ones then link on temporary materials while the
 loading status stays visible. When they are ready and the camera is still, the
 display canvas crossfades to the exact picture; reduced motion switches at
-once. Reflections start afterwards. With cached programs the first frame is
+once. After 30 visible seconds the shadows are drawn without waiting further.
+Reflections start afterwards. With cached programs the first frame is
 exact from the start. Renderers without parallel linking never take this path.
 
 Room reflections need their own programs, because a capture renders into a
