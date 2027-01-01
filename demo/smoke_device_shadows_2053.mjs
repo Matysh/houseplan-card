@@ -35,6 +35,9 @@ try {
     await dlg.locator('[data-section-target="3d"]').click();
     const shadows = dlg.locator('#space-device-shadows-3d');
     assert.equal(await shadows.count(), 0);
+    await dlg.locator('[data-section-target="basics"]').click();
+    const title = dlg.locator('input[id$="-title"]');
+    await title.fill('Legacy icon shadows');
     await dlg.locator('[data-hp="dialog-confirm"]').click();
     await page.waitForFunction(({ labels }) => {
       const c = window.__isoPaint;

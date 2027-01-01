@@ -1719,7 +1719,7 @@ const MUTANT_DEFINITIONS = [
     id: 'surface-stage-pointer-guard-removed',
     guard: compiledNodeSmoke('smoke_canvas_surface_gestures'),
     because: '#900 AC9 depends on trusted native field selection in a mounted stage without local stoppers; only real pointer routing exposes camera pan.',
-    patches: [{ file: 'src/houseplan-card.ts', find: '  private _stagePointerDown(ev: PointerEvent, cameraOnly?: \'drawing\' | \'draft\'): void {\n    if (!sceneGestureFromPath(ev.composedPath())) return;', replace: '  private _stagePointerDown(ev: PointerEvent, cameraOnly?: \'drawing\' | \'draft\'): void {' }],
+    patches: [{ file: 'src/houseplan-card.ts', find: '  private _stagePointerDown(ev: PointerEvent, cameraOnly?: \'drawing\' | \'draft\'): void {\n    this._floor3dIdle?.input();\n    if (!sceneGestureFromPath(ev.composedPath())) return;', replace: '  private _stagePointerDown(ev: PointerEvent, cameraOnly?: \'drawing\' | \'draft\'): void {\n    this._floor3dIdle?.input();' }],
   },
   {
     id: 'surface-contact-enters-view-pinch',
@@ -19619,13 +19619,6 @@ const approvedUi1119Cases = [
   {id:'editor-light-spill-visible-1119',guard:'node demo/smoke_approved_ui.mjs',
     because:'#1119 AC6: a real on-source positive control remains visible in View/Devices and is hidden only in Plan/Background.',
     patches:[{file:'src/styles/plan.styles.ts',find:'.stage.mode-decor:not(.mode-transition) .glow-pools-frame,',replace:'.stage:not(.stage) .glow-pools-frame,'}]},
-  {id:'ordinary-offline-fades-floor-shadow-1119',guard:'node demo/smoke_device_offline.mjs',
-    because:'#1119 AC7: the real marker fades but its independent WebGL floor contact texture keeps ordinary opacity and ink.',
-    patches:[{file:'src/plan-3d-world.ts',
-      find:'for (const { center, diameter, faces, contactShadow } of markers)',
-      replace:'for (const { center, diameter, faces, contactShadow, opacity } of markers)'}, {
-      file:'src/plan-3d-world.ts', find:'(face.bottom - face.top + .42) * diameter, .28, angle]',
-      replace:'(face.bottom - face.top + .42) * diameter, .28 * (opacity ?? 1), angle]'}]},
   {id:'ordinary-offline-content-only-1119',guard:'node demo/smoke_device_offline.mjs',
     because:'#1119 AC7: ordinary own-unavailable fades the whole marker once while LED and foreign-quality gates remain distinct.',
     patches:[{file:'src/styles/devices.styles.ts',find:'.dev.unavail:not(.led-badge) { --hp-device-offline-opacity: 0.35; opacity:var(--hp-device-offline-opacity); }',replace:'.dev.unavail:not(.led-badge) { --hp-device-offline-opacity: 1; opacity:var(--hp-device-offline-opacity); }'}]},

@@ -108,6 +108,14 @@ async function genuine(){
         for(const dependency of item.dependencies)await prepare(dependency);}
       await prepare('41850');await require('41850');await customElements.whenDefined('ha-switch');
     });
+    // The full laboratory fixture starts in View 3D. A populated device list
+    // can arrive before the first accepted floor and camera paint.
+    await page.waitForFunction(() => {
+      const card = window.__lab?.card;
+      return card?._loadOk && !card._booting && !card._floorPassive && !card._floorPreparation?.pending
+        && card._continuity.state === 'steady'
+        && (card._renderProjection === 'flat' || card._spatial.hasCurrentPaint());
+    }, undefined, {timeout: 90000});
     await exercise(page,true);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await browser.close();await new Promise(r=>server.close(r));}
 }

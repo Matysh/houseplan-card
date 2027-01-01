@@ -178,13 +178,8 @@ try {
     const p = body.position.clone();
     p.x += (face.left + face.right) / 2 * shape.diameter;
     p.z += (face.top + face.bottom) / 2 * shape.diameter;
-    const shadowMaterial = host.world.contacts.children[0]?.material;
-    const shadowCanvas = shadowMaterial?.map?.image;
-    const bounds = host.presentation.bounds;
-    const sx = Math.floor((p.x - bounds.x) / bounds.w * (shadowCanvas?.width ?? 0));
-    const sy = Math.floor((p.z - bounds.y) / bounds.h * (shadowCanvas?.height ?? 0));
-    const shadow = shadowCanvas && [shadowMaterial.opacity,
-      ...shadowCanvas.getContext('2d').getImageData(sx, sy, 1, 1).data];
+    const contactCount = host.world.paintedContactShadows.length;
+    const independentContacts = (host.presentation.labelShadows?.length ?? 0) + host.world.labModels.shadows.length;
     // Sample the opaque background texel of the actual WebGL cap atlas, away
     // from the glyph, and the same prism's side/bottom materials.
     const cell = paint.cell;
@@ -199,7 +194,7 @@ try {
         .map(([, { body }]) => body.material.map(material => [material.opacity, material.transparent, material.depthTest])),
       normalOpaque: markers.get('offline-icon:0')?.body.material.every(material => material.opacity === 1),
       unknownOpaque: markers.get('offline-unknown:0')?.body.material.every(material => material.opacity === 1),
-      shadow, bodyInk,
+      contactCount, independentContacts, bodyInk,
       mesh: body.id,
       pixel: [...ctx.getImageData(Math.floor(x * host.canvas.width), Math.floor(y * host.canvas.height), 1, 1).data],
       pick: host.pick(size.left + x * size.width, size.top + y * size.height),
@@ -235,12 +230,12 @@ try {
     if (native) {
       await setDeviceOfflineStates(page, { 'media_player.offline_down': 'off' });
       const recovered = await nativePaint();
-      out.isoShadowKeepsOrdinaryPaint = (recovered.shadow?.[4] ?? 0) > 0
-        && JSON.stringify(native.shadow) === JSON.stringify(recovered.shadow);
+      out.isoDeviceCastsNoContactShadow = native.contactCount === native.independentContacts
+        && recovered.contactCount === recovered.independentContacts;
       out.isoOfflineKeepsOrdinaryBodyInk = recovered.bodyInk?.[3] === 255
         && JSON.stringify(native.bodyInk) === JSON.stringify(recovered.bodyInk);
-      observations.isoNativePaint = { offline: { shadow: native.shadow, bodyInk: native.bodyInk },
-        live: { shadow: recovered.shadow, bodyInk: recovered.bodyInk } };
+      observations.isoNativePaint = { offline: { contactCount: native.contactCount, bodyInk: native.bodyInk },
+        live: { contactCount: recovered.contactCount, bodyInk: recovered.bodyInk } };
       out.isoRecoveryRepaintsTheSamePickableMarker = native.pick === 'offline-down' && recovered.pick === native.pick
         && JSON.stringify(native.pixel) !== JSON.stringify(recovered.pixel)
         && recovered.offline.every(face => face.every(([opacity, transparent]) => opacity === 1 && !transparent));
