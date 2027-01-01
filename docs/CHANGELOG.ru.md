@@ -8,6 +8,7 @@
 
 ## Не выпущено
 
+- Обновлены пять утверждённых визуальных эталонов полного прогона v2.3.0-beta.7. [#2151](https://github.com/Matysh/houseplan-card/issues/2151)
 - Обновлены браузерные проверки свойств объектов и освещения по полному прогону v2.3.0-beta.7. [#2150](https://github.com/Matysh/houseplan-card/issues/2150)
 - При восстановлении 3D из кэша камера сохраняет прежний центр и масштаб. [#2149](https://github.com/Matysh/houseplan-card/issues/2149)
 
