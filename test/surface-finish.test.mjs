@@ -615,6 +615,8 @@ test('#2146 a driver without parallel links gets one reflection program per turn
     linkProbe(material, reflections.floor('room'));
     scene.add(mesh);
   }
+  // A repeated or hidden material needs no link of its own.
+  scene.add(new Mesh(new PlaneGeometry(), kinds[0]), new Mesh(new PlaneGeometry(), new MeshStandardMaterial({ visible:false })));
   let faces = 0, wake = () => {};
   const visits = [];
   const renderer = {

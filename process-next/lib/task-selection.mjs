@@ -72,7 +72,9 @@ const ADDRESS = [
         ['test/bundle-assets.test.mjs', 'demo/smoke_surface_finish_editor.mjs'], ['tests_backend/test_frontend_assets.py']],
 
     [/^(?:src\/(?:finishes\/.+|surface-finish|wall-finish-binding)\.ts|demo\/smoke_surface_finish_editor\.mjs)$/,
-        ['test/surface-finish.test.mjs', 'demo/smoke_surface_finish_editor.mjs'], ['demo/smoke_plan_3d_gpu.mjs']],
+        ['test/surface-finish.test.mjs', 'test/plan-3d-finish-relief.test.mjs', 'demo/smoke_surface_finish_editor.mjs'], ['demo/smoke_plan_3d_gpu.mjs']],
+    // #2146: links made for a room capture need the real renderer.
+    [/^(?:src\/finishes\/room-probes\.ts|demo\/smoke_plan_3d_reflection_programs\.mjs)$/, ['demo/smoke_plan_3d_reflection_programs.mjs']],
     [/^custom_components\/houseplan\/(?:core\/)?(?:surface_finish|wall_finish_binding)\.py$/,
         ['tests_backend/test_surface_finish.py', 'tests_backend/test_graph_node_write.py', 'tests_backend/test_agent_floor_edit.py']],
 

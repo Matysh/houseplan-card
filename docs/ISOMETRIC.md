@@ -255,6 +255,11 @@ Hidden time spends neither allowance. Actual draws still own resource and
 shader error diagnostics. Renderers without parallel linking keep the native
 first-frame path.
 
+Room reflections need their own programs, because a capture renders into a
+linear target with clipping planes. The room paints first. Those programs link
+between paints, all at once with parallel linking and one per turn without it,
+and the capture starts when they are ready (#2146).
+
 The document pauses canvas paints while hidden. On return, the host samples
 the current light transitions before repainting. An unfinished transition
 continues from its current intensity, and an elapsed one shows the final

@@ -105,24 +105,27 @@ class CapturePrograms {
 
   /** Bind the capture state before calling: Three keys programs by it. */
   submit(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
-    const fresh = new Map<Object3D, () => void>();
+    const fresh: { object: Object3D; done: () => void }[] = [];
+    const seen = [new Set<Material>(), new Set<Material>()];
     scene.traverseVisible(object => {
       if (!(object instanceof Mesh)) return;
-      const linked = this.linked[object instanceof InstancedMesh ? 1 : 0];
-      const materials: Material[] = Array.isArray(object.material) ? object.material : [object.material];
-      if (materials.every(material => linked.get(material) === material.version)) return;
-      fresh.set(object, () => materials.forEach(material => linked.set(material, material.version)));
+      const kind = object instanceof InstancedMesh ? 1 : 0, linked = this.linked[kind];
+      const materials = (Array.isArray(object.material) ? object.material : [object.material] as Material[])
+        .filter(material => material.visible && !seen[kind].has(material) && linked.get(material) !== material.version);
+      if (!materials.length) return;
+      materials.forEach(material => seen[kind].add(material));
+      fresh.push({ object, done: () => materials.forEach(material => linked.set(material, material.version)) });
     });
-    if (!fresh.size) return;
+    if (!fresh.length) return;
     this.deadline = performance.now() + LINK_LIMIT_MS;
     if (renderer.extensions.has('KHR_parallel_shader_compile')) {
-      this.compile(renderer, scene, camera, [...fresh.keys()]);
-      fresh.forEach(done => done());
+      this.compile(renderer, scene, camera, fresh.map(({ object }) => object));
+      fresh.forEach(({ done }) => done());
       return;
     }
     const programs = () => renderer.info.programs?.length ?? 0;
     const before = programs();
-    for (const [object, done] of fresh) {
+    for (const { object, done } of fresh) {
       this.compile(renderer, scene, camera, [object]);
       done();
       if (programs() === before) continue;
