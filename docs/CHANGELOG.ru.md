@@ -8,6 +8,8 @@
 
 ## Не выпущено
 
+- Убраны значки устройств, подписи помещений и связи Zigbee из отражений в 3D. [#2157](https://github.com/Matysh/houseplan-card/issues/2157)
+
 - Касание или клик по видимой LED-ленте в 3D больше не приближает комнату. [#2155](https://github.com/Matysh/houseplan-card/issues/2155)
 
 ## v2.3.0-beta.8 — 2027-01-01

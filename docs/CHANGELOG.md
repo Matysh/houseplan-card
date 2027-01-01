@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep device badges, room labels and Zigbee routes out of room reflections in 3D. [#2157](https://github.com/Matysh/houseplan-card/issues/2157)
+
 - Prevent room zoom when a tap or click switches a visible LED strip in 3D. [#2155](https://github.com/Matysh/houseplan-card/issues/2155)
 
 ## v2.3.0-beta.8 — 2027-01-01

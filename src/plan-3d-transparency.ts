@@ -321,6 +321,19 @@ export class Plan3dTransparency {
     if (dirty) index.needsUpdate = true;
   }
 
+  /** Restore the physical sources while the probe draws with its own cameras. */
+  suspend(): (() => void) | undefined {
+    const mesh = this.mesh;
+    if (!mesh) return;
+    const visible = mesh.visible;
+    mesh.visible = false;
+    this.sources.forEach((source, i) => { source.layers.mask = this.sourceLayers[i]; });
+    return () => {
+      for (const source of this.sources) source.layers.mask = 0;
+      mesh.visible = visible;
+    };
+  }
+
   clear(): void {
     if (this.mesh) {
       this.mesh.removeFromParent();

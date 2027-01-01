@@ -460,7 +460,7 @@ export class Plan3dHost {
     const document = canvas.ownerDocument;
     this.world = new Plan3dWorld(document, normalOffset, () => this.draw());
     this.captions = new Plan3dCaptionLayer(document);
-    this.world.scene.add(this.captions.group);
+    this.world.addViewOverlay(this.captions.group);
     try {
       this.viewport = new Plan3dViewport(canvas, phase => this.fail(phase), (frame) => {
         if (canvas.hasAttribute('data-hp-plan-3d-ready') || frame.complete)
@@ -1176,7 +1176,7 @@ export class Plan3dHost {
     }
     if (!this.zigbeeRoutes) {
       this.zigbeeRoutes = new Plan3dZigbeeRoutes();
-      this.world.scene.add(this.zigbeeRoutes.group);
+      this.world.addViewOverlay(this.zigbeeRoutes.group);
     }
     const box = this.canvas.getBoundingClientRect();
     if (this.zigbeeRoutes.present(links, id => this.zigbeeAnchor(id), painted.camera, box,

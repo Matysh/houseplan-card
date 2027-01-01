@@ -101,6 +101,13 @@ test('#1755 outline and furniture share the sort but never cross material strata
       assert.notEqual(batch.group.children[0].material,batch.group.children[1].material);
       assert.ok(outlines.children.every(mesh=>mesh.layers.mask===0 && mesh.visible));
     }
+    const restore = batch.suspend();
+    assert.ok(restore);
+    assert.equal(batch.group.visible, false, 'the probe does not draw the current view batches');
+    assert.ok([...furniture.children, ...outlines.children].every(mesh => mesh.layers.mask === 1));
+    restore();
+    assert.equal(batch.group.visible, true);
+    assert.ok(outlines.children.every(mesh => mesh.layers.mask === 0));
     batch.clear();
     assert.ok(outlines.children.every(mesh=>mesh.layers.mask===1),'BSP gets the original sources and masks back');
   } finally {
@@ -237,6 +244,15 @@ test('a transformed BLEND mesh retains attributes at a translucent wall split', 
     const rgba = geometry.getAttribute('color'), normal = geometry.getAttribute('normal');
     assert.equal(rgba.itemSize, 4);
     assert.equal(model.layers.mask, 0, 'original model is only removed from color rendering');
+    const restore = transparency.suspend();
+    assert.ok(restore);
+    assert.equal(blended.visible, false);
+    assert.equal(wall.layers.mask, 1);
+    assert.equal(model.layers.mask, 4, 'the probe restores the original mask');
+    restore();
+    assert.equal(blended.visible, true);
+    assert.equal(wall.layers.mask, 0);
+    assert.equal(model.layers.mask, 0);
     const tangent = geometry.getAttribute('tangent');
     for (let i = 0; i < pos.count; i++) {
       if (pos.getZ(i) !== .75) continue;

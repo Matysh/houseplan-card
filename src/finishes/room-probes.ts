@@ -315,7 +315,7 @@ export class RoomReflections {
   mark(){this.revision++;this.dirty=true;}
   invalidate(){this.programs.reset();this.rooms.forEach(r=>r.release());this.mark();}
   render(renderer: WebGLRenderer, scene: Scene, omit: (Object3D | undefined)[],
-    repaint?: () => void, prepareCapture?: () => void): void {
+    repaint?: () => void, prepareCapture?: () => (() => void) | void): void {
     if (!this.dirty || this.capturing || this.lightingTransition) return;
     this.dirty=false;
     const active=new Set<RoomProbe>();
@@ -338,8 +338,9 @@ export class RoomReflections {
     }
     let waiting = false;
     this.capturing=true;
+    let restoreCapture: (() => void) | void = undefined;
     try{
-      prepareCapture?.();
+      restoreCapture = prepareCapture?.();
       // One probe per frame. Unbind every sampled cube to avoid feedback during capture.
       for(const r of active){r.map.value=null;r.enabled.value=0;}
       for(const object of hidden)object.visible=false;
@@ -361,14 +362,15 @@ export class RoomReflections {
         r.stamp=this.revision;
       }
     }finally{
-      renderer.setRenderTarget(target,face,mip);
+      scene.background=background;
+      for(const object of hidden)object.visible=true;
+      restoreCapture?.();
+      for(const r of active){const ready=r.target&&r.stamp>=0;r.map.value=ready?r.target!.texture:null;r.enabled.value=ready?1:0;}
+      this.capturing=false;
       renderer.autoClear=auto;
       renderer.clippingPlanes = clip;
       renderer.xr.enabled = xr;
-      scene.background=background;
-      for(const object of hidden)object.visible=true;
-      for(const r of active){const ready=r.target&&r.stamp>=0;r.map.value=ready?r.target!.texture:null;r.enabled.value=ready?1:0;}
-      this.capturing=false;
+      renderer.setRenderTarget(target,face,mip);
     }
     if(waiting)this.dirty=true;
     else if(repaint&&todo.length>1){this.dirty=true;queueMicrotask(repaint);}

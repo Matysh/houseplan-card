@@ -242,6 +242,18 @@ export class Plan3dFurnitureBatches {
     return material;
   }
 
+  /** Let a room capture draw the source meshes instead of the current view's batches. */
+  suspend(): (() => void) | undefined {
+    if (!this.hidden.size) return;
+    const visible = this.group.visible;
+    this.group.visible = false;
+    for (const source of this.hidden) source.mesh.layers.mask = source.layers;
+    return () => {
+      for (const source of this.hidden) source.mesh.layers.mask = 0;
+      this.group.visible = visible;
+    };
+  }
+
   clear(): void {
     for (const source of this.hidden) source.mesh.layers.mask = source.layers;
     this.hidden.clear();

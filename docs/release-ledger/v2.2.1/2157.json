@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 2157,
+  "baseStable": "v2.2.1",
+  "category": "line-fix",
+  "rationale": "Room reflections introduced in the 2.3.0 line could include information drawn over the physical scene.",
+  "summary": {
+    "en": "Glossy and satin finishes reflect the room and its light without device badges, labels or Zigbee routes.",
+    "ru": "Глянцевая и сатиновая отделка отражает комнату и свет без значков устройств, подписей и линий Zigbee."
+  }
+}

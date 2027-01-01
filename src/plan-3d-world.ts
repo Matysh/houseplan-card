@@ -624,6 +624,7 @@ export class Plan3dWorld {
   private readonly stairs = new Group();
   private readonly ribbons = new Group();
   private readonly markerGlass = new Group();
+  private readonly viewOverlays = new Group();
   private readonly glassMeshes = new Map<string, { key: string; meshes: Mesh[] }>();
   private readonly rooms = new Group();
   private floorFinishes?: RoomFinishLayer;
@@ -729,7 +730,8 @@ export class Plan3dWorld {
     );
     this.labModels = new LabModelWorld(changed, params => this.light.material(params),
       source => this.light.physicalMaterial(source, 'model'));
-    this.scene.add(this.labModels.group, this.labModels.stockBatches, this.labModels.fixturePicks, this.labModels.fixtureCoats, this.roofWindows.group);
+    this.scene.add(this.labModels.group, this.labModels.stockBatches, this.labModels.fixtureCoats, this.roofWindows.group);
+    this.scene.add(this.viewOverlays);
     lightFields.set(this.scene, this.light);
     modelFallbacks.set(this.scene, () => {
       if (!this.labModels.useSimpleMaterials()) return false;
@@ -739,9 +741,9 @@ export class Plan3dWorld {
       return true;
     });
     this.markers = new Plan3dMarkerLayer(document);
+    this.addViewOverlay(this.labModels.fixturePicks, this.contacts, this.roomHover, this.markers.group, this.markerGlass);
     this.scene.add(this.ground, this.joinedCut, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor,
-      this.stairRimBacking, this.contacts,
-      this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass, this.furnitureBatches.group);
+      this.stairRimBacking, this.floorInk, this.wallBase, this.ribbons, this.furnitureBatches.group);
     colorPreparers.set(this.scene, (camera, renderer) => {
       // The environment map selects another program. Assign it before the
       // links are submitted, or the first draw waits for them (#2136).
@@ -769,12 +771,24 @@ export class Plan3dWorld {
       this.labModels.prepareAmbient(_renderer);
       if (!this.snapshot && !this.paintPick && !this.furnitureLoading && !this.cutMoving && !this.gatesMoving) {
         this.light.reflections.render(_renderer, this.scene,
-          [this.architecturalFinishes?.outline.group, this.markers.group, this.markerGlass, this.roomHover, this.contacts,
-            this.labModels.fixturePicks, this.ground, this.architecture], this.changed, () => this.labModels.instances.prepare());
+          [this.viewOverlays, this.ground, this.architecture], this.changed, () => {
+            this.labModels.instances.prepare();
+            // The main-view batches can carry copies of the device outlines.
+            // Draw the physical originals from the probe's own viewpoint.
+            const restoreFurniture = this.furnitureBatches.suspend();
+            const restoreTransparency = this.transparency.suspend();
+            return () => {
+              restoreTransparency?.();
+              restoreFurniture?.();
+            };
+          });
       }
       this.prepareColorScene(camera);
     };
   }
+
+  /** Information and editing ink paint in View but are absent from room captures. */
+  addViewOverlay(...objects: Object3D[]): void { this.viewOverlays.add(...objects); }
 
   createSnapshotWorld(): Plan3dWorld {
     const snapshot = new Plan3dWorld(this.document, 0);
@@ -1039,7 +1053,7 @@ export class Plan3dWorld {
           const materials = new ArchitecturalFinishMaterials(this.document, this.light,
             CANONICAL_VIEW_BASIS.sceneUnitsPerCm, repaint);
           const outline = new PaintOutline();
-          this.scene.add(outline.group);
+          this.addViewOverlay(outline.group);
           this.architecturalFinishes = { classes, materials, outline };
           repaint();
         }, () => { this.architectureFinishReady = undefined; });

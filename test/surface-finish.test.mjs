@@ -344,7 +344,7 @@ test('#2145 cube refresh waits for the final light frame and captures all active
     reflections.sky(light.skyAt(when));
     reflections.mark();
   };
-  const draw = () => reflections.render(renderer, scene, [], () => queued++, () => prepared++);
+  const draw = () => reflections.render(renderer, scene, [], () => queued++, () => { prepared++; });
   for (let time = 0; time < 1350; time += 12) { paint(time); draw(); }
   assert.equal(captured.length, 0, 'every intermediate frame uses cached reflections');
   paint(1350);
