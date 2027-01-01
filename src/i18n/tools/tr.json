@@ -6,7 +6,7 @@
   "backup.house_floors": "Eklenecek katlar",
   "backup.house_target_settings": "İçe aktarılan katlar görünüm ve aydınlatma ayarlarını korur. Hedef kurulumun genel ayarları değişmez. İçe aktarma bir bütün olarak geri alınamaz.",
   "backup.house_warnings": "Aktarma uyarıları",
-  "backup.workstations_detached": "Kaldırılan geçersiz mobilya bağları: {n}. Mobilyalar korundu. Gerekirse bağları Arka plan düzenleyicisinde yeniden kurun.",
+  "backup.workstations_detached": "Kaldırılan geçersiz mobilya bağları: {n}. Mobilyalar korundu. Gerekirse bağları İç mekân düzenleyicisinde yeniden kurun.",
   "backup.house_dangling_stair": "Kullanılamayan {target} katına giden merdiven bağlantısı temizlenecek.",
   "backup.house_confirm_missing": "Kullanılamayan görseller olmadan devam et. Eksik arka planlar ayrılacak; dekor görselleri onarılabilir yer tutucu olarak kalacak. Harici URL’ler korunur ancak sunucu bunları indirmez.",
   "backup.house_add": "Evi ekle",

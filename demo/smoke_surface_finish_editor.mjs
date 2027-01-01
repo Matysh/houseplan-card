@@ -155,7 +155,7 @@ try {
   await settleIsoPaint(page);
   assert.equal(await page.locator('houseplan-card .dev[data-hp-3d-native]').count(), 0);
   assert.equal(await panel.locator('[data-empty]').count(), 1);
-  assert.equal(await leadingSpace(), '8px');
+  assert.equal(await leadingSpace(), '0px');
   await capture(page, 'desktop-idle');
   const position = await visibleSurface(page, 'floor');
   const canvas = page.locator('houseplan-card canvas[data-hp-plan-3d-ready]');

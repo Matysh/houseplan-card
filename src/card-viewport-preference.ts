@@ -2,12 +2,13 @@ import { cacheSha256 } from './floor-cache-key';
 import type { PlanProjection } from './view-frame';
 import type { FreeCameraState } from './plan-3d-free-camera';
 
-type ViewportStorage = Pick<Storage, 'getItem' | 'setItem'>;
+type ViewportStorage = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
 export interface SavedCardViewport {
   zoom: number;
   center: readonly [number, number];
   showFar: boolean;
   pose?: FreeCameraState;
+  profile?: { basis: string; lastActivity: number };
 }
 
 const finite = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= 1e9;
@@ -24,9 +25,11 @@ function validPose(value: unknown): boolean {
 
 function valid(value: unknown): value is SavedCardViewport {
   if (!value || typeof value !== 'object') return false;
-  const { zoom, center, showFar, pose } = value as SavedCardViewport;
+  const { zoom, center, showFar, pose, profile } = value as SavedCardViewport;
   return Number.isFinite(zoom) && zoom > 0 && zoom <= 1000
-    && tuple(center, 2) && typeof showFar === 'boolean' && (pose === undefined || validPose(pose));
+    && tuple(center, 2) && typeof showFar === 'boolean' && (pose === undefined || validPose(pose))
+    && (profile === undefined || !!profile && typeof profile.basis === 'string'
+      && Number.isSafeInteger(profile.lastActivity) && profile.lastActivity >= 0);
 }
 
 /** Persistent preference, not a document-reload handoff or a plan setting. */
@@ -62,6 +65,26 @@ export class CardViewportPreference {
     } catch { /* Leave the ordinary fit usable without storage. */ }
     this.memo = { name, value };
     return value;
+  }
+
+  clear(space: string, projection: PlanProjection): void {
+    const name = this.name(space, projection);
+    if (!name) return;
+    this.memo = { name, value: null };
+    try { this.storage()?.removeItem?.(this.key(name)); } catch { /* Storage is optional. */ }
+  }
+
+  /** Profile defaults apply to the whole space. An explicit fit clears only the current view. */
+  openProfile(space: string, projection: PlanProjection, basis: string, idleMs: number, enabled: boolean) {
+    this.memo = undefined;
+    for (const mode of ['flat', 'iso'] as const) {
+      const row = this.get(space, mode);
+      if (!row) continue;
+      const at = row.profile?.lastActivity;
+      if (!enabled || row.profile?.basis !== basis || typeof at !== 'number' || !Number.isSafeInteger(at)
+          || at > Date.now() || (idleMs > 0 && at + idleMs <= Date.now())) this.clear(space, mode);
+    }
+    return enabled ? this.get(space, projection) : null;
   }
 
   set(space: string, projection: PlanProjection, value: SavedCardViewport): void {

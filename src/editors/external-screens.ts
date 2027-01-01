@@ -156,18 +156,23 @@ export class ExternalScreensEditor implements ReactiveController {
     const updateView = (patch: Partial<ExternalScreenView>) => { if (space) this.changeView(patch, d.instance, space); };
     const idle = () => select('idle', this.t('idle'), String(row.idle), times([0,30,60,120,300,600]),
       value => this.change({ idle: Number(value) }, d.instance), cycling, cycling ? this.t('idle_hint') : this.t('idle_description'), this.t('idle_help'));
-    const gestures = () => field({ label: this.t('gestures'), htmlFor: 'screen-lock-camera', hint: this.t('lock_camera_hint'),
-      control: html`<label class="hpf-check hpf-check-wrap hp-screen-lock">
+    const gestures = () => html`<div class="hp-screen-toggle">
+      <label class="hpf-check hpf-check-wrap">
         <input id="screen-lock-camera" data-hp="field" data-field="external-screen-lock-camera" type="checkbox"
           .checked=${live(row.lock_camera === true)}
           @change=${(event: Event) => this.change({ lock_camera: (event.target as HTMLInputElement).checked }, d.instance)}>
-        <span>${this.t('lock_camera')}</span></label>` });
-    const shadows = () => field({ label: this.t('shadows'), htmlFor: 'screen-reduced-shadows', hint: this.t('reduced_shadows_hint'),
-      control: html`<label class="hpf-check hpf-check-wrap">
+        <span>${this.t('lock_camera')}</span></label>
+      <hp-help instant .text=${this.t('lock_camera_hint')} .ariaLabel=${this.t('lock_camera')}></hp-help>
+    </div>`;
+    const shadows = () => html`<div class="hp-screen-toggle">
+      <label class="hpf-check hpf-check-wrap">
         <input id="screen-reduced-shadows" data-hp="field" data-field="external-screen-reduced-shadows" type="checkbox"
           .checked=${live(row.reduced_shadows === true)}
           @change=${(event: Event) => this.change({ reduced_shadows: (event.target as HTMLInputElement).checked }, d.instance)}>
-        <span>${this.t('reduced_shadows')}</span></label>` });
+        <span>${this.t('reduced_shadows')}</span></label>
+      <hp-help instant .text=${this.t('reduced_shadows_hint')} .ariaLabel=${this.t('reduced_shadows')}></hp-help>
+    </div>`;
+    const options = () => html`<div class="hp-screen-options">${gestures()}${shadows()}</div>`;
     const projection = view.view ?? (this.host._settingsDialog?.volumetricView ? 'iso' : 'flat');
     const rotations: [string, string][] = [['', this.t('rotation_inherit')]];
     for (let angle = 0; angle < 360; angle += projection === 'iso' ? 45 : 90) {
@@ -209,13 +214,12 @@ export class ExternalScreensEditor implements ReactiveController {
       .title=${this.rows()?.screens.some(item => item.id === row.id) ? this.t('screen', { n: row.id }) : this.t('new')}
       .subtitle=${this.t(single?'single_subtitle':'subtitle')} icon="mdi:monitor" @hp-close=${(e: Event) => { e.stopPropagation(); this.cancel(d.instance); }}>
       <div class="body hpf-form hpf-settings-form hp-screen-constructor">
-        ${single ? html`${individual()}<div class="hp-screen-single-return">${idle()}${gestures()}${shadows()}</div>` : formSections([
+        ${single ? html`${individual()}<div class="hp-screen-single-return">${idle()}${options()}</div>` : formSections([
           html`${sectionHeading(this.t('general'))}<div class="hpf-grid hp-screen-general">
             ${select('space',this.t('space'),row.space??'',[['',this.t('all')],...spaces.map(item=>[item.id,item.title||item.id] as [string,string])],value=>this.change({space:value||null},d.instance))}
             ${select('cycle',this.t('cycle'),String(row.cycle),times([0,10,30,60,120,300,600]),value=>this.change({cycle:Number(value)},d.instance),row.space!==null||spaces.length<2,row.space!==null?this.t('cycle_hint'):'')}
             ${idle()}
-            ${gestures()}
-            ${shadows()}</div>`,
+            ${options()}</div>`,
           html`${sectionHeading(this.t(row.space===null?'individual':'individual_named',{name:spaces.find(item=>item.id===space)?.title||this.t('missing')}))}
             ${spaces.length && row.space===null ? select('edited-space',this.t('edited_space'),space??'',spaces.map(item=>[item.id,`${item.title||item.id}${errors.includes(item.id)?' ⚠':''}`] as [string,string]),value=>{
               if(this.draft?.instance===d.instance&&this.current(this.draft)){this.draft={...this.draft,space:value};this.host.requestUpdate();}},row.space!==null) : nothing}

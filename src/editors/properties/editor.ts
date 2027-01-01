@@ -1148,9 +1148,12 @@ export class PropertiesEditor {
       ? { space: owner.spaceId, kind: refKind, id: owner.objectId } : null;
     const objectOwner = propertiesIdentityKey(owner);
     const objectFooter = ref ? html`<div class="hp-prop-group">
-      <label class="hp-prop-hint" for="hp-plan-object-id">${this.host._t('object.id')}</label>
-      <input id="hp-plan-object-id" data-hp="field" data-field="plan-object-id" class="hpf-input" readonly .value=${ref.id}>
-      <button type="button" class="btn ghost" data-hp="action" data-action="plan-object-copy-link"
+      <div class="hp-prop-field hp-prop-object-id">
+      <label for="hp-plan-object-id">${this.host._t('object.id')}</label>
+      <input id="hp-plan-object-id" data-hp="field" data-field="plan-object-id" class="hp-prop-control" readonly .value=${ref.id}
+        @focus=${(event: Event) => (event.target as HTMLInputElement).select()}>
+      <button type="button" class="hp-prop-action" data-hp="action" data-action="plan-object-copy-link"
+        aria-label=${this.host._t('object.copy')} data-hp-tooltip=${this.host._t('object.copy')}
         @click=${async () => {
           if (!current()) return;
           const path = this.host.panelHost ? presentationRouteOwner(location.pathname, true) : '/houseplan';
@@ -1167,9 +1170,10 @@ export class PropertiesEditor {
             this.objectLinkFallback = { owner: objectOwner, url: url.href };
             this.host.requestUpdate();
           }
-        }}>${this.host._t('object.copy')}</button>
+        }}>${propertiesIcon('copy')}</button>
+      </div>
       ${this.objectLinkFallback?.owner === objectOwner ? html`
-        <input data-hp="field" data-field="plan-object-link" aria-label=${this.host._t('object.copy')} class="hpf-input" readonly
+        <input data-hp="field" data-field="plan-object-link" aria-label=${this.host._t('object.copy')} class="hp-prop-control" readonly
           .value=${this.objectLinkFallback.url} @focus=${(event: Event) => (event.target as HTMLInputElement).select()}>
       ` : nothing}
     </div>` : nothing;

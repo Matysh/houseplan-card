@@ -44,6 +44,7 @@ interface ModeTransitionPresentationHost {
   readonly summary: Pick<LoadedSummaryPanelRuntime, 'settleModeLayout'> | undefined;
   view: ModeViewBox | null;
   compactSpaces: boolean;
+  readonly overlayEditor: boolean;
   readonly editorRuntime: Pick<HouseplanEditorRuntime, 'modeLayoutFor' | '_modeHeaderHeight' | 'properties'> | null;
   modeTransitionForceAtomic: boolean;
   modeTransitionTargetZoom: number;
@@ -53,7 +54,7 @@ interface ModeTransitionPresentationHost {
   projectionPaintReady(): boolean;
   /** The view and the zoom were encoded for the accepted stage size. */
   frameCamera(): void;
-  projectionFitViewport(width: number, height: number): ModeVisualState['viewport'] | null;
+  projectionFitViewport(width: number, height: number, viewSwitch?: boolean): ModeVisualState['viewport'] | null;
   /** A fit nobody could take yet goes to the first frame of the destination. */
   interruptProjectionFit(): void;
   /** The fit for a new stage size, when the plan on screen is a whole one. */
@@ -145,7 +146,8 @@ export class ModeTransitionPresentation {
       this.projectionWaiting = false;
       // The destination is ready and still transparent. A whole plan stays a
       // whole plan: each projection has a fit of its own (#1956).
-      const fit = this.host.projectionFitViewport(state.to.stageWidth, state.to.stageHeight);
+      const fit = this.host.projectionFitViewport(state.to.stageWidth, state.to.stageHeight,
+        state.from.presentedMode === 'view' && state.targetMode === 'view');
       if (fit) {
         for (const end of ['from', 'to'] as const) state[end] = {...state[end], viewport: {...fit, viewBox: {...fit.viewBox}}};
         // Markers were drawn for the scale that has just been replaced. Draw
@@ -207,6 +209,7 @@ export class ModeTransitionPresentation {
       viewWeight: mode === 'view' ? 1 : 0,
       glowWeight: mode === 'view' || mode === 'devices' ? 1 : 0,
       editorWeight: mode === 'view' ? 0 : 1,
+      panelWeight: mode !== 'view' || this.host.renderRoot.querySelector('ha-card[data-hp-properties-wide], ha-card[data-hp-session-compact]') ? 1 : 0,
       planWeight: mode === 'plan' ? 1 : 0,
       toolbarContentOpacity: mode === 'view' ? 0 : 1,
     };
@@ -327,8 +330,8 @@ export class ModeTransitionPresentation {
     }
     const properties = root.querySelector<HTMLElement>('.hp-properties');
     owner.setInert(properties, true);
-    owner.set(properties, 'transform', 'translateX(' + (1 - visual.editorWeight) * 100 + '%)');
-    owner.opacity(properties, String(visual.editorWeight), moving);
+    owner.set(properties, 'transform', 'translateX(' + (1 - visual.panelWeight) * 100 + '%)');
+    owner.opacity(properties, String(visual.panelWeight), moving);
     const terminal = this.host.modeTransition.state?.phase === 'settling';
     const raster = this.rasterSize;
     if (raster) {
@@ -512,7 +515,8 @@ export class ModeTransitionPresentation {
     targetMode: HouseplanMode,
     duration: number = controlMotion.mode.duration,
   ): void {
-    const layout = this.host.editorRuntime?.modeLayoutFor(targetMode);
+    // The premeasured View has no inspector and a different set of header actions.
+    const layout = this.host.overlayEditor ? null : this.host.editorRuntime?.modeLayoutFor(targetMode);
     if (layout) {
       this.host.panelHeaderChoice = layout.header;
       this.host.compactSpaces = layout.header.phase >= PANEL_HEADER_COMPACT_SPACES_PHASE;
@@ -559,7 +563,7 @@ export class ModeTransitionPresentation {
         const card = this.host.renderRoot.querySelector<HTMLElement>('ha-card');
         const properties = this.host.renderRoot.querySelector<HTMLElement>('.hp-properties');
         const targetStageWidth = layout?.width ?? (card?.clientWidth
-          ? card.clientWidth - (this.host.editorRuntime?.properties.wide ? properties?.offsetWidth || 0 : 0)
+          ? card.clientWidth - (card.hasAttribute('data-hp-properties-wide') ? properties?.offsetWidth || 0 : 0)
           : this.host.stageEl?.clientWidth || from.stageWidth);
         // A fade takes the fit in its transparent middle; without one the
         // destination is already drawn and takes it here (#2008).
@@ -585,6 +589,7 @@ export class ModeTransitionPresentation {
           viewWeight: targetMode === 'view' ? 1 : 0,
           glowWeight: targetMode === 'view' || targetMode === 'devices' ? 1 : 0,
           editorWeight: targetMode === 'view' ? 0 : 1,
+          panelWeight: targetMode !== 'view' || this.host.overlayEditor ? 1 : 0,
           planWeight: targetMode === 'plan' ? 1 : 0,
           toolbarContentOpacity: targetMode === 'view' ? 0 : 1,
         };

@@ -295,6 +295,11 @@ export class Plan3dHost {
     if (box.width && box.height) this.navigate('dolly', amount, 0, (x - box.left) / box.width, (y - box.top) / box.height);
   }
 
+  flushPendingPose(): void {
+    if (!this.saveFreePose || !this.free || this.returning || this.returnPending) return;
+    this.freeNavigation?.settled?.(this.free.state());
+  }
+
   settleGesture(): void {
     const held = this.held;
     this.held = false;

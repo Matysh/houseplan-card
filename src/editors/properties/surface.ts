@@ -1,5 +1,5 @@
 import { touchEditorHints } from '../../editor-touch-hints';
-import { editorZoom } from '../../editor-zoom';
+import { propertiesHeader, propertiesHint } from './header';
 import '../furniture-surface';
 import type { HouseplanMode } from '../../mode-transition';
 import { emptySketch } from './empty-sketch';
@@ -290,21 +290,14 @@ export function renderPropertiesSurface(model: PropertiesSurface, port: Properti
     data-theme=${port.dark == null ? 'auto' : port.dark ? 'dark' : 'light'} data-hp="properties-panel" aria-label=${t('title')} ?inert=${inert}
     aria-busy=${String(pending)} @keydown=${keydown} @pointerdown=${(e: Event) => e.stopPropagation()}
     @click=${(e: Event) => e.stopPropagation()} @wheel=${(e: Event) => e.stopPropagation()}>
-    <header class="hp-prop-head">
-      ${port.compact ? editorZoom : nothing}
-      <div class="hp-prop-name"><div class="hp-prop-title" title=${model.title}>${model.title}</div>
-        ${model.meta ? html`<div class="hp-prop-meta" title=${model.meta}>${model.meta}</div>` : nothing}
-      </div>
-      ${empty ? nothing : html`<div class="hp-prop-tools">
+    ${propertiesHeader(model.title, model.meta, !!port.compact, empty ? nothing : html`
         ${tools.map(action => actionButton(action, true))}
         ${port.compact ? html`<button data-hp="action" data-action="properties-close" type="button" class="hp-prop-action"
           ?disabled=${inert || pending} aria-label=${t('close')} data-hp-tooltip=${t('close')}
           @click=${port.compact.close}>${propertiesIcon('close')}</button>` : nothing}
-      </div>`}
-    </header>
+    `)}
     <div class="hp-prop-scroll" ?data-empty=${empty}>
-      ${empty ? html`<div class="hp-prop-group"><p class="hp-prop-hint">${t('empty_hint')}</p>
-        ${port.geometryHint?.()}</div>${emptySketch(port.mode)}` : repeat(groups, group => group.key, group => html`<details ?open=${!group.initiallyCollapsed} class="hp-prop-group ${group.key}">
+      ${empty ? html`${propertiesHint(t('empty_hint'), port.geometryHint?.())}${emptySketch(port.mode)}` : repeat(groups, group => group.key, group => html`<details ?open=${!group.initiallyCollapsed} class="hp-prop-group ${group.key}">
         <summary class="hp-prop-group-title">${propertiesIcon(group.icon ?? group.key)}${t(group.title ?? 'title')}${propertiesIcon('chevron')}</summary>
         ${groupFields(group, port, group.key === 'position' ? order.map(action => actionButton(action)) : undefined)}
         ${group.key === 'geometry' && port.geometryHint ? port.geometryHint(group.hint)

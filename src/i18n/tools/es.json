@@ -6,7 +6,7 @@
   "backup.house_floors": "Plantas que se añadirán",
   "backup.house_target_settings": "Las plantas importadas conservan sus ajustes de aspecto e iluminación. Los ajustes generales de la instancia de destino no cambian. No se puede deshacer toda la importación de una vez.",
   "backup.house_warnings": "Avisos de la transferencia",
-  "backup.workstations_detached": "Vínculos de muebles no válidos quitados: {n}. Los muebles se conservaron. Si hace falta, restaura los vínculos en el editor de fondo.",
+  "backup.workstations_detached": "Vínculos de muebles no válidos quitados: {n}. Los muebles se conservaron. Si hace falta, restaura los vínculos en el editor de interiores.",
   "backup.house_dangling_stair": "Se borrará el enlace de la escalera a la planta no disponible {target}.",
   "backup.house_confirm_missing": "Continuar sin las imágenes no disponibles. Los fondos que falten se desvincularán; las imágenes decorativas quedarán como marcadores de posición reparables. Las URL externas se conservan, pero el servidor no las descarga.",
   "backup.house_add": "Añadir casa",

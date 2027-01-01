@@ -119,9 +119,12 @@ export class CardPlan3d {
   private readonly navigation = new Map<string, import('./plan-3d-free-camera').Plan3dNavigation>();
   private navigationAuthority: unknown;
   private kioskNavigationFloor?: string;
+  private navigationProfile?: object;
   navigationFor(floor: string, authority: unknown, kiosk: boolean,
-    seed?: import('./plan-3d-free-camera').Plan3dNavigation): import('./plan-3d-free-camera').Plan3dNavigation {
-    if (authority !== this.navigationAuthority || kiosk && this.kioskNavigationFloor !== floor) this.navigation.clear();
+    seed?: import('./plan-3d-free-camera').Plan3dNavigation, profile?: object): import('./plan-3d-free-camera').Plan3dNavigation {
+    if (authority !== this.navigationAuthority || profile !== this.navigationProfile
+        || kiosk && this.kioskNavigationFloor !== floor) this.navigation.clear();
+    this.navigationProfile = profile;
     this.navigationAuthority = authority;
     this.kioskNavigationFloor = kiosk ? floor : undefined;
     let value = this.navigation.get(floor);

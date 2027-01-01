@@ -14,7 +14,9 @@ export const externalScreensCss = `
 .hp-screen-zoom{display:flex;align-items:center;gap:var(--sp-4);}
 .hp-screen-zoom .hpf-unit{flex:1;min-width:0;}
 .hp-screen-zoom button{flex:none;}
-.hp-screen-center,.hp-screen-lock{min-height:44px;}
+.hp-screen-center,.hp-screen-toggle{min-height:44px;}
+.hp-screen-toggle{display:flex;align-items:center;gap:8px;}
+.hp-screen-toggle hp-help{flex:none;}
 .hp-screen-single-return{display:grid;gap:20px;margin-top:var(--sp-6);}
 .hp-screen-note{margin:24px 0 0!important;}
 .hp-screen-row .hpf-error{grid-column:1/-1;}

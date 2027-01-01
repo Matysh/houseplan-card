@@ -141,3 +141,19 @@ test('#1113 idle off/disconnect retires timers and reconnect starts a fresh idle
   h.clock.advance(29_999); assert.equal(h.calls.length,0);
   h.clock.advance(1); assert.equal(h.calls.length,1);
 });
+
+test('#2152 resume retains the absolute idle deadline across reboot and waits for the gesture to finish', () => {
+  const h = harness({intervalMs: 0, idleMs: 30_000});
+  h.carousel.resume(h.now + 6_000);
+  h.clock.advance(5_999);
+  assert.deepEqual(h.calls, []);
+  h.state.gesturesIdle = false;
+  h.clock.advance(3_001);
+  assert.deepEqual(h.calls, []);
+  h.state.gesturesIdle = true;
+  h.carousel.sync();
+  h.clock.advance(0);
+  assert.deepEqual(h.calls, [['fit',109_000]]);
+  h.clock.advance(30_000);
+  assert.equal(h.calls.length, 1);
+});

@@ -37,7 +37,7 @@
 
     - [Fields](#marker-basics), [actions](#actions), [display modes](#five-display-modes), [battery](#battery-charge), [Zigbee signal](#zigbee-signal-visibility).
 
-11. [Background editor](#background-editor)
+11. [Interior editor](#background-editor)
 12. [Summary panel](#summary)
 13. [External screens, profiles and dashboard cards](#screens)
 
@@ -558,7 +558,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Choose the setting by the result you want
 
-- **The drawing does not match your measurements:** check a known wall length and align the backdrop in the Background editor. Zoom only changes the view.
+- **The drawing does not match your measurements:** check a known wall length and align the backdrop in the Interior editor. Zoom only changes the view.
 - **All room names/readings are too large:** use **Labels and readings**. The room’s
   own name/readings percentages multiply the matching space sizes.
 - **One room should look different:** use [Room settings](#room), not another space palette.
@@ -1578,7 +1578,7 @@ If you remove a marker and the target has no remaining placement, its signal is 
 
 <a id="background-editor"></a>
 
-## 11. Background editor
+## 11. Interior editor
 
 &emsp;&emsp;Use Background to work with the plan image, labels, furniture and other images. These help you decorate the plan; walls and HA devices are edited separately.
 
@@ -1683,13 +1683,13 @@ Boiler: {climate.boiler:hvac_action}
 
 ### Computer on a work desk
 
-&emsp;&emsp;In the Background editor, choose **Monitor and keyboard** and place it on the desk. It takes the height of the tabletop automatically, including when you move it to another desk. You can change **Height above floor** in Properties. The model stays separate: moving the desk does not move it.
+&emsp;&emsp;In the Interior editor, choose **Monitor and keyboard** and place it on the desk. It takes the height of the tabletop automatically, including when you move it to another desk. You can change **Height above floor** in Properties. The model stays separate: moving the desk does not move it.
 
 &emsp;&emsp;Existing plans with the old desk-and-computer link look the same, including after reload or import. The manual attach and detach buttons are no longer available.
 
 ### Television on a TV cabinet
 
-&emsp;&emsp;In the Background editor, place or drag a TV with a stand onto the TV cabinet. In 3D the stand rests on the cabinet automatically; there is no button to press. To adjust it, select the TV and change **Height above floor** in Properties. The TV is a separate model: moving or turning the cabinet does not move it.
+&emsp;&emsp;In the Interior editor, place or drag a TV with a stand onto the TV cabinet. In 3D the stand rests on the cabinet automatically; there is no button to press. To adjust it, select the TV and change **Height above floor** in Properties. The TV is a separate model: moving or turning the cabinet does not move it.
 
 &emsp;&emsp;If the TV already follows the cabinet in an older plan, they have a saved link. Select the cabinet and choose **Remove from TV cabinet** to make the TV independent.
 
@@ -1703,7 +1703,7 @@ Boiler: {climate.boiler:hvac_action}
 
 &emsp;&emsp;A later import shows the existing missing-content confirmation and, once confirmed, keeps the same repairable placeholder instead of rejecting the whole plan.
 
-![Selected line in the Background editor](images/guide-v2.0.0/en/background-properties.png)
+![Selected line in the Interior editor](images/guide-v2.0.0/en/background-properties.png)
 
 <a id="summary"></a>
 
@@ -1762,7 +1762,7 @@ Boiler: {climate.boiler:hvac_action}
 | An interactive plan inside a dashboard | The full **custom:houseplan-card**; its YAML display options are not new global settings. |
 | A compact diagram linking to the full plan | **custom:houseplan-space-card**; its sole link is interactive, its devices are not. |
 
-In the full dashboard card editor, set **Plan view** and **Plan rotation** independently for each card. Leaving the view inherited follows General settings. Leaving rotation inherited uses the saved local angle of the main plan, then the card's existing legacy `rotation` if provided. An explicit angle is configured as `plan_rotation`. Rotation buttons save the new choice for that card's position in the dashboard in this browser.
+In the full dashboard card editor, set **Plan view** and **Plan rotation** independently for each card. Leaving the view inherited follows General settings. An inherited rotation uses the saved choice for this card and projection, with existing rotation settings as fallback. An explicit angle is configured as `plan_rotation`. Rotation buttons save the new choice for that card's position in the dashboard in this browser.
 
 &emsp;&emsp;Create profiles on desktop, then open the copied URL on the intended screen. A profile does not make the URL public or bypass HA login. Configuration and device positions are shared; local camera/sizes remain display-specific unless the profile explicitly supplies them.
 
@@ -1772,11 +1772,11 @@ In the full dashboard card editor, set **Plan view** and **Plan rotation** indep
 
 &emsp;&emsp;Use **General settings → External screens → Create** on a desktop. Choose one/all spaces, auto-advance and idle return globally. Each space can inherit the general plan view or use Flat or 3D. It also has its own rotation, 10–1000% default scale, summary visibility/centering and icon/text scales. A one-space installation uses the shorter form. 100% fits all content into the available area; Reset changes only the selected space's scale.
 
-&emsp;&emsp;Manual camera changes are temporary; a double tap on the plan, idle return and floor arrival restore its saved view and scale. Kiosks always hide the control buttons over the plan; the summary itself remains available. **OK** changes the outer draft; **Save** applies it and closes with the shared animation. A save failure leaves the form open. Click **Screen N** to edit; deletion never reuses its number.
+&emsp;&emsp;The browser remembers your manual view separately for each profile, space and projection. **Fit all** and double-tapping the plan return to the profile’s starting view. If idle return is enabled, its deadline runs from the last interaction, including while the page is closed. Camera lock and active auto-advance use the profile’s view. Kiosks always hide the control buttons over the plan; the summary itself remains available. **OK** changes the outer draft; **Save** applies it and closes with the shared animation. A save failure leaves the form open. Click **Screen N** to edit; deletion never reuses its number.
 
 &emsp;&emsp;**Lock zoom and pan** keeps the profile's view on a wall display. Pinch, drag, wheel, double tap, tapping a room and 3D rotation no longer move the plan, and an earlier manual zoom is undone. Tapping devices, the space switcher, the edge swipe, auto-advance and the three-second hold still work.
 
-&emsp;&emsp;**Reduced shadows** limits physical shadows in 3D to five regular lamps per floor. The strongest light in each lit room gets priority, based on brightness and Glow radius. All active lights still emit light. LED strips use up to four shadow probes each, and shadows from regular lamps are filtered with fewer samples on 3D furniture. Sunlight keeps its usual shadows.
+&emsp;&emsp;**Lightweight mode** limits physical shadows in 3D to five regular lamps per floor. The strongest light in each lit room gets priority, based on brightness and Glow radius. All active lights still emit light. LED strips use up to four shadow probes each, and shadows from regular lamps are filtered with fewer samples on 3D furniture. Sunlight keeps its usual shadows.
 
 &emsp;&emsp;Up to 20 profiles are allowed. Copy produces your installation's complete URL.
 
@@ -1796,7 +1796,7 @@ In the full dashboard card editor, set **Plan view** and **Plan rotation** indep
 
 &emsp;&emsp;Existing Sections cards that did not have an explicit row count adopt the new 10-row default once after this update.
 
-&emsp;&emsp;The full card remembers zoom and position for its dashboard placement and floor. Reloading the page, closing the browser or restarting a tablet restores the view as long as the same browser profile keeps the site's data. **Fit all** sets a new view; gestures still work. This does not sync to another browser or change an external-screen profile. A card that follows a profile opens in the profile's view instead and does not save its own.
+&emsp;&emsp;The main panel and each full dashboard card remember zoom, center and orientation separately for every space and projection. In 3D the free camera returns to its position and focus. A page refresh, browser restart or device restart restores the view if the same browser profile still has the site data. A card following an external-screen profile keeps its own view subject to that profile’s camera lock, auto-advance and idle settings.
 
 &emsp;&emsp;Minimal configuration:
 
@@ -1975,7 +1975,7 @@ cycle: 30
 | Layer | Where to change it | What it does not do |
 |---|---|---|
 | Background around the plan | Space settings → Background | Upload a PNG, JPEG, WebP or safe SVG up to 10 MiB per file, or choose **Already uploaded** to reuse an image. Animated WebP and declarative SVG animation play in 2D and 3D. The image stays centred and fills the window during zoom. It fades in once ready on first load and appears immediately from the browser session cache on return. |
-| Backdrop image | Space settings → Plan; align it in Background editor | Does not create architectural walls or rooms by itself. |
+| Backdrop image | Space settings → Plan; align it in Interior editor | Does not create architectural walls or rooms by itself. |
 | Room fill | Space Walls and fill; room Fill override; General temperature and Zigbee palettes | Does not control the background or the device’s actual state. |
 
 ![The background and 3D view are configured separately from room fills.](images/guide-v2.0.0/en/appearance.png)
@@ -2002,11 +2002,11 @@ cycle: 30
 
 &emsp;&emsp;Open **Space settings → Walls and fill** to set separate colours for the wall's top cut and sides. **Wall hatching color** sets the top and **Wall fill color** sets the sides. In **3D settings**, enable **Allow transparent walls in 3D** to use the opacity selected in those colours. By default the colours are painted over an opaque white base. **Accent color for 3D windows and doors** tints frames, door panels, reveals and sills. White or 0% restores the original colour.
 
-&emsp;&emsp;When you add or drag a single piece of furniture or an imported 3D model onto a suitable surface in the Background editor, it automatically rests on that surface. You can then change its height above the floor in its properties (0 puts it on the floor). Moving a support later does not move the item on top of it. For a desktop computer without a floor-standing tower, choose **Monitor and keyboard**.
+&emsp;&emsp;When you add or drag a single piece of furniture or an imported 3D model onto a suitable surface in the Interior editor, it automatically rests on that surface. You can then change its height above the floor in its properties (0 puts it on the floor). Moving a support later does not move the item on top of it. For a desktop computer without a floor-standing tower, choose **Monitor and keyboard**.
 
 &emsp;&emsp;For a TV, choose a diagonal preset or set a custom width. The diagonal is always shown in inches, regardless of the plan's other units. The width and default height follow the 16:9 screen size; an explicitly set height is kept.
 
-&emsp;&emsp;Point lights and sunlight through windows and glazed exterior doors illuminate 3D objects and cast shadows. The visible glass bounds the incoming sunlight. LED strips light the floor and nearby walls from their configured height. The Plan, Devices and Background editors and the static space card use 2D. SVG export from 3D downloads a flat vector plan and leaves the live view on screen.
+&emsp;&emsp;Point lights and sunlight through windows and glazed exterior doors illuminate 3D objects and cast shadows. The visible glass bounds the incoming sunlight. LED strips light the floor and nearby walls from their configured height. The Plan, Devices and Interior editors and the static space card use 2D. SVG export from 3D downloads a flat vector plan and leaves the live view on screen.
 
 &emsp;&emsp;In the plan editor, select a window or door to open **Opening settings**. The opening’s context menu also offers settings and the applicable hinge or opening-direction actions. Use **Skylight** to place a window inside a room. It is drawn over the 2D plan and above the wall cut in 3D. Devices beneath the glass remain interactive.
 
@@ -2177,7 +2177,7 @@ The Moon display switch controls only the image behind the plan, not moonlight t
 | Devices editor → device settings → **Appearance on the plan → 3D model** | Opens the lamp list: ceiling, wall, floor and table. The chosen lamp takes the place of the icon in its real size |
 | **Change model**, **Show on plan**, **Unlink** under the choice | Another lamp in the same place, a jump to it, or an ordinary item without a device |
 | **Icon** or **LED strip** | Hides the model and keeps it. Choosing **3D model** again brings it back at once |
-| Background editor → a lamp → **Link to device** | Makes a lamp that is already on the plan represent a light |
+| Interior editor → a lamp → **Link to device** | Makes a lamp that is already on the plan represent a light |
 
 &emsp;&emsp;The model is the handle of the device: a tap, a long press and the context menu act as on its icon, in 2D and in 3D. In the Devices editor it is dragged and turned like furniture. In 2D a small icon stays at its top right corner.
 

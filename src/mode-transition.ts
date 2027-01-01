@@ -32,6 +32,8 @@ export interface ModeVisualState {
   /** Glow remains visible in Devices, unlike View-only chrome. */
   glowWeight?: number;
   editorWeight: number;
+  /** A 3D editor can own the inspector while the scene is in View. */
+  panelWeight: number;
   /** Plan ink retires independently when moving to another open editor. */
   planWeight?: number;
   /** Effective paint weight if the Plan controls were installed after motion started. */
@@ -213,6 +215,7 @@ export function interpolateModeVisualState(
     viewWeight: lerp(from.viewWeight, to.viewWeight, p),
     glowWeight: lerp(from.glowWeight ?? from.viewWeight, to.glowWeight ?? to.viewWeight, p),
     editorWeight: lerp(from.editorWeight, to.editorWeight, p),
+    panelWeight: lerp(from.panelWeight, to.panelWeight, p),
     planWeight: lerp(planFrom, planTo, p),
     ...(from.planControlsWeight === undefined && to.planControlsWeight === undefined ? {}
       : { planControlsWeight: lerp(from.planControlsWeight ?? planFrom, to.planControlsWeight ?? planTo, p) }),

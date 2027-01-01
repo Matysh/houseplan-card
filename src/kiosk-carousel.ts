@@ -19,7 +19,7 @@ export interface KioskCarouselClock {
 }
 export interface KioskCarouselPort {
   state(): KioskCarouselState;
-  pause(until: number): void;
+  pause(until: number, interaction?: boolean): void;
   fitAll(): void;
   advance(): void;
 }
@@ -48,7 +48,16 @@ export class KioskCarousel {
   /** Also mirrors the existing #462 pause when there is no active carousel. */
   interact(): void {
     this.port.pause(Math.max(this.port.state().pausedUntil,
-      this.clock.now() + (this.port.state().intervalMs <= 0 && (this.port.state().idleMs ?? 0) > 0 ? this.port.state().idleMs! : KIOSK_INTERACTION_PAUSE_MS)));
+      this.clock.now() + (this.port.state().intervalMs <= 0 && (this.port.state().idleMs ?? 0) > 0 ? this.port.state().idleMs! : KIOSK_INTERACTION_PAUSE_MS)), true);
+    this.sync();
+  }
+
+  /** Resume the absolute inactivity deadline, including time away from the page. */
+  resume(until: number): void {
+    this.clearDeadline();
+    this.handledUntil = 0;
+    this.idleMs = this.port.state().idleMs ?? 0;
+    this.port.pause(until);
     this.sync();
   }
 
@@ -62,7 +71,7 @@ export class KioskCarousel {
     const closed = this.surfaceHeld && state.surfacesIdle;
     this.surfaceHeld = !state.surfacesIdle;
     if (closed && state.connected && (state.intervalMs > 0 || idle > 0)) {
-      this.port.pause(this.clock.now() + (idle || KIOSK_INTERACTION_PAUSE_MS));
+      this.port.pause(this.clock.now() + (idle || KIOSK_INTERACTION_PAUSE_MS), true);
       state = this.port.state();
     }
     const ms = state.connected ? state.intervalMs : 0;

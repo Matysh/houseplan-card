@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "issue": 2152,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Unifies the editor toolbar and properties panels, and adds persistent independent camera views for the panel, dashboard cards and screen profiles.",
+  "summary": {
+    "en": "Switch between Plan, Devices, Interior and Finishes without moving the open properties panel. The panel, dashboard cards and screen profiles remember their own 2D and 3D viewpoints in the browser.",
+    "ru": "Переключайтесь между «Планом», «Устройствами», «Интерьером» и «Отделкой» без скачка панели свойств. Основной экран, карточки и внешние экраны запоминают свои ракурсы в 2D и 3D."
+  },
+  "evidence": [
+    {
+      "frames": [
+        "admin/editor-decor/*.png",
+        "admin/editor-devices/*.png",
+        "admin/editor-plan/*.png",
+        "admin/compact-header-polish/editor-column-and-menu.png"
+      ],
+      "change": "Updated editor order, labels and icons, and compact or wide properties for walls, partitions and openings."
+    },
+    {
+      "frames": [
+        "admin/panel-profiles/*.png",
+        "viewer/panel-profiles/*.png"
+      ],
+      "change": "External screen options use inline help. Reload and read-only views retain their own camera when the screen allows it."
+    }
+  ]
+}

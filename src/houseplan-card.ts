@@ -1918,6 +1918,7 @@ export class HouseplanCard extends LitElement {
       get compactSpaces() { return card._compactSpaces; },
       set compactSpaces(value) { card._compactSpaces = value; },
       get editorRuntime() { return card._editorRuntime; },
+      get overlayEditor() { return card._editorSessions.opening || !!card._editorSessions.session; },
       get modeTransitionForceAtomic() { return card._modeTransitionForceAtomic; },
       set modeTransitionForceAtomic(value) { card._modeTransitionForceAtomic = value; },
       get modeTransitionTargetZoom() { return card._modeTransitionTargetZoom; },
@@ -1928,7 +1929,22 @@ export class HouseplanCard extends LitElement {
       get renderProjection() { return card._renderProjection; },
       projectionPaintReady: () => !card._isoFirstFrame.pending(card._desiredProjection, !!card._isoSceneRuntime)
         && (card._renderProjection !== 'iso' || card._floorModelsReady() && card._spatial.hasCurrentPaint()),
-      projectionFitViewport: (width, height) => {
+      projectionFitViewport: (width, height, viewSwitch) => {
+        if (viewSwitch && card._hasIndependentViewCamera()) {
+          const projection = card._desiredProjection;
+          if (projection === 'iso' && !card._renderIsoScene) {
+            card._requestProjectionFit(projection);
+          } else if (width > 0 && height > 0) {
+            const camera = card._projectionOpeningCamera(projection, [width, height]);
+            if (camera) {
+              card._modeProjectionFitted = false;
+              card._modeFit = null;
+              return { ...physicalViewCamera(camera.viewBox, camera.zoom, { ...card._projectionViewFrame(), size: [width, height] }),
+                viewBox: camera.viewBox };
+            }
+            card._modeProjectionFitted = true;
+          }
+        }
         if (!card._modeProjectionFitted) return null;
         // Without a fade nothing has waited for the 3D scene. Its fit is then
         // owed to the first frame that has one.
@@ -2309,7 +2325,7 @@ export class HouseplanCard extends LitElement {
       const card = this.renderRoot.querySelector<HTMLElement>('ha-card');
       const properties = this.renderRoot.querySelector<HTMLElement>('.hp-properties');
       const targetStageWidth = card?.clientWidth
-        ? card.clientWidth - (this._editorRuntime?.properties.wide ? properties?.offsetWidth || 0 : 0)
+        ? card.clientWidth - ((this._editorSessions.opening || this._editorSessions.session ? this._editorSessions.wide : this._editorRuntime?.properties.wide) ? properties?.offsetWidth || 0 : 0)
         : this._stageEl?.clientWidth || from.stageWidth;
       const headerHeight = this._editorRuntime?._modeHeaderHeight('view') ?? from.headerHeight;
       const targetStageHeight = modeStageHeight(from, headerHeight);
@@ -4070,7 +4086,8 @@ export class HouseplanCard extends LitElement {
       // Fit all lands on the reference too: the profile's own scale, or 100% without one (#2125).
       const target = !explicit && this._screenRestoreZoom !== null
         ? screenCameraTarget(vb, display, this._sceneRotation, size, free,
-          this._screenRestoreZoom / reference.camera.zoom, this._sceneDepthScale)! : reference;
+          this._screenRestoreZoom / reference.camera.zoom * (this._hasScreenProfile ? screen.zoom ?? 1 : 1),
+          this._sceneDepthScale)! : reference;
       if (explicit === 'double-tap' && this._doubleFitReturn?.kind === 'viewport') {
         const bookmark = this._doubleFitReturn;
         this._doubleFitReturn = sameCameraState(bookmark.previous, target.camera)
@@ -4078,7 +4095,7 @@ export class HouseplanCard extends LitElement {
       }
       this._cancelCameraTransition(false);
       this._screenCameraTransition = true;
-      this._screenCameraAutomatic = !explicit;
+      this._screenCameraAutomatic = !explicit || this._hasScreenProfile;
       const duration = explicit ? CAMERA_FIT_MS : animateSummary
         ? geometry.panel ? controlMotion.appear.duration : controlMotion.leave.duration : 0;
       const center = !explicit && this._screenRestoreZoom !== null ? this._savedCardViewport()?.center : undefined;
@@ -4088,7 +4105,7 @@ export class HouseplanCard extends LitElement {
         // At 100% the profile view equals the implicit default one. Own it, or
         // the card never counts as standing at its reference (floor swipe).
         if (this._hasScreenProfile && !this._view && !this._cameraTransition.active) this._view = { ...target.camera.viewBox };
-        if (explicit && this._cardViewport.addressed && !this._cameraTransition.active) this._saveZoom();
+        if (explicit && !this._hasScreenProfile && this._cardViewport.addressed && !this._cameraTransition.active) this._saveZoom();
       }
     } else if (previous) {
       // The reference can belong to the previous projection. Decode the
@@ -4100,6 +4117,13 @@ export class HouseplanCard extends LitElement {
     }
     this._screenRestoreZoom = null;
     this.requestUpdate();
+  }
+
+  private _resetProfileCamera(reason?: 'fit' | 'home' | 'double-tap'): void {
+    this._navigation3d?.resetFree();
+    if (this._profileViewport) this._cardViewport.clear(this._space, this._desiredProjection);
+    this._restoreScreenReference();
+    this._screenFitRequest = reason ?? null;
   }
 
   private _restoreScreenReference(): void {
@@ -4279,7 +4303,12 @@ export class HouseplanCard extends LitElement {
     this._kioskDialog = true;
   });
   /** #813: a window that loses focus mid-press may never deliver its release. */
-  private readonly _onWindowBlur = (): void => {
+  private readonly _onWindowBlur = (event: Event): void => {
+    // A reload can beat the last full-quality WebGL frame or pointer release.
+    if (event.type === 'pagehide' && this._cardViewport.addressed && !this._modeTransitionBusy) {
+      this._navigation3d?.flushPendingPose();
+      if (this._viewportGestureDirty && !this._navigation3d?.freeCamera) this._saveZoom();
+    }
     this._kioskNavigation.reset();
     ++this._viewDeviceMenuRequest;
     if (this._furnTouchPending) this._editorRuntime?._clearFurniturePreview();
@@ -4316,11 +4345,17 @@ export class HouseplanCard extends LitElement {
       pausedUntil: this._cyclePausedUntil,
       ...cardInteractionIdleSnapshot(this as unknown as VersionRecoveryCardPort),
     }),
-    pause: (until) => { this._cyclePausedUntil = until; },
+    pause: (until, interaction) => {
+      this._cyclePausedUntil = until;
+      const profile = this._profileViewport;
+      if (!interaction || !profile?.enabled || !profile.idle || profile.space !== this._space) return;
+      const saved = this._savedCardViewport();
+      if (saved?.profile) this._cardViewport.set(this._space, this._desiredProjection,
+        { ...saved, profile: { ...saved.profile, lastActivity: until - profile.idle } });
+    },
     fitAll: () => {
-      this._navigation3d?.resetFree();
-      if (this._hasScreenProfile) this._restoreScreenReference();
-      else this._fitAll();
+      if (this._hasScreenProfile) this._resetProfileCamera();
+      else { this._navigation3d?.resetFree(); this._fitAll(); }
     },
     advance: () => this._cycleTick(),
   });
@@ -4546,6 +4581,11 @@ export class HouseplanCard extends LitElement {
     this._clearRoomFocus(true);
     // A structural change: a running camera tween stops on its presented frame.
     this._cancelCameraTransition(false);
+    if (this._hasIndependentViewCamera() && this._savedCardViewport(to)) {
+      this._requestProjectionFit(to);
+      this.requestUpdate();
+      return;
+    }
     // The requested projection may already be reported as effective while its
     // floor is being prepared. Never fit the temporary square in its place.
     const pending = fitted && (!this._ensureFloorPreparation() || (to === 'iso' && !this._renderIsoScene));
@@ -6248,7 +6288,7 @@ export class HouseplanCard extends LitElement {
   }
   private _restoreKioskViewport(): boolean {
     const memo = this._recoveryViewport;
-    if (!memo || memo.key !== this._kioskRecoveryKey() || !this._kiosk || this._mode !== 'view' || memo.space !== this._space
+    if (!memo || this._hasScreenProfile || memo.key !== this._kioskRecoveryKey() || !this._kiosk || this._mode !== 'view' || memo.space !== this._space
         || this._cameraLocked || !this._model.some((space) => space.id === memo.space)
         || !nonCarouselKiosk(this._kioskCycle, this._hasFixedFloor, this._model.length)) {
       this._recoveryViewport = null;
@@ -6272,7 +6312,7 @@ export class HouseplanCard extends LitElement {
   }
   /** One patchable seam shared by trusted manual and guarded automatic reload. */
   private _reloadDocument(automatic = false): void {
-    if (this._kiosk && this._mode === 'view' && this._view
+    if (this._kiosk && !this._hasScreenProfile && this._mode === 'view' && this._view
         && nonCarouselKiosk(this._kioskCycle, this._hasFixedFloor, this._model.length)) {
       let saved = false;
       try { saved = saveKioskViewport(this.ownerDocument.defaultView?.sessionStorage ?? null,
@@ -6723,7 +6763,6 @@ export class HouseplanCard extends LitElement {
     if (!this._usesScreenCamera && stage && !this._view) this._refitView();
     this._editorSecondary?.afterRender();
     this._settleContinuityFrame(!changed.has('_continuityEpoch') || changed.size > 1);
-    this._rememberPresentedFlatRotation();
     if (this._modeTransition.state && this._modeTransitionVisual)
       this._modePresenter.paint(this._modeTransitionVisual);
     this._modeSceneFinishPending = false;
@@ -9598,20 +9637,95 @@ export class HouseplanCard extends LitElement {
   private readonly _cardViewport = new CardViewportPreference(() => this.ownerDocument.defaultView?.localStorage);
   private _cardViewportCarouselSpace?: string;
   private readonly _cardRotation = new CardRotationPreference(() => this.ownerDocument.defaultView?.localStorage);
+  private readonly _viewRotation = {
+    flat: new CardRotationPreference(() => this.ownerDocument.defaultView?.localStorage),
+    iso: new CardRotationPreference(() => this.ownerDocument.defaultView?.localStorage),
+  };
+  private _profileViewport?: { key: string; basis: string; enabled: boolean; idle: number; space: string };
+  private _configureProfileViewport(address: string[] | null): void {
+    const screen = this._externalScreen;
+    const space = this._space;
+    if (!address || !space || !this._loadOk) {
+      this._profileViewport = undefined;
+      this._cardViewport.configure(null);
+      return;
+    }
+    const projection = this._desiredProjection;
+    const basis = JSON.stringify([screen.zoom, screen.rotation, screen.view, screen.center_summary,
+      screen.summary, this._viewOverride, this._requestedPlanRotation]);
+    const enabled = !this._cameraLocked && !this._effectiveCycle;
+    const idle = (screen.idle ?? 0) * 1000;
+    const key = JSON.stringify([address, space, projection, basis, enabled, idle]);
+    if (this._profileViewport?.key === key) return;
+    this._profileViewport = { key, basis, enabled, idle, space };
+    this._cardViewport.configure(address);
+    this._cardViewportCarouselSpace = undefined;
+    if (!enabled) for (const floor of this._model) {
+      this._cardViewport.clear(floor.id, 'flat');
+      this._cardViewport.clear(floor.id, 'iso');
+    }
+    const saved = enabled ? this._cardViewport.openProfile(space, projection, basis, idle, enabled) : null;
+    this._screenReferencePending = true;
+    this._screenRecoveredCamera = false;
+    this._screenRestoreZoom = saved?.zoom ?? null;
+    this._screenFitRequest = null;
+    if (!this._effectiveCycle) {
+      const until = idle ? (saved?.profile?.lastActivity ?? Date.now()) + idle : 0;
+      this._kioskCarousel.resume(until);
+    }
+  }
+
+  private _configureViewRotation(address: string[] | null): void {
+    const authored = [this._config?.view, this._config?.plan_rotation, this._config?.rotation];
+    for (const projection of ['flat', 'iso'] as const) {
+      this._viewRotation[projection].configure(
+        this.planHost.authorityKey, address && [...address, projection], authored,
+      );
+    }
+  }
+
   private _configureCardRotation(): void {
-    if (this.panelHost || !this._config) return;
+    if (!this._config) return;
     const scope = this.planHost.cacheScope;
+    const profile = this._hasScreenProfile ? this._externalScreen.profile : undefined;
+    if (profile === undefined) this._profileViewport = undefined;
+    // The main panel has one stable placement per installation and user.
+    // Its camera must not be shared with a dashboard slot or an external screen.
+    if (this.panelHost) {
+      const main = scope && !this._kiosk ? [scope, 'main-panel'] : null;
+      this._configureViewRotation(main);
+      if (profile !== undefined) this._configureProfileViewport(scope ? [scope, 'screen', String(profile)] : null);
+      else this._cardViewport.configure(main);
+      return;
+    }
     const slot = scope && this.isConnected ? cardRotationPlacementSlot(this) : null;
     const pathname = this.ownerDocument.location?.pathname;
     const address = scope && pathname && slot ? [scope, pathname, slot] : null;
-    this._cardViewport.configure(address);
     this._cardRotation.configure(this.planHost.authorityKey, address,
       [this._config.view, this._config.plan_rotation, this._config.rotation]);
+    this._configureViewRotation(this._kiosk ? null : address);
+    if (profile !== undefined) this._configureProfileViewport(address && [...address, 'screen', String(profile)]);
+    else this._cardViewport.configure(address);
   }
 
   private _savedCardViewport(projection = this._desiredProjection) {
-    return this._mode === 'view' && !this._hasScreenProfile && this._cardViewportCarouselSpace !== this._space
+    if (this._hasScreenProfile && (!this._profileViewport?.enabled || this._profileViewport.space !== this._space)) return null;
+    return this._mode === 'view' && this._cardViewportCarouselSpace !== this._space
       ? this._cardViewport.get(this._space, projection) : null;
+  }
+
+  private _hasIndependentViewCamera(): boolean {
+    return this._mode === 'view' && !this._kiosk && this._cardViewport.addressed
+      && !this._editorSessions.opening && !this._editorSessions.session && !this._sessionReturn;
+  }
+
+  private _projectionOpeningCamera(projection: PlanProjection, size: readonly [number, number]): CameraState | null {
+    if (!this._hasIndependentViewCamera()) return null;
+    const saved = this._savedCardViewport(projection);
+    if (!saved) return null;
+    const fit = fitView(this._baseVb(projection), size[0] / size[1]);
+    const zoom = this._boundedZoom(saved.zoom);
+    return this._centerSavedViewport({ zoom, viewBox: { ...fit, w: fit.w / zoom, h: fit.h / zoom } }, fit, saved.center);
   }
 
   private _centerSavedViewport(camera: CameraState, fit: FrameRect, center?: readonly [number, number]): CameraState {
@@ -9632,7 +9746,8 @@ export class HouseplanCard extends LitElement {
       ?? (validPlanRotation(authored) ? authored : devicePlanRotation.get(this._space, legacyAngle, this._kiosk));
   }
   private _rotationForProjection(projection: PlanProjection): PlanRotation {
-    const rotation = this._requestedPlanRotation;
+    const remembered = !this._kiosk && this._mode === 'view' ? this._viewRotation[projection].get(this._space) : undefined;
+    const rotation = remembered ?? this._requestedPlanRotation;
     if (validFlatPlanRotation(rotation)) return rotation;
     return projection === 'iso' && this._spaceDisplayForRender().showBorders ? rotation : flatPlanRotation(rotation);
   }
@@ -9645,7 +9760,12 @@ export class HouseplanCard extends LitElement {
     return camera ? isoViewTurn(camera) : this._rotation;
   }
   private _rememberPlanRotation(rotation: PlanRotation): void {
-    if (this.panelHost) {
+    if (this._mode === 'view' && !this._kiosk) {
+      this._configureCardRotation();
+      this._viewRotation[this._renderProjection].set(this._space, rotation);
+      this._isoProjectionSnapshot = null;
+      this.requestUpdate();
+    } else if (this.panelHost) {
       devicePlanRotation.set(this._space, rotation);
       window.dispatchEvent(new Event(PLAN_ROTATION_EVENT));
     } else {
@@ -9654,15 +9774,6 @@ export class HouseplanCard extends LitElement {
       this._isoProjectionSnapshot = null;
       this.requestUpdate();
     }
-  }
-  private _rememberPresentedFlatRotation(): void {
-    // A Flat editor or interim Flat shell during a 2.5D startup must not
-    // consume a preference until this space really presents ordinary 2D View.
-    if (!this.panelHost || this._mode !== 'view' || this._kiosk || this._isoEnabled || this._renderProjection !== 'flat'
-        || !this._loadOk || this._booting || this._bootFading || this._modeTransitionBusy || !this._view
-        || !this._spaceModel() || this._continuity.state !== 'steady' || !this._continuity.hasCompleteFrame) return;
-    const rotation = this._requestedPlanRotation, flat = flatPlanRotation(rotation);
-    if (flat !== rotation) this._rememberPlanRotation(flat);
   }
   private readonly _rotationMotion = new PlanRotationMotion({
     current: () => {
@@ -10155,10 +10266,10 @@ export class HouseplanCard extends LitElement {
    *  old "reset zoom" in one: frame the content at zoom 1, centred. With
    *  `all` it also takes in the far strays the opening view leaves out. */
   private _resetZoom(reason: 'fit' | 'home' | 'double-tap' = 'fit'): void {
+    if (this._hasScreenProfile) { this._resetProfileCamera(reason); return; }
     if (this._navigation3d?.freeCamera) {
       if (this._kiosk) {
         this._navigation3d.resetFree();
-        if (this._hasScreenProfile) { this._restoreScreenReference(); return; }
       } else if (this._plan3dPresentation
         && this._navigation3d.fitFree(this._plan3dPresentation.content, this._spatialFitViewport())) return;
     }
@@ -10176,7 +10287,7 @@ export class HouseplanCard extends LitElement {
     if(this._plan3dHost?.freeCamera)return;
     // Intermediate editor gestures are session-only. Exiting commits the
     // current floor's working camera as the new View preference (#1207).
-    if (this._mode !== 'view' || this._hasScreenProfile) return;
+    if (this._mode !== 'view' || this._hasScreenProfile && !this._profileViewport?.enabled) return;
     // While a floor is being prepared the zoom is relative to a temporary
     // square, not to the plan. That number is nobody's preference.
     if (this._floorPreparation?.pending && !this._floorPreparation.fit) return;
@@ -10195,13 +10306,26 @@ export class HouseplanCard extends LitElement {
   }
 
   private _writeCardViewport(projection: PlanProjection, pose?: import('./plan-3d-free-camera').FreeCameraState): void {
-    const view = this._view;
-    if (this._mode !== 'view' || !this._cardViewport.addressed || this._hasScreenProfile
-        || !view || !this._loadOk || !this._curSpaceCfg || this._floorPassive
+    const profile = this._profileViewport;
+    if (this._hasScreenProfile && (!profile?.enabled || profile.space !== this._space
+        || this._screenReferencePending || this._screenFitRequest || this._modeTransitionBusy)) return;
+    if (this._mode !== 'view' || !this._cardViewport.addressed
+        || this._editorSessions.session || this._editorSessions.opening
+        || !this._loadOk || !this._curSpaceCfg || this._floorPassive
         || this._floorPreparation?.pending || this._floorSwitch?.phase === 'waiting'
         || projection !== this._renderProjection || projection !== this._desiredProjection) return;
+    // Free navigation can start directly from the preset with no explicit
+    // crop. Use the same implicit fit as the renderer for its base frame.
+    const view = this._view ?? (projection === 'iso' ? this._cameraView(this._baseVb()) : null);
+    if (!view) return;
     this._cardViewportCarouselSpace = undefined;
+    if (profile && !pose && this._screenReference && onScreenReference(this._cameraState(), this._screenReference)) {
+      this._cardViewport.clear(this._space, projection);
+      return;
+    }
+    if (profile?.idle) this._kioskCarousel.interact();
     this._cardViewport.set(this._space, projection, {
+      ...(profile && { profile: { basis: profile.basis, lastActivity: Date.now() } }),
       zoom: this._zoom, center: [view.x + view.w / 2, view.y + view.h / 2], showFar: this._showFar, pose,
     });
   }
@@ -10278,7 +10402,7 @@ export class HouseplanCard extends LitElement {
     this._resumeCameraHover();
   }
 
-  /** Restore a scoped dashboard camera, or center the saved scalar zoom. */
+  /** Restore the panel or dashboard camera, falling back to legacy zoom. */
   private _restoreZoom(carousel = false): void {
     const sequence = ++this._zoomRestoreSequence;
     if (carousel && this._cardViewport.addressed) this._cardViewportCarouselSpace = this._space;
@@ -10293,7 +10417,11 @@ export class HouseplanCard extends LitElement {
       this._floorRestoreZoom = carousel;
       this._zoom = z; this._view = null; this.requestUpdate(); return;
     }
-    if (this._hasScreenProfile) { this._restoreScreenReference(); return; }
+    if (this._hasScreenProfile) {
+      this._restoreScreenReference();
+      this._screenRestoreZoom = viewport?.zoom ?? null;
+      return;
+    }
     this._clearRoomFocus(true);
     this._cancelCameraTransition(false);
     if (carousel) { this._showFar = true; this._frame = null; }
@@ -15179,10 +15307,11 @@ export class HouseplanCard extends LitElement {
             && !this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime)) {
         this._instantProjectionFit = null;
       } else if (pendingFit.projection === projection && stageSize && (!iso || isoScene)) {
-        const fit = this._takeSessionReturn() ?? this._fittedViewport(...stageSize);
-        if (fit) {
+        const saved = this._projectionOpeningCamera(projection, stageSize);
+        const fit = saved ? null : this._takeSessionReturn() ?? this._fittedViewport(...stageSize);
+        const camera = saved ?? (fit && this._physicalCamera(fit, ...stageSize));
+        if (camera) {
           this._instantProjectionFit = null;
-          const camera = this._physicalCamera(fit, ...stageSize);
           this._view = camera.viewBox; this._zoom = camera.zoom;
         }
       }
@@ -15410,13 +15539,15 @@ export class HouseplanCard extends LitElement {
           isoRuntime.lampEmissionHeight(device.marker.height_cm, RENDER_UNITS_PER_CM, sectionHeight));
       }
       const authority = this.planHost.authorityKey;
+      const profile = this._profileViewport;
       const navigation = this._spatial.navigationFor(space.id, authority, this._kiosk,
-        this._cardViewport.addressed && !this._hasScreenProfile ? {
+        this._cardViewport.addressed && (!this._hasScreenProfile || profile?.enabled) ? {
           pose: this._savedCardViewport('iso')?.pose,
           settled: pose => {
+            if (profile !== this._profileViewport || profile && !pose) return;
             if (this._space === space.id && this.planHost.authorityKey === authority) this._writeCardViewport('iso', pose);
           },
-        } : undefined);
+        } : undefined, profile);
       if (this._cameraLocked) delete navigation.pose;
       const lights: Plan3dLight[] = [...currentWallLights.map(({ ribbon, ...source }) => ({
         ...source, id: source.key, points: source.points.map(([x, y]) => [x, y]), wallClip,

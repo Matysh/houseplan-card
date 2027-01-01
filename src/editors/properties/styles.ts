@@ -67,8 +67,6 @@ export const propertiesStyles = unsafeCSS(css`
   .hp-paint-section-value { display:inline-flex; align-items:center; gap:5px; flex:0 0 auto; max-width:46%; overflow-wrap:normal; font-size:12px; text-align:end; }
   .hp-paint-section-chip { inline-size:14px; block-size:14px; flex:none; border-radius:3px; border:1px solid var(--divider-color); }
   [data-hp='paint-panel'] hp-settings-select { display:block; min-width:0; }
-  [data-hp='paint-panel'] .hp-prop-tools { flex:none; }
-  [data-hp='paint-panel'] .hp-prop-tools ha-icon { --mdc-icon-size:16px; }
   /* A tool group temporarily takes the same slot. Preserve the mounted draft. */
   ha-card:has(.editor-secondary-host.open) > .hp-properties[data-compact] { display:none; }
   .hp-properties[data-compact] .hp-prop-head { padding: 8px 12px; }
@@ -89,7 +87,10 @@ export const propertiesStyles = unsafeCSS(css`
   .hp-prop-icon { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .hp-prop-head { flex: 0 0 auto; padding: 12px 16px; display:flex; align-items:center; gap:10px; }
   .hp-prop-name { flex:1; min-width:0; }
-  .hp-prop-tools { display:flex; gap:6px; align-items:center; }
+  .hp-prop-tools { display:flex; flex:none; gap:6px; align-items:center; }
+  .hp-prop-tools ha-icon { --mdc-icon-size:16px; }
+  /* Keep the same title baseline when actions occupy the header padding. */
+  .hp-properties:not([data-compact]) .hp-prop-head:has(+ .hp-prop-scroll[data-empty]) .hp-prop-tools { margin-block:-5px; }
   .hp-properties .hp-prop-tools .hp-prop-action { width:32px; min-height:32px; padding:0; }
   .hp-prop-tools .hp-prop-action .hp-prop-icon { width:16px; height:16px; }
   .hp-prop-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -106,7 +107,8 @@ export const propertiesStyles = unsafeCSS(css`
   .hp-properties[data-theme='dark'] .hp-prop-sketch { opacity: .21; }
   .hp-prop-sketch svg { width: 100%; height: 100%; min-height: 0; max-height: 285px; }
   .hp-prop-group { position: relative; padding: 0 16px 12px; }
-  [data-hp='paint-panel'] .hp-prop-scroll > .hp-prop-group:first-child {
+  [data-hp='paint-panel'] .hp-prop-scroll:not([data-empty]) > .hp-prop-group:first-child,
+  [data-hp='paint-panel'] .hp-prop-scroll > [data-hp='paint-common'] ~ .hp-prop-group {
     padding-block-start: var(--hp-prop-leading-space, 8px);
   }
   .hp-prop-group { min-height: 0; height: auto; }
@@ -119,6 +121,11 @@ export const propertiesStyles = unsafeCSS(css`
   .hp-prop-group-title { display: flex; align-items: center; gap: 7px; margin:0; padding:0; min-height:39px; list-style:none; user-select:none; cursor:pointer; border: 0; background: none; text-align: left; }
   .hp-prop-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 10px; row-gap: 8px; }
   .hp-prop-field { min-width: 0; }
+  .hp-properties .hp-prop-group:has(> .hp-prop-object-id) { border-block-start:0; }
+  .hp-prop-object-id { display:grid; grid-template-columns:max-content minmax(0,1fr) auto; gap:8px; align-items:center; }
+  .hp-properties .hp-prop-object-id > label { margin:0; white-space:nowrap; }
+  .hp-properties .hp-prop-object-id .hp-prop-control { min-width:0; width:100%; text-overflow:ellipsis; }
+  .hp-properties .hp-prop-object-id .hp-prop-action { align-self:stretch; aspect-ratio:1; padding:0; min-width:0; }
   .hp-properties .hp-prop-field > label.hp-wall-scope { min-height:36px; gap:8px; font-size:13px; cursor:pointer; }
   .hp-properties [data-property=wall_scope] hp-settings-select { display:block; width:100%; }
   .hp-prop-field.wide { grid-column: 1 / -1; }

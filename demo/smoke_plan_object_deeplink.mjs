@@ -50,6 +50,35 @@ try {
   const id = card.locator('#hp-plan-object-id');
   await id.waitFor();
   assert.equal(await id.inputValue(), 'shared');
+  assert.equal(await id.getAttribute('readonly'), '');
+  const copy = card.locator('[data-action="plan-object-copy-link"]');
+  assert.ok(await copy.getAttribute('aria-label'));
+  assert.ok(await copy.getAttribute('data-hp-tooltip'));
+  assert.equal(await copy.locator('svg').count(), 1);
+  const copyBox = await copy.boundingBox(), idBox = await id.boundingBox();
+  assert.ok(Math.abs(copyBox.width - copyBox.height) < 1);
+  assert.ok(Math.abs(copyBox.y + copyBox.height / 2 - idBox.y - idBox.height / 2) < 1);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true, value: { writeText: async url => { window.__copiedPlanObjectLink = url; } },
+    });
+  });
+  await copy.click();
+  const url = await page.evaluate(() => window.__copiedPlanObjectLink);
+  assert.equal(new URL(url).pathname, new URL(page.url()).pathname);
+  assert.equal(new URL(url).hash, '#space=up&type=partition&object=shared');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true, value: { writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); } },
+    });
+  });
+  await copy.click();
+  const fallback = card.locator('[data-field="plan-object-link"]');
+  await fallback.waitFor();
+  assert.equal(await fallback.inputValue(), url);
+  await fallback.focus();
+  assert.deepEqual(await fallback.evaluate(input => [input.selectionStart, input.selectionEnd]), [0, url.length]);
+  await page.evaluate(() => { delete navigator.clipboard; });
 
   const hash = value => page.evaluate(object => { location.hash = 'space=up&type=partition&object=' + object; }, value);
   const thickness = card.locator('[data-property="cm"] input');

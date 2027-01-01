@@ -10,6 +10,7 @@ const record = new Map();
 const access = () => ({
   getItem:key=>record.get(key) ?? null,
   setItem:(key,value)=>record.set(key,value),
+  removeItem:key=>record.delete(key),
 });
 
 test('a fresh instance recovers an exact camera only for the same installation, user, slot, floor and projection', () => {
@@ -75,4 +76,44 @@ test('storage unavailable does not interrupt viewport controls', () => {
   assert.deepEqual(denied.get('ground','flat'),camera);
   denied.configure(null);
   assert.equal(denied.get('ground','flat'),null);
+});
+
+test('#2152 profile cameras survive without an idle limit and expire on the original deadline', t => {
+  t.mock.timers.enable({apis: ['Date'], now: 100_000});
+  const address = [...one, 'screen', '2152-expiry'];
+  const snapshot = {...camera, profile: {basis: '135% at 90°', lastActivity: Date.now()}};
+  const writer = new CardViewportPreference(access);
+  writer.configure(address);
+  writer.set('ground', 'flat', snapshot);
+  writer.set('ground', 'iso', {...snapshot, pose});
+  writer.set('upstairs', 'flat', snapshot);
+  const reopened = new CardViewportPreference(access);
+  reopened.configure(address);
+  t.mock.timers.tick(29_999);
+  assert.deepEqual(reopened.openProfile('ground', 'flat', snapshot.profile.basis, 30_000, true), snapshot);
+  t.mock.timers.tick(1);
+  assert.equal(reopened.openProfile('ground', 'flat', snapshot.profile.basis, 30_000, true), null);
+  assert.equal(reopened.get('ground', 'iso'), null);
+  t.mock.timers.tick(10_000_000);
+  assert.deepEqual(reopened.openProfile('upstairs', 'flat', snapshot.profile.basis, 0, true), snapshot);
+});
+
+test('#2152 reset, disabled gestures and incompatible defaults retire only the addressed views', () => {
+  const snapshot = {...camera, profile: {basis: '135% at 90°', lastActivity: Date.now()}};
+  const name = [...one, 'screen', '2152-guards'];
+  const profile = new CardViewportPreference(access);
+  profile.configure(name);
+  profile.set('ground', 'flat', snapshot);
+  profile.set('ground', 'iso', {...snapshot, pose});
+  profile.set('upstairs', 'flat', snapshot);
+  profile.clear('ground', 'flat');
+  assert.equal(profile.get('ground', 'flat'), null);
+  assert.deepEqual(profile.openProfile('ground', 'iso', snapshot.profile.basis, 0, true), {...snapshot, pose});
+  assert.equal(profile.openProfile('ground', 'iso', snapshot.profile.basis, 0, false), null);
+  assert.equal(profile.openProfile('ground', 'iso', snapshot.profile.basis, 0, true), null);
+  const other = new CardViewportPreference(access);
+  other.configure([...one, 'screen', '2152-other']);
+  other.set('upstairs', 'flat', snapshot);
+  assert.equal(profile.openProfile('upstairs', 'flat', '100% at 180°', 0, true), null);
+  assert.deepEqual(other.get('upstairs', 'flat'), snapshot);
 });

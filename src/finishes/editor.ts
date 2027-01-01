@@ -5,6 +5,7 @@ import '../hp-color-opacity';
 import { propertiesT, type PropertiesString } from '../editors/properties/strings';
 import type { langOf } from '../i18n';
 import { selectControl, toggleRow, unitInput } from '../editors/form-kit';
+import { propertiesHeader, propertiesHint } from '../editors/properties/header';
 import { emptySketch } from '../editors/properties/empty-sketch';
 import { jsonValueEqual } from '../json-value-equal';
 import { finishCellDimensions, type OpeningPart, type SurfaceFinish } from '../surface-finish';
@@ -712,25 +713,24 @@ export class PaintEditor {
     const edits = this.edits();
     const replacements = this.groupReplacements(edits);
     const openingSummary = this.openingGroupSummary(edits, text);
+    const title = this.target?.title ?? (this.target ? text[this.target.selection.kind] : propertiesT(this.host.language(), 'empty'));
+    const undo = history.undo || paintAction(this.host.language(), 0);
+    const redo = history.redo || paintAction(this.host.language(), 1);
     const titleContext = this.target?.roomName === null ? text.outside : this.target?.roomName;
     const showFooter = !inaccessible && (hasDraft || !!this.target?.groupLabel);
     return html`<aside class="hp-properties" data-hp="paint-panel" ?data-compact=${compact} aria-label=${text.title}>
-      <header class="hp-prop-head">
-        <div class="hp-prop-name"><div class="hp-prop-title">${this.target?.title ?? (this.target ? text[this.target.selection.kind] : text.title)}</div>
-          ${titleContext ? html`<div class="hp-prop-meta">${titleContext}</div>` : nothing}</div>
-        <div class="hp-prop-tools">
-        <button type="button" class="hp-prop-action" aria-label=${history.undo || paintAction(this.host.language(), 0)} ?disabled=${!history.undo || this.saving}
+      ${propertiesHeader(title, titleContext, compact, html`
+        <button type="button" class="hp-prop-action" aria-label=${undo} data-hp-tooltip=${undo} ?disabled=${!history.undo || this.saving}
           @click=${() => this.stepHistory('undo')}><ha-icon icon="mdi:undo-variant"></ha-icon></button>
-        <button type="button" class="hp-prop-action" aria-label=${history.redo || paintAction(this.host.language(), 1)} ?disabled=${!history.redo || this.saving}
+        <button type="button" class="hp-prop-action" aria-label=${redo} data-hp-tooltip=${redo} ?disabled=${!history.redo || this.saving}
           @click=${() => this.stepHistory('redo')}><ha-icon icon="mdi:redo-variant"></ha-icon></button>
-        <button type="button" class="hp-prop-action" aria-label=${text.close}
+        <button type="button" class="hp-prop-action" data-action="properties-close" aria-label=${text.close} data-hp-tooltip=${text.close}
           @click=${() => this.beforeLeave(() => this.host.close())}><ha-icon icon="mdi:close"></ha-icon></button>
-        </div>
-      </header>
+      `)}
       <div class="hp-prop-scroll" ?data-empty=${!this.target || !!inaccessible} ?inert=${this.saving}>
         ${inaccessible ? html`<p class="hp-prop-group" role="status">${this.host.enabled() ? text.unavailable + ' ' + this.host.failure() : text.incompatible}</p>`
-          : !this.target ? html`<p class="hp-prop-group">${text.help}</p>${emptySketch('paint')}`
-          : !sections.length ? html`<p class="hp-prop-group">${text.unpaintable}</p>`
+          : !this.target ? html`${propertiesHint(text.help)}${emptySketch('paint')}`
+          : !sections.length ? html`${propertiesHint(text.unpaintable)}`
           : html`${this.target.openingType ? this.commonSection(sections, text) : nothing}
           ${sections.map((section, index) => {
             const label = this.sectionLabel(section, text);

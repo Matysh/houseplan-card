@@ -6,7 +6,7 @@
   "backup.house_floors": "Hinzuzufügende Etagen",
   "backup.house_target_settings": "Die importierten Etagen behalten ihre Darstellungs- und Beleuchtungseinstellungen. Die globalen Einstellungen der Zielinstanz bleiben unverändert. Der Import kann nicht als Ganzes rückgängig gemacht werden.",
   "backup.house_warnings": "Übertragungswarnungen",
-  "backup.workstations_detached": "Entfernte ungültige Möbelverbindungen: {n}. Die Möbel bleiben erhalten. Verbinden Sie sie bei Bedarf im Hintergrund-Editor erneut.",
+  "backup.workstations_detached": "Entfernte ungültige Möbelverbindungen: {n}. Die Möbel bleiben erhalten. Verbinden Sie sie bei Bedarf im Inneneinrichtungseditor erneut.",
   "backup.house_dangling_stair": "Treppenverknüpfung zur fehlenden Etage {target} wird entfernt.",
   "backup.house_confirm_missing": "Ohne nicht verfügbare Bilder fortfahren. Fehlende Hintergründe werden getrennt, Dekorbilder bleiben reparierbare Platzhalter. Externe URLs bleiben erhalten, werden aber nicht vom Server geladen.",
   "backup.house_add": "Haus hinzufügen",
