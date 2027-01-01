@@ -46,7 +46,8 @@ async function scenario(parallelLinks) {
     launchOptions: {}, width: 800, height: 600, browserArgs: ['--enable-unsafe-swiftshader'],
     configureFixture(fixture) {
       fixture.config.spaces = [fixture.config.spaces[0]];
-      fixture.config.spaces[0].rooms[0].finish = { floor: { material: 'wood', variant: 'board', gloss: 'gloss' } };
+      for (const room of fixture.config.spaces[0].rooms)
+        room.finish = { floor: { material: 'wood', variant: 'board', gloss: 'gloss' } };
     },
     initScript: `(${instrument})(${parallelLinks})`,
   });
@@ -59,6 +60,17 @@ async function scenario(parallelLinks) {
     assert.ok(result.used, 'the capture draws the room');
     assert.equal(result.late, 0, 'the capture links nothing of its own');
     assert.equal(result.unfinished, 0, 'every capture program reported completion first');
+    // #2147: the shader fills what the capture leaves transparent, such as the open top.
+    const [up, down] = await page.evaluate(() => {
+      const host = window.__isoPaint._plan3dHost, { reflections } = host.world.light;
+      const { target } = reflections.rooms.find(room => room.map.value), middle = target.width / 2;
+      return [2, 3].map(face => {
+        const pixel = new Uint8Array(4);
+        host.viewport.output.renderer.readRenderTargetPixels(target, middle, middle, 1, 1, pixel, face);
+        return pixel[3];
+      });
+    });
+    assert.deepEqual([up, down], [0, 255], 'only real surfaces are opaque in a capture');
     assert.equal(await reportPageErrors(), false);
     console.log(JSON.stringify({ parallelLinks, ...result }));
   } finally {

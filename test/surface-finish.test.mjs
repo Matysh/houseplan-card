@@ -329,7 +329,7 @@ test('#2145 cube refresh waits for the final light frame and captures all active
   let target = null;
   let prepared = 0, queued = 0, intensity = 0;
   const renderer = {
-    coordinateSystem:WebGLCoordinateSystem, xr:{ enabled:false }, clippingPlanes:[], autoClear:false, extensions:new Set(['KHR_parallel_shader_compile']), compile: () => new Set(),
+    coordinateSystem:WebGLCoordinateSystem, xr:{ enabled:false }, clippingPlanes:[], autoClear:false, extensions:new Set(['KHR_parallel_shader_compile']), info:{ programs:[] }, compile: () => new Set(),
     getRenderTarget: () => target, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0,
     setRenderTarget(texture) { target = texture; },
     render(_scene, camera) { captured.push([Math.round(camera.getWorldPosition(camera.position.clone()).x), intensity]); },
@@ -533,13 +533,15 @@ test('#2146 reflections wait for their programs while the room keeps painting', 
   const renderer = {
     coordinateSystem:WebGLCoordinateSystem, xr:{ enabled:false }, clippingPlanes:[], autoClear:false,
     extensions:new Set(['KHR_parallel_shader_compile']),
-    properties:{ get: () => ({ currentProgram:{ isReady: () => ready } }) },
+    info:{ programs:[] },
     getRenderTarget: () => target, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0,
     setRenderTarget(texture) { target = texture; },
     compile(batch) {
       const materials = new Set();
       batch.traverse(object => materials.add(object.material));
       compiled.push({ materials:[...materials], target:!!target, planes:this.clippingPlanes.length });
+      // Two-sided glass adds two programs; one of them may finish later.
+      this.info.programs.push({ isReady: () => true }, { isReady: () => ready });
       return materials;
     },
     render() { faces++; },
@@ -571,6 +573,17 @@ test('#2146 reflections wait for their programs while the room keeps painting', 
   draw();
   assert.equal(compiled.length, 2);
   assert.equal(room.map.value, previous, 'the last capture stays until the new one is ready');
+  reflections.invalidate();
+  draw();
+  assert.equal(faces, 12, 'a reset does not draw with a link that is still running');
+  reflections.invalidate();
+  renderer.info.programs = [];
+  draw();
+  assert.equal(faces, 12);
+  ready = true;
+  await new Promise(resolve => setTimeout(resolve, 60));
+  draw();
+  assert.equal(faces, 18, 'a restored context is not held up by its lost programs');
   reflections.invalidate();
 });
 
@@ -621,12 +634,12 @@ test('#2146 a driver without parallel links gets one reflection program per turn
   const visits = [];
   const renderer = {
     coordinateSystem:WebGLCoordinateSystem, xr:{ enabled:false }, clippingPlanes:[], autoClear:false,
-    extensions:new Set(), info:{ programs }, properties:{ get: () => ({ currentProgram:{ isReady: () => true } }) },
+    extensions:new Set(), info:{ programs },
     getRenderTarget: () => null, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0, setRenderTarget() {},
     compile(batch) {
       batch.traverse(({ material }) => {
         visits.push(material);
-        if (!programs.includes(material.name)) programs.push(material.name);
+        if (!programs.some(({ name }) => name === material.name)) programs.push({ name:material.name, isReady: () => true });
       });
       return new Set();
     },
@@ -636,10 +649,11 @@ test('#2146 a driver without parallel links gets one reflection program per turn
     wake = resolve;
     reflections.render(renderer, scene, [], () => wake());
   });
+  const names = () => programs.map(({ name }) => name);
   await turn();
-  assert.deepEqual([programs, faces], [['wall'], 0]);
+  assert.deepEqual([names(), faces], [['wall'], 0]);
   await turn();
-  assert.deepEqual([programs, faces], [['wall', 'floor'], 0]);
+  assert.deepEqual([names(), faces], [['wall', 'floor'], 0]);
   reflections.render(renderer, scene, [], () => wake());
   assert.equal(faces, 6);
   assert.deepEqual(visits, kinds, 'a linked material is not submitted again');

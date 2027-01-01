@@ -1,4 +1,4 @@
-import { Color, CubeCamera, Group, InstancedMesh, LinearMipmapLinearFilter, Mesh, Plane, Vector3, WebGLCubeRenderTarget,
+import { CubeCamera, Group, InstancedMesh, LinearMipmapLinearFilter, Mesh, Plane, Vector3, WebGLCubeRenderTarget,
   type Material, type Object3D, type Scene, type WebGLRenderer, type BufferGeometry, type MeshStandardMaterial, type PerspectiveCamera } from 'three';
 
 type Ring = [number,number][];
@@ -73,15 +73,26 @@ export function bindReflection(shader:Parameters<MeshStandardMaterial['onBeforeC
         vec3 t=(mix(hpRoomMin,hpRoomMax,side)-origin)/((2.*side-1.)*max(abs(ray),vec3(.00001)));
         vec3 lookup=origin+ray*min(t.x,min(t.y,t.z))-hpRoomEye;
         float blur=clamp(roughnessFactor*10.-.25,0.,6.);
-        vec3 room=textureLod(hpRoomCube,lookup,blur).rgb;
+        vec4 walls=textureLod(hpRoomCube,vec3(1.,-.25,0.),4.)+textureLod(hpRoomCube,vec3(-1.,-.25,0.),4.)
+          +textureLod(hpRoomCube,vec3(0.,-.25,1.),4.)+textureLod(hpRoomCube,vec3(0.,-.25,-1.),4.);
+        vec3 fill=walls.rgb/max(walls.a,.01);
+        // The plan is open from above. A ceiling lit like the walls gives a floor
+        // seen from above a soft glow there.
+        if(ray.y>0. && t.y<=min(t.x,t.z)){
+          vec2 away=lookup.xz/max(.5*(hpRoomMax.xz-hpRoomMin.xz),vec2(.01));
+          fill*=1.+3.2*exp(-3.*dot(away,away));
+        }
+        // The capture is transparent wherever it met no surface.
+        vec4 seen=textureLod(hpRoomCube,lookup,blur);
+        vec3 room=seen.rgb+fill*(1.-min(seen.a,1.));
         float grazing=pow(1.-saturate(dot(geometryViewDir,geometryNormal)),4.);
         float sheen=(1.-smoothstep(.07,.67,roughnessFactor));
-        float strength=mix(.26,.65,metalnessFactor)+.43*grazing;
         // Outside facades must never show the contents of the room behind them.
         vec3 facing=normalize(vHpNormal)*(gl_FrontFacing?1.:-1.);
         float insideRoom=step(-.01,dot(hpRoomEye-vHpWorld,facing));
-        strength*=insideRoom;
-        outgoingLight=mix(outgoingLight,room,min(.78,strength*sheen)*hpRoomWeight);
+        float mirror=min(.78,mix(.2+.5*grazing,.65+.3*grazing,metalnessFactor)*insideRoom*sheen)*hpRoomWeight;
+        // Metal shows the room itself. Other finishes keep their color under the reflection.
+        outgoingLight=mix(outgoingLight*(1.-.5*mirror)+room*mirror,mix(outgoingLight,room,mirror),metalnessFactor);
       }
       #include <opaque_fragment>`);
 }
@@ -91,6 +102,7 @@ const LINK_POLL_MS = 40;
 const LINK_LIMIT_MS = 15_000;
 
 type LinkedProgram = { isReady(): boolean };
+const programsOf = (renderer: WebGLRenderer) => (renderer.info.programs ?? []) as unknown as readonly LinkedProgram[];
 
 /** Captures render into a linear target with extra clipping planes, so every
  * visible material needs another program. Link those in the background and
@@ -123,12 +135,11 @@ class CapturePrograms {
       fresh.forEach(({ done }) => done());
       return;
     }
-    const programs = () => renderer.info.programs?.length ?? 0;
-    const before = programs();
+    const before = programsOf(renderer).length;
     for (const { object, done } of fresh) {
       this.compile(renderer, scene, camera, [object]);
       done();
-      if (programs() === before) continue;
+      if (programsOf(renderer).length === before) continue;
       this.yielding = true;
       return;
     }
@@ -138,38 +149,40 @@ class CapturePrograms {
     // compile() also visits hidden objects. Offer it only the new visible ones.
     const batch = new Group();
     batch.traverse = visit => objects.forEach(visit);
-    for (const material of renderer.compile(batch, camera, scene)) {
-      const { currentProgram } = renderer.properties.get(material) as { currentProgram?: LinkedProgram };
-      if (currentProgram) this.waiting.push(currentProgram);
-    }
+    const known = new Set(programsOf(renderer));
+    renderer.compile(batch, camera, scene);
+    // Two-sided glass adds two programs for one material.
+    for (const program of programsOf(renderer)) if (!known.has(program)) this.waiting.push(program);
   }
 
   /** True while links are outstanding; wakes the caller once when they finish. */
-  pending(wake: () => void): boolean {
+  pending(renderer: WebGLRenderer, wake: () => void): boolean {
     if (this.timer !== undefined) return true;
-    if (!this.yielding && this.settled()) return false;
+    if (!this.yielding && this.settled(renderer)) return false;
     this.yielding = false;
     const poll = () => {
       this.timer = undefined;
-      if (this.settled()) wake();
+      if (this.settled(renderer)) wake();
       else this.timer = setTimeout(poll, LINK_POLL_MS);
     };
     this.timer = setTimeout(poll, LINK_POLL_MS);
     return true;
   }
 
-  private settled(): boolean {
-    this.waiting = performance.now() > this.deadline ? [] : this.waiting.filter(program => !program.isReady());
+  private settled(renderer: WebGLRenderer): boolean {
+    // A restored context or a disposed material drops its programs for good.
+    const live = programsOf(renderer);
+    this.waiting = performance.now() > this.deadline ? []
+      : this.waiting.filter(program => live.includes(program) && !program.isReady());
     return !this.waiting.length;
   }
 
-  /** A restored context or a disposed world has no use for earlier links. */
+  /** Submit everything again. Links that are still running stay awaited. */
   reset(): void {
     this.linked = [new WeakMap(), new WeakMap()];
     clearTimeout(this.timer);
     this.timer = undefined;
     this.yielding = false;
-    this.waiting = [];
   }
 }
 
@@ -181,13 +194,11 @@ export class RoomReflections {
   private height = -1;
   private sceneInputs: readonly unknown[] = [];
   private sceneKey = "";
-  private backdrop = new Color(0xe4e7e9);
   private skyKey='';
   sky(rgb:readonly number[]){
     const key=rgb.map(c=>Math.round(c*32)).join(',');
     if(key===this.skyKey)return;
     this.skyKey=key;
-    this.backdrop.setRGB(rgb[0]*.78,rgb[1]*.8,rgb[2]*.82);
     this.mark();
   }
   private revision=0;
@@ -269,7 +280,7 @@ export class RoomReflections {
     const background=scene.background, hidden=omit.filter((o):o is Object3D=>!!o?.visible);
     const target=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel();
     const auto = renderer.autoClear, clip = renderer.clippingPlanes, xr = renderer.xr.enabled;
-    if (repaint && this.programs.pending(repaint)) {
+    if (repaint && this.programs.pending(renderer, repaint)) {
       this.dirty = true;
       return;
     }
@@ -281,7 +292,7 @@ export class RoomReflections {
       for(const r of active){r.map.value=null;r.enabled.value=0;}
       for(const object of hidden)object.visible=false;
       renderer.autoClear=true;
-      scene.background=this.backdrop;
+      scene.background=null;
       for(const r of repaint?todo.slice(0,1):todo){
         r.target ??= new WebGLCubeRenderTarget(active.size <= 2 ? 256 : active.size <= 12 ? 128 : 64,
           { generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
@@ -291,7 +302,7 @@ export class RoomReflections {
         if (repaint) {
           renderer.setRenderTarget(r.target);
           this.programs.submit(renderer, scene, camera.children[0] as PerspectiveCamera);
-          waiting = this.programs.pending(repaint);
+          waiting = this.programs.pending(renderer, repaint);
           if (waiting) break;
         }
         camera.update(renderer,scene);
