@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Box3, BoxGeometry, Group, Mesh, PerspectiveCamera, Vector3 } from 'three';
 import { blurAlpha, exteriorSunOf, groundShadowBounds, houseBodies, outdoorModels, shadowSlope, stampTriangle } from '../test-build/plan-3d-ground-shadow.js';
+import { CardPlan3d } from '../test-build/card-plan-3d.js';
 import { planSky } from '../test-build/plan-3d-sky.js';
 import { freeCameraClipRange } from '../test-build/plan-3d-free-camera.js';
 import { RENDER_UNITS_PER_CM as cm } from '../test-build/physical-coordinates.js';
@@ -130,4 +131,16 @@ test('#2166 a long shadow moves the far plane only', () => {
   const plain = freeCameraClipRange(camera, house, 1), extended = freeCameraClipRange(camera, house, 1, Infinity, shadow);
   assert.equal(extended.near, plain.near);
   assert.ok(extended.far > plain.far + 1000);
+});
+
+test('#2166 the picture kept for the next start has contact shadows but no sun of its hour', () => {
+  const sources = { floorInk: () => undefined, rooms: () => [], panels: () => [] };
+  const preview = world => {
+    const card = new CardPlan3d({});
+    card.presentation = { world };
+    card.prepareStartupPreview(sources);
+    return card.startupSource().world.exterior;
+  };
+  assert.deepEqual(preview({ exterior: { sun: exteriorSunOf(source, 0) } }), {});
+  assert.equal(preview({}), undefined);
 });

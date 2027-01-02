@@ -379,8 +379,10 @@ export class CardPlan3d {
   prepareStartupPreview(sources: PreviewSources): void {
     const live = this.presentation;
     if (!live) return;
+    // A kept picture outlives its hour, so like the lamps the sun stays out of it.
     this.startupSource = () => ({ ...live, world: {
       ...live.world, contrastColors: undefined, lights: [], ribbons: [], roomHover: undefined,
+      exterior: live.world.exterior && {},
       floorInk: sources.floorInk(), rooms: sources.rooms(), panels: sources.panels(),
     } });
   }
