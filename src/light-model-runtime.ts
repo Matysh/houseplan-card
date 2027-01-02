@@ -14,6 +14,8 @@ import { lightModelsByMarker } from './light-model-gate';
 import { lightModelStyles } from './light-model-styles';
 import { NORM_W } from './space-geometry';
 import type { DevItem, SpaceModel } from './types';
+import type { PlanHost } from './plan-host';
+import type { ContentSigner, ImagePreview } from './signing';
 
 export const LIGHT_RUNTIME_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
 
@@ -52,6 +54,8 @@ export interface LightModelHost {
   };
   renderRoot: ParentNode;
   _spaceModel(): SpaceModel | undefined;
+  readonly planHost: PlanHost;
+  readonly _signer: ContentSigner;
   _display(url: string | undefined): string;
   _screenToVb(x: number, y: number): number[];
   _devicePresentation(device: DevItem, showLqi: boolean): ResolvedDevicePresentation;
@@ -163,6 +167,9 @@ export class LightModelView {
     return [cx, cy];
   }
   image(value: string | DecorFurniture): string { return this.host._display(this.host._furnitureCatalog.preview(value)); }
+  preview(value: string | DecorFurniture): ImagePreview {
+    return this.host._signer.previewImage(this.host.planHost, this.host._furnitureCatalog.preview(value));
+  }
   alert(device: DevItem): LampAlert | undefined {
     const { classes } = this.host._devicePresentation(device, false);
     return classes.includes('alarm') ? 'alarm' : classes.includes('unavail') ? 'unavailable' : undefined;

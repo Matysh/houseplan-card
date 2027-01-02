@@ -306,3 +306,18 @@ test('trace diagnostics are returned as a defensive copy', () => {
   assert.equal(controller.trace[0].event, 'sample');
   assert.deepEqual(controller.trace[0].stage, [10, 20]);
 });
+
+test('#2164 resizing an accepted frame keeps the backdrop retry notification and target', async () => {
+  const clock = new FakeClock();
+  const controller = new VisualContinuityController(() => undefined, clock);
+  controller.markCompleteFrame('old');
+  controller.assetUnavailable('/api/houseplan/content/plans/_/candidate.svg');
+  assert.equal(controller.assetRetryVisible, true);
+  assert.equal(controller.overlayBlocksInteraction, false);
+  const resized = controller.beginCandidate('stage-resize', 'stage-size');
+  assert.equal(await commit(controller, clock, resized, 'resized-old'), true);
+  assert.equal(controller.assetRetryVisible, true);
+  assert.ok(controller.refusedBackdrop.endsWith('/candidate.svg'));
+  controller.retry('asset');
+  assert.equal(controller.assetRetryVisible, false);
+});

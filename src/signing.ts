@@ -238,7 +238,7 @@ export class ContentSigner {
   start(input: () => unknown, referenced: () => Set<string>): void {
     this.disposed = false;
     this.referenced = new Set(referenced());
-    this.bind(planHostFrom(input)).references.set(this.referenceOwner, new Set(this.referenced));
+    this.bind(planHostFrom(input())).references.set(this.referenceOwner, new Set(this.referenced));
     clearInterval(this.resignTimer);
     this.resignTimer = setInterval(() => this.resign(input(), referenced()), SIGN_REFRESH_MS / 2);
   }
@@ -552,10 +552,12 @@ export class ContentSigner {
     }, BACKDROP_RETRY_DELAY_MS);
   }
 
-  retryImages(input: unknown): void {
+  retryImages(input: unknown, refusedBackdrop?: string): void {
     const state = this.bind(planHostFrom(input));
     state.authProbe = undefined;
-    for (const path of this.referenced) {
+    const paths = new Set(this.referenced);
+    if (refusedBackdrop) paths.add(contentUrl(refusedBackdrop));
+    for (const path of paths) {
       state.failures.delete(path);
       clearTimeout(state.temporaryImages.get(path)?.timer);
       state.temporaryImages.delete(path);

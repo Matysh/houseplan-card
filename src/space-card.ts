@@ -502,8 +502,10 @@ class HouseplanSpaceCard extends LitElement {
       this._ensureHaRegistryAuthority();
       this._hookConnection();
     }
+    const initialHaUpdate = !this._loadedOnce && changed.has('hass')
+      && !this._reloadRetryTimer && !this._continuity.awaitingAssetRecovery;
     if (this.isConnected && this.hass?.callWS && !this._loading
-        && (this._attachReload || !this._loadedOnce)) {
+        && (this._attachReload || initialHaUpdate)) {
       void this._load(this._attachReload);
     }
     if (changed.has('hass') || changed.has('_snap') || changed.has('_config') || !this._devices.length) {
@@ -830,6 +832,14 @@ class HouseplanSpaceCard extends LitElement {
   }
 
   private _loadedOnce = false;
+  private _scheduleConfigRetry(): void {
+    window.clearTimeout(this._reloadRetryTimer);
+    this._reloadRetryTimer = window.setTimeout(() => {
+      this._reloadRetryTimer = 0;
+      void this._load(true);
+    }, 1000);
+  }
+
   private async _load(force = false): Promise<void> {
     if (!this.isConnected || typeof this.hass?.callWS !== 'function') return;
     if (this._loading) {
@@ -870,15 +880,15 @@ class HouseplanSpaceCard extends LitElement {
         window.clearTimeout(this._reloadRetryTimer);
         this._reloadRetryTimer = 0;
         if (this._signer.imageRetryBlocked(hass, backdrop)) {
-          this._continuity.assetUnavailable();
+          this._continuity.assetUnavailable(backdrop);
           this._signer.retryTemporaryLater(hass, backdrop, () => void this._load(true));
-        } else this._reloadRetryTimer = window.setTimeout(() => void this._load(true), 1000);
+        } else this._scheduleConfigRetry();
         return;
       }
       window.clearTimeout(this._reloadRetryTimer);
       this._reloadRetryTimer = 0;
-      if ((configChanged || layoutChanged) && this._continuity.hasCompleteFrame
-          && this._continuity.state === 'steady') {
+      if (this._continuity.awaitingAssetRecovery || ((configChanged || layoutChanged)
+          && this._continuity.hasCompleteFrame && this._continuity.state === 'steady')) {
         this._beginContinuityCandidate('structural-response', true);
       }
       if (configChanged || layoutChanged || virtualLightsChanged || decorAssetsCapabilityChanged) {
@@ -905,7 +915,10 @@ class HouseplanSpaceCard extends LitElement {
       this._continuityDataReady = true;
       this._refreshDevices();
     } catch {
-      /* keep any localStorage snapshot */
+      // The first socket response can fail before Home Assistant finishes
+      // loading the integration. Retry without depending on another HA tick.
+      if (isCurrent() && !this._loadedOnce && !this._reloadRetryTimer && !this._continuity.awaitingAssetRecovery)
+        this._scheduleConfigRetry();
     } finally {
       if (!this._read.finish(loadClaim)) return;
       this._loading = false;
@@ -937,14 +950,16 @@ class HouseplanSpaceCard extends LitElement {
     return 6;
   }
 
-  private _errorCard(msg: string): TemplateResult {
+  private _errorCard(msg: string, retry = false): TemplateResult {
     return html`<ha-card
       data-continuity-state=${this._continuity.state}
       data-continuity-token=${this._continuity.token}
       data-frame-fingerprint=${this._continuity.frameFingerprint || nothing}
       data-recovery-reason=${(this._continuity.overlayVisible || this._continuity.state === 'recovery-error')
         ? this._continuity.recoveryReason || nothing : nothing}>
-        <div class="hp-static-error hpf-empty-state hpf-empty-state-error">${msg}</div>
+        <div class="hp-static-error hpf-empty-state hpf-empty-state-error" role="status">${msg}
+          ${retry ? html`<button type="button" class="hp-static-btn on"
+            @click=${this._retryContinuity}>${t(this._lang, 'continuity.retry')}</button>` : nothing}</div>
       </ha-card>`;
   }
 
@@ -986,7 +1001,7 @@ class HouseplanSpaceCard extends LitElement {
   }
 
   private _retryContinuity = (): void => {
-    this._signer.retryImages(this.hass);
+    this._signer.retryImages(this.hass, this._continuity.refusedBackdrop);
     this._continuityDataReady = false;
     this._continuity.retry(this._continuity.recoveryReason || 'plan');
     void this._load(true);
@@ -1027,7 +1042,8 @@ class HouseplanSpaceCard extends LitElement {
     if (localeGate === 'warm') return noChange;
     const cfg = this._viewPlanPair.config;
     if (!cfg) {
-      // still loading and no snapshot yet
+      if (this._continuity.awaitingAssetRecovery)
+        return this._errorCard(t(this._lang, 'continuity.background_unavailable'), true);
       return this._errorCard(t(this._lang, 'space_card.loading'));
     }
     const spaceId = this._config.space;

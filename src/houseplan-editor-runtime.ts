@@ -210,7 +210,7 @@ import {
 import {
   pointOnOpenCut,
 } from './open-spans';
-import { ContentSigner } from './signing';
+import { ContentSigner, type ImagePreview } from './signing';
 import { type InitialSpaceSelection } from './initial-load';
 import { selectSpaceModelById } from './space-model-selection';
 import { findGeometryRemoval, normalizeLegacyGeometryInPlace, refuseGeometryWrite } from './geometry-cleanup';
@@ -5039,23 +5039,36 @@ public _furniturePreviewPlacement(): FurniturePlacement | null {
   return this._resolveFurniturePlacement(input.raw, input.free, 'mouse');
 }
 
+private _placementAsset?: { preview: ImagePreview; release: () => void };
+
+private _releasePlacementAsset(): void {
+  this._placementAsset?.release();
+  this._placementAsset = undefined;
+}
+
 /** One real furniture path, in the same decor composition group as saved
  * shapes. It paints after them and the whole decor layer remains below walls. */
 public _renderFurniturePlacementPreview(
   furnitureScreenScale: number,
 ): TemplateResult | typeof nothing {
   const placement = this._furniturePreviewPlacement();
-  if (!placement) return nothing;
+  if (!placement) { this._releasePlacementAsset(); return nothing; }
   const palette = this.host._furnPalette;
   const appearance = { symbol: placement.symbol, railing: palette?.railing, flip_h: palette?.flip_h };
   const preview = this.host._signer.previewImage(this.host.planHost, this.host._furnitureCatalog?.preview(appearance));
+  const previous = this._placementAsset?.preview;
+  if (previous?.path !== preview.path || previous?.authority !== preview.authority) {
+    this._releasePlacementAsset();
+    this._placementAsset = { preview, release: preview.retain() };
+  }
+  const href = preview.source();
   const art = furnitureGraphic(placement.symbol) ?? { d: 'M0 0 H100 V100 H0 Z', viewW: 100, viewH: 100 };
   const transform = furnitureRenderTransform(
     { ...placement, flip_h: appearance.flip_h }, NORM_W, this.host._decorH, art.viewW, art.viewH,
   );
   const style = this.host._decorStyle;
-  if (preview.source()) return svg`<image class="furniture-placement-preview" data-symbol=${placement.symbol}
-    href=${lazyPreview(preview, false)} width=${art.viewW} height=${art.viewH} transform=${transform} opacity=${style.opacity}
+  if (href) return svg`<image class="furniture-placement-preview" data-symbol=${placement.symbol}
+    href=${href} width=${art.viewW} height=${art.viewH} transform=${transform} opacity=${style.opacity}
     preserveAspectRatio="none" pointer-events="none" aria-hidden="true"></image>`;
   const strokeWidth = furnitureStrokePx(
     renderLengthFromCm(style.widthCm),
@@ -5132,6 +5145,7 @@ public _furnPlace(raw: number[], free = false, pointerType = 'mouse'): void {
   }
 
 public _clearFurniturePreview(): void {
+    this._releasePlacementAsset();
     if (this.host._furnTouchPending?.mouse) {
       this.host._pointers.delete(this.host._furnTouchPending.pid);
       this.host._panStart = null; this.host._panLock = null;

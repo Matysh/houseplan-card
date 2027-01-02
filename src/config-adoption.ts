@@ -417,8 +417,9 @@ export interface ConfigAdoptionHostPort extends PlanHostProvider {
   _continuity: {
     readonly hasCompleteFrame: boolean;
     readonly state: string;
+    readonly awaitingAssetRecovery: boolean;
     note(event: string, detail?: Record<string, unknown>): void;
-    assetUnavailable(): void;
+    assetUnavailable(path: string): void;
   };
   _signer: {
     prepareImage(hass: unknown, url: string): Promise<boolean>;
@@ -567,7 +568,9 @@ export async function adoptAuthoritativeGated(
   const structuralChanged = (cfgResp != null
       && contentFingerprint(candidateConfig) !== adoption.currentConfigFingerprint())
     || (layResp != null && contentFingerprint(layResp.layout ?? {}) !== adoption.currentLayoutFingerprint());
-  if (structuralChanged) {
+  const recoveringBackdrop = cfgResp != null && host._continuity.awaitingAssetRecovery;
+  let recoveredBackdrop = false;
+  if (structuralChanged || recoveringBackdrop) {
     const firstView = input.profile === 'reload' && !adoption.config
       && !host._continuity.hasCompleteFrame && host._continuity.state === 'steady';
     const plan = planHostOf(host);
@@ -580,11 +583,12 @@ export async function adoptAuthoritativeGated(
     } else {
       const assetReady = await backdrop;
       if (!isCurrent()) return { status: 'superseded' };
+      recoveredBackdrop = assetReady && recoveringBackdrop;
       if (!assetReady) {
         host._continuity.note('asset-failed');
         if (input.profile !== 'reload' || !input.canAdoptWithoutBackdrop?.()) {
           if (host._signer.imageRetryBlocked(plan, path)) {
-            host._continuity.assetUnavailable();
+            host._continuity.assetUnavailable(path);
             host._signer.retryTemporaryLater(plan, path, () => host._scheduleLoadRetry(true));
           } else host._scheduleLoadRetry(true);
           return { status: 'asset-wait' };
@@ -596,7 +600,8 @@ export async function adoptAuthoritativeGated(
   // run-to-completion makes the winning response and its synchronous tail one
   // atomic adoption task (#520, #543).
   if (!isCurrent()) return { status: 'superseded' };
-  if (structuralChanged && host._continuity.hasCompleteFrame && host._continuity.state === 'steady') {
+  if (recoveredBackdrop
+      || (structuralChanged && host._continuity.hasCompleteFrame && host._continuity.state === 'steady')) {
     host._beginContinuityCandidate(input.reason, true);
   }
   input.beforeAdopt?.();

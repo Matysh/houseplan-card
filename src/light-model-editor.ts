@@ -24,6 +24,7 @@ import { markerSettingsTargetKey } from './view-action-context';
 import { adoptLamp, type LampSize, type LightItem } from './light-fixture';
 import { lightFormChange, lightFormCurrent, lightModelOf, pinDeviceMarker, restoreLightForm, showLightForm, type LightFormHistory } from './light-model-links';
 import type { LampInput, LightModelHost, LightModelView } from './light-model-runtime';
+import { lazyPreview } from './editors/lazy-preview';
 import { markerHeightLimitCm } from './marker-height';
 import { planLengthFromCm, RENDER_UNITS_PER_CM } from './physical-coordinates';
 import type { OptimisticAttempt } from './serialized-write-queue';
@@ -429,7 +430,7 @@ export class LightModelEditor implements LampInput {
       ${stripOnAnotherSpace ? html`<div id="light-form-strip-reason" class="hpf-hint">${this.t('led.draw_device_space')}</div>` : nothing}
       ${offered && !model && reason ? html`<div id="light-form-reason" class="hpf-hint">${reason}</div>` : nothing}
       ${form === 'model' && model ? html`<div class="lm-card">
-        <img src=${this.view.image(model.item)} alt="" />
+        <img src=${lazyPreview(this.view.preview(model.item), false)} alt="" />
         <div class="lm-text"><b>${this.nameOf(model.item)}</b><span>${this.heightText(model.item)}</span></div>
         <div class="lm-actions">
           ${this.lamps.length ? this.button('change', 'mdi:swap-horizontal', this.t('light.change'), () => this.openPicker(id, model.item.id)) : nothing}
@@ -481,7 +482,7 @@ export class LightModelEditor implements LampInput {
           return group.length ? html`<h4>${this.t(title)}</h4><div class="lm-grid">
             ${group.map(([symbol, item]) => html`<button type="button" data-hp="field-option" data-field="light-model" data-value=${symbol}
               class="lm-tile ${symbol === current ? 'on' : ''}" aria-pressed=${String(symbol === current)} @click=${() => void this.choose(symbol)}>
-              <img src=${this.view.image(symbol)} alt="" loading="lazy" /><b>${this.title(item)}</b>
+              <img src=${lazyPreview(this.view.preview(symbol))} alt="" loading="lazy" /><b>${this.title(item)}</b>
               <span>${[item.width, item.depth].map(cm => Math.round(this.host._imperial ? cm / 2.54 : cm)).join(' × ')} × ${this.length(item.height)}</span></button>`)}</div>` : nothing;
         }) : callout({ kind: 'warning', body: html`${this.t('light.update_catalog')}` })}
       </div></hp-dialog>`;

@@ -371,3 +371,16 @@ test('#2164 closed galleries return to the image budget without fetching display
   assert.equal(calls.length, 0, 'retained plan pixels do not require a replacement signature');
   s.dispose();
 });
+
+test('#2164 a manual retry clears a refused candidate after accepted-plan references are refreshed', () => {
+  const { hass } = makeHass();
+  const { s } = signer();
+  s.start(() => hass, () => new Set([URL_A]));
+  try {
+    s.shared.failures.set(URL_B, { url: URL_B + '?authSig=403', terminal: true });
+    s.resign(hass, new Set([URL_A]));
+    assert.equal(s.imageRetryBlocked(hass, URL_B), true);
+    s.retryImages(hass, URL_B);
+    assert.equal(s.imageRetryBlocked(hass, URL_B), false);
+  } finally { s.dispose(); }
+});

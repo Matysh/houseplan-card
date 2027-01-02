@@ -46,8 +46,9 @@ function hostStub(adoption, overrides = {}) {
     _serverCanWrite: null,
     _regSignature: 'sig',
     _continuity: {
-      hasCompleteFrame: true,
-      state: 'steady',
+      hasCompleteFrame: overrides.hasCompleteFrame ?? true,
+      state: overrides.continuityState ?? 'steady',
+      awaitingAssetRecovery: overrides.awaitingAssetRecovery ?? false,
       assetUnavailable: rec('assetUnavailable'),
       note: (event, detail) => { calls.push(`note:${event}`); host.notes.push([event, detail]); },
     },
@@ -742,4 +743,19 @@ test('#2164 a final protected-backdrop refusal preserves the old frame and offer
   assert.equal(adoption.config, old);
   assert.ok(host.calls.includes('assetUnavailable'));
   assert.ok(!host.calls.includes('scheduleLoadRetry'));
+});
+
+test('#2164 a recovered backdrop starts a paint candidate even without a complete frame', async () => {
+  const adoption = adoptedWith(cfg('Cached configuration'), 3);
+  const host = hostStub(adoption, {
+    hasCompleteFrame: false, continuityState: 'recovery-error', awaitingAssetRecovery: true,
+  });
+  const next = cfg('Recovered floor');
+  next.spaces[0].bg = { href: '/api/houseplan/content/plans/_/recovered.svg' };
+  const result = await adoptAuthoritativeGated(host, {
+    cfgResp: { config: next, rev: 4 }, reason: 'config-reload', profile: 'reload',
+  });
+  assert.equal(result.status, 'adopted');
+  assert.ok(host.calls.includes('continuity:config-reload'));
+  assert.equal(adoption.config, next);
 });

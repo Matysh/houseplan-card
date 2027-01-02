@@ -173,6 +173,7 @@ export class VisualContinuityController {
   private _overlayPhase: OverlayPhase = 'none';
   private _recoveryReason: RecoveryReason = null;
   private _assetRetryVisible = false;
+  private _refusedBackdrop?: string;
   private _overlayTimer = 0;
   private _overlayRaf = 0;
   private _overlayOpaqueAt = 0;
@@ -200,6 +201,10 @@ export class VisualContinuityController {
   get overlayBlocksInteraction(): boolean { return this.overlayVisible; }
   get recoveryReason(): RecoveryReason { return this._recoveryReason; }
   get assetRetryVisible(): boolean { return this._assetRetryVisible; }
+  get refusedBackdrop(): string | undefined { return this._refusedBackdrop; }
+  get awaitingAssetRecovery(): boolean {
+    return this._state === 'recovery-error' && this._recoveryReason === 'asset';
+  }
   get trace(): readonly ContinuityTraceEvent[] {
     return this._trace.map((event) => ({
       ...event,
@@ -231,7 +236,7 @@ export class VisualContinuityController {
     this._frameFingerprint = fingerprint;
     this._state = 'steady';
     this._recoveryReason = null;
-    this._assetRetryVisible = false;
+    this.clearAssetRecovery();
     this.clearOverlay();
     this.record('frame-adopted');
     this.changed();
@@ -243,7 +248,7 @@ export class VisualContinuityController {
     this._frameFingerprint = fingerprint;
     this._state = 'steady';
     this._recoveryReason = null;
-    this._assetRetryVisible = false;
+    this.clearAssetRecovery();
     this.clearOverlay();
     this.record('frame-complete');
     this.changed();
@@ -279,7 +284,7 @@ export class VisualContinuityController {
     this._token++;
     this._paintToken = -1;
     this._paintTimedOut = false;
-    this._assetRetryVisible = false;
+    if (recoveryReason !== 'stage-size') this.clearAssetRecovery();
     this._recoveryReason = recoveryReason;
     if (this._hasCompleteFrame) {
       this._state = recoveryReason === 'connection' ? 'offline-stale' : 'holding';
@@ -377,8 +382,15 @@ export class VisualContinuityController {
     return true;
   }
 
-  assetUnavailable(): void {
-    if (this._disposed || this._assetRetryVisible || this._state === 'recovery-error') return;
+  private clearAssetRecovery(): void {
+    this._assetRetryVisible = false;
+    this._refusedBackdrop = undefined;
+  }
+
+  assetUnavailable(path: string): void {
+    if (this._disposed) return;
+    this._refusedBackdrop = path;
+    if (this._assetRetryVisible || this.awaitingAssetRecovery) return;
     this._token++;
     this._paintToken = -1;
     this._paintTimedOut = true;

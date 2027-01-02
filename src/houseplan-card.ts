@@ -6377,9 +6377,10 @@ export class HouseplanCard extends LitElement {
     dataReady: boolean,
     recoveryReason: 'plan' | 'connection' | 'stage-size' | 'asset' = 'plan',
   ): number {
-    // Cold boot remains under the existing boot veil; #73 governs a frame
-    // that has already been complete at least once.
-    if (this._booting && !this._continuity.hasCompleteFrame) return this._continuity.token;
+    // A cold asset error already owns a recovery overlay and needs a new
+    // paint candidate as soon as the protected backdrop is available.
+    if (this._booting && !this._continuity.hasCompleteFrame && !this._continuity.awaitingAssetRecovery)
+      return this._continuity.token;
     this._continuityDataReady = dataReady;
     this._stagedToken = -1;
     this._resumeSettling = true;
@@ -6565,7 +6566,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _retryContinuity = (): void => {
-    this._signer.retryImages(this.planHost);
+    this._signer.retryImages(this.planHost, this._continuity.refusedBackdrop);
     this._continuityDataReady = false;
     this._continuity.retry(this._continuity.recoveryReason || 'plan');
     if (!this._loading) void this._loadFromServer();
