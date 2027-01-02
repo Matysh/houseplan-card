@@ -155,3 +155,71 @@ try {
   await reader.page.waitForFunction(() => window.__isoPaint._plan3dHost?.settledForPreparation);
   assert.deepEqual(await shown(reader.page, false), { about: `3D: ${NAME}`, aboutFits: true });
 } finally { await reader.browser.close(); }
+
+// Real animations of the card: lamps that fade and a vacuum that drives, with pauses between them.
+const robot = 'vacuum.rate_test', lamp = 'light.rate_test';
+const scene = await startIsoPaintScene({
+  launchOptions: {}, width: 700, height: 500, browserArgs: ['--enable-unsafe-swiftshader'], reducedMotion: 'no-preference',
+  configureFixture(fixture) {
+    const [space] = fixture.config.spaces;
+    Object.assign(space, { cell_cm: 5, view_box: [0, 0, 1, 1], openings: [], decor: [], wall_columns: [], partitions: [], led_strips: [],
+      rooms: [{ id: 'room', name: 'Room', area: 'room', poly: [[.1,.1],[.9,.1],[.9,.9],[.1,.9]] }] });
+    space.settings = { ...space.settings, glow_enabled: true, time_lighting_3d: false, constant_light_3d: 'day' };
+    fixture.config.spaces = [space];
+    fixture.areas = { room: { area_id: 'room', name: 'Room' } };
+    fixture.devices = { robot: { id: 'robot', name: 'Robot' }, lamp: { id: 'lamp', name: 'Lamp', area_id: 'room' } };
+    fixture.entities = { [robot]: { entity_id: robot, device_id: 'robot', platform: 'tasshack' },
+      [lamp]: { entity_id: lamp, device_id: 'lamp', platform: 'demo' } };
+    fixture.states = {
+      [robot]: { entity_id: robot, state: 'cleaning', attributes: { vacuum_position: { x: 300, y: 300 }, map_name: 'test' } },
+      [lamp]: { entity_id: lamp, state: 'off', attributes: { rgb_color: [255,140,30], brightness: 255, color_mode: 'rgb', supported_color_modes: ['rgb'] } },
+    };
+    Object.assign(fixture.config.settings, { known_devices: ['robot', 'lamp'], new_device_ids: [],
+      marker_area_snapshot: { lamp: { binding: 'device:lamp', area: 'room' } } });
+    fixture.config.markers = [{ id: 'lamp', binding: 'device:lamp', space: space.id, glow_radius_cm: 500 },
+      { id: 'robot', binding: 'device:robot', name: 'Robot', icon: 'mdi:robot-vacuum', space: space.id,
+        vacuum: { source: robot, trail_mode: 'never', map_routes: [
+          { id: 'route', source: robot, map_id: 'test', space: space.id, calibration: [1,0,0,0,1,0] }] } }];
+    fixture.layout = { lamp: { s: space.id, x: .7, y: .5 }, robot: { s: space.id, x: .2, y: .2 } };
+  },
+});
+try {
+  const { page } = scene;
+  await page.waitForFunction(() => window.__isoPaint._plan3dHost?.settledForPreparation);
+  /** Change one state and return the series of every animation paint until the card is still again. */
+  const animate = (entity, next, pulse = false) => page.evaluate(async ({ entity, next, pulse }) => {
+    const card = window.__isoPaint, host = card._plan3dHost, { viewport } = host;
+    const facts = () => viewport.facts.animation ?? { frames: 0, series: 0 };
+    const states = card.hass.states, old = states[entity], series = [];
+    let { frames } = facts(), still = 0;
+    card.hass = { ...card.hass, states: { ...states, [entity]: { ...old, ...next, attributes: { ...old.attributes, ...next.attributes } } } };
+    // One second without an animation paint is the pause before the next one.
+    for (const from = performance.now(); still < 1000 && performance.now() - from < 12000;) {
+      const at = performance.now();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      await new Promise(resolve => setTimeout(resolve));
+      // What the timer of a pulsing device does about 20 times a second.
+      if (pulse) host.scheduleAnimation(false, host.now());
+      const now = facts();
+      if (now.frames !== frames) { series.push(now.series); still = 0; } else still += performance.now() - at;
+      frames = now.frames;
+    }
+    return { paints: series.length, series: [...new Set(series)] };
+  }, { entity, next, pulse });
+  // The first fade compiles its shaders and may be one long frame.
+  await animate(lamp, { state: 'on' });
+  await animate(lamp, { state: 'off' });
+  const on = await animate(lamp, { state: 'on' });
+  const off = await animate(lamp, { state: 'off' });
+  const drives = [];
+  for (const [x, pulse] of [[600, false], [350, false], [650, true]])
+    drives.push(await animate(robot, { attributes: { vacuum_position: { x, y: 500 } } }, pulse));
+  const again = await animate(lamp, { state: 'on' });
+  const all = [on, off, ...drives, again];
+  for (const [i, { paints, series }] of all.entries()) {
+    assert.ok(paints >= 2, `animation ${i} was painted: ${paints}`);
+    assert.deepEqual(series, [on.series[0] + i], `animation ${i} is one series from its first paint to the last`);
+  }
+  console.log(JSON.stringify(all));
+  assert.equal(await reportPageErrors(), false);
+} finally { await scene.browser.close(); }

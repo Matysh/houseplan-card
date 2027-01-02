@@ -292,6 +292,7 @@ export class Plan3dHost {
   private zooming = false;
   private zoomRest = 0;
   private routesMoving = false;
+  private readonly animated = { light: false, vacuum: false };
   private readonly routeView = new Matrix4();
   private readonly routeLens = new Matrix4();
   private routeSceneDirty = false;
@@ -776,10 +777,13 @@ export class Plan3dHost {
     this.queueCameraDraw(true);
   }
 
+  /** Nobody follows the vacuums now: their next movement is another one. */
+  stopVacuumPucks(): void { this.animated.vacuum = false; }
+
   /** Move existing prisms (and their pick geometry), without rebuilding the atlas or the floor. */
-  moveVacuumPucks(centers: ReadonlyMap<string, PlanPoint>): void {
-    if (!this.frame || this.disposed || this.viewport.blocked) return;
-    if (this.outgoing) { this.missedRedraw = true; return; }
+  moveVacuumPucks(centers: ReadonlyMap<string, PlanPoint>, moving = false): void {
+    if (!this.frame || this.disposed || this.viewport.blocked) { this.animated.vacuum = false; return; }
+    if (this.outgoing) { this.animated.vacuum = false; this.missedRedraw = true; return; }
     let moved = false;
     for (const marker of this.markers) {
       const center = centers.get(marker.id);
@@ -789,6 +793,7 @@ export class Plan3dHost {
       this.world.moveVacuumCore(marker.id, center);
       moved = true;
     }
+    this.animating('vacuum', moving, moving || moved);
     // The pending first frame of this floor draws the moved core itself.
     if (moved && !this.viewport.awaitsFirstFrame) this.viewport.present({ ...this.frame, animated: true }, true);
   }
@@ -1077,10 +1082,16 @@ export class Plan3dHost {
     this.animate = this.animationTimer = 0;
   }
 
+  /** Lights and vacuums share one animation rate: a series starts when the first of them moves. */
+  private animating(source: 'light' | 'vacuum', live: boolean, paints = live): void {
+    if (paints && !this.animated.light && !this.animated.vacuum) this.viewport.beginAnimation();
+    this.animated[source] = live;
+  }
+
   private scheduleAnimation(live: boolean, now: number): void {
     const document = this.canvas.ownerDocument, win = document.defaultView;
     const ring = this.captions.animated(now) || this.paintedRing;
-    if (!live) this.viewport.endAnimation();
+    this.animating('light', live);
     if ((!live && !ring) || !win || document.hidden || this.viewport.blocked || this.disposed) {
       this.deferredStartupAnimation = undefined;
       this.cancelAnimation();
@@ -1114,6 +1125,7 @@ export class Plan3dHost {
       try {
         this.captions.update(height, width / (this.crop?.w ?? 1), time);
         const lighting = this.updateLights(time);
+        this.animating('light', lighting || live);
         if (lighting || live) this.viewport.present({ ...this.frame, animated: true });
         else if (!this.frame.motion && !this.navigationFrame && time - this.lastRingPaint >= 50) {
           this.lastRingPaint = time;

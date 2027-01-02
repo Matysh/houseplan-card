@@ -485,7 +485,10 @@ export class CardPlan3d {
   /** The old floor anchor still owns interpolation and the SVG trail tip. */
   followVacuumPucks(): boolean {
     const frame = this.vacuumFrame;
-    if (!frame || !this.host || this.recovering || this.port.switchPhase() === 'leaving') return false;
+    if (!frame || !this.host || this.recovering || this.port.switchPhase() === 'leaving') {
+      this.host?.stopVacuumPucks();
+      return false;
+    }
     const centers = new Map<string, PlanPoint>();
     let transitioning = false;
     for (const puck of this.port.root().querySelectorAll<HTMLElement>(vacuumSelector)) {
@@ -496,7 +499,7 @@ export class CardPlan3d {
       transitioning ||= puck.getAnimations().some(animation =>
         'transitionProperty' in animation && (animation.pending || animation.playState === 'running'));
     }
-    this.host.moveVacuumPucks(centers);
+    this.host.moveVacuumPucks(centers, transitioning);
     return transitioning;
   }
 

@@ -922,8 +922,9 @@ export class Plan3dViewport {
     return { width: Math.max(1, Math.floor(width * density)), height: Math.max(1, Math.floor(height * density)) };
   }
 
-  /** The next animation step starts another movement. */
-  endAnimation(): void { this.animationStill = true; }
+  /** The next animation step starts another movement. Its end is not marked:
+   * the last step is still queued when the animation is already over. */
+  beginAnimation(): void { this.animationStill = true; }
 
   /** Passive facts for support and UI Lab. Reading them never draws. */
   get facts() {
