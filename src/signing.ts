@@ -13,6 +13,7 @@ const IMAGE_CONCURRENCY = 2;
 const IMAGE_LOAD_MAX_MS = 30_000;
 const RESUME_SIGN_WINDOW_MS = 20_000;
 const IMAGE_RETRY_DELAYS_MS = [500, 1500];
+const BACKDROP_RETRY_DELAY_MS = 12_000;
 const RASTER_MIME = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif', 'image/bmp']);
 const isProtected = (path: string) => path.startsWith('/api/houseplan/content/');
 
@@ -20,7 +21,20 @@ type Session = object | number | null;
 type SignedEntry = { url: string; at: number; loaded: boolean; loading?: boolean };
 type DisplayImage = { url: string; blob?: Blob; bytes: number; aspect: number };
 type ImageFailure = { url: string; terminal: boolean };
-type TemporaryImageRetry = { attempt: number; timer?: ReturnType<typeof setTimeout>; exhausted: boolean };
+type TemporaryImageRetry = {
+  attempt: number;
+  timer?: ReturnType<typeof setTimeout>;
+  exhausted: boolean;
+  late?: boolean;
+  recheck?: Map<object, () => void>;
+};
+
+export interface ImagePreview {
+  path: string;
+  authority: object;
+  source(): string;
+  retain(): () => void;
+}
 type SignAttempt = { at: number };
 type SignRetry = { notBefore: number; delay: number; timer?: ReturnType<typeof setTimeout> };
 type SignerRuntime = {
@@ -43,6 +57,7 @@ type SignerRuntime = {
   listeners: Set<() => void>;
   settlers: Set<() => void>;
   references: Map<object, Set<string>>;
+  previews: Map<string, number>;
 };
 
 const runtimes = new WeakMap<object, SignerRuntime>();
@@ -53,7 +68,7 @@ function signerRuntime(key: object): SignerRuntime {
       authority: key, session: undefined, transport: new AbortController(), signed: new Map(), images: new Map(),
       failures: new Map(), queued: new Set(), inFlight: new Map(), retry: new Map(), imageDemand: new Set(),
       imageQueue: [], activeImages: 0, resumeUntil: 0, temporaryImages: new Map(),
-      listeners: new Set(), settlers: new Set(), references: new Map(),
+      listeners: new Set(), settlers: new Set(), references: new Map(), previews: new Map(),
     };
     runtimes.set(key, state);
   }
@@ -104,6 +119,12 @@ function releaseImageUrl(image: DisplayImage | undefined): void {
     URL.revokeObjectURL(image.url);
     image.url = '';
   }
+}
+
+function requiredPaths(state: SignerRuntime): Set<string> {
+  const paths = new Set(state.previews.keys());
+  for (const refs of state.references.values()) for (const path of refs) paths.add(path);
+  return paths;
 }
 
 function forgetImage(state: SignerRuntime, path: string): void {
@@ -227,6 +248,8 @@ export class ContentSigner {
     if (!state) return;
     state.listeners.delete(this.sharedUpdate);
     state.references.delete(this.referenceOwner);
+    for (const retry of state.temporaryImages.values()) retry.recheck?.delete(this.referenceOwner);
+    this.trim(state);
     // Keep verified bytes for fast remounts without leaving window-owned blob
     // URLs alive after the last placement for this authority is detached.
     if (!state.listeners.size) for (const image of state.images.values()) releaseImageUrl(image);
@@ -264,13 +287,48 @@ export class ContentSigner {
     return entry?.url ?? '';
   }
 
+  /** A preview remains pinned only while it is visible or explicitly selected. */
+  previewImage(input: unknown, url: string | null | undefined): ImagePreview {
+    const host = planHostFrom(input), path = contentUrl(url);
+    return {
+      path, authority: host.authorityKey,
+      source: () => this.displayImage(host, path, false, false),
+      retain: () => this.retainPreview(host, path),
+    };
+  }
+
+  private retainPreview(host: PlanHost, path: string): () => void {
+    if (!isProtected(path)) return () => {};
+    const state = this.bind(host);
+    state.previews.set(path, (state.previews.get(path) ?? 0) + 1);
+    return () => {
+      const count = state.previews.get(path) ?? 0;
+      if (count > 1) state.previews.set(path, count - 1);
+      else {
+        state.previews.delete(path);
+        if (!requiredPaths(state).has(path) && state.authProbe?.path !== path) {
+          state.imageDemand.delete(path);
+          const index = state.imageQueue.findIndex(job => job.path === path);
+          const entry = state.signed.get(path);
+          if (index >= 0 && entry) {
+            entry.loading = false;
+            state.imageQueue.splice(index, 1);
+          }
+          clearTimeout(state.temporaryImages.get(path)?.timer);
+          state.temporaryImages.delete(path);
+        }
+      }
+      this.trim(state);
+    };
+  }
+
   /** DOM, canvas and print consumers only receive locally verified image bytes. */
-  displayImage(input: unknown, url: string | null | undefined, priority = false): string {
+  displayImage(input: unknown, url: string | null | undefined, priority = false, retain = true): string {
     const path = contentUrl(url);
     if (!isProtected(path)) return path;
     const host = planHostFrom(input), state = this.bind(host);
     if (!host.environment.permissions.read) return '';
-    this.noteReference(state, path);
+    if (retain) this.noteReference(state, path);
     const image = state.images.get(path);
     if (image) {
       if (image.blob && !image.url) image.url = URL.createObjectURL(image.blob);
@@ -452,9 +510,10 @@ export class ContentSigner {
   }
 
   private retryTemporaryImage(host: PlanHost, state: SignerRuntime, path: string, priority: boolean): void {
-    const attempt = (state.temporaryImages.get(path)?.attempt ?? 0) + 1;
+    const previous = state.temporaryImages.get(path);
+    const attempt = (previous?.attempt ?? 0) + 1;
     const delay = IMAGE_RETRY_DELAYS_MS[attempt - 1];
-    const retry: TemporaryImageRetry = { attempt, exhausted: delay === undefined };
+    const retry: TemporaryImageRetry = { attempt, exhausted: delay === undefined, late: previous?.late };
     state.temporaryImages.set(path, retry);
     if (delay === undefined) {
       if (state.authProbe?.path === path) state.authProbe.halted = true;
@@ -471,9 +530,31 @@ export class ContentSigner {
     }, delay);
   }
 
+  /** One final, slower probe for a structural backdrop after temporary failures. */
+  retryTemporaryLater(input: unknown, url: string, run: () => void): void {
+    const host = planHostFrom(input), state = this.bind(host), path = contentUrl(url);
+    const retry = state.temporaryImages.get(path);
+    if (!retry?.exhausted || retry.late || state.authProbe?.halted || state.failures.get(path)?.terminal) return;
+    const checks = retry.recheck ??= new Map();
+    checks.set(this.referenceOwner, () => {
+      if (!this.disposed && this.shared === state && canSign(host) && signingSession(host) === state.session
+          && host.authorityKey === state.authority) run();
+    });
+    if (retry.timer !== undefined) return;
+    const transport = state.transport;
+    retry.timer = setTimeout(() => {
+      if (state.transport !== transport || state.temporaryImages.get(path) !== retry) return;
+      retry.timer = undefined;
+      retry.exhausted = false;
+      retry.late = true;
+      for (const check of checks.values()) check();
+      checks.clear();
+    }, BACKDROP_RETRY_DELAY_MS);
+  }
+
   retryImages(input: unknown): void {
     const state = this.bind(planHostFrom(input));
-    if (state.authProbe?.halted) state.authProbe = undefined;
+    state.authProbe = undefined;
     for (const path of this.referenced) {
       state.failures.delete(path);
       clearTimeout(state.temporaryImages.get(path)?.timer);
@@ -528,12 +609,16 @@ export class ContentSigner {
       return decodeImage(path, AbortSignal.timeout(IMAGE_LOAD_MAX_MS)).catch(() => 0);
     }
     const host = planHostFrom(input), state = this.bind(host);
-    if (!await this.prepareImage(host, path, IMAGE_LOAD_MAX_MS)) return 0;
-    return state.images.get(path)?.aspect ?? 0;
+    const release = this.retainPreview(host, path);
+    try {
+      if (!await this.prepareImage(host, path, IMAGE_LOAD_MAX_MS, false)) return 0;
+      return state.images.get(path)?.aspect ?? 0;
+    } finally { release(); }
   }
 
   /** Wait until a protected structural image can actually paint. */
-  prepareImage(input: unknown, url: string | null | undefined, timeout = PAINT_BARRIER_MAX_MS): Promise<boolean> {
+  prepareImage(input: unknown, url: string | null | undefined, timeout = PAINT_BARRIER_MAX_MS,
+    retain = true): Promise<boolean> {
     const path = contentUrl(url);
     if (!isProtected(path)) return Promise.resolve(true);
     const host = planHostFrom(input), state = this.bind(host), transport = state.transport;
@@ -546,7 +631,7 @@ export class ContentSigner {
       const check = () => {
         if (state.transport !== transport || host.authorityKey !== this.authority
             || host.authorityKey !== state.authority) { finish(false); return; }
-        if (this.displayImage(host, path, true)) { finish(true); return; }
+        if (this.displayImage(host, path, true, retain)) { finish(true); return; }
         if (!canSign(host) || state.session === null || this.imageRetryBlocked(host, path)
             || (state.retry.get(path)?.notBefore ?? 0) > this.now()) finish(false);
       };
@@ -557,8 +642,7 @@ export class ContentSigner {
   }
 
   private trim(state: SignerRuntime): void {
-    const required = new Set<string>();
-    for (const refs of state.references.values()) for (const path of refs) required.add(path);
+    const required = requiredPaths(state);
     for (const [path, entry] of state.signed) {
       if (state.signed.size <= CACHE_LIMIT) break;
       if (!required.has(path) && !entry.loading) state.signed.delete(path);
@@ -577,8 +661,7 @@ export class ContentSigner {
     const host = planHostFrom(input), state = this.bind(host);
     this.referenced = new Set(referenced);
     state.references.set(this.referenceOwner, new Set(this.referenced));
-    const required = new Set<string>();
-    for (const refs of state.references.values()) for (const path of refs) required.add(path);
+    const required = requiredPaths(state);
     for (const [path, entry] of state.signed)
       if (!entry.loading && (!required.has(path) || this.now() - entry.at >= SIGN_TTL_MS)) state.signed.delete(path);
     for (const [path, retry] of state.retry) {

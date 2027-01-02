@@ -698,6 +698,7 @@
   "space_card.loading": "Chargement…",
   "continuity.restore_plan": "Restauration du plan…",
   "continuity.restore_connection": "Restauration de la connexion aux appareils…",
+  "continuity.background_unavailable": "Impossible de charger la nouvelle image du plan.",
   "continuity.retry": "Réessayer",
   "marker.sub_entity": "entité",
   "title.general_settings": "Paramètres généraux",

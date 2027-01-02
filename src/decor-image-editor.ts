@@ -1,4 +1,5 @@
 import { captureToast } from './toast-presentation';
+import { lazyPreview } from './editors/lazy-preview';
 import { captureWriteAuthority } from './config-write-context';
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { guard } from 'lit/directives/guard.js';
@@ -147,9 +148,8 @@ export class DecorImageEditor<Snapshot> {
     const w = renderLengthFromCm(cm.w) / NORM_W;
     const h = renderLengthFromCm(cm.h)
       / this.host._decorH;
-    const href = this.host._display(asset.url);
-    if (!href) return nothing;
-    return svg`<image class="decor-image-placement-preview" href=${href}
+    const preview = this.host._signer.previewImage(this.host.planHost, asset.url);
+    return svg`<image class="decor-image-placement-preview" href=${lazyPreview(preview, false)}
       x=${at[0] - w * NORM_W / 2} y=${at[1] - h * this.host._decorH / 2}
       width=${w * NORM_W} height=${h * this.host._decorH}
       opacity="0.65" preserveAspectRatio="none" pointer-events="none"></image>`;
@@ -334,7 +334,8 @@ export class DecorImageEditor<Snapshot> {
                 this.host._decorImagePalette = asset;
                 this.host.requestUpdate();
               }}>
-              <img class="hpf-tile-image" src=${this.host._display(asset.url)} alt="" /><span>${asset.name}</span>
+              <img class="hpf-tile-image" src=${lazyPreview(this.host._signer.previewImage(this.host.planHost, asset.url))}
+                alt="" loading="lazy" decoding="async" /><span>${asset.name}</span>
               ${asset.used_by?.length ? html`<small>${this.host._t(
                 'decor.image_used', { n: asset.used_by.length },
               )}</small>` : nothing}
@@ -762,7 +763,8 @@ export class DecorImageEditor<Snapshot> {
                 ?selected=${asset.asset_id === dialog.assetId}>${asset.name}</option>`)}
             </select></hp-settings-select>
             ${selectedImage ? html`<div class="imagepropertypreview">
-              <img src=${this.host._display(selectedImage.url)} alt=${selectedImage.name} />
+              <img src=${lazyPreview(this.host._signer.previewImage(this.host.planHost, selectedImage.url), false)}
+                alt=${selectedImage.name} />
               <span>${selectedImage.name}</span>
             </div>` : nothing}
             <label class="btn ghost imageupload">

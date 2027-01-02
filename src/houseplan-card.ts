@@ -6620,6 +6620,12 @@ export class HouseplanCard extends LitElement {
   }
 
   private _renderRecoveryOverlay(): TemplateResult | typeof nothing {
+    if (this._continuity.assetRetryVisible) return html`<div class="hpf-asset-recovery" data-hp="asset-retry"
+      role="status" @pointerdown=${(event: Event) => event.stopPropagation()}
+      @click=${(event: Event) => event.stopPropagation()}>
+      <span>${this._t('continuity.background_unavailable')}</span>
+      <button type="button" class="btn ghost" @click=${this._retryContinuity}>${this._t('continuity.retry')}</button>
+    </div>`;
     if (!this._continuity.overlayVisible && this._continuity.state !== 'recovery-error') return nothing;
     const connection = this._continuity.recoveryReason === 'connection';
     return html`<div class="recoveryoverlay hpf-empty-state hpf-empty-state-overlay phase-${this._continuity.overlayPhase}"

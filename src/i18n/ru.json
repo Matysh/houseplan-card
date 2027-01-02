@@ -698,6 +698,7 @@
   "space_card.loading": "Загрузка…",
   "continuity.restore_plan": "Восстанавливаем план…",
   "continuity.restore_connection": "Восстанавливаем подключение к устройствам…",
+  "continuity.background_unavailable": "Не удалось загрузить новое изображение плана.",
   "continuity.retry": "Повторить",
   "marker.sub_entity": "сущность",
   "title.general_settings": "Общие настройки",

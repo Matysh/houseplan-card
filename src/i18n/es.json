@@ -698,6 +698,7 @@
   "space_card.loading": "Cargando…",
   "continuity.restore_plan": "Restaurando el plano…",
   "continuity.restore_connection": "Restaurando la conexión con los dispositivos…",
+  "continuity.background_unavailable": "No se pudo cargar la nueva imagen del plano.",
   "continuity.retry": "Reintentar",
   "marker.sub_entity": "entidad",
   "title.general_settings": "Ajustes generales",

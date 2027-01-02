@@ -423,6 +423,7 @@ export interface ConfigAdoptionHostPort extends PlanHostProvider {
   _signer: {
     prepareImage(hass: unknown, url: string): Promise<boolean>;
     imageRetryBlocked(hass: unknown, url: string): boolean;
+    retryTemporaryLater(hass: unknown, url: string, retry: () => void): void;
   };
   _cancelDeviceDrag(): unknown;
   _clearRoomFocus(pointer?: boolean): void;
@@ -544,7 +545,7 @@ export type GatedAdoptionResult =
 /**
  * The one adoption sequence (#500 §6.3): compare → backdrop readiness gate →
  * continuity candidate → adopt → profile tail → `afterAdopt`. On `asset-wait`
- * nothing was adopted; a load retry is already scheduled.
+ * the accepted frame remains visible while a scheduled or manual retry is pending.
  *
  * Everything from the adoption to the end of this function runs in one task,
  * uninterrupted by a render: that atomicity is what keeps a cold start at one
@@ -582,8 +583,10 @@ export async function adoptAuthoritativeGated(
       if (!assetReady) {
         host._continuity.note('asset-failed');
         if (input.profile !== 'reload' || !input.canAdoptWithoutBackdrop?.()) {
-          if (host._signer.imageRetryBlocked(plan, path)) host._continuity.assetUnavailable();
-          else host._scheduleLoadRetry(true);
+          if (host._signer.imageRetryBlocked(plan, path)) {
+            host._continuity.assetUnavailable();
+            host._signer.retryTemporaryLater(plan, path, () => host._scheduleLoadRetry(true));
+          } else host._scheduleLoadRetry(true);
           return { status: 'asset-wait' };
         }
       }

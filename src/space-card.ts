@@ -869,8 +869,10 @@ class HouseplanSpaceCard extends LitElement {
         this._continuity.note('asset-failed');
         window.clearTimeout(this._reloadRetryTimer);
         this._reloadRetryTimer = 0;
-        if (this._signer.imageRetryBlocked(hass, backdrop)) this._continuity.assetUnavailable();
-        else this._reloadRetryTimer = window.setTimeout(() => void this._load(true), 1000);
+        if (this._signer.imageRetryBlocked(hass, backdrop)) {
+          this._continuity.assetUnavailable();
+          this._signer.retryTemporaryLater(hass, backdrop, () => void this._load(true));
+        } else this._reloadRetryTimer = window.setTimeout(() => void this._load(true), 1000);
         return;
       }
       window.clearTimeout(this._reloadRetryTimer);
@@ -991,6 +993,12 @@ class HouseplanSpaceCard extends LitElement {
   };
 
   private _renderRecoveryOverlay(): TemplateResult | typeof nothing {
+    if (this._continuity.assetRetryVisible) return html`<div class="hpf-asset-recovery" data-hp="asset-retry"
+      role="status" @pointerdown=${(event: Event) => event.stopPropagation()}
+      @click=${(event: Event) => event.stopPropagation()}>
+      <span>${t(this._lang, 'continuity.background_unavailable')}</span>
+      <button type="button" class="btn ghost" @click=${this._retryContinuity}>${t(this._lang, 'continuity.retry')}</button>
+    </div>`;
     if (!this._continuity.overlayVisible && this._continuity.state !== 'recovery-error') return nothing;
     const connection = this._continuity.recoveryReason === 'connection';
     return html`<div class="recoveryoverlay hpf-empty-state hpf-empty-state-overlay phase-${this._continuity.overlayPhase}"

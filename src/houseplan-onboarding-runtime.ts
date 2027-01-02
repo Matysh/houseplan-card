@@ -159,7 +159,7 @@ export class HouseplanOnboardingRuntime {
     return html`<div class="savedplans hpf-file-list">
       ${list.map((plan) => html`
         <div class="savedplan hpf-file-row ${plan.url === dialog.planUrl ? 'cur' : ''}">
-          <img class="hpf-file-thumbnail" src=${lazyPreview(plan.url, () => this.host._display(plan.url))} alt="" loading="lazy" decoding="async" />
+          <img class="hpf-file-thumbnail" src=${lazyPreview(this.host._signer.previewImage(this.host.planHost, plan.url))} alt="" loading="lazy" decoding="async" />
           <div class="savedmeta">
             <b>${plan.name}</b>
             <span class="muted">${kb(plan.size)}${plan.used_by.length

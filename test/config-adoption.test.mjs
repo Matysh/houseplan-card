@@ -54,6 +54,7 @@ function hostStub(adoption, overrides = {}) {
     notes: [],
     _signer: {
       imageRetryBlocked: () => overrides.imageRetryBlocked ?? false,
+      retryTemporaryLater: rec('retryTemporaryLater'),
       prepareImage: async (_hass, url) => {
         calls.push(`prepareImage:${url}`);
         return overrides.prepareImage ? overrides.prepareImage(url) : (overrides.assetReady ?? true);

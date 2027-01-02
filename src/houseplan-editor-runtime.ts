@@ -5048,14 +5048,14 @@ public _renderFurniturePlacementPreview(
   if (!placement) return nothing;
   const palette = this.host._furnPalette;
   const appearance = { symbol: placement.symbol, railing: palette?.railing, flip_h: palette?.flip_h };
-  const href = this.host._display(this.host._furnitureCatalog?.preview(appearance));
+  const preview = this.host._signer.previewImage(this.host.planHost, this.host._furnitureCatalog?.preview(appearance));
   const art = furnitureGraphic(placement.symbol) ?? { d: 'M0 0 H100 V100 H0 Z', viewW: 100, viewH: 100 };
   const transform = furnitureRenderTransform(
     { ...placement, flip_h: appearance.flip_h }, NORM_W, this.host._decorH, art.viewW, art.viewH,
   );
   const style = this.host._decorStyle;
-  if (href) return svg`<image class="furniture-placement-preview" data-symbol=${placement.symbol}
-    href=${href} width=${art.viewW} height=${art.viewH} transform=${transform} opacity=${style.opacity}
+  if (preview.source()) return svg`<image class="furniture-placement-preview" data-symbol=${placement.symbol}
+    href=${lazyPreview(preview, false)} width=${art.viewW} height=${art.viewH} transform=${transform} opacity=${style.opacity}
     preserveAspectRatio="none" pointer-events="none" aria-hidden="true"></image>`;
   const strokeWidth = furnitureStrokePx(
     renderLengthFromCm(style.widthCm),
@@ -9237,7 +9237,7 @@ public _renderServerPlans(d: NonNullable<typeof this.host._spaceDialog>): Templa
     return html`<div class="savedplans hpf-file-list">
       ${list.map((p) => html`
         <div class="savedplan hpf-file-row ${p.url === d.planUrl ? 'cur' : ''}">
-          <img class="hpf-file-thumbnail" src=${lazyPreview(p.url, () => this.host._display(p.url))} alt="" loading="lazy" decoding="async" />
+          <img class="hpf-file-thumbnail" src=${lazyPreview(this.host._signer.previewImage(this.host.planHost, p.url))} alt="" loading="lazy" decoding="async" />
           <div class="savedmeta">
             <b>${p.name}</b>
             <span class="muted">${kb(p.size)}${p.used_by.length

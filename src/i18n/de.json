@@ -698,6 +698,7 @@
   "space_card.loading": "Laden…",
   "continuity.restore_plan": "Grundriss wiederherstellen…",
   "continuity.restore_connection": "Geräteverbindung wiederherstellen…",
+  "continuity.background_unavailable": "Das neue Grundrissbild konnte nicht geladen werden.",
   "continuity.retry": "Erneut versuchen",
   "marker.sub_entity": "Entität",
   "title.general_settings": "Allgemeine Einstellungen",

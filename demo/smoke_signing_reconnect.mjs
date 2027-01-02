@@ -23,9 +23,13 @@ const recovery = new Map([
   ['forbidden', [403]], ['same', [401]], ['unavailable', [503, 200]],
   ['overload', [429, 200]], ['busy', [503, 503, 503]],
 ]);
-const manualPlan = '/api/houseplan/content/plans/_/manual-retry.svg';
+const backdropFaults = new Map([
+  ['panel-403', [403, 200]], ['panel-503', [503, 503, 503, 200]],
+  ['compact-403', [403, 200]], ['compact-503', [503, 503, 503, 200]],
+  ['late-refresh', [503, 503, 503, 200]],
+]);
+for (const [name, statuses] of backdropFaults) recovery.set(name, statuses);
 const attachment = '/api/houseplan/content/files/d_temp/witness.pdf';
-recovery.set('manual-retry', [403, 200]);
 let session = 1;
 let releaseOld;
 const old = new Promise(resolve => { releaseOld = resolve; });
@@ -89,7 +93,7 @@ try {
     card.hass = { ...base, connection, callWS: async message => {
       if (message.type === 'houseplan/config/get') {
         const result = await base.callWS(message);
-        return { ...result, rev: result.rev + revisions, config: seed, decor_assets_api: 1 };
+        return { ...result, rev: result.rev + revisions, config: structuredClone(seed), decor_assets_api: 1 };
       }
       if (message.type === 'houseplan/assets/resolve') return { assets: rows };
       if (message.type === 'houseplan/content/sign') {
@@ -139,7 +143,7 @@ try {
   // Use the ordinary card image loader with real browser decoding for each
   // error type. Re-render repeatedly after terminal and successful results.
   for (const [name, responses] of recovery) {
-    if (name === 'manual-retry') continue;
+    if (backdropFaults.has(name)) continue;
     const path = '/api/houseplan/content/plans/_/' + name + '.svg';
     const success = responses.at(-1) === 200;
     const prepared = await page.evaluate(path => {
@@ -158,22 +162,63 @@ try {
     const signatures = ['forbidden', 'unavailable', 'overload', 'busy'].includes(name) ? 1 : 2;
     assert.equal(lengths, signatures, name + ' signature calls');
   }
-  await page.evaluate(async path => {
-    const card = window.__card;
-    window.__signing.backdrop(path);
-    await card._loadFromServer(true);
-  }, manualPlan);
-  const retry = page.locator('houseplan-card .recoveryoverlay button');
-  await retry.waitFor({ state: 'visible', timeout: 5000 });
-  assert.equal(counts.get('manual-retry'), 1);
-  await retry.click();
-  await page.waitForFunction(path => {
-    const card = window.__card;
-    return card._spaceModel()?.bg?.href === path
-      && card._signer.isReady(card.planHost, path)
-      && card._continuity.state === 'steady';
-  }, manualPlan);
-  assert.equal(counts.get('manual-retry'), 2);
+  const stageSelector = '.stage, .hp-static-stage';
+  const warmPlans = [
+    { tag: 'houseplan-card', compact: false, cases: ['panel-403', 'panel-503', 'late-refresh'] },
+    { tag: 'houseplan-space-card', compact: true, cases: ['compact-403', 'compact-503'] },
+  ];
+  for (const plan of warmPlans) {
+    if (plan.compact) {
+      await page.evaluate(() => {
+        const area = document.createElement('div');
+        area.style.width = '500px';
+        const compact = document.createElement('houseplan-space-card');
+        compact.setConfig({ type: 'custom:houseplan-space-card', space: 'f1' });
+        compact.hass = window.__card.hass;
+        document.body.append(area);
+        area.append(compact);
+      });
+    }
+    const host = page.locator(plan.tag).first();
+    await page.waitForFunction(tag => document.querySelector(tag)?._continuity?.hasCompleteFrame, plan.tag);
+    for (const name of plan.cases) {
+      const path = '/api/houseplan/content/plans/_/' + name + '.svg';
+      const before = await host.evaluate((card, { selector, compact }) => {
+        const stage = card.renderRoot.querySelector(selector);
+        const backdrop = compact ? stage.querySelector('svg image') : stage.querySelector('[data-hp="backdrop"]');
+        if (!backdrop) throw Error('The active plan needs a painted backdrop for the retry witness');
+        return backdrop.getAttribute('href');
+      }, { selector: stageSelector, compact: plan.compact });
+      await host.evaluate(async (card, { path, compact }) => {
+        window.__signing.backdrop(path);
+        if (compact) await card._load(true);
+        else await card._loadFromServer(true);
+      }, { path, compact: plan.compact });
+      const retry = host.locator('[data-hp="asset-retry"] button');
+      await retry.waitFor({ state: 'visible', timeout: 8500 });
+      assert.equal(counts.get(name), backdropFaults.get(name).length - 1);
+      const retained = await host.evaluate((card, { before, compact, selector }) => {
+        const stage = card.renderRoot.querySelector(selector);
+        const backdrop = compact ? stage?.querySelector('svg image') : stage?.querySelector('[data-hp="backdrop"]');
+        return { interactive: !!stage && !stage.closest('[inert]'), visible: getComputedStyle(stage).visibility === 'visible',
+          uncovered: !card.renderRoot.querySelector('.recoveryoverlay'),
+          sameBackdrop: backdrop?.getAttribute('href') === before,
+          state: card._continuity.state, frames: card._continuity.hasCompleteFrame };
+      }, { before, compact: plan.compact, selector: stageSelector });
+      assert.deepEqual(retained, { interactive: true, visible: true, uncovered: true, sameBackdrop: true,
+        state: 'steady', frames: true }, name + ' preserves interactive old plan');
+
+      if (name !== 'late-refresh') await retry.click();
+      await page.waitForFunction(({ tag, path, compact }) => {
+        const card = document.querySelector(tag);
+        const raw = compact ? card?._backdropRaw() : card?._spaceModel()?.bg?.href;
+        return raw === path && card._continuity.state === 'steady'
+          && !card.renderRoot.querySelector('[data-hp="asset-retry"]');
+      }, { tag: plan.tag, path, compact: plan.compact }, { timeout: 22000 });
+      assert.equal(counts.get(name), backdropFaults.get(name).length);
+    }
+    if (plan.compact) await host.evaluate(card => card.parentElement.remove());
+  }
 
   await page.evaluate(async path => {
     const card = window.__card;
@@ -225,7 +270,8 @@ try {
 
   checkAll({ assetsPaintAfterReconnect: true, downloadLimit: true, neverRequestsOldSignatures: true,
     singleUnauthorizedRecovery: true, singleOpaqueRecovery: true, terminalRefusals: true,
-    temporaryRefusalsRecover: true, manualRetryWorks: true, editorDownloadsOnlyOnClick: true,
+    temporaryRefusalsRecover: true, manualRetryWorks: true, oldPlansStayInteractive: true, delayedAutomaticRecovery: true,
+    editorDownloadsOnlyOnClick: true,
     authorizationWaveBounded: true });
 } finally {
   releaseOld();

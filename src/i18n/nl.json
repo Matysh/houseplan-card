@@ -698,6 +698,7 @@
   "space_card.loading": "Laden…",
   "continuity.restore_plan": "Plattegrond herstellen…",
   "continuity.restore_connection": "Apparaatverbinding herstellen…",
+  "continuity.background_unavailable": "De nieuwe plattegrondafbeelding kon niet worden geladen.",
   "continuity.retry": "Opnieuw proberen",
   "marker.sub_entity": "entiteit",
   "title.general_settings": "Algemene instellingen",

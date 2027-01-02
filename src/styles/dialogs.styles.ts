@@ -27,6 +27,23 @@ export const dialogsStyles = unsafeCSS(css`
       z-index: 75;
       pointer-events:auto;
     }
+    .hpf-asset-recovery {
+      position:absolute;
+      inset:auto max(6px,var(--sp-3)) max(6px,var(--sp-3)) auto;
+      z-index:71;
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:var(--sp-2);
+      max-inline-size:calc(100% - 24px);
+      padding:var(--sp-2);
+      border:1px solid var(--divider-color);
+      border-radius:var(--r-md,8px);
+      background:var(--ha-card-background,var(--card-background-color,#24262c));
+      color:var(--primary-text-color);
+      pointer-events:none;
+    }
+    .hpf-asset-recovery button { pointer-events:auto; }
     .editorloading { position:absolute; z-index:74; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none; }
     .oplock {
       --oplock-size: calc(var(--icon-size, 2.5cqw) * 0.62);

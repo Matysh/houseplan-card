@@ -133,9 +133,12 @@ local bytes across a reconnect. An expired signature prompts one renewed
 authorization probe before other image loads resume. A repeat 401 or a 403 on
 the probe pauses image downloads for that session. Ordinary 403 and invalid
 image bytes stop after their applicable attempt budget. Temporary network
-and 408/429/5xx failures receive two delayed repeats. A new session or an
-explicit Retry clears the relevant failures. SVG images use opaque data
-URLs so they cannot become same-origin SVG documents outside the image view.
+and 408/429/5xx failures receive two delayed repeats. A structural backdrop can
+receive one later recheck while its previous plan remains available. A new
+session or an explicit Retry clears the relevant failures. SVG images use
+opaque data URLs so they cannot become same-origin SVG documents outside the
+image view. Visible preview leases retain image bytes until the preview closes
+or leaves the viewport. Unpinned images are evicted above the 64 MiB cache budget.
 
 `PLAN_ONLY_CAPABILITIES` enables transfer, printing, planImages, decorAssets and
 planMaintenance. Partial profiles can disable these independently. Zigbee,

@@ -348,3 +348,26 @@ test('#2164 a queued batch cannot sign into an authority its adapter has left', 
   assert.ok(second.display(sibling, URL_A).endsWith('FIRST'));
   first.dispose(); second.dispose();
 });
+
+test('#2164 closed galleries return to the image budget without fetching displayed plan images again', () => {
+  const { hass, calls } = makeHass();
+  const { s } = signer();
+  const limit = 64 * 1024 * 1024, size = 20 * 1024 * 1024;
+  const paths = ['one', 'two', 'three', 'four'].map(name => '/api/houseplan/content/assets/_/' + name + '.png');
+  s.start(() => hass, () => new Set([URL_A]));
+  const releases = paths.map(path => s.previewImage(hass, path).retain());
+  const state = s.shared;
+  state.images.set(URL_A, { url: '/local/painted-plan.svg', bytes: size, aspect: 1 });
+  for (const path of paths) state.images.set(path, { url: path + '?decoded', bytes: size, aspect: 1 });
+  const bytes = () => [...state.images.values()].reduce((total, entry) => total + entry.bytes, 0);
+  s.resign(hass, new Set([URL_A]));
+  assert.ok(bytes() > limit, 'visible previews stay alive even when all would exceed the retained cache budget');
+  assert.equal(state.previews.size, paths.length);
+
+  for (const release of releases) release();
+  assert.equal(state.previews.size, 0);
+  assert.ok(bytes() <= limit, 'releasing preview leases immediately trims the cache');
+  assert.equal(s.displayImage(hass, URL_A), '/local/painted-plan.svg');
+  assert.equal(calls.length, 0, 'retained plan pixels do not require a replacement signature');
+  s.dispose();
+});

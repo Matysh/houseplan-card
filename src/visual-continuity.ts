@@ -172,6 +172,7 @@ export class VisualContinuityController {
   private _paintingToken = -1;
   private _overlayPhase: OverlayPhase = 'none';
   private _recoveryReason: RecoveryReason = null;
+  private _assetRetryVisible = false;
   private _overlayTimer = 0;
   private _overlayRaf = 0;
   private _overlayOpaqueAt = 0;
@@ -198,6 +199,7 @@ export class VisualContinuityController {
   get overlayVisible(): boolean { return this._overlayPhase !== 'none'; }
   get overlayBlocksInteraction(): boolean { return this.overlayVisible; }
   get recoveryReason(): RecoveryReason { return this._recoveryReason; }
+  get assetRetryVisible(): boolean { return this._assetRetryVisible; }
   get trace(): readonly ContinuityTraceEvent[] {
     return this._trace.map((event) => ({
       ...event,
@@ -229,6 +231,7 @@ export class VisualContinuityController {
     this._frameFingerprint = fingerprint;
     this._state = 'steady';
     this._recoveryReason = null;
+    this._assetRetryVisible = false;
     this.clearOverlay();
     this.record('frame-adopted');
     this.changed();
@@ -240,6 +243,7 @@ export class VisualContinuityController {
     this._frameFingerprint = fingerprint;
     this._state = 'steady';
     this._recoveryReason = null;
+    this._assetRetryVisible = false;
     this.clearOverlay();
     this.record('frame-complete');
     this.changed();
@@ -275,6 +279,7 @@ export class VisualContinuityController {
     this._token++;
     this._paintToken = -1;
     this._paintTimedOut = false;
+    this._assetRetryVisible = false;
     this._recoveryReason = recoveryReason;
     if (this._hasCompleteFrame) {
       this._state = recoveryReason === 'connection' ? 'offline-stale' : 'holding';
@@ -373,13 +378,22 @@ export class VisualContinuityController {
   }
 
   assetUnavailable(): void {
-    if (this._disposed || this._state === 'recovery-error') return;
+    if (this._disposed || this._assetRetryVisible || this._state === 'recovery-error') return;
     this._token++;
     this._paintToken = -1;
     this._paintTimedOut = true;
-    this._state = 'recovery-error';
-    this._recoveryReason = 'asset';
-    this.showOverlayNow();
+    if (this._hasCompleteFrame) {
+      // The refused candidate does not replace the usable scene or its input.
+      this._state = 'steady';
+      this._recoveryReason = null;
+      this._assetRetryVisible = true;
+      this.clearOverlay();
+      this.record('asset-retry-offered');
+    } else {
+      this._state = 'recovery-error';
+      this._recoveryReason = 'asset';
+      this.showOverlayNow();
+    }
     this.changed();
   }
 

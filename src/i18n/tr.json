@@ -698,6 +698,7 @@
   "space_card.loading": "Yükleniyor…",
   "continuity.restore_plan": "Kat planı geri yükleniyor…",
   "continuity.restore_connection": "Cihaz bağlantısı yeniden kuruluyor…",
+  "continuity.background_unavailable": "Yeni kat planı görseli yüklenemedi.",
   "continuity.retry": "Tekrar dene",
   "marker.sub_entity": "varlık",
   "title.general_settings": "Genel ayarlar",

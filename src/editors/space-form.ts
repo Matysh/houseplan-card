@@ -283,7 +283,7 @@ function renderPlanUpload(port: SpaceFormPort, d: SpaceDialogState): TemplateRes
   const image = d.planFile
         ? html`<span class="planname">${d.planFile.name}</span>`
         : d.planUrl
-          ? html`<img class="planprev hpf-file-preview" src=${host._display(d.planUrl)} alt=${t('space.plan_alt')} />`
+          ? html`<img class="planprev hpf-file-preview" src=${lazyPreview(host._signer.previewImage(host.planHost, d.planUrl), false)} alt=${t('space.plan_alt')} />`
           : html`<span class="planname muted hpf-reading-label">${t('space.no_plan')}</span>`;
   const actions = html`
       <span class="fileupload">
@@ -767,7 +767,7 @@ function renderBackgroundPicker(port: SpaceFormPort, draft: SpaceDialogState, sl
         delete backgroundUploads[slot];
         set(port, { ...current, backgroundImages, backgroundUploads, backgroundPicker: undefined, backgroundCopyResult: undefined });
       }}>
-      <img class="hpf-file-thumbnail" src=${lazyPreview(asset.url, () => host._display(asset.url))} alt="" loading="lazy" decoding="async" />
+      <img class="hpf-file-thumbnail" src=${lazyPreview(host._signer.previewImage(host.planHost, asset.url))} alt="" loading="lazy" decoding="async" />
       <span>${asset.name}</span>
     </button>`)}
   </div>`;
@@ -785,7 +785,8 @@ function renderBackgroundImages(port: SpaceFormPort, draft: SpaceDialogState): T
       const hasImage = !!(file || background[slot]);
       const action = t(hasImage ? 'btn.replace' : 'btn.upload');
       const name = file?.name || asset?.name;
-      const src = file ? filePreview(file) : asset && host._display(asset.url);
+      const src = file ? filePreview(file)
+        : asset && lazyPreview(host._signer.previewImage(host.planHost, asset.url), false);
       return html`<div class="hpf-background-slot" role="group" aria-label=${label}>
         <div class="hpf-background-name">
           <span class="hpf-label">${label}</span>

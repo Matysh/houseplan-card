@@ -1,56 +1,78 @@
 import { nothing } from 'lit';
 import { AsyncDirective, directive } from 'lit/async-directive.js';
 import type { AttributePart } from 'lit/directive.js';
+import type { ImagePreview } from '../signing';
 
-/** Network preparation starts when the thumbnail is close to its viewport. */
-class LazyPreview extends AsyncDirective {
+type Visibility = (visible: boolean) => void;
+const observers = new WeakMap<Window, { callbacks: Map<Element, Visibility>; observer: IntersectionObserver }>();
+
+function observe(view: Window & typeof globalThis, element: Element, receive: Visibility): () => void {
+  let state = observers.get(view);
+  if (!state) {
+    const callbacks = new Map<Element, Visibility>();
+    const observer = new view.IntersectionObserver(entries => {
+      for (const entry of entries) callbacks.get(entry.target)?.(entry.isIntersecting);
+    }, { rootMargin: '64px' });
+    state = { callbacks, observer };
+    observers.set(view, state);
+  }
+  const { callbacks, observer } = state;
+  callbacks.set(element, receive);
+  observer.observe(element);
+  return () => { observer.unobserve(element); callbacks.delete(element); };
+}
+
+/** An image preview owns its bytes only while visible, or while selected. */
+class Preview extends AsyncDirective {
   private element?: Element;
-  private observer?: IntersectionObserver;
-  private key?: string;
-  private visible = false;
-  private source?: () => string;
+  private image?: ImagePreview;
+  private lazy = true;
+  private release?: () => void;
+  private unobserve?: () => void;
 
-  render(_key: string, _source: () => string) { return nothing; }
+  render(_image: ImagePreview, _lazy = true) { return nothing; }
 
-  update(part: AttributePart, [key, source]: [string, () => string]) {
-    this.source = source;
-    if (this.key !== key || this.element !== part.element) {
+  update(part: AttributePart, [image, lazy = true]: [ImagePreview, boolean?]) {
+    const changed = this.image?.path !== image.path || this.image.authority !== image.authority
+      || this.element !== part.element || this.lazy !== lazy;
+    this.image = image;
+    if (changed) {
       this.disconnected();
       this.element = part.element;
-      this.key = key;
-      this.observe();
+      this.lazy = lazy;
+      this.connectPreview();
     }
-    return this.visible ? source() || nothing : nothing;
+    return this.release ? image.source() || nothing : nothing;
   }
 
-  private observe(): void {
+  private connectPreview(): void {
     const element = this.element, view = element?.ownerDocument.defaultView;
-    if (!element || !this.isConnected) return;
-    if (!view?.IntersectionObserver) {
-      this.visible = true;
+    if (!element || !this.image || !this.isConnected) return;
+    if (!this.lazy || !view?.IntersectionObserver) {
+      this.release = this.image.retain();
       return;
     }
-    const observer = new view.IntersectionObserver(entries => {
-      if (this.observer !== observer || !entries.some(entry => entry.isIntersecting)) return;
-      this.visible = true;
-      observer.disconnect();
-      this.observer = undefined;
-      this.setValue(this.source?.() || nothing);
-    }, { rootMargin: '64px' });
-    this.observer = observer;
-    observer.observe(element);
+    this.unobserve = observe(view, element, visible => {
+      if (visible && !this.release) this.release = this.image?.retain();
+      else if (!visible && this.release) {
+        this.release();
+        this.release = undefined;
+      }
+      this.setValue(this.release ? this.image?.source() || nothing : nothing);
+    });
   }
 
   protected disconnected(): void {
-    this.observer?.disconnect();
-    this.observer = undefined;
-    this.visible = false;
+    this.unobserve?.();
+    this.unobserve = undefined;
+    this.release?.();
+    this.release = undefined;
   }
 
   protected reconnected(): void {
-    this.observe();
-    this.setValue(this.visible ? this.source?.() || nothing : nothing);
+    this.connectPreview();
+    this.setValue(this.release ? this.image?.source() || nothing : nothing);
   }
 }
 
-export const lazyPreview = directive(LazyPreview);
+export const lazyPreview = directive(Preview);

@@ -698,6 +698,7 @@
   "space_card.loading": "Loading…",
   "continuity.restore_plan": "Restoring floor plan…",
   "continuity.restore_connection": "Restoring device connection…",
+  "continuity.background_unavailable": "The new floor plan image could not be loaded.",
   "continuity.retry": "Try again",
   "marker.sub_entity": "entity",
   "title.general_settings": "General settings",

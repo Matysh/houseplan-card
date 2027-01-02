@@ -63,6 +63,12 @@ const res = await page.evaluate(async () => {
     await c.updateComplete;
   }
   out.thumbnailPainted = rows[0]?.querySelector('img')?.naturalWidth === 16;
+  out.thumbnailHeldWhileVisible = c._signer.shared.previews.has(serverPlans[0].url);
+  c._toggleServerPlans();
+  await c.updateComplete;
+  out.closedListReleasesThumbnails = c._signer.shared.previews.size === 0;
+  c._toggleServerPlans();
+  await c.updateComplete;
 
   // выбираем свободный план — он подставляется в диалог
   c._useServerPlan(serverPlans[0].url);
