@@ -1,0 +1,432 @@
+diff --git a/src/plan-3d-light-cache.ts b/src/plan-3d-light-cache.ts
+new file mode 100644
+index 0000000..886861f
+--- /dev/null
++++ b/src/plan-3d-light-cache.ts
+@@ -0,0 +1,256 @@
++import { BufferAttribute, BufferGeometry, Camera, DoubleSide, Float32BufferAttribute, GLSL3, HalfFloatType, LinearFilter, Mesh,
++  NoBlending, RGBAFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget,
++  type IUniform, type Material, type Texture, type WebGLRenderer } from 'three';
++
++/** UI Lab prototype for #2169. Direct light of every lamp and window on flat
++ * building surfaces is evaluated once per texel, with the same GLSL as the
++ * ordinary receivers, and read back while the camera moves. */
++export type CacheReceiver = { architectural: boolean; physical: boolean; wallFinish: boolean; floorPaint: boolean; glass: boolean };
++export const cacheReceivers = new WeakMap<Material, CacheReceiver>();
++export const lightCacheEnabled = (): boolean => !!(globalThis as { __hpLightCache?: unknown }).__hpLightCache;
++
++type Chart = { origin: Vector3; u: Vector3; v: Vector3; normal: Vector3; width: number; height: number;
++  x: number; y: number; w: number; h: number; variant: string };
++const GUTTER = 2;
++/** Settle time after the last change before a bake replaces live light. */
++const SETTLE_MS = 120;
++
++export class Plan3dLightCache {
++  readonly uniforms = {
++    uHpCacheReady: { value: false },
++    uHpCacheA: { value: null as Texture | null },
++  };
++  stats = { bakes: 0, charts: 0, meshes: 0, skipped: 0, texels: 0, edge: 0, layoutMs: 0, bakeMs: 0 };
++  /** Centimetres per texel, before the atlas limit. */
++  texel = 2;
++  edge = 2048;
++  private target?: WebGLRenderTarget;
++  /** Both results side by side: a receiver may spend only one texture unit. */
++  private packed?: WebGLRenderTarget;
++  private readonly scene = new Scene();
++  private layoutKey = '';
++  private lightKey = '';
++  private changedAt = 0;
++  private stamped = new Set<BufferGeometry>();
++  private timer = 0;
++  private readonly variants = new Map<string, ShaderMaterial>();
++
++  constructor(private readonly shared: () => Record<string, IUniform>,
++    private readonly source: (receiver: CacheReceiver) => string, private readonly lightState: () => string) {}
++
++  prepare(renderer: WebGLRenderer, scene: Scene, unitsPerCm: number, settled: boolean, repaint?: () => void): void {
++    const now = performance.now();
++    const meshes: Mesh[] = [];
++    scene.traverseVisible(object => {
++      if (!(object instanceof Mesh) || 'isInstancedMesh' in object) return;
++      const list: Material[] = Array.isArray(object.material) ? object.material : [object.material];
++      if (list.some(material => cacheReceivers.has(material))) meshes.push(object);
++    });
++    const layoutKey = meshes.map(mesh => `${mesh.geometry.uuid}:${(mesh.geometry.getAttribute('position') as BufferAttribute).version}:${
++      mesh.matrixWorld.elements.join()}:${(Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map(m => m.uuid).join()}`).join('|') + this.texel + this.edge;
++    const lightKey = this.lightState();
++    if (layoutKey !== this.layoutKey || lightKey !== this.lightKey || !settled) {
++      if (layoutKey !== this.layoutKey || lightKey !== this.lightKey) this.changedAt = now;
++      this.uniforms.uHpCacheReady.value = false;
++      if (!settled || now - this.changedAt < SETTLE_MS) {
++        this.lightKey = lightKey;
++        if (layoutKey !== this.layoutKey) { this.layoutKey = layoutKey; this.pendingLayout = true; }
++        this.pendingLight = true;
++        window.clearTimeout(this.timer);
++        this.timer = window.setTimeout(() => repaint?.(), SETTLE_MS + 10);
++        return;
++      }
++    }
++    if (!this.pendingLight && !this.pendingLayout) return;
++    if (now - this.changedAt < SETTLE_MS) return;
++    if (this.pendingLayout) {
++      // Never add attributes inside a render: three uploads a geometry once
++      // per frame, and nested depth passes may already have done so.
++      window.clearTimeout(this.timer);
++      this.timer = window.setTimeout(() => {
++        const start = performance.now();
++        this.layout(meshes, unitsPerCm);
++        this.stats.layoutMs = performance.now() - start;
++        this.pendingLayout = false;
++        repaint?.();
++      }, 0);
++      return;
++    }
++    const start = performance.now();
++    this.bake(renderer);
++    this.stats.bakeMs = performance.now() - start;
++    this.stats.bakes++;
++    this.pendingLayout = this.pendingLight = false;
++    this.uniforms.uHpCacheReady.value = true;
++  }
++  private pendingLayout = true;
++  private pendingLight = true;
++
++  private layout(meshes: readonly Mesh[], unitsPerCm: number): void {
++    for (const geometry of this.stamped) {
++      const old = geometry.getAttribute('hpCacheUv') as BufferAttribute | undefined;
++      if (old) { old.array.fill(0); old.needsUpdate = true; }
++    }
++    this.stamped.clear();
++    for (const child of this.scene.children) (child as Mesh).geometry.dispose();
++    this.scene.clear();
++    const uses = new Map<BufferGeometry, number>();
++    for (const { geometry } of meshes) uses.set(geometry, (uses.get(geometry) ?? 0) + 1);
++    const charts: Chart[] = [], assigned: { geometry: BufferGeometry; owner: (Chart | undefined)[]; points: Vector3[] }[] = [];
++    let skipped = 0;
++    for (const mesh of meshes) {
++      const { geometry, matrixWorld } = mesh;
++      if (uses.get(geometry)! > 1) { skipped++; continue; }
++      const position = geometry.getAttribute('position'), index = geometry.index;
++      const count = index?.count ?? position.count;
++      const points = Array.from({ length: position.count }, (_, i) => new Vector3().fromBufferAttribute(position, i).applyMatrix4(matrixWorld));
++      const normals = geometry.getAttribute('normal');
++      const owner: (Chart | undefined)[] = Array(position.count), groups = new Map<string, { chart: Chart; vertices: Set<number> }>();
++      const materials: Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
++      const parts = geometry.groups.length && Array.isArray(mesh.material) ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
++      let shared = false;
++      for (const part of parts) {
++        const receiver = cacheReceivers.get(materials[part.materialIndex ?? 0]);
++        if (!receiver) continue;
++        for (let i = part.start; i < Math.min(count, part.start + part.count); i += 3) {
++          const ids = [0, 1, 2].map(k => index ? index.getX(i + k) : i + k);
++          const [a, b, c] = ids.map(id => points[id]);
++          const normal = normals ? new Vector3().fromBufferAttribute(normals, ids[0]).transformDirection(matrixWorld)
++            : b.clone().sub(a).cross(c.clone().sub(a)).normalize();
++          const face = b.clone().sub(a).cross(c.clone().sub(a));
++          if (face.length() < 1e-4) continue;
++          if (Math.abs(face.normalize().dot(normal)) < .999) { shared = true; continue; }
++          const offset = normal.dot(a);
++          const key = `${part.materialIndex}:${normal.toArray().map(n => (Math.round(n * 200) || 0)).join()}:${Math.round(offset * 4)}`;
++          let group = groups.get(key);
++          if (!group) {
++            const u = Math.abs(normal.y) > .9 ? new Vector3(1, 0, 0) : new Vector3(-normal.z, 0, normal.x).normalize();
++            u.addScaledVector(normal, -u.dot(normal)).normalize();
++            const chart: Chart = { origin: a.clone(), u, v: normal.clone().cross(u).normalize(), normal, width: 0, height: 0, x: 0, y: 0, w: 0, h: 0,
++              variant: JSON.stringify(receiver) };
++            groups.set(key, group = { chart, vertices: new Set() });
++          }
++          for (const id of ids) {
++            if (owner[id] && owner[id] !== group.chart) shared = true;
++            owner[id] = group.chart; group.vertices.add(id);
++          }
++        }
++      }
++      // A vertex on two planes cannot have two addresses: leave it live.
++      if (shared) { skipped++; continue; }
++      for (const { chart, vertices } of groups.values()) {
++        let minU = Infinity, minV = Infinity, maxU = -Infinity, maxV = -Infinity;
++        for (const id of vertices) {
++          const d = points[id].clone().sub(chart.origin), p = d.dot(chart.u), q = d.dot(chart.v);
++          minU = Math.min(minU, p); maxU = Math.max(maxU, p); minV = Math.min(minV, q); maxV = Math.max(maxV, q);
++        }
++        chart.origin.addScaledVector(chart.u, minU).addScaledVector(chart.v, minV);
++        chart.width = maxU - minU; chart.height = maxV - minV;
++        charts.push(chart);
++      }
++      assigned.push({ geometry, owner, points });
++    }
++    let cm = this.texel;
++    for (;; cm *= 1.15) if (this.pack(charts, cm * unitsPerCm)) break;
++    for (const { geometry, owner, points } of assigned) {
++      const values = new Float32Array(owner.length * 2);
++      owner.forEach((chart, i) => {
++        if (!chart) return;
++        const d = points[i].clone().sub(chart.origin);
++        values[i * 2] = (chart.x + GUTTER + d.dot(chart.u) / Math.max(chart.width, 1e-6) * (chart.w - 2 * GUTTER)) / this.edge;
++        values[i * 2 + 1] = (chart.y + GUTTER + d.dot(chart.v) / Math.max(chart.height, 1e-6) * (chart.h - 2 * GUTTER)) / this.edge;
++      });
++      const old = geometry.getAttribute('hpCacheUv') as BufferAttribute | undefined;
++      if (old?.array.length === values.length) { old.array.set(values); old.needsUpdate = true; }
++      else geometry.setAttribute('hpCacheUv', new BufferAttribute(values, 2));
++      this.stamped.add(geometry);
++    }
++    for (const variant of new Set(charts.map(chart => chart.variant))) {
++      const own = charts.filter(chart => chart.variant === variant);
++      const place: number[] = [], st: number[] = [], origin: number[] = [], u: number[] = [], v: number[] = [], normal: number[] = [];
++      for (const c of own) for (const [s, t] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) {
++        place.push((c.x + s * c.w) / this.edge * 2 - 1, (c.y + t * c.h) / this.edge * 2 - 1, 0);
++        st.push((s * c.w - GUTTER) / (c.w - 2 * GUTTER), (t * c.h - GUTTER) / (c.h - 2 * GUTTER));
++        origin.push(...c.origin.toArray()); normal.push(...c.normal.toArray());
++        u.push(...c.u.clone().multiplyScalar(c.width).toArray()); v.push(...c.v.clone().multiplyScalar(c.height).toArray());
++      }
++      const geometry = new BufferGeometry();
++      for (const [name, data, size] of [['position', place, 3], ['aSt', st, 2], ['aOrigin', origin, 3], ['aU', u, 3], ['aV', v, 3], ['normal', normal, 3]] as const)
++        geometry.setAttribute(name, new Float32BufferAttribute(data, size));
++      const mesh = new Mesh(geometry, this.material(variant));
++      mesh.frustumCulled = false;
++      this.scene.add(mesh);
++    }
++    Object.assign(this.stats, { charts: charts.length, meshes: assigned.length, skipped, edge: this.edge, cm,
++      texels: charts.reduce((sum, c) => sum + c.w * c.h, 0) });
++  }
++
++  private pack(charts: Chart[], unit: number): boolean {
++    for (const chart of charts) {
++      chart.w = Math.max(2, Math.ceil(chart.width / unit)) + 2 * GUTTER;
++      chart.h = Math.max(2, Math.ceil(chart.height / unit)) + 2 * GUTTER;
++    }
++    let x = 4, y = 0, row = 0;
++    for (const chart of [...charts].sort((a, b) => b.h - a.h)) {
++      if (chart.w > this.edge) return false;
++      if (x + chart.w > this.edge) { x = 0; y += row; row = 0; }
++      if (y + chart.h > this.edge) return false;
++      chart.x = x; chart.y = y; x += chart.w; row = Math.max(row, chart.h);
++    }
++    return true;
++  }
++
++  private material(variant: string): ShaderMaterial {
++    const receiver = JSON.parse(variant) as CacheReceiver, code = this.source(receiver);
++    const key = variant + code.length;
++    const old = this.variants.get(key);
++    if (old) return old;
++    const material = new ShaderMaterial({
++      glslVersion: GLSL3, side: DoubleSide, depthTest: false, depthWrite: false, blending: NoBlending,
++      vertexShader: `in vec2 aSt; in vec3 aOrigin, aU, aV;
++        out vec2 vSt; out vec3 vO, vU, vV, vHpNormal;
++        void main() { vSt=aSt; vO=aOrigin; vU=aU; vV=aV; vHpNormal=normal; gl_Position=vec4(position.xy,0.,1.); }`,
++      fragmentShader: `in vec2 vSt; in vec3 vO, vU, vV;
++        layout(location=0) out vec4 hpOutA; layout(location=1) out vec4 hpOutB;
++        vec3 vHpWorld;
++        #define HP_CACHE_BAKE
++        #define HP_BAD ${receiver.physical ? '0.' : '1.'}
++        ${code.replace('varying vec3 vHpWorld;', '').replace('varying vec3 vHpNormal;', 'in vec3 vHpNormal;')}
++        void main() { vec2 st=clamp(vSt,0.,1.); vHpWorld=vO+vU*st.x+vV*st.y; hpLit(vec3(1.),1.);
++          if (any(isnan(hpOutA)) || any(isinf(hpOutA)) || any(isnan(hpOutB)) || any(isinf(hpOutB))) { hpOutA=vec4(HP_BAD); hpOutB=vec4(HP_BAD); } }`,
++    });
++    material.uniforms = { ...this.shared(), uHpSideShade: { value: 0 }, uHpFloorPaint: { value: receiver.floorPaint }, uHpGlassReceiver: { value: receiver.glass } };
++    this.variants.set(key, material);
++    return material;
++  }
++
++  private bake(renderer: WebGLRenderer): void {
++    if (!this.target || this.target.width !== this.edge) {
++      this.target?.dispose();
++      this.target = new WebGLRenderTarget(this.edge, this.edge, { count: 2, type: HalfFloatType, format: RGBAFormat,
++        minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false, generateMipmaps: false });
++      this.packed?.dispose();
++      this.packed = new WebGLRenderTarget(this.edge * 2, this.edge, { type: HalfFloatType, format: RGBAFormat,
++        minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false, generateMipmaps: false });
++      renderer.initRenderTarget(this.packed);
++    }
++    const previous = renderer.getRenderTarget(), viewport = renderer.getViewport(new Vector4()), autoClear = renderer.autoClear;
++    const scissor = renderer.getScissorTest();
++    try {
++      renderer.autoClear = false;
++      renderer.setScissorTest(false);
++      renderer.setRenderTarget(this.target);
++      renderer.setViewport(0, 0, this.edge, this.edge);
++      renderer.render(this.scene, new Camera());
++    } finally {
++      renderer.setRenderTarget(previous); renderer.setViewport(viewport); renderer.setScissorTest(scissor); renderer.autoClear = autoClear;
++    }
++    this.target.textures.forEach((texture, i) =>
++      renderer.copyTextureToTexture(texture, this.packed!.texture, null, new Vector2(i * this.edge, 0)));
++    this.uniforms.uHpCacheA.value = this.packed!.texture;
++  }
++}
++
++export const CACHE_READ_GLSL = `
++  uniform bool uHpCacheReady; uniform sampler2D uHpCacheA; varying vec2 vHpCacheUv;
++`;
+diff --git a/src/plan-3d-light-field.ts b/src/plan-3d-light-field.ts
+index d41203a..459eb62 100644
+--- a/src/plan-3d-light-field.ts
++++ b/src/plan-3d-light-field.ts
+@@ -6,6 +6,7 @@ import type { PlanPoint } from './iso-projection';
+ import { isoOpeningMasonry, type IsoOpeningBasis } from './iso-openings';
+ import { packFloorMask } from './plan-3d-floor-mask';
+ import { grainShader, grainTexture, type SurfaceGrain } from './plan-3d-surface-grain';
++import { CACHE_READ_GLSL, cacheReceivers, lightCacheEnabled, Plan3dLightCache } from './plan-3d-light-cache';
+ import { Plan3dPhysicalShadows, PHYSICAL_SHADOW_GLSL, LED_SHADOW_PROBE_TEXELS,
+   LED_SHADOW_REDUCED_PROBES_PER_STRIP } from './plan-3d-physical-shadows';
+ import { relativeLightPower, lightMaskTileSize, LIGHT_MASK_PAD, POINT_SHADOW_SOFTNESS_CM } from './plan-3d-light-quality';
+@@ -436,7 +437,39 @@ const LIGHT_GLSL = `
+     #ifdef HP_ARCHITECTURAL_RECEIVER
+       cap = N.y > .999 && !floorReceiver;
+     #endif
+-    for (int i = 0; i < uHpLightCount; i++) {
++    #ifdef HP_CACHE_BAKE
++      vec3 hpIrradiance = vec3(0.0), hpDirection = vec3(0.0);
++    #endif
++    int hpCount = uHpLightCount;
++    #ifdef HP_LIGHT_CACHE
++    if (uHpCacheReady && vHpCacheUv.x > 0.0 && gl_FrontFacing) {
++      hpCount = 0;
++      vec2 half_ = vHpCacheUv * vec2(.5, 1.0);
++      vec4 cacheA = textureLod(uHpCacheA, half_, 0.0), cacheB = textureLod(uHpCacheA, half_ + vec2(.5, 0.0), 0.0);
++      localLight = cacheA.a;
++      #ifdef HP_MODEL_PBR
++        // One equivalent lamp carries the whole diffuse light and a highlight.
++        float span = length(cacheB.xyz);
++        if (span > 1.e-6) {
++          vec3 from = cacheB.xyz / span;
++          IncidentLight lamp;
++          lamp.direction = mat3(viewMatrix) * from;
++          lamp.color = PI * cacheA.rgb / max(dot(N, from), .15);
++          lamp.visible = true;
++          RE_Direct_Physical(lamp, geometryPosition, geometryNormal, geometryViewDir,
++#ifdef HP_FINISH_CLEARCOAT
++                             geometryNormal, material, reflectedLight);
++#else
++                             vec3(0.), material, reflectedLight);
++#endif
++        }
++      #else
++        remaining = cacheA.rgb;
++        reflected = cacheB.rgb;
++      #endif
++    }
++    #endif
++    for (int i = 0; i < hpCount; i++) {
+       int index = i * ${LIGHT_TEXELS};
+       vec4 sun = hpData(index + 3);
+       bool solar = sun.z > 0.0;
+@@ -614,7 +647,7 @@ const LIGHT_GLSL = `
+         fall=optical.x/(d2+a2);
+         #if defined(HP_PHYSICAL_SHADOWS) && defined(HP_EXTENDED_EMITTERS)
+         if (stripDepth) {
+-          #ifdef HP_MODEL_PBR
++          #if defined(HP_MODEL_PBR) || defined(HP_CACHE_PBR)
+             visible*=stripFraction;
+             delta=stripLight.xyz/max(length(stripLight.xyz),1.e-24);
+           #else
+@@ -687,6 +720,13 @@ const LIGHT_GLSL = `
+ #else
+                            vec3(0.), material, reflectedLight);
+ #endif
++      #elif defined(HP_CACHE_PBR)
++        vec3 from = delta / max(length(delta), .00001);
++        if (!solar) energy /= 1.0 + energy;
++        vec3 received = pigment.rgb * energy * max(0.0, dot(N, from));
++        hpIrradiance += received;
++        hpDirection += from * dot(received, hpLuma);
++        if (meterLocalLight && !solar) localLight += dot(received, hpLuma);
+       #else
+       energy *= incidence;
+       energy = solar ? clamp(energy,0.0,1.0) : energy/(1.0+energy);
+@@ -695,6 +735,13 @@ const LIGHT_GLSL = `
+       reflected *= 1.0-(1.0-pigment.rgb)*energy*.48;
+       #endif
+     }
++    #ifdef HP_CACHE_BAKE
++      #ifdef HP_CACHE_PBR
++        hpOutA = vec4(hpIrradiance, localLight); hpOutB = vec4(hpDirection, 1.0);
++      #else
++        hpOutA = vec4(remaining, localLight); hpOutB = vec4(reflected, 1.0);
++      #endif
++    #endif
+     // Neutralize only the cool night tint, preserving ambient luminance.
+     vec3 localSky = uHpSky;
+     if (uHpNightTint > 0.0 && localLight > 0.0)
+@@ -754,6 +801,14 @@ export class Plan3dLightField {
+   private windowOptics = false;
+   private readonly grains: Partial<Record<SurfaceGrain, DataTexture>> = {};
+   finishReady?: () => void;
++  /** #2169 prototype, absent unless the stand asks for it. */
++  readonly cache = lightCacheEnabled() ? new Plan3dLightCache(() => this.uniforms, receiver =>
++    (receiver.architectural ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '') + (receiver.wallFinish ? '#define HP_PBR_WALL_FINISH\n' : '')
++      + (receiver.physical ? '#define HP_CACHE_PBR\n' : '')
++      + (this.extendedEmitters ? '#define HP_EXTENDED_EMITTERS\n' : '') + (this.windowOptics ? '#define HP_WINDOW_OPTICS\n' : '')
++      + (this.depthProgram ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '') + LIGHT_GLSL,
++    () => [this.texture?.version, this.texture?.uuid, this.masks.uuid, this.masks.version, this.wallMasks.version, this.depthProgram,
++      this.extendedEmitters, this.windowOptics, this.shadows.uniforms.uHpShadowData.value?.version, this.ledShadows.uniforms.uHpShadowData.value?.version].join()) : undefined;
+   readonly reflections = new RoomReflections();
+   private studio?: WebGLRenderTarget;
+   private readonly models = new Set<MeshStandardMaterial>();
+@@ -1109,6 +1164,8 @@ export class Plan3dLightField {
+     this.extendedEmitters = this.windowOptics = true;
+   }
+ 
++  get uniformCentimeter(): number { return this.uniforms.uHpCentimeter.value; }
++
+   /** The receivers currently draw with exact programs. */
+   get depthExact(): boolean { return this.depthProgram; }
+   get depthHeld(): boolean { return this.heldDepth; }
+@@ -1195,13 +1252,19 @@ export class Plan3dLightField {
+     const physical = 'isMeshStandardMaterial' in material;
+     const modelReceiver = this.modelShadowReceivers.has(material);
+     const pbrWallFinish = physical && shadeSides;
++    if (this.cache && !modelReceiver && !glass)
++      cacheReceivers.set(material, { architectural: shadeSides && !physical, physical, wallFinish: pbrWallFinish, floorPaint, glass });
+     // A room capture is a small blurred cube and needs another program for
+     // every material. Give it the cheap receiver, not a second exact set.
+     const exact = () => this.depthProgram && !this.reflections.capturing;
+     material.onBeforeCompile = shader => {
+       const depth = exact();
+       Object.assign(shader.uniforms, this.uniforms);
+-      const lighting = (pbrWallFinish ? '#define HP_PBR_WALL_FINISH\n' : '')
++      const cached = this.cache && cacheReceivers.has(material) && !this.reflections.capturing;
++      // Three keeps one uniform set for every program of a material, including
++      // the reflection variant that does not read the cache.
++      if (this.cache) Object.assign(shader.uniforms, this.cache.uniforms);
++      const lighting = (cached ? '#define HP_LIGHT_CACHE\n' + CACHE_READ_GLSL : '') + (pbrWallFinish ? '#define HP_PBR_WALL_FINISH\n' : '')
+         + (finishClearcoat ? '#define HP_FINISH_CLEARCOAT\n' : '')
+         + (this.extendedEmitters ? '#define HP_EXTENDED_EMITTERS\n' : '')
+         + (this.windowOptics ? '#define HP_WINDOW_OPTICS\n' : '')
+@@ -1211,8 +1274,9 @@ export class Plan3dLightField {
+       shader.uniforms.uHpFloorPaint = { value: floorPaint };
+       shader.uniforms.uHpGlassReceiver = { value: glass };
+       shader.vertexShader = shader.vertexShader
+-        .replace('#include <common>', '#include <common>\nvarying vec3 vHpWorld;\nvarying vec3 vHpNormal;')
+-        .replace('#include <project_vertex>', `#include <project_vertex>
++        .replace('#include <common>', '#include <common>\nvarying vec3 vHpWorld;\nvarying vec3 vHpNormal;'
++          + (cached ? '\nattribute vec2 hpCacheUv; varying vec2 vHpCacheUv;' : ''))
++        .replace('#include <project_vertex>', (cached ? 'vHpCacheUv = hpCacheUv;\n' : '') + `#include <project_vertex>
+           #ifdef USE_INSTANCING
+             mat4 hpModel = modelMatrix * instanceMatrix;
+           #else
+@@ -1281,7 +1345,7 @@ export class Plan3dLightField {
+           + (grain ? grainShader(grain) : '') + '\n#include <opaque_fragment>');
+     };
+     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
+-      pbrWallFinish ? 'wall-finish' : '', finishClearcoat ? 'finish-clearcoat' : '', exact() ? 'depth' : 'direct', modelReceiver && exact() && this.reducedShadows ? 'reduced-point' : '',
++      this.cache && cacheReceivers.has(material) && !this.reflections.capturing ? 'cached' : '', pbrWallFinish ? 'wall-finish' : '', finishClearcoat ? 'finish-clearcoat' : '', exact() ? 'depth' : 'direct', modelReceiver && exact() && this.reducedShadows ? 'reduced-point' : '',
+       this.extendedEmitters ? 'extended' : 'point', this.windowOptics ? 'sky-rays' : '', grain ?? '',
+       material.userData.hpSpiralDepth ? 'spiral' : '', material.userData.hpSpiralStep ? 'steps' : '',
+       material.userData.hpSpiralFloor ? 'floor' : ''].join(':');
+diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
+index a444cfd..e39c4b8 100644
+--- a/src/plan-3d-world.ts
++++ b/src/plan-3d-world.ts
+@@ -807,6 +807,9 @@ export class Plan3dWorld {
+           });
+         }
+       }
++      if (this.light.cache && !this.snapshot && !this.paintPick)
++        this.light.cache.prepare(_renderer, this.scene, this.light.uniformCentimeter, !this.furnitureLoading && !this.cutMoving
++          && !this.gatesMoving && !this.light.depthHeld && !this.light.shadowsPending, this.changed);
+       this.labModels.prepareAmbient(_renderer);
+       if (!this.snapshot && !this.paintPick && !this.furnitureLoading && !this.cutMoving && !this.gatesMoving
+           && !this.light.depthHeld) {
