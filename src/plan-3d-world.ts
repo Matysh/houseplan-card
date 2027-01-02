@@ -751,7 +751,7 @@ export class Plan3dWorld {
   private furnitureKey: readonly unknown[] = [];
   private furnitureLoading = false;
   private renderedBy?: WebGLRenderer;
-  private ledShadowRepaint = false;
+  private shadowRepaint = false;
   private stairKey: readonly unknown[] = [];
   private readonly ledStairCasters = new Group();
   private readonly ribbonMeshes = new Map<string, { geometry: readonly unknown[]; body: Mesh<BufferGeometry, MeshBasicMaterial> }>();
@@ -797,13 +797,13 @@ export class Plan3dWorld {
       if (!this.furnitureLoading) {
         this.light.shadows.prepare(_renderer);
         this.light.ledShadows.prepare(_renderer);
-        if (this.light.ledShadows.pending && this.changed && !this.ledShadowRepaint) {
-          this.ledShadowRepaint = true;
+        if (this.light.shadowsPending && this.changed && !this.shadowRepaint) {
+          this.shadowRepaint = true;
           // draw() already queues one animation frame. A second RAF here
           // would leave alternating frames idle during a shadow refresh.
           queueMicrotask(() => {
-            this.ledShadowRepaint = false;
-            if (this.light.ledShadows.pending) this.changed?.();
+            this.shadowRepaint = false;
+            if (this.light.shadowsPending) this.changed?.();
           });
         }
       }
@@ -1035,7 +1035,7 @@ export class Plan3dWorld {
     this.labModels.setGlow(lights);
   }
 
-  get effectsPending(): boolean { return this.light.reflections.pending || this.light.ledShadows.pending; }
+  get effectsPending(): boolean { return this.light.reflections.pending || this.light.shadowsPending; }
 
   get loading(): boolean { return this.backdropLoading || this.floorInkLoading || this.furnitureLoading; }
 

@@ -209,18 +209,48 @@ test('#1686 stable shadow format renders only the introduced or moved point face
   shadows.dispose();
 });
 
-test('#1686 entering and leaving a shadow format restores quality for the current source count', () => {
+test('#2167 switching one light draws its own depth in one atlas', () => {
   const { shadows, group, renderer, passes } = shadowFixture();
   group.add(shadowTriangle());
   shadows.setGeometry([group]);
-  const lights = Array.from({ length: 3 }, (_, index) => ({ ...point, points: [[index + 1, index]] }));
-  for (const [count, edge] of [[2, 2048], [3, 1280], [2, 2048]]) {
+  const lights = Array.from({ length: 13 }, (_, index) => ({ ...point, radius: 50 + index, points: [[index + 1, index]] }));
+  const render = sources => {
     passes.length = 0;
-    shadows.setSources(lights.slice(0, count));
+    shadows.setSources(sources);
     shadows.prepare(renderer);
-    assert.equal(passes.length, count * 6);
-    assert.equal(shadows.uniforms.uHpShadowAtlas.value.image.width, edge);
+    return passes.length;
+  };
+  assert.equal(render(lights.slice(0, 1)), 6);
+  const atlas = shadows.uniforms.uHpShadowAtlas.value;
+  assert.equal(atlas.image.width, 2048);
+  for (let count = 2; count <= lights.length; count++) {
+    const drawn = render(lights.slice(0, count));
+    // The new light, and at most one light that gave way to it.
+    assert.ok(drawn === 6 || drawn === 12, `${count} lights: ${drawn}`);
+    assert.equal(render(lights.slice(0, count).map(light => ({ ...light, intensity: .5 }))), 0);
   }
+  assert.equal(render(lights.slice(1)), 0, 'switching off draws nothing');
+  assert.equal(render(lights), 0, 'a light that was just on still has its depth');
+  render(lights.slice(0, 2));
+  let frames = 0;
+  while (shadows.refining) {
+    passes.length = 0;
+    shadows.prepare(renderer);
+    assert.ok(passes.length <= 6, 'remaining lights regain detail one per frame');
+    assert.ok(++frames < 10);
+  }
+  const data = shadows.uniforms.uHpShadowData.value.image.data;
+  for (let light = 0; light < 2; light++) {
+    const first = data[light * 4];
+    assert.equal(data[(first + 4) * 4 + 2], 512 / 2048, 'one or two lights have full detail');
+  }
+  assert.equal(shadows.uniforms.uHpShadowAtlas.value, atlas);
+  group.children[0].position.x = 1;
+  shadows.setGeometry([group]);
+  passes.length = 0;
+  shadows.prepare(renderer);
+  assert.equal(passes.length, 12, 'a moved object redraws current lights only');
+  assert.equal(render(lights.slice(0, 3)), 6, 'depth of an unlit light did not survive the move');
   shadows.dispose();
 });
 

@@ -423,6 +423,8 @@ try {
       const sunlight = snapshot();
       paint(floor, [sun,lamp]);
       paint(floor, [sun]);
+      // The window regains the whole atlas in the next frame.
+      while (floor.light.shadowsPending) paint(floor, [sun]);
       transition.sunPixels = diff(sunlight,snapshot());
       transition.sunActive = floor.light.shadows.uniforms.uHpShadowsReady.value;
       floor.scene.remove(accent);
@@ -455,6 +457,7 @@ try {
 
       const dimensions = [], formatPasses = [], two = lights.slice(0, 2);
       let twoBefore, sameTwo;
+      counts([]);
       for (const active of [two, lights.slice(0, 3), two]) {
         formatPasses.push(counts(active).depth);
         dimensions.push(floor.light.shadows.target.width);
@@ -567,9 +570,9 @@ try {
   assert.equal(reuse.sameSix, 0, 'stable physical slots paint the same pixels as a cold six-source atlas');
   assert.ok(reuse.textured.pixels <= 4 && reuse.textured.maxChannel <= 3,
     'six sources also match on wood to within isolated colour rounding ' + JSON.stringify(reuse.textured));
-  assert.deepEqual(reuse.formatPasses, [12, 18, 12]);
-  assert.deepEqual(reuse.dimensions, [2048, 1280, 2048]);
-  assert.equal(reuse.sameTwo, 0, 'a crossed atlas threshold has no effect on a returned source set');
+  assert.deepEqual(reuse.formatPasses, [12, 6, 0], 'a third light draws only its own depth, and two lights keep theirs');
+  assert.deepEqual(reuse.dimensions, [2048, 2048, 2048]);
+  assert.equal(reuse.sameTwo, 0, 'another light has no effect on a returned source set');
   assert.ok(reuse.shortTile < reuse.wideTile && reuse.shortTile === reuse.shortAfter, JSON.stringify(reuse));
   assert.equal(reuse.sameShort, 0);
   assert.equal(reuse.firstLightAgain, 0);

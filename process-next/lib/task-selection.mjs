@@ -178,7 +178,7 @@ const ADDRESS = [
     [/^src\/plan-3d-ground-shadow\.ts$/, ['test/plan-3d-ground-shadow.test.mjs', 'demo/smoke_plan_3d_ground_shadow.mjs']],
     [/^src\/plan-3d-furniture-batches\.ts$/, ['test/plan-3d-transparency.test.mjs'],
         ['demo/smoke_plan_3d_furniture_batches.mjs']],
-    [/^src\/(?:iso-sun|plan-3d-light-field|plan-3d-physical-shadows|plan-3d-markers)\.ts$/,
+    [/^src\/(?:iso-sun|plan-3d-light-field|plan-3d-physical-shadows|plan-3d-shadow-atlas|plan-3d-markers)\.ts$/,
         ['test/iso-stage6.test.mjs','demo/smoke_plan_3d_gpu.mjs']],
     [/^src\/opening-features\.ts$/, ['test/opening-features.test.mjs','tests_backend/test_opening_orientation.py'], ['test/opening-optics.test.mjs']],
     [/^src\/plan-3d-(?:wall-shell|world)\.ts$/,

@@ -755,7 +755,7 @@ export class Plan3dViewport {
       for (let attempt = 0; attempt < 120; attempt++) {
         await gate();
         if (!valid() || !this.output.draw(frame, context, pixels)) return false;
-        if (!light?.ledShadows.pending && !light?.reflections.pending) return true;
+        if (!light?.shadowsPending && !light?.reflections.pending) return true;
       }
       return false;
     } finally { canvas.width = canvas.height = 0; }

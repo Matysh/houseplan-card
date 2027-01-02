@@ -1112,6 +1112,8 @@ export class Plan3dLightField {
   /** The receivers currently draw with exact programs. */
   get depthExact(): boolean { return this.depthProgram; }
   get depthHeld(): boolean { return this.heldDepth; }
+  /** More depth will be drawn in the next frames without another change. */
+  get shadowsPending(): boolean { return this.ledShadows.pending || this.shadows.refining; }
   get depthWanted(): boolean { return this.shadows.active || this.ledShadows.active; }
 
   holdDepth(): void {

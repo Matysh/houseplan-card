@@ -86,6 +86,27 @@ screen profile uses eight disk taps for ordinary point-light shadows on
 physical GLB materials. Architectural receivers and sunlight use their
 usual filters.
 
+#2167 gives every lamp and window its own regions in a depth atlas of up to
+2048 × 2048 texels (`src/plan-3d-shadow-atlas.ts`). Switching, dimming or
+recolouring one light draws at most its own depth. Regions follow these rules:
+
+- A cube face takes the largest free square, 512 texels at most. A window
+  takes a square four times wider. One or two lamps with a single shade
+  always get 512.
+- A new light may be at most one halving coarser than the sharpest light in
+  the atlas. If there is no room for that, one light loses a halving: the
+  dimmest of the sharpest (intensity × relative power), lamps before
+  sunlight. Usually one is enough. A lamp with several shades can need more.
+- Lights that went out keep their depth until the space is needed, oldest
+  first, or until an object in the scene moves. Returning draws nothing.
+- After other lights go out, a light coarser than an even division of the
+  atlas allows regains that detail. This takes one light per frame, after
+  the frame that showed the switch.
+- A window that finds only scattered free space triggers one even repack.
+  Sunlight is drawn anew at that moment anyway.
+
+The camera never changes the division. LED strips have a separate atlas.
+
 The floor atlas packs coverage and a signed-distance band in RG8.
 The shader reconstructs artificial floor shadows from the distance channel.
 Sunlight uses a wider transition inside its existing footprint and illuminates

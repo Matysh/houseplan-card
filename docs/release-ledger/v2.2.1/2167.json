@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "issue": 2167,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Shadow detail of lit lamps no longer depends on other lamps, and switching one lamp redraws only its own shadows."
+}

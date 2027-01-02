@@ -2,9 +2,11 @@ import { Box3, BufferAttribute, BufferGeometry, Camera, Color, DataTexture, Dept
   FloatType, Matrix4, Mesh, MeshBasicMaterial, NearestFilter, NoBlending, OrthographicCamera, PerspectiveCamera,
   RedFormat, RGBAFormat, Scene, Texture, UnsignedIntType, Vector3, Vector4, WebGLRenderTarget,
   type Group, type Material, type WebGLRenderer } from 'three';
-import { renderLengthFromCm } from './physical-coordinates';
+import { renderLengthFromCm, renderLengthToCm } from './physical-coordinates';
 import type { Plan3dLight } from './plan-3d-light-field';
 import { assertPlan3dFramebuffer, Plan3dRenderError } from './plan-3d-failure';
+import { relativeLightPower } from './plan-3d-light-quality';
+import { ShadowAtlas, type ShadowCaster, type ShadowRegion, type ShadowResident } from './plan-3d-shadow-atlas';
 
 const WIDTH = 1024;
 export const LED_SHADOW_PROBE_TEXELS = 7; // Emitter position and six cube face tiles.
@@ -14,6 +16,8 @@ const IDENTITY = new Matrix4();
 const SOLAR_FLOOR_MAX_Y = Math.sin(20 * Math.PI / 180);
 const SOLAR_FLOOR_ALIGNMENT_END_Y = Math.sin(24 * Math.PI / 180);
 type ShadowTile = readonly [column: number, row: number, span: number];
+type Reservation = { edge: number; tiles: readonly ShadowRegion[]; update: readonly boolean[];
+  residents: readonly ShadowResident[]; format: string };
 type Shot = { key: string; camera: Camera; sun?: boolean; owner?: string };
 
 // Keep the original eight-decimal GLSL samples, then round to the float32
@@ -133,8 +137,12 @@ export class Plan3dPhysicalShadows {
   private target?: WebGLRenderTarget;
   private data?: DataTexture;
   private format?: string;
-  /** Only the tiles referenced by current shadow metadata remain resident. */
+  /** LED probes: only the tiles referenced by current metadata stay resident. */
   private renderedSlots = new Map<string, ShadowTile>();
+  /** Lamps and sunlight: every light owns its regions across toggles. */
+  private atlas?: ShadowAtlas;
+  /** Lights that share the atlas with fewer others now can be sharper. */
+  refining = false;
   readonly uniforms = {
     uHpShadowAtlas: { value: null as DepthTexture | null },
     uHpShadowData: { value: null as DataTexture | null },
@@ -160,7 +168,11 @@ export class Plan3dPhysicalShadows {
       && (this.stripsOnly ? allocation.has(i) : !pointShadowIds || s.sun || s.id && pointShadowIds.includes(s.id)) ?
       [s.points, s.height, allocation.get(i), s.levels, s.surfaces?.map(part => part.center), s.owner, s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
     const key = recipes.some(Boolean) ? JSON.stringify(recipes) : '';
-    if (key === this.sourceKey) return;
+    if (key === this.sourceKey) {
+      // Brightness decides who gives way in the atlas, not what is drawn.
+      if (key) this.sources = sources;
+      return;
+    }
     this.sourceKey = key;
     this.stripBudget = allocation;
     if (this.stripsOnly && this.sources.some(s=>s.ribbon) !== sources.some(s=>s.ribbon)) this.geometryRequested = true;
@@ -275,10 +287,12 @@ export class Plan3dPhysicalShadows {
     this.box.makeEmpty();
     this.geometryKey = '';
     this.renderedSlots.clear();
+    this.atlas?.invalidate();
   }
 
   invalidate(): void {
     this.renderedSlots.clear();
+    this.atlas?.invalidate();
     this.dirty = true;
     this.uniforms.uHpShadowsReady.value = false;
   }
@@ -290,6 +304,8 @@ export class Plan3dPhysicalShadows {
     this.data = undefined;
     this.format = undefined;
     this.renderedSlots.clear();
+    this.atlas = undefined;
+    this.refining = false;
     this.uniforms.uHpShadowAtlas.value = null;
     this.uniforms.uHpShadowData.value = null;
     this.uniforms.uHpShadowTexel.value = 0;
@@ -301,11 +317,16 @@ export class Plan3dPhysicalShadows {
     this.lastFaceCount = 0;
     if (!this.active) return;
     if (this.geometryRequested) this.prepareGeometry();
-    if (!this.dirty) return;
+    if (!this.dirty) {
+      // One light per frame regains detail after others went out.
+      if (!this.refining) return;
+      this.refining = this.atlas?.improve() ?? false;
+      if (!this.refining) return;
+    }
     if (this.box.isEmpty()) { this.clearAtlas(); return; }
     const center = this.box.getCenter(new Vector3()), extent = this.box.getSize(new Vector3());
     const diagonal = Math.max(1, extent.length());
-    const shots: Shot[] = [], starts: Array<[number,number]> = [], suns = new Map<string,number>();
+    const shots: Shot[] = [], casters: (ShadowCaster & { first: number })[] = [], starts: Array<[number,number]> = [], suns = new Map<string,number>();
     const pointCopies = new Map<string, number>();
     const stripData = new Map<number, readonly (readonly number[])[]>();
     for (const [index,source] of this.sources.entries()) {
@@ -352,6 +373,7 @@ export class Plan3dPhysicalShadows {
           camera.left = Math.min(...corners.map(p=>p.x))-pad; camera.right = Math.max(...corners.map(p=>p.x))+pad;
           camera.bottom = Math.min(...corners.map(p=>p.y))-pad; camera.top = Math.max(...corners.map(p=>p.y))+pad;
           camera.updateProjectionMatrix(); shots.push({key: 'sun:' + key,camera,sun:true});
+          casters.push({key: 'sun:' + key, first, faces: 1, power: source.intensity, sun: true});
         }
         starts.push([first,1]);
       } else {
@@ -361,11 +383,13 @@ export class Plan3dPhysicalShadows {
           : source.surfaces?.length ? source.surfaces.map(part => part.center)
           : [[source.points[0][0], source.height, source.points[0][1]]];
         if (source.ribbon) stripData.set(starts.length-1, origins);
+        const own: string[] = [];
         for (const origin of origins) {
           const position = new Vector3().fromArray(origin);
           const recipe = (source.ribbon ? 'strip:' : '') + JSON.stringify(origin);
           const copy = pointCopies.get(recipe) ?? 0;
           pointCopies.set(recipe, copy + 1);
+          own.push(`${recipe}:${copy}`);
           for (let i=0;i<6;i++) {
             const camera = new PerspectiveCamera(90,1,Math.max(.01,diagonal*.0005),diagonal*3+position.distanceTo(center));
             if (source.ribbon) camera.layers.enable(1);
@@ -374,25 +398,18 @@ export class Plan3dPhysicalShadows {
             shots.push({key: `${recipe}:${copy}:${i}`, camera, owner: source.owner});
           }
         }
+        casters.push({key: own.join('|'), first: starts[starts.length-1][0], faces: origins.length * 6,
+          power: source.intensity * relativeLightPower(renderLengthToCm(source.radius))});
       }
     }
     if (!shots.length) { this.clearAtlas(); return; }
 
     // Aperture tiles spend resolution on the rays that enter the building,
     // not empty space around the house. Keep the shared atlas bounded.
-    const { dimension, tiles: packed } = packShadowAtlas(shots.map(shot => !!shot.sun));
     // Depth32 + the unused R8 color attachment stay within 20 MiB per view.
-    const maximumEdge = Math.min(this.stripsOnly ? 1536 : 2048, renderer.capabilities.maxTextureSize);
-    if (dimension > maximumEdge) throw new Plan3dRenderError('resource');
-    const tile = Math.min(512, 2 ** Math.floor(Math.log2(maximumEdge / dimension)));
-    const edge = dimension * tile;
-    const format = `${dimension}:${tile}`;
-    const previousSlots = this.format === format ? this.renderedSlots : new Map<string, ShadowTile>();
-    const tiles = retainShadowTiles(shots.map(shot => shot.key), packed, dimension, previousSlots);
-    const update = shots.map(({key}, i) => {
-      const before = previousSlots.get(key), after = tiles[i];
-      return !before || before[0] !== after[0] || before[1] !== after[1] || before[2] !== after[2];
-    });
+    const { edge, tiles, update, residents, format } = this.stripsOnly
+      ? this.reserveProbes(shots, renderer.capabilities.maxTextureSize)
+      : this.reserveLights(shots, casters, renderer.capabilities.maxTextureSize);
     const newAtlas = this.target?.width !== edge;
     if (!this.target || this.target.width !== edge) {
       this.target?.dispose();
@@ -416,16 +433,16 @@ export class Plan3dPhysicalShadows {
           const A = far/(far-near), B = near*A;
           values.push(...origin,A);
           for (let face = 0; face < 6; face++) {
-            const [column,row] = tiles[first+face];
-            values.push(column*tile,row*tile,B,tile);
+            const [column,row,size] = tiles[first+face];
+            values.push(column,row,B,size);
           }
         });
       }
     } else {
       for (const [i,{camera}] of shots.entries()) {
         const projection = new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-        const [x,y,span] = tiles[i];
-        values.push(...projection.elements, x / dimension, y / dimension, span / dimension, span / dimension,
+        const [x,y,size] = tiles[i];
+        values.push(...projection.elements, x / edge, y / edge, size / edge, size / edge,
           ...projection.clone().invert().transpose().elements);
       }
     }
@@ -461,7 +478,7 @@ export class Plan3dPhysicalShadows {
             pending = true;
             continue;
           }
-          const [column, row, span] = tiles[i], x = column * tile, y = row * tile, size = span * tile;
+          const [x, y, size] = tiles[i];
           renderer.setViewport(x,y,size,size); renderer.setScissor(x,y,size,size);
           // A reused physical slot must start with an empty depth buffer.
           // Clearing the whole target would discard still-current neighbours.
@@ -488,10 +505,44 @@ export class Plan3dPhysicalShadows {
     this.data.needsUpdate=true;
     this.format = format;
     this.renderedSlots = rendered;
+    for (const resident of residents) resident.drawn = true;
+    this.refining = !!this.atlas?.improvable;
     this.uniforms.uHpShadowAtlas.value=this.target.depthTexture;
     this.uniforms.uHpShadowData.value=this.data; this.uniforms.uHpShadowTexel.value=1/edge;
     this.uniforms.uHpShadowBias.value=diagonal*.0001;
     this.uniforms.uHpShadowsReady.value=!pending; this.dirty=pending;
+  }
+
+  /** Strips reserve an even grid: they hold their probes while unlit. */
+  private reserveProbes(shots: readonly Shot[], maxTextureSize: number): Reservation {
+    const { dimension, tiles: packed } = packShadowAtlas(shots.map(shot => !!shot.sun));
+    const maximumEdge = Math.min(1536, maxTextureSize);
+    if (dimension > maximumEdge) throw new Plan3dRenderError('resource');
+    const tile = Math.min(512, 2 ** Math.floor(Math.log2(maximumEdge / dimension)));
+    const format = `${dimension}:${tile}`;
+    const previous = this.format === format ? this.renderedSlots : new Map<string, ShadowTile>();
+    const scaled = new Map([...previous].map(([key, [x, y, size]]) => [key, [x / tile, y / tile, size / tile] as const]));
+    const tiles = retainShadowTiles(shots.map(shot => shot.key), packed, dimension, scaled)
+      .map(([x, y, span]) => [x * tile, y * tile, span * tile] as const);
+    const update = shots.map(({ key }, i) => {
+      const before = previous.get(key), after = tiles[i];
+      return !before || before[0] !== after[0] || before[1] !== after[1] || before[2] !== after[2];
+    });
+    return { edge: dimension * tile, tiles, update, residents: [], format };
+  }
+
+  private reserveLights(shots: readonly Shot[], casters: readonly (ShadowCaster & { first: number })[],
+    maxTextureSize: number): Reservation {
+    const edge = 2 ** Math.floor(Math.log2(Math.min(2048, maxTextureSize)));
+    if (this.atlas?.edge !== edge) this.atlas = new ShadowAtlas(edge);
+    let residents: readonly ShadowResident[];
+    try { residents = this.atlas.update(casters); } catch { throw new Plan3dRenderError('resource'); }
+    const tiles: ShadowRegion[] = Array(shots.length), update: boolean[] = Array(shots.length).fill(false);
+    for (const [i, { first }] of casters.entries()) residents[i].regions.forEach((region, face) => {
+      tiles[first + face] = region;
+      update[first + face] = !residents[i].drawn;
+    });
+    return { edge, tiles, update, residents, format: `${edge}` };
   }
 
   dispose(): void { this.clearCasters(); this.clearAtlas(); }
