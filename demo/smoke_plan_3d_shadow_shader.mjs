@@ -150,7 +150,9 @@ try {
       renderer.setSize(size,size,false);
       const world = new Plan3dWorld(document,.005);
       const input = { ...worldInput, physical:{walls:[rect(-100,-10,100,0)],floor:[rect(-100,-100,100,100)],
-        openings:[],openingSurfaces:[],wallHeight:140}, display:{...worldInput.display,wallFill:{c:'#137e81',a:1}} };
+        openings:[],openingSurfaces:[],wallHeight:140},
+        // A darker baseline leaves room for the direct-light checks below.
+        display:{...worldInput.display,legacyWallAppearance:{transparent:false},wallFill:{c:'#137e81',a:1}} };
       const cam = new T.OrthographicCamera(-120,120,120,-120,1,1000);
       const read = () => {
         renderer.render(world.scene,cam);

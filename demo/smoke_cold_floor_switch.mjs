@@ -30,7 +30,7 @@ try {
   await stage.locator('canvas[data-hp-plan-3d-ready]').waitFor();
   await settleIsoPaint(page);
   await status.waitFor({ state: 'hidden' });
-  await page.evaluate(({ first, second }) => {
+  await page.evaluate(second => {
     const card = window.__isoPaint;
     const audit = window.__floorSwitchTest = { target: second, blocked: 0, finished: new Set(), frames: [] };
     const runtime = card._floorPreparation;
@@ -73,7 +73,7 @@ try {
         targetPainted: audit.finished.has(card._space),
         targetDevices: [...stage?.querySelectorAll('.dev') ?? []].filter(el => el.dataset.id
           && card._renderDevices.find(d => d.id === el.dataset.id)?.space === second && visible(el)).length,
-        outgoingFloor: first === card._floorCompleteSpace,
+        completeFloor: card._floorCompleteSpace,
       };
     };
     let frame;
@@ -83,12 +83,15 @@ try {
       frame = requestAnimationFrame(tick);
     };
     audit.stop = () => { cancelAnimationFrame(frame); return audit.frames; };
-  }, { first, second });
+  }, second);
 
   await page.evaluate(() => window.__floorSwitchTest.trace());
   await go(second);
   await status.waitFor({ state: 'visible' });
   await wait(() => typeof window.__floorSwitchTest.releaseGeometry === 'function');
+  // The resident canvas keeps the outgoing floor while the cold target is prepared.
+  await wait(first => window.__floorSwitchTest.frames.some(f =>
+    f.phase === 'waiting' && f.completeFloor === first && f.wholeScene && f.pill && !f.targetPainted), first);
   await page.evaluate(() => {
     const audit = window.__floorSwitchTest;
     audit.statusNode = window.__isoPaint.renderRoot.querySelector('.floor-preparation-status');
@@ -111,9 +114,8 @@ try {
   await wrap.waitFor({ state: 'visible' });
   await idle();
   const cold = await page.evaluate(() => window.__floorSwitchTest.stop());
-  assert.ok(cold.some(f => f.phase === 'leaving' && f.outgoingFloor));
   assert.ok(cold.some(f => f.phase === 'waiting' && f.pill && !f.wholeScene));
-  assert.ok(cold.some(f => f.phase === 'entering' && f.targetPainted && f.wholeScene));
+  assert.ok(cold.some(f => f.floor === second && !f.phase && f.targetPainted && f.wholeScene));
   assert.ok(cold.every(f => f.floor !== second || f.targetPainted || !f.targetDevices));
   assert.ok(cold.every(f => !f.slide));
   await status.waitFor({ state: 'hidden' });
@@ -122,10 +124,11 @@ try {
   await idle();
   await page.evaluate(() => window.__floorSwitchTest.trace());
   await go(second);
-  await wait(() => window.__floorSwitchTest.frames.some(f => f.slide));
+  await wait(second => window.__floorSwitchTest.frames.some(f =>
+    f.floor === second && f.completeFloor === second && f.targetDevices > 0), second);
   const warm = await page.evaluate(() => window.__floorSwitchTest.stop());
-  assert.ok(warm.some(f => f.floor === second && f.slide && f.wholeScene));
-  assert.ok(warm.every(f => !f.pill && f.phase !== 'waiting'));
+  assert.ok(warm.some(f => f.floor === second && f.completeFloor === second && f.wholeScene));
+  assert.ok(warm.every(f => f.wholeScene && !f.pill && !f.phase && !f.slide));
 
   // A cold 2D geometry job can finish during the outgoing fade. Use the
   // actual animation endpoint to make the no-flash case deterministic.
@@ -231,7 +234,7 @@ try {
   assert.equal(await wrap.isVisible(), true);
   assert.equal(await errorScreen.isVisible(), false);
   assert.deepEqual(await page.evaluate(() => window.__isoPaintWrites), []);
-  console.log('Cold 3D, warm slide, fast cold 2D, reduced-motion retarget and cold retry passed');
+  console.log('Cold 3D, warm 3D, fast cold 2D, reduced-motion retarget and cold retry passed');
   await finish(browser);
 } catch (error) {
   await browser.close();

@@ -96,15 +96,21 @@ try {
   await page.evaluate(async()=>{
     const c=window.__isoPaint,next=structuredClone(c._serverCfg),source=next.spaces[0];
     const empty={...source,id:'iso-paint-empty',title:'Empty fixture floor',rooms:[],walls:[],
-      wall_segments:[],openings:[],partitions:[],wall_columns:[],decor:[],stairs:[]};
+      wall_segments:[],openings:[],partitions:[],wall_columns:[],decor:[],stairs:[],
+      plan_graph:{version:1,nodes:[],edges:[],rooms:[],dependencies:[]}};
     next.spaces.push(empty);c._serverCfg=next;
-    window.__isoOldPlanes=[...c.renderRoot.querySelectorAll('.iso-room-label-plane')];
+    window.__isoOldLabels=[...c.renderRoot.querySelectorAll('.iso-room-label-plane .roomlabel')];
     await c.updateComplete;
   });
-  await page.locator('[data-hp="space-tab"][data-space="iso-paint-empty"]').click();await settleIsoPaint(page);
-  check('floor change retires old label planes',await page.evaluate(()=>{
+  await page.locator('[data-hp="space-tab"][data-space="iso-paint-empty"]').click();
+  // Until the target presents, the retained outgoing frame can own the old labels.
+  await page.waitForFunction(() => window.__isoPaint._floorCompleteSpace === 'iso-paint-empty'
+    && !window.__isoPaint._floorSwitch);
+  await settleIsoPaint(page);
+  check('floor change retires the old label nodes and hit targets',await page.evaluate(()=>{
     const c=window.__isoPaint;return c._space==='iso-paint-empty'
-      &&window.__isoOldPlanes.every(plane=>!plane.isConnected);
+      &&window.__isoOldLabels.length===8&&window.__isoOldLabels.every(label=>!label.isConnected)
+      &&!c.renderRoot.querySelector('.iso-room-label-plane .roomlabel');
   }));
   await page.locator('[data-hp="space-tab"]').first().click();await settleIsoPaint(page);
   check('returning to the floor restores all raised labels',aligned(await snapshot()));
