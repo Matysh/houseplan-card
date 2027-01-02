@@ -187,14 +187,19 @@ try {
   const { page } = scene;
   await page.waitForFunction(() => window.__isoPaint._plan3dHost?.settledForPreparation);
   /** Change one state and return the series of every animation paint until the card is still again. */
-  const animate = (entity, next, pulse = false) => page.evaluate(async ({ entity, next, pulse }) => {
+  const animate = (entity, next, { pulse = false, vanish = false } = {}) => page.evaluate(async ({ entity, next, pulse, vanish }) => {
     const card = window.__isoPaint, host = card._plan3dHost, { viewport } = host;
     const facts = () => viewport.facts.animation ?? { frames: 0, series: 0 };
-    const states = card.hass.states, old = states[entity], series = [];
+    const series = [], change = next => {
+      const { states } = card.hass, old = states[entity];
+      card.hass = { ...card.hass, states: { ...states, [entity]: { ...old, ...next, attributes: { ...old.attributes, ...next.attributes } } } };
+    };
     let { frames } = facts(), still = 0;
-    card.hass = { ...card.hass, states: { ...states, [entity]: { ...old, ...next, attributes: { ...old.attributes, ...next.attributes } } } };
+    change(next);
     // One second without an animation paint is the pause before the next one.
     for (const from = performance.now(); still < 1000 && performance.now() - from < 12000;) {
+      // The robot stops being active while its puck is still driving.
+      if (vanish && series.length >= 5) { vanish = false; change({ state: 'docked' }); }
       const at = performance.now();
       await new Promise(resolve => requestAnimationFrame(resolve));
       await new Promise(resolve => setTimeout(resolve));
@@ -205,17 +210,19 @@ try {
       frames = now.frames;
     }
     return { paints: series.length, series: [...new Set(series)] };
-  }, { entity, next, pulse });
+  }, { entity, next, pulse, vanish });
   // The first fade compiles its shaders and may be one long frame.
   await animate(lamp, { state: 'on' });
   await animate(lamp, { state: 'off' });
   const on = await animate(lamp, { state: 'on' });
   const off = await animate(lamp, { state: 'off' });
   const drives = [];
-  for (const [x, pulse] of [[600, false], [350, false], [650, true]])
-    drives.push(await animate(robot, { attributes: { vacuum_position: { x, y: 500 } } }, pulse));
+  for (const [x, options] of [[600, {}], [350, {}], [650, { pulse: true }], [300, { vanish: true }]])
+    drives.push(await animate(robot, { attributes: { vacuum_position: { x, y: 500 } } }, options));
+  assert.ok(drives[3].paints < drives[1].paints / 2, 'the robot vanished in the middle of its movement');
   const again = await animate(lamp, { state: 'on' });
-  const all = [on, off, ...drives, again];
+  const last = await animate(lamp, { state: 'off' });
+  const all = [on, off, ...drives, again, last];
   for (const [i, { paints, series }] of all.entries()) {
     assert.ok(paints >= 2, `animation ${i} was painted: ${paints}`);
     assert.deepEqual(series, [on.series[0] + i], `animation ${i} is one series from its first paint to the last`);

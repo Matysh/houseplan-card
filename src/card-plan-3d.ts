@@ -482,6 +482,9 @@ export class CardPlan3d {
     });
   }
 
+  /** The card stopped following the pucks, perhaps in the middle of a movement. */
+  stopVacuumPucks(): void { this.host?.stopVacuumPucks(); }
+
   /** The old floor anchor still owns interpolation and the SVG trail tip. */
   followVacuumPucks(): boolean {
     const frame = this.vacuumFrame;

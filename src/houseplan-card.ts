@@ -4603,7 +4603,7 @@ export class HouseplanCard extends LitElement {
       this._vacHistory.suspend();
       this._abandonViewInput();
       this._cancelDeviceDrag();
-      if (this._vacRaf) { cancelAnimationFrame(this._vacRaf); this._vacRaf = 0; }
+      this._stopVacRaf();
       this._radarLive.stop();
       this._editorRuntime?._cancelRadarSetup();
       this._clearRoomFocus(true);
@@ -5498,7 +5498,7 @@ export class HouseplanCard extends LitElement {
     this._planContrastMedia = undefined;
     this._planContrastColors = undefined;
     this._deviceHitScrollUnsub?.(); this._deviceHitScrollUnsub = undefined; this._pinchZoomDirty = false;
-    if (this._vacRaf) { cancelAnimationFrame(this._vacRaf); this._vacRaf = 0; }
+    this._stopVacRaf();
     if (this._refitRaf) { cancelAnimationFrame(this._refitRaf); this._refitRaf = 0; }
     this._warmModeRequest = 0; ++this._editorModeRequest; ++this._markerDialogRequest; ++this._settingsDialogRequest; ++this._viewDeviceMenuRequest;
     if (this._dayCycleTimer) { clearInterval(this._dayCycleTimer); this._dayCycleTimer = 0; } this._viewRuntimes.disconnect();
@@ -17222,6 +17222,11 @@ export class HouseplanCard extends LitElement {
     });
   }
 
+  private _stopVacRaf(): void {
+    if (this._vacRaf) { cancelAnimationFrame(this._vacRaf); this._vacRaf = 0; }
+    this._spatial.stopVacuumPucks();
+  }
+
   /** One bounded current/previous trail serializer for flat and Iso surfaces. */
   private _vacTrailDiagnostics(device: DevItem): VacuumTrailDiagnostic {
     return diagnoseVacuumTrail(this as unknown as HouseplanEditorHostPort, device);
@@ -17346,9 +17351,7 @@ export class HouseplanCard extends LitElement {
     if (!exportFrame) {
       if (pucks.length && (hasTips || nativeFrame) && this.isConnected && this.ownerDocument.visibilityState !== 'hidden') {
         if (!this._vacRaf) this._vacRafLoop();
-      } else if (this._vacRaf) {
-        cancelAnimationFrame(this._vacRaf); this._vacRaf = 0;
-      }
+      } else this._stopVacRaf();
     }
     if (!pucks.length && !trails.length) return nothing;
     const floor = exportFrame ? null : this._isoFloorCamera;

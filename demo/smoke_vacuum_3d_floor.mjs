@@ -104,7 +104,7 @@ try {
   margin(before.x, 480 * 5); margin(before.y, 520 * 5); margin(before.bottom, 0, 1e-5);
   margin(before.dockBottom, 100, 1e-5); margin(before.floorError, 0);
   assert.ok(before.thickness > 0, '0 cm is the base of a solid puck');
-  assert.ok(before.contacts.dock > 0, 'the dock keeps its ordinary contact shadow');
+  assert.equal(before.contacts.dock, 0, 'device icons cast no contact shadow since #2160');
   assert.equal(before.contacts.robot, 0, 'the moving puck must not leave a static shadow on the floor');
 
   await page.evaluate(() => { window.__vacuumHits = [];
