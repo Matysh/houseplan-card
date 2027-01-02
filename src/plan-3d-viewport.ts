@@ -635,11 +635,14 @@ export class Plan3dViewport {
   /** UI Lab compares GPUs at a constant raster. No product control sets it. */
   fullMotion = false;
   /** Paints of a moving camera and of an animation under a still one. Only the
-   * camera reduces its raster, so an animation must not replace its scale. */
+   * camera reduces its raster, so an animation must not replace its scale. A
+   * series is one movement: the pause after it belongs to no frame rate. */
   private readonly moved = {
-    camera: { frames: 0, at: 0, width: 0, height: 0, scale: 1 },
-    animation: { frames: 0, at: 0, width: 0, height: 0, scale: 1 },
+    camera: { series: 0, frames: 0, at: 0, width: 0, height: 0, scale: 1 },
+    animation: { series: 0, frames: 0, at: 0, width: 0, height: 0, scale: 1 },
   };
+  private cameraStill = true;
+  private animationStill = true;
   private displayLost = false;
   private recoveryPending = false;
   private fullCopy = false;
@@ -919,6 +922,9 @@ export class Plan3dViewport {
     return { width: Math.max(1, Math.floor(width * density)), height: Math.max(1, Math.floor(height * density)) };
   }
 
+  /** The next animation step starts another movement. */
+  endAnimation(): void { this.animationStill = true; }
+
   /** Passive facts for support and UI Lab. Reading them never draws. */
   get facts() {
     return { width: this.canvas.width, height: this.canvas.height,
@@ -956,7 +962,11 @@ export class Plan3dViewport {
     // again for every texture and model that arrives only delays that one.
     if (!this.initialComplete && this.warmedUp && frame.complete === false) return;
     const window = this.canvas.ownerDocument.defaultView;
-    if (!frame.motion) this.motionResolution.reset();
+    if (!frame.motion) {
+      this.motionResolution.reset();
+      // An animation can be painted between two steps of a moving camera.
+      if (!frame.animated) this.cameraStill = true;
+    }
     try {
       if (!this.initialComplete && this.firstFrameShaders.wait(frame, () => {
         const submission = window?.performance.now() ?? 0;
@@ -987,6 +997,8 @@ export class Plan3dViewport {
         if (frame.motion && !this.fullMotion) this.motionResolution.painted(now);
         // Two paints in one browser frame are one picture for the viewer.
         const moved = frame.motion ? this.moved.camera : this.moved.animation;
+        if (frame.motion ? this.cameraStill : this.animationStill) moved.series++;
+        if (frame.motion) this.cameraStill = false; else this.animationStill = false;
         if (now !== moved.at) moved.frames++;
         Object.assign(moved, size, { at: now, scale });
       }

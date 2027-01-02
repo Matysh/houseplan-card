@@ -1080,6 +1080,7 @@ export class Plan3dHost {
   private scheduleAnimation(live: boolean, now: number): void {
     const document = this.canvas.ownerDocument, win = document.defaultView;
     const ring = this.captions.animated(now) || this.paintedRing;
+    if (!live) this.viewport.endAnimation();
     if ((!live && !ring) || !win || document.hidden || this.viewport.blocked || this.disposed) {
       this.deferredStartupAnimation = undefined;
       this.cancelAnimation();

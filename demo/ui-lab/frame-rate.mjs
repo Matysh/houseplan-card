@@ -27,16 +27,17 @@ export class FrameRateMeter {
     return this.#fps ? Math.min(LONGEST_PAUSE_MS, Math.max(200, 3000 / this.#fps)) : LONGEST_PAUSE_MS;
   }
 
-  /** @param paints {kind, frames, at, width, height, scale} of the last moving paint */
+  /** @param paints {kind, series, frames, at, width, height, scale} of the last moving paint */
   sample(paints, now) {
     if (!paints) { this.#seen = undefined; this.#end(); return undefined; }
     const seen = this.#seen;
-    // Another raster, another kind of movement or a new 3D output: another series.
-    if (seen && (paints.frames < seen.frames || ['kind', 'width', 'height', 'scale'].some(key => paints[key] !== seen[key]))) this.#end();
-    const advanced = !seen || paints.frames !== seen.frames || paints.kind !== seen.kind;
+    // Another movement, raster or 3D output: another series. The card numbers its
+    // movements, so even one seen paint is never joined with the next movement.
+    if (seen && (paints.frames < seen.frames || ['kind', 'series', 'width', 'height', 'scale'].some(key => paints[key] !== seen[key]))) this.#end();
+    const advanced = !seen || paints.frames !== seen.frames || paints.kind !== seen.kind || paints.series !== seen.series;
     this.#seen = { ...paints };
     if (advanced) {
-      // Time the new frames do not account for is a pause hidden between two polls.
+      // Without a still frame, as in a held drag, time tells a pause. Time the new frames do not account for is a pause hidden between two polls.
       const previous = this.#run.at(-1);
       const idle = previous && paints.at - previous.at - (this.#fps ? (paints.frames - previous.frames) * 1000 / this.#fps : 0);
       if (idle > this.#pause) this.#end();

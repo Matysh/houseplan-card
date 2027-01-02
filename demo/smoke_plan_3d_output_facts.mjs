@@ -93,6 +93,27 @@ try {
   assert.equal(animated.animation.scale, 1);
   assert.equal(animated.motion.scale, .5, 'support still gets the scale of the last movement');
   assert.equal(animated.motion.at, last.at);
+  assert.equal(last.series, full.series, 'paints without a still frame between them are one movement');
+  await page.waitForFunction(() => window.__isoPaint._plan3dHost.settledForPreparation);
+  await page.evaluate(() => { const host = window.__isoPaint._plan3dHost; host.viewport.present({ ...host.frame, motion: false }, true); });
+  const next = await move({});
+  assert.equal(next.series, last.series + 1, 'a still frame ends the movement');
+  // The card itself paints that still frame: two clicks of the wheel are two movements.
+  const box = await page.evaluate(() => {
+    const { x, y, width, height } = window.__isoPaint._plan3dHost.canvas.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  });
+  await page.mouse.move(box.x, box.y);
+  const clicks = [];
+  for (let i = 0; i < 3; i++) {
+    const { frames } = (await facts()).output.motion;
+    await page.mouse.wheel(0, -120);
+    await page.waitForFunction(frames => window.__isoPaint.houseplan3dDiagnostics().output.motion.frames > frames, frames);
+    await page.waitForTimeout(1000);
+    await page.waitForFunction(() => window.__isoPaint._plan3dHost.settledForPreparation);
+    clicks.push((await facts()).output.motion.series);
+  }
+  assert.deepEqual(clicks.slice(1), [clicks[0] + 1, clicks[0] + 2], 'every wheel click is its own movement');
 
   await page.waitForFunction(() => window.__isoPaint._plan3dHost.settledForPreparation);
   const idle = await page.evaluate(async () => {

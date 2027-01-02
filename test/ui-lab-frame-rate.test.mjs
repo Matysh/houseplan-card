@@ -88,3 +88,28 @@ test('#2171: an animation is shown only when the camera has long been still', ()
   assert.equal(movingPaints({}), undefined);
   assert.equal(movingPaints(undefined), undefined);
 });
+
+test('#2171: a click or a gesture shorter than a poll is never joined with the next movement', () => {
+  const size = { width: 1600, height: 900, scale: 1 };
+  const play = (movements, phase) => {
+    const meter = new FrameRateMeter(), paints = [], values = [];
+    for (const [series, [from, duration]] of movements.entries())
+      for (let at = from; at <= from + duration; at += 20) paints.push({ series, at });
+    const end = paints.at(-1).at + 3000;
+    for (let now = phase; now <= end; now += 250) {
+      const done = paints.filter(paint => paint.at <= now);
+      if (done.length) values.push(meter.sample({ frames: done.length, ...done.at(-1), ...size }, now));
+    }
+    return values.at(-1);
+  };
+  for (const phase of [0, 60, 120, 180, 240]) {
+    for (const first of [0, 100, 200]) for (const pause of [500, 1000, 1500]) {
+      const value = play([[100, first], [100 + first + pause, 700]], phase);
+      assert.ok(Math.abs(value.fps - 50) < 5, `first ${first}, pause ${pause}, phase ${phase}: ${value.fps}`);
+    }
+    const clicks = [[0, 0], [1000, 0], [1900, 0]];
+    assert.equal(play(clicks, phase), undefined, 'single paints have no rate');
+    const kept = play([[0, 1000], [2000, 0], [3000, 0]], phase);
+    assert.ok(Math.abs(kept.fps - 50) < 5, `phase ${phase}: the last measured rate stays, ${kept.fps}`);
+  }
+});
