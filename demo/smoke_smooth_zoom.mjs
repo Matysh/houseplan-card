@@ -167,8 +167,9 @@ const out = await page.evaluate(async () => {
     .sub(isoStart.position).normalize();
   card._stepZoom(1);
   const activeSvgTween = card._cameraTransition.active;
-  // #1686: input shares one queued camera paint per animation frame. The
-  // dolly is still a single step: its first painted pose must be terminal.
+  // #2165: the camera answers in the first frames and glides to the end of the
+  // step along the same ray, without passing it.
+  await frame();
   await frame();
   const isoImmediate = host.viewport.painted.camera.position.clone();
   await settle();
@@ -179,11 +180,11 @@ const out = await page.evaluate(async () => {
   const displacement = isoEnd.position.clone().sub(isoStart.position);
   const isoMotion = { distance: displacement.length(), towardsCentre: displacement.clone().normalize().dot(centreRay),
     orientationDelta: 1 - Math.abs(isoEnd.quaternion.dot(isoStart.quaternion)),
-    terminalDrift: isoEnd.position.distanceTo(isoImmediate), activeSvgTween };
+    firstShare: isoImmediate.sub(isoStart.position).dot(centreRay) / displacement.length(), activeSvgTween };
   const zoomSavedThePreset = close(isoFinal.zoom, isoPreset.zoom) && sameView(isoFinal.view, isoPreset.view);
   const isoMovedInFreeCamera = host.freeCamera && isoMotion.distance > 1
     && isoMotion.towardsCentre > .9999 && isoMotion.orientationDelta < 1e-6
-    && isoMotion.terminalDrift < 1e-4 && !activeSvgTween;
+    && isoMotion.firstShare > .01 && isoMotion.firstShare < .99 && !activeSvgTween;
   await window.__hpHarnessProjection(card, 'flat');
 
   // Hidden commits the user's target and no old RAF resumes later.

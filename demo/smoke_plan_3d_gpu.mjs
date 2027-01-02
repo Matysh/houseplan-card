@@ -833,7 +833,7 @@ try {
     try {
       for (let frame = 0; frame < 8; frame++) lit.present({ scene: world.scene, camera, motion: true }, true);
     } finally { cadence.painted = record; }
-    const motionPixels = canvas.width * canvas.height, motionHit = lit.pick(.75, .725);
+    const motionPixels = lit.sceneSize.width * lit.sceneSize.height, motionCanvas = canvas.width * canvas.height, motionHit = lit.pick(.75, .725);
     lit.present({ scene: world.scene, camera }, true);
     const settledPixels = canvas.width * canvas.height;
     world.presentMarkers([{ ...marker, faces: [{ ...marker.faces[0], foreground: '#ff0000' }] }], 1);
@@ -1070,7 +1070,7 @@ try {
       await new Promise(resolve => requestAnimationFrame(resolve));
     return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paintedFloor, reflectionBoundary, paintedWalls, paperHeight, windowJamb, transparentIntersection, largeRadius, ledReceivers, fallbackBelowFloor, fallbackAboveFloor, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
       invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, floorLayers, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, furnitureOcclusion, unshadowed, shadowed,
-      fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
+      fullPixels, motionPixels, motionCanvas, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, settingSun, disabledSun, retainedLamp, configuredRibbon,
       failures: cards.map(card => card.failures()), held, recoveringFailures };
   }, { blendBytes: [...bytes], row }).catch(error => {
@@ -1175,6 +1175,7 @@ try {
   assert.deepEqual(evidence.markerBody, [32, 80, 32, 255]);
   assert.equal(evidence.markerHit, 'thermometer');
   assert.ok(evidence.motionPixels < evidence.fullPixels, 'slow motion reduces raster work, not camera coverage');
+  assert.equal(evidence.motionCanvas, evidence.fullPixels, 'icons and captions keep the full raster');
   assert.equal(evidence.motionHit, evidence.markerHit, 'the smaller raster retains native picking');
   assert.equal(evidence.settledPixels, evidence.fullPixels);
   assert.deepEqual(evidence.markerChanged, [255, 0, 0, 255]);

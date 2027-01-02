@@ -1,3 +1,4 @@
+import { Plan3dMotionLayers } from './plan-3d-motion-layers';
 import { Plan3dMotionResolution } from './plan-3d-motion-resolution';
 import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoColorSpace, REVISION,
   Scene, SRGBColorSpace, WebGLRenderer, WebGLRenderTarget, type Material, type Object3D } from 'three';
@@ -19,6 +20,9 @@ export interface Plan3dFrame {
   motion?: boolean;
   /** A step of a continuous animation under a still camera. */
   animated?: boolean;
+  /** Part of a gesture, its glide or a camera transition, also when the frame
+   * itself refreshes more than the camera. */
+  moving?: boolean;
   complete?: boolean;
   holdIncomplete?: boolean;
   stamp?: string;
@@ -64,6 +68,7 @@ class ModelShaderError extends Plan3dRenderError {}
  * separate display canvas, while the document shares one WebGL context. */
 class Plan3dOutput {
   private renderer: WebGLRenderer | undefined;
+  private layers?: Plan3dMotionLayers;
   private readonly pickTarget = new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: false });
   private readonly pickCamera = new Camera();
   private readonly pickCrop = new Matrix4();
@@ -97,11 +102,11 @@ class Plan3dOutput {
     const canvas = this.document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
-    const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: false, stencil: true });
     if (!context) throw new Plan3dRenderError('context');
     let renderer: WebGLRenderer;
     try {
-      renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+      renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: false, stencil: true });
     } catch (error) {
       context.getExtension('WEBGL_lose_context')?.loseContext();
       throw new Plan3dRenderError(plan3dFailurePhase(error, 'context'));
@@ -132,6 +137,8 @@ class Plan3dOutput {
     const gl = renderer.getContext();
     if (!gl.isContextLost()) for (const program of this.residentPrograms) gl.deleteProgram(program);
     this.residentPrograms.clear();
+    this.layers?.dispose();
+    this.layers = undefined;
     renderer.dispose();
     if (!gl.isContextLost()) renderer.forceContextLoss();
     canvas.width = canvas.height = 0;
@@ -328,6 +335,7 @@ class Plan3dOutput {
   private scheduleDepthWarmup(renderer: WebGLRenderer, frame: Plan3dFrame): void {
     const { scene, camera } = frame;
     if (frame.complete === false || frame.motion || this.warmed.has(scene)) return;
+    this.layers?.link(renderer, frame.scene);
     const light = plan3dSceneLight(scene);
     if (!light) return;
     if (light.depthHeld) {
@@ -356,9 +364,9 @@ class Plan3dOutput {
     });
   }
 
-  private renderColor(renderer: WebGLRenderer, frame: Plan3dFrame): void {
+  private renderColor(renderer: WebGLRenderer, frame: Plan3dFrame, scene?: Size): void {
     this.shaderFailure = undefined;
-    renderer.render(frame.scene, frame.camera);
+    if (!this.layers?.render(renderer, frame.scene, frame.camera, scene)) renderer.render(frame.scene, frame.camera);
     if (this.unavailable) return;
 
     if (this.hadShaderFailure) {
@@ -445,10 +453,13 @@ class Plan3dOutput {
     }
   }
 
-  draw(frame: Plan3dFrame, context: CanvasRenderingContext2D, size: Size, initial = false, area?: PulseArea): boolean {
+  /** `scene` asks for a smaller raster of everything but the icons and captions. */
+  draw(frame: Plan3dFrame, context: CanvasRenderingContext2D, size: Size, initial = false, area?: PulseArea, scene?: Size): boolean {
     if (this.unavailable || context.isContextLost?.()) return false;
     const previous = this.renderer;
     const renderer = this.rendererFor(size);
+    // Without layers the whole picture takes the smaller size.
+    if (!(this.layers ??= new Plan3dMotionLayers()).usable && scene) [size, scene] = [scene, undefined];
     const source = renderer.domElement;
     const resized = source.width !== size.width || source.height !== size.height;
     if (resized) renderer.setSize(size.width, size.height, false);
@@ -457,14 +468,14 @@ class Plan3dOutput {
       renderer.setScissorTest(true);
     }
     try {
-      this.renderColor(renderer, frame);
+      this.renderColor(renderer, frame, scene);
       if (initial || resized || renderer !== previous) assertPlan3dResources(renderer.getContext());
     } catch (error) {
       // Retry once before copying any pixels to the visible canvas. Other
       // shader failures still go through the normal 3D recovery policy.
       if (!(error instanceof ModelShaderError) || this.unavailable || renderer.getContext().isContextLost()
           || !simplifyPlan3dModels(frame.scene)) throw error;
-      this.renderColor(renderer, frame);
+      this.renderColor(renderer, frame, scene);
       assertPlan3dResources(renderer.getContext());
     } finally { if (area) renderer.setScissorTest(false); }
     if (this.unavailable || context.isContextLost?.()) return false;
@@ -683,6 +694,7 @@ export class Plan3dViewport {
       this.cssSize = { width: entry.contentRect.width, height: entry.contentRect.height };
       if (resized && this.recoveryPending) this.onOutput?.('display-geometry');
       this.painted = undefined;
+      if (resized) this.motionResolution.forget();
       if (!this.frame?.motion) this.onResume?.();
       this.output.queue(this);
     });
@@ -704,7 +716,7 @@ export class Plan3dViewport {
   get visibleForPreparation(): boolean { return this.visible && !this.canvas.ownerDocument.hidden; }
   get settledForPreparation(): boolean {
     return this.visibleForPreparation && this.keepsFullPixels && !this.blocked && !this.recoveryPending
-      && !!this.painted?.complete && !this.painted.motion && this.painted === this.frame
+      && !!this.painted?.complete && !this.painted.motion && !this.painted.moving && this.painted === this.frame
       && !this.refinement && !this.reveal.active;
   }
 
@@ -821,7 +833,7 @@ export class Plan3dViewport {
         else if (visible && (overdue || refinement.links.ready() && !light.ledShadows.pending)) {
           refinement.since ??= now;
           // Fade over a still picture. Endless rotation must not wait forever.
-          const still = !painted.motion && this.painted === this.frame;
+          const still = !painted.motion && !painted.moving && this.painted === this.frame;
           if (still || now - refinement.since > STILL_WAIT_MS) {
             // Something may have joined the plan during the long link.
             const last = refinement.links;
@@ -914,6 +926,10 @@ export class Plan3dViewport {
     this.output.queue(this);
   }
 
+  /** Size of the scene raster of the last painted frame. */
+  get sceneSize(): Size { return this.sceneRaster ?? { width: this.canvas.width, height: this.canvas.height }; }
+  private sceneRaster?: Size;
+
   pixelSize(motionScale = 1): Size {
     const width = this.cssSize.width || this.canvas.clientWidth;
     const height = this.cssSize.height || this.canvas.clientHeight;
@@ -940,7 +956,7 @@ export class Plan3dViewport {
     if (this.disposed || !this.visible || this.blocked || this.recoveryPending ||
         !this.painted || this.frame !== this.painted) return;
     const size = this.pixelSize();
-    if (!this.fullCopy || this.reveal.active || this.painted.motion || frame.camera !== this.painted.camera ||
+    if (!this.fullCopy || this.reveal.active || this.painted.motion || this.painted.moving || frame.camera !== this.painted.camera ||
         frame.scene !== this.painted.scene || size.width !== this.canvas.width || size.height !== this.canvas.height) {
       this.present({ ...frame }, true);
       return;
@@ -963,11 +979,12 @@ export class Plan3dViewport {
     // again for every texture and model that arrives only delays that one.
     if (!this.initialComplete && this.warmedUp && frame.complete === false) return;
     const window = this.canvas.ownerDocument.defaultView;
-    if (!frame.motion) {
-      this.motionResolution.reset();
-      // An animation can be painted between two steps of a moving camera.
-      if (!frame.animated) this.cameraStill = true;
-    }
+    const clock = this.canvas.ownerDocument.timeline.currentTime;
+    const now = typeof clock === 'number' ? clock : window?.performance.now() ?? 0;
+    if (frame.motion || frame.moving) this.motionResolution.move();
+    else this.motionResolution.rest(now);
+    // An animation can be painted between two steps of a moving camera.
+    if (!frame.motion && !frame.animated) this.cameraStill = true;
     try {
       if (!this.initialComplete && this.firstFrameShaders.wait(frame, () => {
         const submission = window?.performance.now() ?? 0;
@@ -986,22 +1003,22 @@ export class Plan3dViewport {
       // The links of this frame are on their way; the previous floor stays.
       if (retained) return;
       const start = window?.performance.now() ?? 0;
-      const scale = this.fullMotion ? 1 : this.motionResolution.scale, size = this.pixelSize(scale);
-      if (!this.output.draw(frame, this.context, size, !this.initialComplete || this.recoveryPending)) {
+      const scale = !this.fullMotion && (frame.motion || frame.moving) ? this.motionResolution.scale : 1;
+      const size = this.pixelSize(), scene = scale < 1 ? this.pixelSize(scale) : undefined;
+      if (!this.output.draw(frame, this.context, size, !this.initialComplete || this.recoveryPending, undefined, scene)) {
         if (this.context.isContextLost?.()) this.canvasLost();
         return;
       }
       this.drawMs = (window?.performance.now() ?? 0) - start;
+      this.sceneRaster = scene;
       if (frame.motion || frame.animated) {
-        const tick = this.canvas.ownerDocument.timeline.currentTime;
-        const now = typeof tick === 'number' ? tick : start;
         if (frame.motion && !this.fullMotion) this.motionResolution.painted(now);
         // Two paints in one browser frame are one picture for the viewer.
         const moved = frame.motion ? this.moved.camera : this.moved.animation;
         if (frame.motion ? this.cameraStill : this.animationStill) moved.series++;
         if (frame.motion) this.cameraStill = false; else this.animationStill = false;
         if (now !== moved.at) moved.frames++;
-        Object.assign(moved, size, { at: now, scale });
+        Object.assign(moved, scene ?? size, { at: now, scale });
       }
       this.releaseLinks?.();
       this.releaseLinks = undefined;

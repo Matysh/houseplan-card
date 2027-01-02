@@ -152,9 +152,13 @@ try {
   await startTrace(page);
   await page.mouse.down({ button: 'right' });
   for (let step = 1; step <= 6; step++) {
-    await page.mouse.move(x + step * 28, y + step * 8);
+    // #2165: the camera divides a step between frames. Steps this long still
+    // move the picture by more than 10 px in each of them.
+    await page.mouse.move(x + step * 60, y + step * 8);
     await twoFrames(page);
   }
+  // The held camera arrives before the release, so the release may not move it.
+  await page.waitForFunction(() => !window.__isoPaint._plan3dHost.goal);
   await finishTrace(page, 'held pan', { fast: true });
   const lastHeld = await page.evaluate(() => window.hpCameraTrace.at(-1).html);
   await page.mouse.up({ button: 'right' });

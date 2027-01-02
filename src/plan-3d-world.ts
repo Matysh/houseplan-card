@@ -44,6 +44,7 @@ import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallI
 import { Plan3dTransparency } from './plan-3d-transparency';
 import { installFurnitureBatchPaint, Plan3dFurnitureBatches } from './plan-3d-furniture-batches';
 import { Plan3dMarkerLayer, type MarkerRaster, type Plan3dMarker } from './plan-3d-markers';
+import { markPlan3dWalls } from './plan-3d-motion-layers';
 import { markerContactChains } from './iso-marker-outline';
 import { PAINT_BARRIER_MAX_MS } from './visual-continuity';
 import { floorDetailSvg, floorOutsideDetail, plan3dFloorDetail, FLOOR_DETAIL_DELAY_MS, type FloorDetail } from './plan-3d-floor-detail';
@@ -778,6 +779,7 @@ export class Plan3dWorld {
       return true;
     });
     this.markers = new Plan3dMarkerLayer(document);
+    markPlan3dWalls(this.joinedCut, this.structure, this.openings, this.gateLifts);
     this.addViewOverlay(this.labModels.fixturePicks, this.labModels.fixtureCoats,
       this.contacts, this.roomHover, this.markers.group, this.markerGlass);
     this.scene.add(this.ground, this.joinedCut, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor,

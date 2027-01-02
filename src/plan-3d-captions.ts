@@ -6,6 +6,7 @@ import {
 import { isoDeviceFaceBounds } from './iso-device-face';
 import { ICON_DEPTH_RATIO } from './marker-height';
 import { iconGlyph, type MarkerRaster, type Plan3dMarker } from './plan-3d-markers';
+import { markPlan3dInk } from './plan-3d-motion-layers';
 import { captionSides } from './plan-3d-caption-depth';
 
 const SATELLITES = '.lqi,.device-battery,.device-maintenance,.device-attention,.newdot,.activity-dot,.habadge,.vacwarn';
@@ -348,6 +349,7 @@ export class Plan3dCaptionLayer {
       caption.anchor[1], caption.anchor[2] + (r.y + r.h / 2) / unit);
     ring.mesh.rotation.y = -(caption.pulseAngle ?? 0);
     ring.update(this.uniforms.hpTime.value * 1000);
+    markPlan3dInk(ring.mesh);
     this.rings.push(ring); this.group.add(ring.mesh);
   }
 
@@ -425,14 +427,14 @@ export class Plan3dCaptionLayer {
     };
     material.customProgramCacheKey = () => 'houseplan-caption-billboard-v1';
     const mesh = new Mesh(geometry, material); mesh.frustumCulled = false;
-    mesh.userData.plan3dPick = { occludes: false }; mesh.userData.plan3dCaption = true;
+    mesh.userData.plan3dPick = { occludes: false }; mesh.userData.plan3dCaption = true; markPlan3dInk(mesh);
     this.group.add(mesh); page.mesh = mesh; page.texture.needsUpdate = true;
     if (page.sides.length) {
       const sideGeometry = new BufferGeometry();
       sideGeometry.setAttribute('position', new Float32BufferAttribute(page.sides, 3));
       const sides = new Mesh(sideGeometry, new MeshBasicMaterial({ color: '#808080',
         side: DoubleSide, depthTest: true, depthWrite: true, toneMapped: false }));
-      sides.userData.plan3dPick = { occludes: false }; sides.userData.plan3dCaption = true;
+      sides.userData.plan3dPick = { occludes: false }; sides.userData.plan3dCaption = true; markPlan3dInk(sides);
       this.group.add(sides); page.sideMesh = sides;
     }
   }

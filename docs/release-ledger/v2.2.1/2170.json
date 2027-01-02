@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2170,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "On a slow device the whole 3D frame, with icons and captions, was painted at a reduced size during a gesture and changed size several times.",
+  "summary": {
+    "ru": "Когда на медленном устройстве двигают 3D-план, значки и подписи комнат остаются чёткими, а сцена не меняет чёткость посреди жеста.",
+    "en": "Icons and room labels stay sharp while a slow device moves the 3D plan, and the scene does not change its sharpness in the middle of a gesture."
+  }
+}

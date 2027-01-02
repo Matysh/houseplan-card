@@ -102,6 +102,31 @@ export class Plan3dFreeCamera {
     this.minimum=mix(from.minimum,to.minimum);
   }
 
+  /** Move towards a goal that navigation has changed. Focus, distance and
+   * angles all cover the same share, so an orbit stays on its arc and a zoom
+   * stays on the ray of the pointer. Returns what is left, in pixels. */
+  approach(goal: Plan3dFreeCamera, share: number, height: number): number {
+    const last = share >= 1;
+    const mix = (from: number, to: number) => last ? to : from + (to - from) * share;
+    const distance = mix(this.camera.position.distanceTo(this.focus), goal.camera.position.distanceTo(goal.focus));
+    this.yaw = mix(this.yaw, goal.yaw);
+    this.elevation = mix(this.elevation, goal.elevation);
+    this.wallCutElevation = mix(this.wallCutElevation, goal.wallCutElevation);
+    this.minimum = mix(this.minimum, goal.minimum);
+    this.lens = goal.lens; this.aspect = goal.aspect;
+    const { position } = this.camera;
+    if (last) {
+      this.focus.copy(goal.focus); position.copy(goal.camera.position);
+      return 0;
+    }
+    this.focus.lerp(goal.focus, share);
+    const flat = Math.cos(this.elevation) * distance;
+    position.set(this.focus.x + Math.sin(this.yaw) * flat, this.focus.y + Math.sin(this.elevation) * distance,
+      this.focus.z + Math.cos(this.yaw) * flat);
+    const turn = Math.abs(goal.yaw - this.yaw) + Math.abs(goal.elevation - this.elevation);
+    return height * this.lens[5] / 2 * (turn + position.distanceTo(goal.camera.position) / Math.max(this.cm * 25, distance));
+  }
+
   orbit(dx: number, dy: number, width: number, height: number): void {
     const radius=this.camera.position.distanceTo(this.focus);
     const yaw = this.yaw - dx / Math.max(1, width) * Math.PI * 2;

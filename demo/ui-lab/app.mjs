@@ -34,6 +34,10 @@ try {
     const { mountLampPanel } = await import('./lamps.mjs');
     mountLampPanel(card, mock);
   }
+  if (new URLSearchParams(location.search).has('motion')) {
+    const { mountMotionPanel } = await import('./motion.mjs');
+    mountMotionPanel(card);
+  }
   const { mountFrameRate } = await import('./frame-rate.mjs');
   mountFrameRate(card, { badge: document.querySelector('#lab-frame-rate'), fullMotion: document.querySelector('#lab-full-motion') });
   window.__lab = { panel, card, mock, notify, safety: window.__labSafety };

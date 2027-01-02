@@ -29,7 +29,7 @@ async function read(page) {
       free: host?.freeCamera, position: frame?.camera.position.toArray(),
       orientation: frame?.camera.quaternion.toArray(), zoom: card._zoom,
       crop: [host?.crop?.x, host?.crop?.y, host?.crop?.w, host?.crop?.h],
-      preset: card._rotation, coasting: host?.coasting,
+      preset: card._rotation, coasting: !!host?.goal,
       returning: Boolean(host?.returning), returnPending: Boolean(host?.returnPending),
       captionGroup: host?.captions.group.id, captionCount: host?.captions.group.children.length,
       wallCount: host?.presentation.world.physical.walls.length,
@@ -134,6 +134,8 @@ try {
   assert.ok(distance(pan.orientation, beforePan.orientation) < 1e-8, 'pan does not turn the eye');
   await page.mouse.move(...coords(box, .48, .54));
   await page.mouse.wheel(0, -180);
+  // #2165: the eye glides to the end of a wheel step.
+  await page.waitForFunction(() => !window.__isoPaint._plan3dHost.goal);
   const approach = await read(page);
   assert.ok(distance(approach.position, pan.position) > 5);
   assert.equal(approach.zoom, initial.zoom, 'free dolly does not overwrite the stored preset scalar');

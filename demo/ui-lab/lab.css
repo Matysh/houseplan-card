@@ -45,3 +45,8 @@
 #lab-frame-rate { position:fixed; z-index:200; bottom:14px; left:92px; padding:4px 10px; border:1px solid #4c4e59; border-radius:8px; background:#17181ce8; color:#a7a8b1; font:600 11px Roboto,sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap; pointer-events:none; }
 #lab-frame-rate[data-moving=true] { border-color:#e08a00; color:#ffbb50; }
 #lab-frame-rate[hidden] { display:none; }
+/* #2165, #2170: feel and raster of a moving plan. */
+#motion-panel { position:fixed; z-index:210; right:12px; bottom:12px; width:250px; max-width:calc(100vw - 24px); box-sizing:border-box; padding:10px 12px; border:1px solid #4c4e59; border-radius:12px; background:#1c1d21e8; color:#a7a8b1; font:12px/1.4 Roboto,sans-serif; }
+#motion-panel label { display:block; margin:0 0 8px; }
+#motion-panel select { display:block; width:100%; margin-top:3px; padding:6px; background:#2e3038; color:#eee; border:1px solid #4c4e59; border-radius:6px; }
+#motion-panel output { display:block; min-height:3em; color:#8ed19e; }

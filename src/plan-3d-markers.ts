@@ -1,3 +1,4 @@
+import { markPlan3dInk } from './plan-3d-motion-layers';
 import { ICON_DEPTH_RATIO } from './marker-height';
 import {
   BufferAttribute, Color, DataTexture, Group, LinearFilter, Mesh,
@@ -433,6 +434,7 @@ export class Plan3dMarkerLayer {
       }
       const body = new Mesh(prism, [face.color, face.edge].map(color => new MeshBasicMaterial({ color, toneMapped: false })));
       body.userData.plan3dPick = { id: marker.id, geometryOnly: true };
+      markPlan3dInk(body);
       this.group.add(body);
       this.markers.set(key, paint = { key: geometryKey, body });
     }

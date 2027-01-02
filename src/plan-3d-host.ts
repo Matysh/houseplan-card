@@ -3,7 +3,7 @@ import type { PaintWorldHit } from './finishes/picking';
 import { Box3, Frustum, Matrix4, Mesh, Raycaster, Vector2, Vector3, type Camera, type Object3D, type Scene } from 'three';
 import { plan3dCamera, plan3dFloorFrustum, plan3dPaintBounds, plan3dPointAtHeight } from './plan-3d-camera';
 import { Plan3dFreeCamera, type FreeCameraState, type Plan3dNavigation } from './plan-3d-free-camera';
-import { orbitCoastStep, orbitReleaseVelocity, type OrbitSample } from './plan-3d-inertia';
+import { glideShare, orbitCoastStep, orbitReleaseVelocity, PLAN_3D_GLIDE, type OrbitSample, type OrbitVelocity, type Plan3dGlide } from './plan-3d-inertia';
 import { RENDER_UNITS_PER_CM } from './physical-coordinates';
 import { LED_HIT_MIN_CSS_PX } from './led-strip-geometry';
 import { plan3dLedTubeAxis, Plan3dWorld, type Plan3dContactShadow, type Plan3dOutline, type Plan3dRoomHover, type Plan3dWorldInput } from './plan-3d-world';
@@ -180,7 +180,7 @@ export class Plan3dHost {
     this.cancelCameraDraw();
     this.cancelReturn();
     const win = this.canvas.ownerDocument.defaultView;
-    win?.clearTimeout(this.settle);
+    this.clearSettle();
     win?.clearTimeout(this.zoomRest);
     this.zooming = this.saveFreePose = false;
     this.wheelRect = this.frame = this.lastExactPick = this.paintedMarkers = undefined;
@@ -267,6 +267,7 @@ export class Plan3dHost {
   private freeNavigation?: Plan3dNavigation;
   private saveFreePose = false;
   private settle = 0;
+  private dollied = 0;
   private wheelRect?: DOMRect;
   private navigationFrame = 0;
   private navigationOnly = true;
@@ -274,7 +275,13 @@ export class Plan3dHost {
   private returnPending?: () => void;
   private returning?: { from: FreeCameraState; to: FreeCameraState; done: () => void; preset: boolean };
   private orbitSamples: OrbitSample[] = [];
-  private coasting = false;
+  private coasting?: OrbitVelocity & { since: number };
+  /** Where navigation has brought the camera; `free` follows it on screen. */
+  private goal?: Plan3dFreeCamera;
+  private glideFrame = 0;
+  private glideAt?: number;
+  private glideBy: 'orbit' | 'pan' | 'pinch' | 'dolly' = 'orbit';
+  glide: Plan3dGlide = { ...PLAN_3D_GLIDE };
   private readonly ray = new Raycaster();
   private occluders: Mesh[] = [];
   private readonly depthBounds = new Box3();
@@ -311,7 +318,7 @@ export class Plan3dHost {
   };
 
   get freeCamera(): boolean { return !!this.free; }
-  get freeCameraPose(): FreeCameraState | undefined { return this.free?.state(); }
+  get freeCameraPose(): FreeCameraState | undefined { return (this.goal ?? this.free)?.state(); }
   get freeCameraTarget(): FreeCameraState | undefined { return this.returning?.to ?? this.freeCameraPose; }
 
   matchesFreeCameraTarget(pose: FreeCameraState): boolean {
@@ -331,7 +338,7 @@ export class Plan3dHost {
     this.animateFreeTo(pose, () => {});
   }
 
-  get freeAzimuth(): number | undefined { return this.free?.azimuth; }
+  get freeAzimuth(): number | undefined { return (this.goal ?? this.free)?.azimuth; }
   get routeMotionActive(): boolean { return this.routesMoving; }
   get needsCameraSubmission(): boolean { return !!this.returnPending; }
 
@@ -345,7 +352,7 @@ export class Plan3dHost {
   }
 
   private routesPainted(camera: Camera): void {
-    if (this.orbiting || this.coasting || this.returning || this.returnPending) return;
+    if (this.orbiting || this.goal || this.returning || this.returnPending) return;
     const ended = this.routesMoving;
     if (!ended && !this.routeSceneDirty && this.routeCameraMatches(camera)) return;
     this.routeSceneDirty = false;
@@ -365,14 +372,17 @@ export class Plan3dHost {
     this.orbitSamples=[];
     this.held=false;
     if (!interruptTransition && !this.coasting) return;
-    const active=!!this.returnFrame || this.orbiting || !!this.navigationFrame;
+    const active=!!this.returnFrame || this.orbiting || !!this.goal || !!this.navigationFrame;
     this.orbiting=false;
+    const gliding=!!this.goal;
     this.cancelReturn();
+    if(gliding)this.rememberPose();
     if(active)this.queueCameraDraw(false);
   }
 
   beginOrbit(x:number,y:number,at:number): void {
-    this.stopCameraMotion(false);this.sampleOrbit(x,y,at);
+    // A new touch takes the camera where it is on screen.
+    this.stopCameraMotion(!!this.goal);this.sampleOrbit(x,y,at);
   }
 
   sampleOrbit(x:number,y:number,at:number): void {
@@ -385,33 +395,94 @@ export class Plan3dHost {
   releaseOrbit(at:number): void {
     const orbiting=this.orbiting;
     this.orbiting=false;
-    let velocity=orbitReleaseVelocity(this.orbitSamples,at);
+    const velocity=orbitReleaseVelocity(this.orbitSamples,at);
     this.orbitSamples=[];
-    const win=this.canvas.ownerDocument.defaultView;
-    win?.clearTimeout(this.settle);
-    if(!velocity||!this.free||!win||win.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      if(orbiting)this.queueCameraDraw(false);
+    this.clearSettle();
+    if(!this.free||!velocity||!(this.glide.coast>0)||this.reducedMotion) {
+      if(orbiting&&!this.goal)this.queueCameraDraw(false);
       return;
     }
     this.cancelCameraDraw();
-    this.cancelReturn();this.coasting=true;
+    this.cancelReturn(true);
+    this.coasting={...velocity,since:this.now()};
     this.holdRoutes();
-    let last=this.now();const started=last;
+    this.follow('orbit');
+  }
+
+  private get reducedMotion(): boolean {
+    return this.canvas.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches===true;
+  }
+
+  private clearSettle(): void {
+    this.canvas.ownerDocument.defaultView?.clearTimeout(this.settle);
+    this.settle=0;
+  }
+
+  /** The camera that navigation moves: the goal of a glide, or the visible
+   * camera itself when motion is reduced. */
+  private navigated(): Plan3dFreeCamera | undefined {
+    const free=this.startFree();
+    if(!free||!this.presentation)return free;
+    if(this.reducedMotion) { this.stopGlide();return free; }
+    const {width,height}=this.viewport.layoutSize();
+    return this.goal??=new Plan3dFreeCamera(free.camera,RENDER_UNITS_PER_CM,this.presentation.content,width/height,free.state());
+  }
+
+  /** One loop for the gesture, the rest of its way and the coast after it. */
+  private follow(by:Plan3dHost['glideBy']): void {
+    const goal=this.navigated(),win=this.canvas.ownerDocument.defaultView;
+    if(!goal||goal===this.free||!win)return;
+    this.glideBy=by;
+    if(this.glideFrame)return;
+    this.glideAt=undefined;
     const tick=(now:number)=>{
-      this.returnFrame=0;
-      if(!this.coasting||!this.free||this.disposed)return;
-      if(this.canvas.ownerDocument.hidden||this.viewport.blocked||now-last>500||now-started>3000) {
-        this.coasting=false;this.draw(true);return;
-      }
-      const step=orbitCoastStep(velocity!,Math.max(0,now-last)/1000);last=now;velocity=step.velocity;
+      this.glideFrame=0;
+      const {goal,free}=this;
+      if(!goal||!free||this.disposed)return;
       const box=this.viewport.layoutSize();
-      this.free.orbit(step.x*box.width/(Math.PI*2),step.y*box.height/Math.PI,box.width,box.height);
-      if(this.free.altitude<=0&&velocity.y<0 || this.free.altitude>=90&&velocity.y>0)velocity.y=0;
-      if(this.freeNavigation)this.freeNavigation.pose=this.free.state();
-      if(Math.hypot(velocity.x,velocity.y)<.02) {this.coasting=false;this.draw(true);return;}
-      this.draw(true,true);this.returnFrame=win.requestAnimationFrame(tick);
+      // The first frame answers the input at once, as one frame of 60 Hz.
+      const passed=this.glideAt===undefined?1000/60:Math.max(0,now-this.glideAt);
+      this.glideAt=now;
+      const {coasting}=this;
+      if(this.canvas.ownerDocument.hidden||this.viewport.blocked||coasting&&(passed>500||now-coasting.since>3000)) {
+        this.finishGlide();return;
+      }
+      if(coasting) {
+        const step=orbitCoastStep(coasting,passed/1000,this.glide.coast);
+        goal.orbit(step.x*box.width/(Math.PI*2),step.y*box.height/Math.PI,box.width,box.height);
+        Object.assign(coasting,step.velocity);
+        if(goal.altitude<=0&&coasting.y<0 || goal.altitude>=90&&coasting.y>0)coasting.y=0;
+        this.rememberPose();
+        if(Math.hypot(coasting.x,coasting.y)<.02)this.coasting=undefined;
+      }
+      const left=free.approach(goal,glideShare(passed/1000,this.glide[this.glideBy]),box.height);
+      if(left<.25&&!this.coasting) { this.finishGlide();return; }
+      this.draw(true,true);
+      this.glideFrame=win.requestAnimationFrame(tick);
     };
-    this.returnFrame=win.requestAnimationFrame(tick);
+    this.glideFrame=win.requestAnimationFrame(tick);
+  }
+
+  private rememberPose(): void {
+    const camera=this.goal??this.free;
+    if(this.freeNavigation&&camera)this.freeNavigation.pose=camera.state();
+  }
+
+  /** Arrive exactly. The quality timer still decides about full quality while
+   * more input may follow. */
+  private finishGlide(): void {
+    const {goal,free}=this;
+    this.stopGlide();
+    if(!goal||!free)return;
+    free.approach(goal,1,1);
+    this.draw(true,this.orbiting||!!this.settle);
+  }
+
+  /** Leave the camera where it is on screen. */
+  private stopGlide(): void {
+    this.canvas.ownerDocument.defaultView?.cancelAnimationFrame(this.glideFrame);
+    this.glideFrame=0;
+    this.goal=this.coasting=undefined;
   }
 
   private startFree(): Plan3dFreeCamera | undefined {
@@ -425,10 +496,17 @@ export class Plan3dHost {
   }
 
   navigate(kind:'orbit'|'pan'|'dolly'|'pinch',a:number,b:number=0,x=.5,y=.5): boolean {
-    this.cancelReturn();
+    this.cancelReturn(true);
+    this.coasting=undefined;
     if(kind!=='orbit')this.orbitSamples=[];
-    const free=this.startFree();if(!free)return false;
     const box=this.viewport.layoutSize();
+    // A wheel turned back takes over from the visible camera. Finishing the
+    // previous steps first would answer it in the wrong direction.
+    if(kind==='dolly'&&this.goal&&a*this.dollied<0)this.stopGlide();
+    this.dollied=kind==='dolly'?a:0;
+    const free=this.navigated();if(!free)return false;
+    // The goal is not painted: give the next step its current matrices.
+    if(this.goal)free.update(box.width/box.height,this.depthBounds);
     // A changed pose invalidates the pick cache on every frame. Defer hover
     // and Zigbee GPU reads until the full-quality pose has been painted.
     this.holdRoutes();
@@ -436,11 +514,12 @@ export class Plan3dHost {
     else if(kind==='pan') { this.held=true; free.pan(a,b,box.width,box.height); }
     else if(kind==='pinch') { this.held=true; free.pinch(a,x,y); }
     else free.dolly(a,x,y);
-    if(this.freeNavigation)this.freeNavigation.pose=free.state();
+    this.rememberPose();
     this.saveFreePose = true;
-    this.queueCameraDraw(true);
+    if(this.goal)this.follow(kind);
+    else this.queueCameraDraw(true);
     const win=this.canvas.ownerDocument.defaultView;
-    win?.clearTimeout(this.settle);
+    this.clearSettle();
     if(kind==='dolly'){
       // Wheel ticks and zoom buttons have no release event. Wait for a
       // pause longer than the interval between steps of one zoom.
@@ -448,14 +527,15 @@ export class Plan3dHost {
       win?.clearTimeout(this.zoomRest);
       this.zoomRest=win?.setTimeout(()=>{
         this.zooming=false;
-        if(this.world.cut)this.queueCameraDraw(false);
+        if(!this.goal&&(this.world.cut||this.frame?.moving))this.queueCameraDraw(false);
       },ZOOM_REST_MS)??0;
     }
     // This timer only restores full rendering quality. An idle interval
     // while the pointer is still held does not end a manual orbit.
     this.settle=win?.setTimeout(()=>{
+      this.settle=0;
       this.viewportMoved();
-      this.queueCameraDraw(this.orbiting);
+      if(!this.goal)this.queueCameraDraw(this.orbiting);
     },160)??0;
     return true;
   }
@@ -483,7 +563,8 @@ export class Plan3dHost {
     const free = this.free;
     if (!this.saveFreePose || !free) return;
     const motion = this.returning;
-    const pose = motion?.to ?? free.state();
+    const pose = motion?.to ?? (this.goal ?? free).state();
+    if (this.goal) free.approach(this.goal, 1, 1);
     this.cancelReturn();
     if (motion) free.interpolate(motion.from, motion.to, 1, pose.aspect);
     if (this.freeNavigation) this.freeNavigation.pose = pose;
@@ -494,16 +575,18 @@ export class Plan3dHost {
   settleGesture(): void {
     const held = this.held;
     this.held = false;
-    if (!this.free || this.orbiting || this.coasting || this.returning || this.returnPending) return;
-    // The quality timer may already have painted the held pose at full
-    // quality. The released gesture still needs its first stopped frame.
-    if (!this.frame?.motion) { if (held && this.world.cut) this.queueCameraDraw(false); return; }
+    if (!this.free || this.orbiting || this.returning || this.returnPending) return;
+    // The rest of the glide ends with the full-quality frame by itself.
+    if (this.goal) { this.clearSettle(); return; }
+    // The quality timer may already have refreshed the held pose. The
+    // released gesture still needs its first stopped frame.
+    if (!this.frame?.motion) { if (held && (this.world.cut || this.frame?.moving)) this.queueCameraDraw(false); return; }
     const painted = this.viewport.interactiveFrame(.5, .5);
     // Restore the hit plane for the already visible camera immediately,
     // without an extra WebGL draw inside pointerup. The scheduled settle
     // additionally restores full raster/marker density and the latest pose.
     if (painted) this.projectOverlays(painted.camera);
-    this.canvas.ownerDocument.defaultView?.clearTimeout(this.settle);
+    this.clearSettle();
     this.viewportMoved();
     this.queueCameraDraw(false);
   }
@@ -546,12 +629,12 @@ export class Plan3dHost {
     if(this.startFree()) { this.holdRoutes(); this.returnPending=done; }
   }
 
-  private cancelReturn(): void {
+  private cancelReturn(keepGlide = false): void {
+    if(!keepGlide)this.stopGlide();
     this.canvas.ownerDocument.defaultView?.cancelAnimationFrame(this.returnFrame);
     this.returnFrame=0;
     this.returnPending=undefined;
     this.returning=undefined;
-    this.coasting=false;
   }
 
   private beginReturn(): void {
@@ -570,7 +653,7 @@ export class Plan3dHost {
   private animateFreeTo(to:FreeCameraState,done:()=>void,animate=true,preset=false): void {
     const free=this.free;if(!free)return;
     const win=this.canvas.ownerDocument.defaultView;
-    win?.clearTimeout(this.settle);
+    this.clearSettle();
     const motion=this.returning={from:free.state(),to,done,preset};
     const paint=(progress:number)=>{
       const size=this.viewport.layoutSize();
@@ -639,7 +722,7 @@ export class Plan3dHost {
           onPaint(this.markerIds, this.outlineMembers, !!frame.complete, frame.stamp);
         if (!frame.motion && canvas.hasAttribute('data-hp-plan-3d-ready')) this.routesPainted(frame.camera);
         if (frame.complete && !frame.motion && this.saveFreePose && this.free
-            && !this.held && !this.orbiting && !this.coasting && !this.returning && !this.returnPending) {
+            && !this.held && !this.orbiting && !this.goal && !this.returning && !this.returnPending) {
           this.saveFreePose = false;
           this.freeNavigation?.settled?.(this.free.state());
         }
@@ -732,7 +815,7 @@ export class Plan3dHost {
       this.presentation = presentation;
       if (this.captionsDirty !== true) this.captionsDirty = changed === true ? true
         : new Set([...(this.captionsDirty ?? []), ...changed]);
-      this.dirtyProjection = sceneChanged || this.frame?.motion || this.navigationFrame || this.orbiting || this.coasting
+      this.dirtyProjection = sceneChanged || this.frame?.motion || this.navigationFrame || this.orbiting || this.goal
         || this.returning || this.returnPending ? true : changed;
       if(this.freeNavigation!==presentation.navigation) {
         this.cancelReturn();
@@ -852,8 +935,8 @@ export class Plan3dHost {
         }
       }
       const camera = this.free?.update(box.width/box.height,this.depthBounds,this.world.groundBounds) ?? plan3dCamera(preset, bounds, content, cameraHeight, crop);
+      const moving=cameraOnly||this.orbiting||this.held||this.zooming||!!this.goal||!!this.returning||!!this.returnPending;
       if(this.world.cut){
-        const moving=cameraOnly||this.orbiting||this.held||this.zooming||this.coasting||!!this.returning||!!this.returnPending;
         const reduced=this.canvas.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches??false;
         this.world.cut.pose(camera,moving,reduced,this.now(),this.free?.wallCutDirection(this.wallCutDirection));
       }
@@ -900,7 +983,7 @@ export class Plan3dHost {
         this.scheduleAnimation(this.updateLights(now), now);
       }
       this.frame = {
-        scene: this.world.scene, camera, motion: cameraOnly, sectionHeight: this.free && camera.position.y<sectionHeight ? 0 : sectionHeight,
+        scene: this.world.scene, camera, motion: cameraOnly, moving, sectionHeight: this.free && camera.position.y<sectionHeight ? 0 : sectionHeight,
         complete: !this.world.loading, holdIncomplete: presentation.retainPreviousFrame,
         stamp: cameraOnly ? undefined : this.stamp,
       };

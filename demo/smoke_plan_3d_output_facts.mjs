@@ -65,7 +65,8 @@ try {
     const card = window.__isoPaint, host = card._plan3dHost, { viewport } = host;
     if (setup.full !== undefined) card.houseplan3dFullMotion(setup.full);
     const before = card.houseplan3dDiagnostics().output.motion?.frames ?? 0;
-    viewport.motionResolution.scale = .5;
+    // A gesture chooses its own scale when it starts; hold the wanted one.
+    viewport.motionResolution.move = () => { viewport.motionResolution.scale = .5; };
     const view = { ...card._view };
     for (let i = 1; i <= 5; i++) {
       viewport.motionResolution.painted = () => {};
@@ -73,6 +74,7 @@ try {
       await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve)));
     }
     delete viewport.motionResolution.painted;
+    delete viewport.motionResolution.move;
     const { motion } = card.houseplan3dDiagnostics().output;
     return { ...motion, frames: motion.frames - before };
   }, setup);

@@ -19,7 +19,17 @@ existing consumers, not an alternative geometry model. `iso-scene-geometry.ts`
 supplies the shared physical geometry and camera bounds. `plan-3d-runtime.ts`
 is the lazy 3D entry point. It hands the physical surfaces and current states
 to `plan-3d-world.ts`. `plan-3d-viewport.ts` shares one WebGL2 context per
-document, with a canvas and a camera for each visible plan. The worker is an isolated hashed module in the
+document, with a canvas and a camera for each visible plan. Every frame
+is smoothed in a multisampled buffer and copied to a plain WebGL canvas: an
+antialiased canvas would cost an integrated GPU the full smoothing in motion too.
+On a slow device a moving scene is painted into a smaller multisampled buffer
+(`plan-3d-motion-layers.ts`), and icons and captions are painted over it at full
+size, tested against its depth and the exact depth of walls. In a picture above
+about 4 megapixels their rims are then not smoothed.
+`plan-3d-motion-resolution.ts` picks the scale once per gesture and keeps it for
+the next one. `plan-3d-host.ts` moves a goal camera by the input, and the visible
+camera follows it with a frame-rate independent approach (`plan-3d-inertia.ts`).
+The worker is an isolated hashed module in the
 ordinary asset manifest, with a build handshake and no host/transport ingress.
 Simultaneous 3D cards may share an in-flight encoded geometry calculation for
 the same scoped source. Each card checks authority and decodes its own frame.

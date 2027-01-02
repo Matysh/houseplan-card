@@ -45,12 +45,12 @@ function scene(mode, saturated = false) {
 // the frame, so compare the painted camera rather than the frame object.
 const rest = page => page.waitForFunction(() => {
   const host = window.__isoPaint._plan3dHost;
-  return host && !host.world.cut?.active && !host.held && !host.zooming && !host.coasting && !host.orbiting
+  return host && !host.world.cut?.active && !host.held && !host.zooming && !host.goal && !host.orbiting
     && !host.navigationFrame && host.viewport.painted?.camera === host.frame?.camera && !host.viewport.painted?.motion;
 }, null, { timeout: 60000 }).catch(async error => {
   const state = await page.evaluate(() => {
     const host = window.__isoPaint._plan3dHost;
-    return { active: host?.world.cut?.active, held: host?.held, zooming: host?.zooming, coasting: host?.coasting,
+    return { active: host?.world.cut?.active, held: host?.held, zooming: host?.zooming, gliding: !!host?.goal,
       orbiting: host?.orbiting, pending: !!host?.navigationFrame, motion: host?.viewport.painted?.motion,
       painted: host?.viewport.painted?.camera === host?.frame?.camera, visible: host?.viewport.visible };
   });

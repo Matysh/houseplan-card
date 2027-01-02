@@ -1,5 +1,6 @@
 import { Box3, BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, Matrix4, Mesh, Vector3,
   type Camera, type MeshBasicMaterial } from 'three';
+import { markPlan3dInk } from './plan-3d-motion-layers';
 
 type Body = Mesh<BufferGeometry, MeshBasicMaterial[]>;
 export type MarkerBatchBody = { body: Body; shape: string; moving?: true };
@@ -191,6 +192,7 @@ export class Plan3dMarkerBatches {
     mesh.frustumCulled=false;
     mesh.userData.plan3dPick={occludes:false};
     mesh.userData.plan3dDerivedPaint=true;
+    markPlan3dInk(mesh);
     mesh.onBeforeRender=(_renderer,_scene,camera)=>{
       for (let slot=0;slot<parts.length;slot++)
         matrix.multiplyMatrices(camera.matrixWorldInverse,parts[slot].body.matrixWorld).toArray(matrices,slot*16);

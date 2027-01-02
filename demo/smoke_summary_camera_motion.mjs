@@ -133,7 +133,8 @@ const stage = await page.evaluate(() => {
 await page.mouse.move(stage.x, stage.y); await page.mouse.wheel(0, -80);
 Object.assign(out, await page.evaluate(async () => {
   const c = window.__motionCard, host = c._plan3dHost;
-  await window.__motionUntil(() => !c._cameraTransition.active && host.freeCamera);
+  // #2165: the manual camera first glides to the end of the wheel step.
+  await window.__motionUntil(() => !c._cameraTransition.active && host.freeCamera && !host.goal);
   const manual = host.viewport.painted.camera.clone();
   const stoppedAutomatic = !c._screenCameraAutomatic;
   const key = c._screenReferenceKey; c.renderRoot.querySelector('[data-hp="summary-toggle"]').click();

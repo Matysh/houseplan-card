@@ -460,6 +460,9 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
   rapid wheel events update one destination instead of building a queue;
 - pinch and pan remain directly under the fingers; reduced motion makes every
   commanded zoom immediate, and panning works at every zoom;
+- in 3D the camera glides to the end of a turn, pan or zoom and stops shortly
+  after release. On a slow device the scene may look softer while it moves;
+  icons and room labels stay sharp, and full quality returns after the stop;
 - fitting a room uses its visible floor and walls, but not markers, labels,
   Glow, sun rays, backdrop or decor. Manual pan/zoom and **Fit all** release the
   fitted-room hold on the next resize;

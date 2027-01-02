@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2165,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "3D navigation applied each input step to the camera directly, so slow or uneven input showed as steps.",
+  "summary": {
+    "ru": "Камера в 3D движется плавнее: она мягко доходит до конца поворота, сдвига и масштаба и быстро останавливается.",
+    "en": "The 3D camera moves more smoothly: it glides to the end of a turn, pan or zoom and stops quickly."
+  }
+}

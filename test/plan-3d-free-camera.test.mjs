@@ -4,7 +4,7 @@ import { Box3, PerspectiveCamera, Vector3 } from 'three';
 import { isoCameraFor, isoDisplayWallHeight } from '../test-build/iso-projection.js';
 import { plan3dCamera, plan3dFloorFrustum, plan3dPointAtHeight } from '../test-build/plan-3d-camera.js';
 import { Plan3dFreeCamera } from '../test-build/plan-3d-free-camera.js';
-import { orbitCoastStep, orbitReleaseVelocity } from '../test-build/plan-3d-inertia.js';
+import { glideShare, orbitCoastStep, orbitReleaseVelocity, PLAN_3D_GLIDE } from '../test-build/plan-3d-inertia.js';
 import { markerHeightDraftValid, markerHeightFields, markerHeightGeometry, markerHeightLimitCm } from '../test-build/marker-height.js';
 
 const bounds = { x: 100, y: 80, w: 1100, h: 700 };
@@ -221,6 +221,67 @@ test('#1650: a flick releases inertia; a hold or fine adjustment does not', () =
   });
   approximate(poses[0], poses[1]);
   approximate(poses[1], poses[2]);
+});
+
+test('#2165: the visible camera reaches its goal at the same moment at any frame rate', () => {
+  const run = (hz, seconds) => {
+    const shown = make(0), goal = make(0, shown.state());
+    goal.orbit(120, 40, 900, 520); goal.pan(60, -25, 900, 520);
+    for (let i = 0; i < hz * seconds; i++) shown.approach(goal, glideShare(1 / hz, PLAN_3D_GLIDE.orbit), 520);
+    return { shown, goal };
+  };
+  const [slow, usual, fast] = [20, 60, 120].map(hz => run(hz, .1).shown.state());
+  for (const other of [slow, fast]) {
+    approximate(other.yaw, usual.yaw); approximate(other.elevation, usual.elevation);
+  }
+  const { shown, goal } = run(60, 1);
+  assert.ok(shown.approach(goal, glideShare(1 / 60, PLAN_3D_GLIDE.orbit), 520) < .25, 'less than a quarter of a pixel is left within a second');
+  assert.equal(shown.approach(goal, 1, 520), 0);
+  assert.deepEqual(shown.state(), goal.state());
+});
+
+test('#2165: a gliding zoom keeps the point under the pointer, an orbit keeps its distance', () => {
+  for (const [u, v, step] of [[.3, .7, 4], [.7, .6, 3], [.5, .8, -5]]) {
+    const shown = make(0), goal = make(0, shown.state());
+    const anchor = plan3dPointAtHeight(shown.camera, u, v, 0);
+    for (let i = 0; i < Math.abs(step); i++) { goal.update(aspect); goal.dolly(Math.sign(step), u, v); }
+    for (let i = 0; i < 30; i++) {
+      shown.approach(goal, glideShare(1 / 60, PLAN_3D_GLIDE.dolly), 520);
+      const at = plan3dPointAtHeight(shown.update(aspect), u, v, 0);
+      assert.ok(Math.hypot(at[0] - anchor[0], at[1] - anchor[1]) < 1e-3, 'the floor slid under the pointer');
+    }
+  }
+  const shown = make(0), goal = make(0, shown.state());
+  const radius = ({ position: p, focus: f }) => Math.hypot(...p.map((part, i) => part - f[i]));
+  const start = radius(shown.state());
+  goal.orbit(300, 80, 900, 520);
+  for (let i = 0; i < 20; i++) {
+    shown.approach(goal, .2, 520);
+    approximate(radius(shown.state()), start);
+  }
+});
+
+test('#2165: the tilt and height limits stop a glide without a rebound', () => {
+  for (const dy of [900, -900]) {
+    const shown = make(0), goal = make(0, shown.state()), { minimum } = shown.state();
+    goal.orbit(0, dy, 900, 520);
+    let last = shown.altitude;
+    for (let i = 0; i < 40; i++) {
+      shown.approach(goal, .25, 520);
+      assert.ok((shown.altitude - last) * Math.sign(dy) >= 0);
+      assert.ok(shown.altitude >= 0 && shown.altitude <= 90 + 1e-9);
+      assert.ok(shown.camera.position.y >= minimum - 1e-6);
+      last = shown.altitude;
+    }
+  }
+});
+
+test('#2165: a flick fades within about two seconds and no smoothing means no inertia', () => {
+  let velocity = { x: 6, y: 0 }, seconds = 0;
+  while (Math.hypot(velocity.x, velocity.y) >= .02) { ({ velocity } = orbitCoastStep(velocity, 1 / 60)); seconds += 1 / 60; }
+  assert.ok(seconds < 2.1, `${seconds}`);
+  assert.equal(glideShare(1 / 60, 0), 1);
+  assert.deepEqual(orbitCoastStep({ x: 3, y: 1 }, .1, 0).velocity, { x: 0, y: 0 });
 });
 
 test('#1650: the same space-dependent icon and LED bounds apply to metric, imperial and WebGL', () => {
