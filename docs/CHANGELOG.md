@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Wait for the finished 3D frame before comparing equivalent grids in the browser guard. [#2175](https://github.com/Matysh/houseplan-card/issues/2175)
 - In 3D the house and the models standing outside, such as a car, no longer float above the background: they have a soft contact shadow and, in sunlight, a longer one that follows the light. The directional shadow needs the north of the plan to be set. [#2166](https://github.com/Matysh/houseplan-card/issues/2166)
 - Switching one lamp in 3D redraws only its own shadows, and lamps that are already on keep their shadow detail while there is room. Shadows are also finer with many lamps on. [#2167](https://github.com/Matysh/houseplan-card/issues/2167)
 - See which GPU draws the 3D plan in General settings and next to the card version. The optional support package includes the GPU name and the 3D picture size. [#2171](https://github.com/Matysh/houseplan-card/issues/2171)

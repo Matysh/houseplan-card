@@ -239,6 +239,18 @@ const capture = async (cellCm, mode, {
   await setTheme(theme);
   await page.evaluate(([cell, nextMode, nextProjection]) =>
     window.__applyGridScaleFixture(cell, nextMode, nextProjection), [cellCm, mode, projection]);
+  if (projection === 'iso') {
+    // A stable provisional picture can precede the final shadows and loading
+    // indicator by several frames. Compare the same completed render phase.
+    await page.waitForFunction(() => {
+      const card = window.__card;
+      const stage = card.renderRoot.querySelector('.stage');
+      return stage?.getAttribute('data-hp-iso-readiness') === 'ready'
+        && !!stage.querySelector('canvas[data-hp-plan-3d-ready]')
+        && card._spatial.hasCurrentPaint() && !card._spatial.refining
+        && !stage.querySelector('.floor-preparation-status');
+    }, null, { timeout: 15000 });
+  }
   if (zoom !== 1) await page.evaluate(async (factor) => {
     const card = window.__card, stage = card._stageEl;
     card._zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, factor);
@@ -666,6 +678,11 @@ if (Object.values(out).some((value) => !value)) {
     referenceBackgroundCancel, detailedBackgroundCancel,
     referenceOpeningEdgeActs, detailedOpeningEdgeActs,
   }, null, 2));
+  // The nightly mutation runner keeps only the tail of a failed guard's log.
+  // Keep the 3D deltas beside the verdict even after a verbose fixture dump.
+  console.error('grid scale 3D deltas:', JSON.stringify({
+    isoLightDiff, isoDarkDiff, isoLightShiftDiff, isoDarkShiftDiff,
+  }));
 }
 
 checkAll(out);
