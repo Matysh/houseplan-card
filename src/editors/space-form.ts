@@ -1,6 +1,7 @@
 /** Shared space form for editor and onboarding (#945).
  * Persistence remains in their existing writers. Optional navigation and north
  * controls are injected by the editor, keeping its graph out of onboarding. */
+import { lazyPreview } from './lazy-preview';
 import { html, nothing, type TemplateResult } from 'lit';
 import { planHostOf } from '../ha-plan-host';
 import { permitsRoomFill } from '../plan-capabilities';
@@ -766,7 +767,7 @@ function renderBackgroundPicker(port: SpaceFormPort, draft: SpaceDialogState, sl
         delete backgroundUploads[slot];
         set(port, { ...current, backgroundImages, backgroundUploads, backgroundPicker: undefined, backgroundCopyResult: undefined });
       }}>
-      <img class="hpf-file-thumbnail" src=${host._display(asset.url)} alt="" loading="lazy" decoding="async" />
+      <img class="hpf-file-thumbnail" src=${lazyPreview(asset.url, () => host._display(asset.url))} alt="" loading="lazy" decoding="async" />
       <span>${asset.name}</span>
     </button>`)}
   </div>`;

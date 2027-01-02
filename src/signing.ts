@@ -12,16 +12,19 @@ const IMAGE_BYTES_LIMIT = 64 * 1024 * 1024;
 const IMAGE_CONCURRENCY = 2;
 const IMAGE_LOAD_MAX_MS = 30_000;
 const RESUME_SIGN_WINDOW_MS = 20_000;
+const IMAGE_RETRY_DELAYS_MS = [500, 1500];
 const RASTER_MIME = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif', 'image/bmp']);
 const isProtected = (path: string) => path.startsWith('/api/houseplan/content/');
 
 type Session = object | number | null;
 type SignedEntry = { url: string; at: number; loaded: boolean; loading?: boolean };
-type DisplayImage = { url: string; blob?: Blob; bytes: number };
+type DisplayImage = { url: string; blob?: Blob; bytes: number; aspect: number };
 type ImageFailure = { url: string; terminal: boolean };
+type TemporaryImageRetry = { attempt: number; timer?: ReturnType<typeof setTimeout>; exhausted: boolean };
 type SignAttempt = { at: number };
 type SignRetry = { notBefore: number; delay: number; timer?: ReturnType<typeof setTimeout> };
 type SignerRuntime = {
+  authority: object;
   session: Session | undefined;
   transport: AbortController;
   signed: Map<string, SignedEntry>;
@@ -31,10 +34,11 @@ type SignerRuntime = {
   inFlight: Map<string, SignAttempt>;
   retry: Map<string, SignRetry>;
   imageDemand: Set<string>;
-  imageQueue: Array<() => Promise<void>>;
+  temporaryImages: Map<string, TemporaryImageRetry>;
+  authProbe?: { path: string; halted: boolean };
+  imageQueue: Array<{ path: string; run: () => Promise<void> }>;
   activeImages: number;
   resumeUntil: number;
-  refreshedAfterUnauthorized: boolean;
   batchTimer?: ReturnType<typeof setTimeout>;
   listeners: Set<() => void>;
   settlers: Set<() => void>;
@@ -46,9 +50,9 @@ function signerRuntime(key: object): SignerRuntime {
   let state = runtimes.get(key);
   if (!state) {
     state = {
-      session: undefined, transport: new AbortController(), signed: new Map(), images: new Map(),
+      authority: key, session: undefined, transport: new AbortController(), signed: new Map(), images: new Map(),
       failures: new Map(), queued: new Set(), inFlight: new Map(), retry: new Map(), imageDemand: new Set(),
-      imageQueue: [], activeImages: 0, resumeUntil: 0, refreshedAfterUnauthorized: false,
+      imageQueue: [], activeImages: 0, resumeUntil: 0, temporaryImages: new Map(),
       listeners: new Set(), settlers: new Set(), references: new Map(),
     };
     runtimes.set(key, state);
@@ -75,7 +79,11 @@ function retireTransport(state: SignerRuntime): void {
   state.imageDemand.clear();
   state.resumeUntil = 0;
   state.failures.clear();
-  state.refreshedAfterUnauthorized = false;
+  state.authProbe = undefined;
+  for (const [path, retry] of state.temporaryImages) {
+    clearTimeout(retry.timer);
+    state.temporaryImages.delete(path);
+  }
 }
 
 function discardSignatures(state: SignerRuntime): void {
@@ -105,18 +113,18 @@ function forgetImage(state: SignerRuntime, path: string): void {
 
 function pumpImages(state: SignerRuntime): void {
   while (state.activeImages < IMAGE_CONCURRENCY && state.imageQueue.length) {
-    const load = state.imageQueue.shift()!;
+    const { run } = state.imageQueue.shift()!;
     state.activeImages++;
-    void load().finally(() => {
+    void run().finally(() => {
       state.activeImages--;
       pumpImages(state);
     }).catch(() => {});
   }
 }
 
-async function decodeImage(url: string, signal: AbortSignal): Promise<void> {
+async function decodeImage(url: string, signal: AbortSignal): Promise<number> {
   signal.throwIfAborted();
-  await new Promise<void>((resolve, reject) => {
+  return new Promise<number>((resolve, reject) => {
     const image = new Image();
     const clean = () => {
       signal.removeEventListener('abort', abort);
@@ -126,7 +134,10 @@ async function decodeImage(url: string, signal: AbortSignal): Promise<void> {
     const fail = () => { clean(); reject(new Error('Invalid image')); };
     image.onload = () => {
       const decoded = typeof image.decode === 'function' ? image.decode() : Promise.resolve();
-      void decoded.then(() => { clean(); resolve(); }, fail);
+      void decoded.then(() => {
+        clean();
+        resolve(image.naturalWidth && image.naturalHeight ? image.naturalWidth / image.naturalHeight : 0);
+      }, fail);
     };
     image.onerror = fail;
     signal.addEventListener('abort', abort, { once: true });
@@ -151,6 +162,15 @@ function svgDataUrl(blob: Blob, signal: AbortSignal): Promise<string> {
 
 class ImageHttpError extends Error {
   constructor(readonly status: number) { super('Protected image request refused'); }
+}
+class TemporaryImageError extends Error {}
+
+const isTemporary = (error: unknown) => error instanceof TemporaryImageError
+  || error instanceof ImageHttpError && (error.status === 408 || error.status === 429 || error.status >= 500);
+
+function canLoadImage(state: SignerRuntime, path: string): boolean {
+  return (!state.authProbe || state.authProbe.path === path && !state.authProbe.halted)
+    && !state.failures.get(path)?.terminal;
 }
 
 /** One cache and bounded loader for protected content across live placements. */
@@ -245,7 +265,7 @@ export class ContentSigner {
   }
 
   /** DOM, canvas and print consumers only receive locally verified image bytes. */
-  displayImage(input: unknown, url: string | null | undefined): string {
+  displayImage(input: unknown, url: string | null | undefined, priority = false): string {
     const path = contentUrl(url);
     if (!isProtected(path)) return path;
     const host = planHostFrom(input), state = this.bind(host);
@@ -257,8 +277,10 @@ export class ContentSigner {
       return image.url;
     }
     state.imageDemand.add(path);
+    const temporary = state.temporaryImages.get(path);
+    if (!canLoadImage(state, path) || temporary?.timer || temporary?.exhausted) return '';
     const entry = this.signed(host, state, path);
-    if (entry) this.loadImage(host, state, path, entry);
+    if (entry) this.loadImage(host, state, path, entry, priority);
     return '';
   }
 
@@ -290,7 +312,7 @@ export class ContentSigner {
   }
 
   private sign(host: PlanHost, state: SignerRuntime, paths: string[]): void {
-    const key = host.authorityKey, revision = host.writeAuthorityRevision;
+    const key = state.authority, revision = host.writeAuthorityRevision;
     const session = state.session, transport = state.transport;
     const current = () => canSign(host) && session != null && state.transport === transport && signingSession(host) === session
       && host.authorityKey === key && host.writeAuthorityRevision === revision;
@@ -319,9 +341,11 @@ export class ContentSigner {
             continue;
           }
           const previous = state.signed.get(path);
-          state.signed.set(path, { url, at: this.now(), loaded: previous?.url === url && previous.loaded });
+          const entry = { url, at: this.now(), loaded: previous?.url === url && previous.loaded };
+          state.signed.set(path, entry);
           clearTimeout(state.retry.get(path)?.timer);
           state.retry.delete(path);
+          if (state.authProbe?.path === path && !state.authProbe.halted) this.loadImage(host, state, path, entry, true);
           updated = true;
         }
         this.trim(state);
@@ -337,7 +361,11 @@ export class ContentSigner {
 
   private signFailed(host: PlanHost, state: SignerRuntime, path: string): void {
     const failed = state.failures.get(path);
-    if (failed) { failed.terminal = true; return; }
+    if (failed) {
+      failed.terminal = true;
+      if (state.authProbe?.path === path) state.authProbe.halted = true;
+      return;
+    }
     const previous = state.retry.get(path);
     clearTimeout(previous?.timer);
     const previousDelay = previous?.delay ?? 0;
@@ -355,15 +383,21 @@ export class ContentSigner {
     }
   }
 
-  private loadImage(host: PlanHost, state: SignerRuntime, path: string, entry: SignedEntry): void {
-    if (entry.loading) return;
+  private loadImage(host: PlanHost, state: SignerRuntime, path: string, entry: SignedEntry, priority: boolean): void {
+    if (entry.loading) {
+      if (priority) {
+        const index = state.imageQueue.findIndex(job => job.path === path);
+        if (index > 0) state.imageQueue.unshift(...state.imageQueue.splice(index, 1));
+      }
+      return;
+    }
     entry.loading = true;
     const signed = entry.url, transport = state.transport, session = state.session;
-    const key = host.authorityKey, revision = host.writeAuthorityRevision;
+    const key = state.authority, revision = host.writeAuthorityRevision;
     const current = () => state.signed.get(path) === entry && state.transport === transport
       && canSign(host) && signingSession(host) === session && host.authorityKey === key && host.writeAuthorityRevision === revision;
-    state.imageQueue.push(async () => {
-      if (!current()) { entry.loading = false; return; }
+    const run = async () => {
+      if (!current() || !canLoadImage(state, path)) { entry.loading = false; return; }
       let result: DisplayImage | undefined;
       const controller = new AbortController();
       const abort = () => controller.abort();
@@ -378,19 +412,28 @@ export class ContentSigner {
         entry.loaded = true;
         state.imageDemand.delete(path);
         state.failures.delete(path);
+        state.temporaryImages.delete(path);
+        if (state.authProbe?.path === path) state.authProbe = undefined;
         this.trim(state);
       } catch (error) {
         if (!current()) return;
+        if (isTemporary(error)) {
+          this.retryTemporaryImage(host, state, path, priority);
+          return;
+        }
         state.signed.delete(path);
-        // A visible HTTP denial stops on 403 or other non-401 statuses.
-        // Image decoding and transport errors expose no usable status.
         const status = error instanceof ImageHttpError ? error.status : undefined;
         const terminal = state.failures.has(path) || (status !== undefined && status !== 401);
-        if (status === 401 && !state.refreshedAfterUnauthorized) {
-          // A restart can invalidate every queued signature before the browser
-          // delivers the socket event. Refresh the other unconsumed URLs too.
-          state.refreshedAfterUnauthorized = true;
+        if (status === 401 && !terminal && !state.authProbe) {
+          // Discard other signatures before dispatching more requests. Only
+          // the re-signed probe may download until authorization is proven.
           discardSignatures(state);
+          state.authProbe = { path, halted: false };
+        } else if (terminal && state.authProbe?.path === path) {
+          // A successful HTTP transfer with invalid image bytes, or a status
+          // such as 404, still proved that the renewed signature was accepted.
+          if (status === 401 || status === 403) state.authProbe.halted = true;
+          else state.authProbe = undefined;
         }
         state.failures.set(path, { url: signed, terminal });
         if (!terminal) this.request(host, state, path);
@@ -401,37 +444,96 @@ export class ContentSigner {
         entry.loading = false;
         if (state.transport === transport) notify(state);
       }
-    });
+    };
+    const job = { path, run };
+    if (priority) state.imageQueue.unshift(job);
+    else state.imageQueue.push(job);
     pumpImages(state);
   }
 
+  private retryTemporaryImage(host: PlanHost, state: SignerRuntime, path: string, priority: boolean): void {
+    const attempt = (state.temporaryImages.get(path)?.attempt ?? 0) + 1;
+    const delay = IMAGE_RETRY_DELAYS_MS[attempt - 1];
+    const retry: TemporaryImageRetry = { attempt, exhausted: delay === undefined };
+    state.temporaryImages.set(path, retry);
+    if (delay === undefined) {
+      if (state.authProbe?.path === path) state.authProbe.halted = true;
+      return;
+    }
+    const transport = state.transport;
+    retry.timer = setTimeout(() => {
+      retry.timer = undefined;
+      if (state.transport !== transport || state.temporaryImages.get(path) !== retry
+          || !state.listeners.size || !canSign(host) || signingSession(host) !== state.session
+          || host.authorityKey !== state.authority) return;
+      const current = this.signed(host, state, path);
+      if (current && canLoadImage(state, path)) this.loadImage(host, state, path, current, priority);
+    }, delay);
+  }
+
+  retryImages(input: unknown): void {
+    const state = this.bind(planHostFrom(input));
+    if (state.authProbe?.halted) state.authProbe = undefined;
+    for (const path of this.referenced) {
+      state.failures.delete(path);
+      clearTimeout(state.temporaryImages.get(path)?.timer);
+      state.temporaryImages.delete(path);
+    }
+    notify(state);
+  }
+
+  imageRetryBlocked(input: unknown, url: string | null | undefined): boolean {
+    const path = contentUrl(url);
+    if (!isProtected(path)) return false;
+    const state = this.bind(planHostFrom(input));
+    return !state.images.has(path) && (state.failures.get(path)?.terminal === true
+      || state.authProbe?.halted === true || state.temporaryImages.get(path)?.exhausted === true);
+  }
+
   private async decode(signed: string, signal: AbortSignal): Promise<DisplayImage> {
-    if (typeof Image === 'undefined') return { url: signed, bytes: 0 };
+    if (typeof Image === 'undefined') return { url: signed, bytes: 0, aspect: 0 };
     const source = new URL(signed, document.baseURI);
     if (source.protocol === 'blob:' || source.protocol === 'data:') {
-      await decodeImage(signed, signal);
-      return { url: signed, bytes: 0 };
+      const aspect = await decodeImage(signed, signal);
+      return { url: signed, bytes: 0, aspect };
     }
     if (source.origin !== location.origin) throw new ImageHttpError(403);
-    const response = await fetch(source, { credentials: 'same-origin', mode: 'same-origin', redirect: 'error', signal });
+    const temporary = () => { throw new TemporaryImageError('Protected image transfer interrupted'); };
+    const response = await fetch(source, { credentials: 'same-origin', mode: 'same-origin', redirect: 'error', signal })
+      .catch(temporary);
     if (!response.ok) throw new ImageHttpError(response.status);
-    const bytes = await response.blob();
+    const bytes = await response.blob().catch(temporary);
     if (bytes.type === 'image/svg+xml') {
       // Reusing an SVG as an image must not make it an openable same-origin
       // document without the server's CSP sandbox. Data documents are opaque.
       const url = await svgDataUrl(bytes, signal);
-      await decodeImage(url, signal);
-      return { url, bytes: url.length * 2 };
+      const aspect = await decodeImage(url, signal);
+      return { url, bytes: url.length * 2, aspect };
     }
     if (!RASTER_MIME.has(bytes.type)) throw new Error('Unsupported protected image type');
     const url = URL.createObjectURL(bytes);
-    try { await decodeImage(url, signal); }
-    catch (error) { URL.revokeObjectURL(url); throw error; }
-    return { url, blob: bytes, bytes: bytes.size };
+    try {
+      const aspect = await decodeImage(url, signal);
+      return { url, blob: bytes, bytes: bytes.size, aspect };
+    } catch (error) {
+      URL.revokeObjectURL(url);
+      throw error;
+    }
+  }
+
+  async imageAspect(input: unknown, url: string): Promise<number> {
+    const path = contentUrl(url);
+    if (!path) return 0;
+    if (!isProtected(path)) {
+      return decodeImage(path, AbortSignal.timeout(IMAGE_LOAD_MAX_MS)).catch(() => 0);
+    }
+    const host = planHostFrom(input), state = this.bind(host);
+    if (!await this.prepareImage(host, path, IMAGE_LOAD_MAX_MS)) return 0;
+    return state.images.get(path)?.aspect ?? 0;
   }
 
   /** Wait until a protected structural image can actually paint. */
-  prepareImage(input: unknown, url: string | null | undefined): Promise<boolean> {
+  prepareImage(input: unknown, url: string | null | undefined, timeout = PAINT_BARRIER_MAX_MS): Promise<boolean> {
     const path = contentUrl(url);
     if (!isProtected(path)) return Promise.resolve(true);
     const host = planHostFrom(input), state = this.bind(host), transport = state.transport;
@@ -442,12 +544,13 @@ export class ContentSigner {
         resolve(ready);
       };
       const check = () => {
-        if (state.transport !== transport || host.authorityKey !== this.authority) { finish(false); return; }
-        if (this.displayImage(host, path)) { finish(true); return; }
-        if (!canSign(host) || state.session === null || state.failures.get(path)?.terminal
+        if (state.transport !== transport || host.authorityKey !== this.authority
+            || host.authorityKey !== state.authority) { finish(false); return; }
+        if (this.displayImage(host, path, true)) { finish(true); return; }
+        if (!canSign(host) || state.session === null || this.imageRetryBlocked(host, path)
             || (state.retry.get(path)?.notBefore ?? 0) > this.now()) finish(false);
       };
-      const timer = setTimeout(() => finish(false), PAINT_BARRIER_MAX_MS);
+      const timer = setTimeout(() => finish(false), timeout);
       state.settlers.add(check);
       check();
     });

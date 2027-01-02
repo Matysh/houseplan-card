@@ -911,7 +911,7 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
             ${d.pdfs.length
               ? html`<div class="hpf-chips">
                   ${d.pdfs.map((p) => html`<span class="hpf-chip"><ha-icon icon="mdi:file-pdf-box" aria-hidden="true"></ha-icon>
-                    <a href="${safeUrl(this.host._display(p.url)) || '#'}" target="_blank" rel="noreferrer noopener">${p.name}</a>
+                    <a href="${safeUrl(this.host._displayLink(p.url)) || '#'}" target="_blank" rel="noreferrer noopener">${p.name}</a>
                     <button data-hp="action" data-action="marker-attachment-remove" data-value=${p.url} type="button" aria-label=${`${t('btn.delete')}: ${p.name}`} title=${t('btn.delete')}
                       @click=${() => this._removeMarkerPdf(p.url)}><ha-icon icon="mdi:close"></ha-icon></button></span>`)}
                 </div>`

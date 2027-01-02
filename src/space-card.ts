@@ -862,14 +862,15 @@ class HouseplanSpaceCard extends LitElement {
         this._decorAssets = new Map();
         this._backgroundAssetAuthority = undefined;
       }
-      const assetReady = !configChanged || await this._signer.prepareImage(
-        hass, this._candidateBackdrop(snap.config),
-      );
+      const backdrop = this._candidateBackdrop(snap.config);
+      const assetReady = !configChanged || await this._signer.prepareImage(hass, backdrop);
       if (!isCurrent()) return;
       if (!assetReady) {
         this._continuity.note('asset-failed');
         window.clearTimeout(this._reloadRetryTimer);
-        this._reloadRetryTimer = window.setTimeout(() => void this._load(true), 1000);
+        this._reloadRetryTimer = 0;
+        if (this._signer.imageRetryBlocked(hass, backdrop)) this._continuity.assetUnavailable();
+        else this._reloadRetryTimer = window.setTimeout(() => void this._load(true), 1000);
         return;
       }
       window.clearTimeout(this._reloadRetryTimer);
@@ -983,6 +984,7 @@ class HouseplanSpaceCard extends LitElement {
   }
 
   private _retryContinuity = (): void => {
+    this._signer.retryImages(this.hass);
     this._continuityDataReady = false;
     this._continuity.retry(this._continuity.recoveryReason || 'plan');
     void this._load(true);

@@ -129,9 +129,12 @@ external URLs or HA credentials are introduced into the renderer.
 Protected image requests share the signing session across HA card placements.
 Disconnects retire pending signatures and requests. Visible image loads wait
 for fresh signatures and share a two-request queue. The renderer reuses decoded
-local bytes across a reconnect. A 401 or an image error without HTTP status
-allows one fresh signature; a 403, repeat failure or unchanged signature ends
-recovery for that path until the session changes. SVG images use opaque data
+local bytes across a reconnect. An expired signature prompts one renewed
+authorization probe before other image loads resume. A repeat 401 or a 403 on
+the probe pauses image downloads for that session. Ordinary 403 and invalid
+image bytes stop after their applicable attempt budget. Temporary network
+and 408/429/5xx failures receive two delayed repeats. A new session or an
+explicit Retry clears the relevant failures. SVG images use opaque data
 URLs so they cannot become same-origin SVG documents outside the image view.
 
 `PLAN_ONLY_CAPABILITIES` enables transfer, printing, planImages, decorAssets and

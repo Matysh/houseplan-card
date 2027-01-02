@@ -1,3 +1,4 @@
+import { lazyPreview } from './editors/lazy-preview';
 import { captureToast } from './toast-presentation';
 import { captureWriteAuthority } from './config-write-context';
 import { dialogSession } from './editors/dialog-baseline';
@@ -107,27 +108,11 @@ export class HouseplanOnboardingRuntime {
   }
 
   public async _readPlanAspect(url: string): Promise<number> {
-    for (let i = 0; i < 40; i++) {
-      const src = this.host._display(url);
-      if (src) {
-        const ratio = await new Promise<number>((resolve) => {
-          const image = new Image();
-          image.onload = () => resolve(image.naturalWidth && image.naturalHeight
-            ? image.naturalWidth / image.naturalHeight : 0);
-          image.onerror = () => resolve(0);
-          image.src = src;
-        });
-        const current = this.host._spaceDialog;
-        if (current && current.planUrl === url && Number.isFinite(ratio) && ratio > 0) {
-          this.host._spaceDialog = { ...current, savedAspect: ratio };
-          return ratio;
-        }
-        return 0;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 150));
-      if (this.host._spaceDialog?.planUrl !== url) return 0;
-    }
-    return 0;
+    const ratio = await this.host._signer.imageAspect(this.host.planHost, url);
+    const current = this.host._spaceDialog;
+    if (current?.planUrl !== url || !Number.isFinite(ratio) || ratio <= 0) return 0;
+    this.host._spaceDialog = { ...current, savedAspect: ratio };
+    return ratio;
   }
 
   public async _deleteServerPlan(name: string): Promise<void> {
@@ -174,7 +159,7 @@ export class HouseplanOnboardingRuntime {
     return html`<div class="savedplans hpf-file-list">
       ${list.map((plan) => html`
         <div class="savedplan hpf-file-row ${plan.url === dialog.planUrl ? 'cur' : ''}">
-          <img class="hpf-file-thumbnail" src=${this.host._display(plan.url)} alt="" loading="lazy" decoding="async" />
+          <img class="hpf-file-thumbnail" src=${lazyPreview(plan.url, () => this.host._display(plan.url))} alt="" loading="lazy" decoding="async" />
           <div class="savedmeta">
             <b>${plan.name}</b>
             <span class="muted">${kb(plan.size)}${plan.used_by.length

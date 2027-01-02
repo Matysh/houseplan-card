@@ -1,3 +1,4 @@
+import { lazyPreview } from './editors/lazy-preview';
 import {
   type PlanGeometryDiagnostic, type PlanObjectRef, planObjectMatches, readPlanGeometryDiagnostic,
 } from './plan-object-deeplink';
@@ -644,6 +645,7 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   readonly _renderDevices: readonly DevItem[];
   _dirtyPos: Set<string>;
   _display: (url: string | null | undefined) => string;
+  _displayLink: (url: string | null | undefined) => string;
   _drag: { id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean; labelGesture?: object } | null;
   _deviceContacts: DeviceContactRenderer | undefined;
   _drawWallCm: number | null;
@@ -9192,27 +9194,11 @@ public _useServerPlan(url: string): void {
   }
 
 public async _readPlanAspect(url: string): Promise<number> {
-    for (let i = 0; i < 40; i++) {           // ~6 s, then give up quietly
-      const src = this.host._display(url);
-      if (src) {
-        const ratio = await new Promise<number>((res) => {
-          const img = new Image();
-          img.onload = () => res(img.naturalWidth && img.naturalHeight
-            ? img.naturalWidth / img.naturalHeight : 0);
-          img.onerror = () => res(0);
-          img.src = src;
-        });
-        const cur = this.host._spaceDialog;
-        if (cur && cur.planUrl === url && Number.isFinite(ratio) && ratio > 0) {
-          this.host._spaceDialog = { ...cur, savedAspect: ratio };
-          return ratio;
-        }
-        return 0;
-      }
-      await new Promise((r) => setTimeout(r, 150));
-      if (this.host._spaceDialog?.planUrl !== url) return 0;   // the user moved on
-    }
-    return 0;
+    const ratio = await this.host._signer.imageAspect(this.host.planHost, url);
+    const current = this.host._spaceDialog;
+    if (current?.planUrl !== url || !Number.isFinite(ratio) || ratio <= 0) return 0;
+    this.host._spaceDialog = { ...current, savedAspect: ratio };
+    return ratio;
   }
 
 public async _deleteServerPlan(name: string): Promise<void> {
@@ -9251,7 +9237,7 @@ public _renderServerPlans(d: NonNullable<typeof this.host._spaceDialog>): Templa
     return html`<div class="savedplans hpf-file-list">
       ${list.map((p) => html`
         <div class="savedplan hpf-file-row ${p.url === d.planUrl ? 'cur' : ''}">
-          <img class="hpf-file-thumbnail" src=${this.host._display(p.url)} alt="" loading="lazy" decoding="async" />
+          <img class="hpf-file-thumbnail" src=${lazyPreview(p.url, () => this.host._display(p.url))} alt="" loading="lazy" decoding="async" />
           <div class="savedmeta">
             <b>${p.name}</b>
             <span class="muted">${kb(p.size)}${p.used_by.length

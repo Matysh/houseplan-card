@@ -48,13 +48,17 @@ function hostStub(adoption, overrides = {}) {
     _continuity: {
       hasCompleteFrame: true,
       state: 'steady',
+      assetUnavailable: rec('assetUnavailable'),
       note: (event, detail) => { calls.push(`note:${event}`); host.notes.push([event, detail]); },
     },
     notes: [],
-    _signer: { prepareImage: async (_hass, url) => {
-      calls.push(`prepareImage:${url}`);
-      return overrides.prepareImage ? overrides.prepareImage(url) : (overrides.assetReady ?? true);
-    } },
+    _signer: {
+      imageRetryBlocked: () => overrides.imageRetryBlocked ?? false,
+      prepareImage: async (_hass, url) => {
+        calls.push(`prepareImage:${url}`);
+        return overrides.prepareImage ? overrides.prepareImage(url) : (overrides.assetReady ?? true);
+      },
+    },
     _cancelDeviceDrag: rec('cancelDeviceDrag'),
     _clearRoomFocus: rec('clearRoomFocus'),
     _cancelCameraTransition: rec('cancelCameraTransition'),
@@ -722,4 +726,19 @@ test('#1153 acceptance hashes the current mutable candidate and isolates every a
   assert.equal(first.config_fingerprint, contentFingerprint(first.config));
   adoption.stageLocalConfig(cfg('Unsent next draft'));
   assert.equal(adoption.snapshot(null).config.settings.nested.value, 'Next accepted value');
+});
+
+test('#2164 a final protected-backdrop refusal preserves the old frame and offers a manual retry', async () => {
+  const old = cfg('Old floor');
+  const adoption = adoptedWith(old, 3);
+  const host = hostStub(adoption, { assetReady: false, imageRetryBlocked: true });
+  const next = cfg('New floor');
+  next.spaces[0].bg = { href: '/api/houseplan/content/plans/_/new.svg' };
+  const result = await adoptAuthoritativeGated(host, {
+    cfgResp: { config: next, rev: 4 }, reason: 'config-reload', profile: 'reload',
+  });
+  assert.equal(result.status, 'asset-wait');
+  assert.equal(adoption.config, old);
+  assert.ok(host.calls.includes('assetUnavailable'));
+  assert.ok(!host.calls.includes('scheduleLoadRetry'));
 });

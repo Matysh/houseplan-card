@@ -372,6 +372,17 @@ export class VisualContinuityController {
     return true;
   }
 
+  assetUnavailable(): void {
+    if (this._disposed || this._state === 'recovery-error') return;
+    this._token++;
+    this._paintToken = -1;
+    this._paintTimedOut = true;
+    this._state = 'recovery-error';
+    this._recoveryReason = 'asset';
+    this.showOverlayNow();
+    this.changed();
+  }
+
   retry(reason: RecoveryReason = this._recoveryReason || 'plan'): number {
     return this.beginCandidate('retry', reason);
   }

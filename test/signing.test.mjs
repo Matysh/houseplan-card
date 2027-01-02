@@ -328,3 +328,23 @@ test('#2164 a reconnect deduplicates fresh signing and rejects an old WebSocket 
   assert.equal(calls.length, 3);
   first.dispose(); second.dispose();
 });
+
+test('#2164 a queued batch cannot sign into an authority its adapter has left', async () => {
+  const connection = {};
+  const { hass, calls } = makeHass();
+  const firstUser = { ...hass, connection, user: { id: 'first' } };
+  const moving = new HaPlanHost(firstUser), sibling = new HaPlanHost(firstUser);
+  const first = signer().s, second = signer().s;
+
+  assert.equal(first.display(moving, URL_A), '');
+  moving.update({ ...firstUser, user: { id: 'second' } });
+  await tick();
+  assert.equal(calls.length, 0, 'old queued authority never signs in the new user context');
+  assert.equal(second.display(sibling, URL_A), '');
+  await tick();
+  assert.equal(calls.length, 1, 'the still-authorized placement may sign normally');
+  calls[0].res({ urls: { [URL_A]: URL_A + '?authSig=FIRST' } });
+  await tick();
+  assert.ok(second.display(sibling, URL_A).endsWith('FIRST'));
+  first.dispose(); second.dispose();
+});

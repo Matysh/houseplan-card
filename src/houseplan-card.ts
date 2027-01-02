@@ -6565,6 +6565,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _retryContinuity = (): void => {
+    this._signer.retryImages(this.planHost);
     this._continuityDataReady = false;
     this._continuity.retry(this._continuity.recoveryReason || 'plan');
     if (!this._loading) void this._loadFromServer();
@@ -7977,6 +7978,10 @@ export class HouseplanCard extends LitElement {
   }
 
   private _signer = new ContentSigner(() => this.requestUpdate());
+
+  private _displayLink(url: string | null | undefined): string {
+    return this._signer.display(this.planHost, url);
+  }
 
   /** A verified local image, or no URL while it is being prepared. */
   private _display(url: string | null | undefined): string {
@@ -18434,7 +18439,7 @@ export class HouseplanCard extends LitElement {
           ${d.pdfs && d.pdfs.length
             ? html`<div class="inforow hpf-row"><span class="k hpf-label">${this._t('info.manuals')}</span><span class="pdflist">
                 ${d.pdfs.map(
-                  (p) => html`<a class="pdf hpf-link" href="${safeUrl(this._signer.display(this.planHost, p.url)) || '#'}" target="_blank" rel="noreferrer noopener">
+                  (p) => html`<a class="pdf hpf-link" href="${safeUrl(this._displayLink(p.url)) || '#'}" target="_blank" rel="noreferrer noopener">
                     <ha-icon icon="mdi:file-pdf-box"></ha-icon>${p.name}</a>`,
                 )}</span></div>`
             : nothing}

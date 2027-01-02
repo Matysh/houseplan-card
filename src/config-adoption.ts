@@ -418,8 +418,12 @@ export interface ConfigAdoptionHostPort extends PlanHostProvider {
     readonly hasCompleteFrame: boolean;
     readonly state: string;
     note(event: string, detail?: Record<string, unknown>): void;
+    assetUnavailable(): void;
   };
-  _signer: { prepareImage(hass: unknown, url: string): Promise<boolean> };
+  _signer: {
+    prepareImage(hass: unknown, url: string): Promise<boolean>;
+    imageRetryBlocked(hass: unknown, url: string): boolean;
+  };
   _cancelDeviceDrag(): unknown;
   _clearRoomFocus(pointer?: boolean): void;
   _cancelCameraTransition(commitTarget?: boolean, keepPresented?: boolean): void;
@@ -565,7 +569,9 @@ export async function adoptAuthoritativeGated(
   if (structuralChanged) {
     const firstView = input.profile === 'reload' && !adoption.config
       && !host._continuity.hasCompleteFrame && host._continuity.state === 'steady';
-    const backdrop = host._signer.prepareImage(planHostOf(host), host._candidateBackdrop(candidateConfig));
+    const plan = planHostOf(host);
+    const path = host._candidateBackdrop(candidateConfig);
+    const backdrop = host._signer.prepareImage(plan, path);
     if (firstView) {
       // Cold startup can prepare its geometry while the optional backdrop
       // signs and decodes. The startup presentation owns the visual wait.
@@ -576,7 +582,8 @@ export async function adoptAuthoritativeGated(
       if (!assetReady) {
         host._continuity.note('asset-failed');
         if (input.profile !== 'reload' || !input.canAdoptWithoutBackdrop?.()) {
-          host._scheduleLoadRetry(true);
+          if (host._signer.imageRetryBlocked(plan, path)) host._continuity.assetUnavailable();
+          else host._scheduleLoadRetry(true);
           return { status: 'asset-wait' };
         }
       }
