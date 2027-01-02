@@ -194,7 +194,7 @@ try {
         if (compact) await card._load(true);
         else await card._loadFromServer(true);
       }, { path, compact: plan.compact });
-      const retry = host.locator('[data-hp="asset-retry"] button');
+      const retry = host.locator('.hpf-asset-recovery button');
       await retry.waitFor({ state: 'visible', timeout: 8500 });
       assert.equal(counts.get(name), backdropFaults.get(name).length - 1);
       const retained = await host.evaluate((card, { before, compact, selector }) => {
@@ -213,7 +213,7 @@ try {
         const card = document.querySelector(tag);
         const raw = compact ? card?._backdropRaw() : card?._spaceModel()?.bg?.href;
         return raw === path && card._continuity.state === 'steady'
-          && !card.renderRoot.querySelector('[data-hp="asset-retry"]');
+          && !card.renderRoot.querySelector('.hpf-asset-recovery');
       }, { tag: plan.tag, path, compact: plan.compact }, { timeout: 22000 });
       assert.equal(counts.get(name), backdropFaults.get(name).length);
     }

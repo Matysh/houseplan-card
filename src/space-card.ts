@@ -993,7 +993,7 @@ class HouseplanSpaceCard extends LitElement {
   };
 
   private _renderRecoveryOverlay(): TemplateResult | typeof nothing {
-    if (this._continuity.assetRetryVisible) return html`<div class="hpf-asset-recovery" data-hp="asset-retry"
+    if (this._continuity.assetRetryVisible) return html`<div class="hpf-asset-recovery"
       role="status" @pointerdown=${(event: Event) => event.stopPropagation()}
       @click=${(event: Event) => event.stopPropagation()}>
       <span>${t(this._lang, 'continuity.background_unavailable')}</span>
