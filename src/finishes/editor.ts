@@ -64,12 +64,16 @@ export interface PaintEditorPort {
   upload(file: File): Promise<string>;
   enabled(): boolean;
   failure(): string | undefined;
+  recovering(): boolean;
+  floorColor(id: string): string | undefined;
   close(): void;
   undo(): void;
   redo(): void;
   history(): { undo?: string; redo?: string };
   changed(): void;
 }
+
+type FinishEditMode = 'replace' | 'recent' | 'adjust';
 
 const addressKey = (address: FinishAddress) => address.kind === 'wall'
   ? JSON.stringify([address.kind, address.edge.kind, address.edge.id, address.face])
@@ -118,7 +122,7 @@ export class PaintEditor {
   private group = false;
   private section: number | undefined = 0; // -1 is the common finish, undefined collapses all sections.
   private common?: PaintSection;
-  private commonFinish?: { value?: SurfaceFinish };
+  private commonFinish?: { value?: SurfaceFinish; keepColors: boolean };
   private commonColor?: string;
   private overrides = new Set<PaintSection>();
   private groupFlash = 0;
@@ -189,23 +193,19 @@ export class PaintEditor {
     }, false);
   }
 
-  private edits(): FinishChange[] {
-    const edits = this.expandedEdits();
-    if (!this.peerColors.size) return edits;
-    return edits.filter(edit => {
-      const color = this.peerColors.get(addressKey(edit.address));
-      if (color && edit.after) edit.after = { ...edit.after, color };
-      return !jsonValueEqual(edit.before ?? null, edit.after ?? null);
-    });
+  private colorForPeer(address: FinishAddress, finish?: SurfaceFinish): SurfaceFinish | undefined {
+    const color = this.peerColors.get(addressKey(address));
+    return color && finish ? { ...finish, color } : finish;
   }
 
-  private expandedEdits(): FinishChange[] {
+  private edits(): FinishChange[] {
     const draft = this.draft;
     if (!draft) return [];
+    const colorForPeer = (address: FinishAddress, finish?: SurfaceFinish) => this.colorForPeer(address, finish);
     if (this.group && this.target?.openingType && this.commonColor && !this.commonFinish) {
       // Only explicit per-part overrides copy material settings to the other openings.
       const edits = draft.edits(address => [...this.overrides].some(s => s.address === address)
-        ? this.related(address) : []);
+        ? this.related(address) : [], colorForPeer);
       const peers = this.target.sections.flatMap(s => this.overrides.has(s) ? [] : s.group ?? []);
       for (const address of [...peers, ...this.target.extraLeaves ?? []]) {
         const before = findFinish(draft.baseline, address);
@@ -214,7 +214,7 @@ export class PaintEditor {
       }
       return edits;
     }
-    const edits = draft.edits(address => this.related(address));
+    const edits = draft.edits(address => this.related(address), colorForPeer);
     if (this.group && this.commonFinish) {
       if (!this.commonFinish.value && !this.commonColor) {
         const ids = new Set((this.target?.sections.flatMap(section => section.group ?? []) ?? [])
@@ -227,16 +227,18 @@ export class PaintEditor {
       }
       for (const address of this.target?.extraLeaves ?? []) {
         const before = findFinish(draft.baseline, address);
-        const after = this.commonColor ? this.recolor(this.commonFinish.value, this.commonColor) : this.commonFinish.value;
+        const after = this.commonColor ? this.recolor(this.commonFinish.value, this.commonColor)
+          : this.colorForPeer(address, this.commonFinish.value);
         if (!jsonValueEqual(before ?? null, after ?? null)) edits.push({ address, before, after });
       }
     }
     if (!this.group || this.target?.selection.kind !== 'wall') return edits;
     const section = this.target.sections[0];
-    const after = draft.get(section.address);
+    const finish = draft.get(section.address);
     const changed = new Set(edits.map(edit => addressKey(edit.address)));
     for (const address of section.group ?? []) {
       const before = findFinish(draft.baseline, address);
+      const after = this.colorForPeer(address, finish);
       if (!changed.has(addressKey(address)) && !jsonValueEqual(before ?? null, after ?? null))
         edits.push({ address, before, after });
     }
@@ -393,7 +395,12 @@ export class PaintEditor {
   private sharedValue(): { value?: SurfaceFinish; mixed: boolean } {
     const parts = this.target?.sections ?? [];
     const first = parts.length ? this.draft?.get(parts[0].address) : undefined;
-    const mixed = parts.some(part => !jsonValueEqual(this.draft?.get(part.address) ?? null, first ?? null));
+    const style = (value: SurfaceFinish | undefined) => {
+      if (!value || !this.commonFinish?.keepColors) return value ?? null;
+      const { color: _base, ...parameters } = value;
+      return parameters;
+    };
+    const mixed = parts.some(part => !jsonValueEqual(style(this.draft?.get(part.address)), style(first)));
     return { value: mixed ? undefined : first, mixed };
   }
 
@@ -403,7 +410,9 @@ export class PaintEditor {
 
   private surfaceColor(address: FinishAddress): string {
     const key = addressKey(address);
-    const value = this.preview.has(key) ? this.preview.get(key)?.after : this.draft?.get(address);
+    // Toggling a group can show an implicit copy of the selected wall without
+    // an authored color change. Keep the peers' actual finishes in that case.
+    const value = this.draft?.dirty && this.preview.has(key) ? this.preview.get(key)?.after : this.draft?.get(address);
     const color = resolveFinish(value)?.color ?? value?.color;
     if (color) return color;
     if (address.kind === 'wallCut') return '#a2a8ae';
@@ -432,23 +441,26 @@ export class PaintEditor {
       if (saved) return saved;
       if (part?.colorOnly) return part.colorOnly.original;
     }
-    return '#e8e4de';
+    return (address.kind === 'floor' ? this.host.floorColor(address.id) : undefined) ?? '#e8e4de';
   }
 
-  private preservePeers(peers: readonly FinishAddress[], keep: boolean): void {
+  private updatePeerColors(peers: readonly FinishAddress[], mode: FinishEditMode): void {
+    if (mode === 'adjust') return;
     for (const peer of peers) {
-      if (keep) this.peerColors.set(addressKey(peer), this.surfaceColor(peer));
+      if (mode === 'recent') this.peerColors.set(addressKey(peer), this.surfaceColor(peer));
       else this.peerColors.delete(addressKey(peer));
     }
   }
 
-  private paintAll(finish?: SurfaceFinish, colorOnly?: string, recent = false): void {
+  private paintAll(finish?: SurfaceFinish, colorOnly?: string, mode: FinishEditMode = 'replace'): void {
     if (!this.target?.openingType || !this.draft || !this.host.enabled() || this.host.failure()) return;
-    this.peerColors.clear();
-    this.preservePeers(this.target.extraLeaves ?? [], recent);
+    if (mode !== 'adjust') this.peerColors.clear();
+    const parts = this.target.sections;
+    this.updatePeerColors([...parts.flatMap(({ address, group }) => [address, ...group ?? []]),
+      ...this.target.extraLeaves ?? []], mode);
     this.commonColor = colorOnly;
     if (!colorOnly) {
-      this.commonFinish = { value: finish };
+      this.commonFinish = { value: finish, keepColors: mode === 'recent' || mode === 'adjust' && !!this.commonFinish?.keepColors };
       this.overrides.clear();
       this.alternates.clear();
       if (!finish && this.target.selection.kind === 'opening') {
@@ -456,9 +468,9 @@ export class PaintEditor {
       }
     }
     this.galleryPart = undefined;
-    for (const { address, group } of this.target.sections) {
-      this.preservePeers(group ?? [], recent);
-      if (recent && finish) this.draft.set(address, { ...finish, color: this.surfaceColor(address) }, true);
+    for (const { address } of parts) {
+      const color = this.peerColors.get(addressKey(address));
+      if (color && finish) this.draft.set(address, { ...finish, color }, true);
       else if (colorOnly) this.draft.set(address, this.recolor(this.draft.get(address), colorOnly), true);
       else this.draft.set(address, finish, true);
     }
@@ -467,12 +479,13 @@ export class PaintEditor {
     this.change();
   }
 
-  private set(section: PaintSection, finish?: SurfaceFinish, recent = false): void {
+  private set(section: PaintSection, finish?: SurfaceFinish, mode: FinishEditMode = 'replace'): void {
     if (!this.host.enabled() || this.host.failure()) return;
     this.rememberStyle(finish);
-    if (section === this.common) return this.paintAll(finish, undefined, recent);
-    this.preservePeers([...section.same, ...section.group ?? []], recent);
-    if (recent && finish) finish = { ...finish, color: this.surfaceColor(section.address) };
+    if (section === this.common) return this.paintAll(finish, undefined, mode);
+    this.updatePeerColors([section.address, ...section.same, ...section.group ?? []], mode);
+    const color = this.peerColors.get(addressKey(section.address));
+    if (color && finish) finish = { ...finish, color };
     const mixed = this.baseline && this.related(section.address).some(peer =>
       !jsonValueEqual(findFinish(this.baseline!.space, peer) ?? null, finish ?? null));
     if (this.target?.openingType) this.overrides.add(section);
@@ -495,7 +508,8 @@ export class PaintEditor {
       next?.();
     } catch (error) {
       this.conflict = (error as { code?: string })?.code === 'conflict';
-      this.error = this.conflict ? '' : error instanceof Error ? error.message : '';
+      this.error = this.conflict ? '' : (error as { code?: string })?.code === 'finish_appearance_recovery'
+        ? paintCopy(this.host.language()).recovery : error instanceof Error ? error.message : '';
     } finally {
       this.saving = false;
       this.change();
@@ -533,7 +547,7 @@ export class PaintEditor {
       try { localStorage.setItem('houseplan.paint.recent-materials', JSON.stringify(this.recentMaterials)); } catch {}
     }
     if (recent && material) {
-      this.set(section, this.recentStyles.get(material) ?? defaultFinish(material), true);
+      this.set(section, this.recentStyles.get(material) ?? defaultFinish(material), 'recent');
       return;
     }
     const former = material && cache.get(JSON.stringify([key, material]));
@@ -624,7 +638,8 @@ export class PaintEditor {
     const image = finish?.image;
     const key = finish?.material;
     const count = this.host.units();
-    const update = (patch: Partial<SurfaceFinish>) => this.set(section, { ...(finish ?? defaultFinish('paint')), ...patch });
+    const update = (patch: Partial<SurfaceFinish>, mode: FinishEditMode = 'adjust') =>
+      this.set(section, { ...(finish ?? defaultFinish('paint')), ...patch }, mode);
     const dimensions = finishCellDimensions(finish) ?? [60, 60];
     const imageTile = !!image && (image.fit ?? 'tile') === 'tile';
     const axisKey = shared ? 'common' : addressKey(section.address);
@@ -689,8 +704,8 @@ export class PaintEditor {
         </div>` : nothing}
       ${raw && !finish ? html`<p role="status">${text.unknownMaterial}</p>` : nothing}
       ${!image || image.fit === 'contain' ? html`
-        ${this.color(image ? text.marginColor : text.color, finish?.color ?? (shared ? this.commonColor : undefined) ?? '#e8e4de',
-          color => shared && (!this.commonFinish || !raw) ? this.paintAll(undefined, color) : update({ color }), choices?.colors)}
+        ${this.color(image ? text.marginColor : text.color, finish?.color ?? (shared ? this.commonColor : undefined) ?? this.surfaceColor(section.address),
+          color => shared && (!this.commonFinish || !raw) ? this.paintAll(undefined, color) : update({ color }, 'replace'), choices?.colors)}
       ` : nothing}
       ${this.recentMaterials.length ? html`<div class="hp-paint-caption">${text.recentMaterials}</div>
         <div class="hp-paint-colors" role="group" aria-label=${text.recentMaterials}>
@@ -863,7 +878,7 @@ export class PaintEditor {
           @click=${() => this.beforeLeave(() => this.host.close())}><ha-icon icon="mdi:close"></ha-icon></button>
       `)}
       <div class="hp-prop-scroll" ?data-empty=${!this.target || !!inaccessible} ?inert=${this.saving}>
-        ${inaccessible ? html`<p class="hp-prop-group" role="status">${this.host.enabled() ? text.unavailable + ' ' + this.host.failure() : text.incompatible}</p>`
+        ${inaccessible ? html`<p class="hp-prop-group" role="status">${this.host.recovering() ? text.recovery : this.host.enabled() ? text.unavailable + ' ' + this.host.failure() : text.incompatible}</p>`
           : !this.target ? html`${propertiesHint(text.help)}${emptySketch('paint')}`
           : !sections.length ? html`${propertiesHint(text.unpaintable)}`
           : html`${this.target.openingType ? this.commonSection(sections, text) : nothing}

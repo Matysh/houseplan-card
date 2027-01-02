@@ -10,7 +10,11 @@ from typing import Any
 
 import voluptuous as vol
 
-from .finish_appearance import FINISH_APPEARANCE_VERSION, plan_finish_appearance_pending
+from .finish_appearance import (
+    FINISH_APPEARANCE_VERSION,
+    finish_appearance_pending,
+    plan_finish_appearance_pending,
+)
 
 SURFACE_FINISH_API = "surface_finish_api"
 SURFACE_FINISH_VERSION = 2
@@ -197,7 +201,7 @@ def _saved_finishes(space: dict) -> dict:
     return saved
 
 
-def guard_surface_finish_write(candidate: dict, previous: dict | None, capability: Any) -> None:
+def prepare_surface_finish_write(candidate: dict, previous: dict | None, capability: Any) -> dict:
     prior = previous or {}
     require_finish_appearance_ready(prior)
     if type(capability) is int and capability == SURFACE_FINISH_VERSION:
@@ -205,9 +209,22 @@ def guard_surface_finish_write(candidate: dict, previous: dict | None, capabilit
             settings = space.get("settings")
             if isinstance(settings, dict) and {"transparent_walls_3d", "opening_accent_3d"} & settings.keys():
                 raise SurfaceFinishClientOutdated("Reload House Plan before editing the old appearance settings")
-        return
+        spaces = candidate.get("spaces")
+        if not isinstance(spaces, list):
+            return candidate
+        updated = None
+        for index, space in enumerate(spaces):
+            if isinstance(space, dict) and FINISH_APPEARANCE_VERSION not in space and finish_appearance_pending(space):
+                if updated is None:
+                    updated = list(spaces)
+                # The editor authors the current model. An operation such as
+                # glazing a painted door must not be mistaken for old storage.
+                updated[index] = {**space, FINISH_APPEARANCE_VERSION: 1}
+        return {**candidate, "spaces": updated} if updated is not None else candidate
     if capability is not None and (type(capability) is not int or capability != 1):
         raise vol.Invalid("unsupported surface finish API")
+    if plan_finish_appearance_pending(candidate):
+        raise SurfaceFinishClientOutdated("Reload House Plan before changing the finishes or 3D appearance")
     before = {space.get("id"): space for space in _rows(prior, "spaces") if isinstance(space.get("id"), str)}
     after = {space.get("id"): space for space in _rows(candidate, "spaces") if isinstance(space.get("id"), str)}
     for space_id in before.keys() | after.keys():
@@ -215,12 +232,9 @@ def guard_surface_finish_write(candidate: dict, previous: dict | None, capabilit
         saved = _saved_finishes(old)
         if capability == 1 and max(required_surface_finish_api({"spaces": [old]}),
                                    required_surface_finish_api({"spaces": [new]})) < SURFACE_FINISH_VERSION:
-            # Even a v1 client must not restore retired 3D settings.
-            if not isinstance(new.get("settings"), dict) or not (
-                {"transparent_walls_3d", "opening_accent_3d"} & new["settings"].keys()
-            ):
-                continue
+            continue
         if saved != _saved_finishes(new) or (saved and capability is None and any(
             old.get(key) != new.get(key) for key in ("plan_graph", "wall_columns", "openings", "open_spans")
         )):
             raise SurfaceFinishClientOutdated("Reload House Plan before changing the finishes or 3D appearance")
+    return candidate

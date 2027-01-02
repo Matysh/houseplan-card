@@ -28,7 +28,7 @@ export interface EditorScene {
   /** Extra inputs of the 3D world, such as the selection outline. */
   world(space: SpaceModel, reducedMotion: boolean): Partial<Plan3dWorldInput>;
   /** Room outlines actually sent to the 3D scene in this frame. */
-  roomsRendered(rooms: ReadonlyArray<{ id: string; geometry: unknown }>): void;
+  roomsRendered(rooms: ReadonlyArray<{ id: string; geometry: unknown; color: string; opacity: number }>, paper: string): void;
 }
 
 /** One open editor. All its state lives here and ends with `dispose`. */

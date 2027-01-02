@@ -1,18 +1,15 @@
 import { difference, union, type Geom } from 'polyclip-ts';
 import { isoOpeningMasonryBands, type IsoOpeningBasis, type IsoOpeningSurface } from './iso-openings';
 import type { Plan3dVertex } from './plan-3d-mesh';
-import { ringBounds } from './plan-3d-local-polygons';
 import type { IsoOpeningRenderSurface } from './iso-scene-geometry';
 import type { PlanPoint } from './iso-projection';
 
-type WallFace = readonly (readonly Plan3dVertex[])[];
 type Polygon = readonly (readonly PlanPoint[])[];
 type Band = Readonly<{ polygons: readonly Polygon[]; low: number; high: number }>;
 type Side = { a: PlanPoint; b: PlanPoint; low: number; high: number };
 const SIDE_TOLERANCE = 1e-6;
 export const WALL_CUT_TICKS = 100_000;
 // Sample inside the masonry, past roundoff in both the shell and the finish.
-const CAP_SAMPLE_INSET = 100 / WALL_CUT_TICKS;
 const signedArea = (ring: readonly PlanPoint[]) => ring.reduce((area, [x, y], i) => {
   const [bx, by] = ring[(i + 1) % ring.length];
   return area + x * by - bx * y;
@@ -246,66 +243,6 @@ function lineSpans(loops: readonly (readonly (readonly number[])[])[],
   crossings.sort((a, b) => a - b);
   for (let i = 1; i < crossings.length; i += 2) spans.push([crossings[i - 1], crossings[i]]);
   return spans;
-}
-
-/** Find the nearest upper surface just inside each stretch of the cut.
- * A jamb may split the side below that surface. Its own height is no limit
- * on where to look for the cap, and rounded outer edges need not coincide. */
-export function plan3dMatchCutWallCaps<Paint>(sections: readonly Plan3dVertex[][],
-  caps: ReadonlyMap<Paint, readonly WallFace[]>) {
-  const capsByHeight = new Map<number, { paint: Paint; face: WallFace; bounds: ReturnType<typeof ringBounds> }[]>();
-  for (const [paint, faces] of caps) for (const face of faces) {
-    const height = face[0][0][2];
-    const level = capsByHeight.get(height) ?? [];
-    level.push({ paint, face, bounds: ringBounds(face[0].map(([x, y]) => [x, y])) });
-    capsByHeight.set(height, level);
-  }
-  const levels = [...capsByHeight].sort(([a], [b]) => a - b);
-  const matched = new Map<Paint, Plan3dVertex[][]>();
-  const plain: Plan3dVertex[][] = [];
-  for (const section of sections) {
-    const [[ax, ay, low], [bx, by], [, , high]] = section;
-    const length = Math.hypot(bx - ax, by - ay);
-    if (length <= SIDE_TOLERANCE) {
-      plain.push(section);
-      continue;
-    }
-    const dx = (bx - ax) / length, dy = (by - ay) / length;
-    const left = Math.min(ax, bx) - dy * CAP_SAMPLE_INSET, right = Math.max(ax, bx) - dy * CAP_SAMPLE_INSET;
-    const top = Math.min(ay, by) + dx * CAP_SAMPLE_INSET, bottom = Math.max(ay, by) + dx * CAP_SAMPLE_INSET;
-    const project = ([x, y]: readonly number[]) => ({
-      t: (x - ax) * dx + (y - ay) * dy,
-      // In an oriented wall ring, the masonry is on the left.
-      n: (y - ay) * dx - (x - ax) * dy - CAP_SAMPLE_INSET,
-    });
-    const at = (t: number, z: number): Plan3dVertex => t === 0 ? [ax, ay, z]
-      : t === length ? [bx, by, z] : [ax + t * dx, ay + t * dy, z];
-    const quad = (l: number, r: number) => [at(l, low), at(r, low), at(r, high), at(l, high)];
-    let remaining: Span[] = [[0, length]];
-    for (const [height, level] of levels) {
-      if (!remaining.length) break;
-      if (height < high) continue;
-      for (const { paint, face, bounds: [l,t,r,b] } of level) {
-        if (!remaining.length) break;
-        if (l > right || r < left || t > bottom || b < top) continue;
-        for (const [start, end] of lineSpans(face, project)) {
-          remaining = remaining.flatMap(([l, r]): Span[] => {
-            const from = Math.max(start, l), to = Math.min(end, r);
-            if (to - from <= SIDE_TOLERANCE) return [[l, r]];
-            const owned = matched.get(paint) ?? [];
-            owned.push(quad(from, to));
-            matched.set(paint, owned);
-            const rest: Span[] = [];
-            if (from - l > SIDE_TOLERANCE) rest.push([l, from]);
-            if (r - to > SIDE_TOLERANCE) rest.push([to, r]);
-            return rest;
-          });
-        }
-      }
-    }
-    plain.push(...remaining.map(([l, r]) => quad(l, r)));
-  }
-  return { plain, matched };
 }
 
 /** The higher slab owns any area still covered at the height step. */

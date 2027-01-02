@@ -95,7 +95,7 @@ def materialize_plan_finish_appearance(config: dict) -> dict:
             shade = accent.get("c")
             valid_shade = isinstance(shade, str) and shade.lower() != "#ffffff" and accent.get("a", 1) != 0
             for opening in _rows(space, "openings"):
-                if valid_shade and opening.get("type") != "passage":
+                if valid_shade:
                     opening.setdefault("legacy_tint_3d", accent)
                 edges = _legacy_leaf_edges(opening)
                 if edges:

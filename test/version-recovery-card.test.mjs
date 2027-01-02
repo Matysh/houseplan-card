@@ -267,3 +267,13 @@ test('#1330 attach is a literal runtime capability and disappears with authority
   adoptCardConfigCapabilities(host,{wall_node_attach_api:1});adoptCardConfigCapabilities(host,null);
   assert.equal(host._haWallNodeAttachApi,null);
 });
+
+test('#2161 a failed finish migration has its own recovery state', () => {
+  const host = { _syncVersionRecovery() {} };
+  adoptCardConfigCapabilities(host, { surface_finish_api: 1, finish_appearance_recovery: true });
+  assert.equal(host._haSurfaceFinishApi, 1);
+  assert.equal(host._haFinishAppearanceRecovery, true);
+  adoptCardConfigCapabilities(host, { surface_finish_api: 2 });
+  assert.equal(host._haSurfaceFinishApi, 2);
+  assert.equal(host._haFinishAppearanceRecovery, false);
+});

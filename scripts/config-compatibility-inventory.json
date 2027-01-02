@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "279de41a4599f3e90d5fd537b5dd06f62463aa2fe4fb2a64ba94771dc907a815",
+  "matchesSha256": "cdada3680c52a2d9caf6032ac97666c0fbbc423c3a6774b9c4bbbbb905de93eb",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -4497,16 +4497,6 @@
       "kind": "branch",
       "owner": "external-screen-projection",
       "reason": "The original quarter-turn profile decoder remains for v1/v2 while only v3 accepts authored independent view/rotation."
-    },
-    {
-      "id": "fcda0bb87866a93ed5a36510",
-      "path": "src/finishes/editor.ts",
-      "line": 430,
-      "text": "${inaccessible ? html`<p class=\"hp-prop-group\" role=\"status\">${this.host.enabled() ? text.unavailable + ' ' + this.host.failure() : text.incompatible}</p>`",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Explains the server capability required for the current Paint editor; no stored-data decoder."
     },
     {
       "id": "de9bfca668e916d008e9b6b0",
@@ -10169,16 +10159,6 @@
       "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
     },
     {
-      "id": "e1b90be7da006f39848fa5af",
-      "path": "src/surface-finish.ts",
-      "line": 67,
-      "text": "if (opening.type === 'passage') delete opening.legacy_tint_3d;",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "room-appearance",
-      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
-    },
-    {
       "id": "c8157f1e6d0cf17fc3802e4f",
       "path": "src/types.ts",
       "line": 360,
@@ -10313,6 +10293,16 @@
       "path": "src/plan-3d-world.ts",
       "line": 1910,
       "text": "this.replace(this.wallBase, [this.planarInk(paint.texture, bounds, 0, display.legacyWallAppearance?.transparent ? display.wallFill.a : 1 - (display.wallTransparency3d ?? 0) / 100, -.75)]);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "room-appearance",
+      "reason": "#2161 retains or protects the previous 3D appearance during migration and subsequent reads of saved plans."
+    },
+    {
+      "id": "9e7864f8574c7a238a969a4c",
+      "path": "src/finishes/editor.ts",
+      "line": 881,
+      "text": "${inaccessible ? html`<p class=\"hp-prop-group\" role=\"status\">${this.host.recovering() ? text.recovery : this.host.enabled() ? text.unavailable + ' ' + this.host.failure() : text.incompatible}</p>`",
       "occurrence": 1,
       "kind": "branch",
       "owner": "room-appearance",

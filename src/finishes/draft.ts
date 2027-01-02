@@ -177,16 +177,18 @@ export class SurfaceFinishDraft {
     return entry ? entry.after : columnFinishOf(findFinish(this.baseline, address));
   }
 
-  edits(expand?: (address: FinishAddress) => readonly FinishAddress[]): FinishChange[] {
-    const output = new Map([...this.changes].filter(([, row]) => !jsonValueEqual(row.before ?? null, row.after ?? null)));
-    if (expand) {
-      for (const { address, after } of this.changes.values()) {
-        for (const peer of expand(address)) {
-          const key = keyOf(peer), before = findFinish(this.baseline, peer);
-          if (!output.has(key) && !jsonValueEqual(before ?? null, after ?? null))
-            output.set(key, { address: peer, before, after });
-        }
-      }
+  edits(expand?: (address: FinishAddress) => readonly FinishAddress[],
+    valueFor: (address: FinishAddress, after?: SurfaceFinish) => SurfaceFinish | undefined = (_address, after) => after): FinishChange[] {
+    const output = new Map<string, FinishChange>();
+    const add = (address: FinishAddress, before: FinishChange['before'], proposed?: SurfaceFinish) => {
+      const after = valueFor(address, proposed);
+      const key = keyOf(address);
+      if (!output.has(key) && !jsonValueEqual(before ?? null, after ?? null))
+        output.set(key, { address, before, after });
+    };
+    for (const { address, before, after } of this.changes.values()) add(address, before, after);
+    if (expand) for (const { address, after } of this.changes.values()) {
+      for (const peer of expand(address)) add(peer, findFinish(this.baseline, peer), after);
     }
     return [...output.values()];
   }

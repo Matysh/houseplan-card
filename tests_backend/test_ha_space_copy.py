@@ -577,3 +577,36 @@ async def test_2161_failed_migration_can_be_retried_and_preserves_a_downloadable
     assert result["surface_finish_api"] == 2
     assert result["config"]["spaces"][0]["settings"]["wall_transparency_3d"] == 55
     assert result["config"]["spaces"][0]["openings"][0]["legacy_tint_3d"] == tint
+
+async def test_2161_glazing_a_saved_painted_door_keeps_the_current_write_api(hass, hass_ws_client):
+    source = await setup_source(hass, "wall", 11)
+    door = source["spaces"][0]["openings"][0]
+    door["finish"] = {"leaf_a": {"material": "paint", "color": "#334455"}}
+    await get_data(hass).config_store.async_save({"rev": 7, "config": source})
+    client = await hass_ws_client(hass)
+    before = await read(client)
+    assert before["surface_finish_api"] == 2
+    assert "finish_appearance_version" not in before["config"]["spaces"][0]
+    candidate = copy.deepcopy(before["config"])
+    candidate["spaces"][0]["openings"][0]["light_transparent"] = True
+    message = {"type": "houseplan/config/set", "config": candidate, "expected_rev": before["rev"]}
+    await client.send_json_auto_id({**message, "surface_finish_api": 1})
+    outdated = await client.receive_json()
+    assert outdated["error"]["code"] == "surface_finish_client_outdated", outdated
+    assert (await read(client))["rev"] == before["rev"]
+    await client.send_json_auto_id({**message, "surface_finish_api": 2})
+    accepted = await client.receive_json()
+    assert accepted["success"], accepted
+    reopened = await read(client)
+    assert reopened["surface_finish_api"] == 2 and "finish_appearance_recovery" not in reopened
+    stored = reopened["config"]["spaces"][0]
+    assert stored["finish_appearance_version"] == 1
+    assert stored["openings"][0]["finish"] == door["finish"]
+    assert stored["openings"][0]["light_transparent"] is True
+    assert "legacy_leaf_edge_3d" not in stored["openings"][0]
+    reopened["config"]["spaces"][0]["openings"][0].pop("light_transparent")
+    await client.send_json_auto_id({**message, "config": reopened["config"], "expected_rev": reopened["rev"],
+                                    "surface_finish_api": 2})
+    reverted = await client.receive_json()
+    assert reverted["success"], reverted
+    assert (await read(client))["surface_finish_api"] == 2

@@ -739,3 +739,17 @@ test('#2161 clears the legacy tint and edge snapshots in the same change and res
   assert.equal(updated.openings[0].legacy_leaf_edge_3d, undefined);
   assert.deepEqual(updateFinishes(updated, changes, 'undo'), space);
 });
+
+test('#2161 empty openings keep their migrated reveal color after an ordinary edit', async () => {
+  const { retainOpeningFinish } = await import('../test-build/surface-finish.js');
+  const opening = { id: 'gap', type: 'passage', length: 1.2, legacy_tint_3d: { c: '#554433', a: .45 } };
+  retainOpeningFinish(opening);
+  assert.deepEqual(opening.legacy_tint_3d, { c: '#554433', a: .45 });
+});
+
+test('#2161 an unfinished floor gets the plan paper or the visible fill over it', async () => {
+  const { visibleFloorColor } = await import('../test-build/iso-materials.js');
+  assert.equal(visibleFloorColor(undefined, 0, 'rgb(24, 36, 46)'), '#18242e');
+  assert.equal(visibleFloorColor('#346788', 1, 'rgb(24, 36, 46)'), '#346788');
+  assert.equal(visibleFloorColor('#aabbcc', .5, 'rgb(24, 36, 46)'), '#61707d');
+});

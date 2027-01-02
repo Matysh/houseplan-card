@@ -91,7 +91,8 @@ from .surface_finish import (
     SURFACE_FINISH_API,
     SURFACE_FINISH_VERSION,
     SurfaceFinishClientOutdated,
-    guard_surface_finish_write,
+    SurfaceFinishMigrationPending,
+    prepare_surface_finish_write,
     require_finish_appearance_ready,
 )
 from .validation import (
@@ -458,7 +459,7 @@ class PlanCommands:
                     prepared = prepare_node_delete(previous, message["space_id"], message["intent"],
                                                    direction, message.get("before_space"))
                     candidate = prepared.candidate
-                    guard_surface_finish_write(candidate, previous, message.get(SURFACE_FINISH_API))
+                    candidate = prepare_surface_finish_write(candidate, previous, message.get(SURFACE_FINISH_API))
                     validate_wall_model_transition(candidate, previous)
                     candidate = CONFIG_SCHEMA(candidate)
                     validate_opening_passages(candidate, previous)
@@ -471,7 +472,7 @@ class PlanCommands:
                     trusted = transaction.cache.schema_clean_rev == rev
                     candidate = node_move_candidate(previous, message["space_id"], message["intent"],
                                                     direction, message.get("before_space"), trusted_current=trusted)
-                    guard_surface_finish_write(candidate, previous, message.get(SURFACE_FINISH_API))
+                    candidate = prepare_surface_finish_write(candidate, previous, message.get(SURFACE_FINISH_API))
                     scope = (ordinary_write_scope(candidate, previous) if trusted
                              else OrdinaryWriteScope(set(), set(), "stored document not stamped"))
                     touched = None if scope.full else scope.touched_spaces
@@ -488,7 +489,7 @@ class PlanCommands:
 
             try:
                 candidate, counts = await self.cpu.run(validate_node)
-            except SurfaceFinishClientOutdated as error:
+            except (SurfaceFinishClientOutdated, SurfaceFinishMigrationPending) as error:
                 raise CommandError(error.code, str(error)) from error
             except (NodeDeleteError, NodeMoveError, GraphError, JunctionLimitError,
                     WallModelClientOutdatedError, OpeningPassageError,
@@ -612,7 +613,7 @@ class PlanCommands:
                     nonlocal touched
                     source = prepare_graph_candidate(source, previous, message.get("graph_change"), schema_will_validate=True)
                     if floor_edit is None:
-                        guard_surface_finish_write(source, previous, message.get(SURFACE_FINISH_API))
+                        source = prepare_surface_finish_write(source, previous, message.get(SURFACE_FINISH_API))
                     scope = (ordinary_write_scope(source, previous) if scoped
                              else OrdinaryWriteScope(set(), set(), "stored document not stamped"))
                     touched = None if scope.full else set(scope.touched_spaces)
@@ -646,7 +647,7 @@ class PlanCommands:
 
             try:
                 candidate, counts = await self.cpu.run(validate_config)
-            except SurfaceFinishClientOutdated as error:
+            except (SurfaceFinishClientOutdated, SurfaceFinishMigrationPending) as error:
                 raise CommandError(error.code, str(error)) from error
             except (DuplicateMarkerIdError, JunctionLimitError, MarkerControlError, OpeningPassageError,
                     PartitionOpeningHostError, PartitionOpeningJambMarginError, WallModelClientOutdatedError,
@@ -905,7 +906,7 @@ class PlanCommands:
                 def normalize(candidate):
                     validate_opening_passages(candidate, previous)
                     candidate = prepare_graph_candidate(candidate, previous, message.get("graph_change"), force=True)
-                    guard_surface_finish_write(candidate, previous, message.get(SURFACE_FINISH_API))
+                    candidate = prepare_surface_finish_write(candidate, previous, message.get(SURFACE_FINISH_API))
                     validate_wall_model_transition(candidate, previous)
                     return CONFIG_SCHEMA(candidate)
 
@@ -933,7 +934,7 @@ class PlanCommands:
 
             try:
                 candidate, layout, counts = await self.cpu.run(validate_optimize)
-            except SurfaceFinishClientOutdated as error:
+            except (SurfaceFinishClientOutdated, SurfaceFinishMigrationPending) as error:
                 raise CommandError(error.code, str(error)) from error
             except (DuplicateMarkerIdError, JunctionLimitError, MarkerControlError, OpeningPassageError,
                     PartitionOpeningHostError, PartitionOpeningJambMarginError, WallModelClientOutdatedError,

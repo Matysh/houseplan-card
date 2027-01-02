@@ -4220,6 +4220,7 @@ export class HouseplanCard extends LitElement {
   public _haLightModelsApi: number | null = null;
   private _haPlanLightingApi: number | null = null;
   private _haSurfaceFinishApi: number | null = null;
+  private _haFinishAppearanceRecovery = false;
   private _haSummaryPanelApi: number | null = null;
   private _haExternalScreensApi: number | null = null;
   private _haExternalScreensEventsApi: number | null = null;
@@ -12153,6 +12154,11 @@ export class HouseplanCard extends LitElement {
       this._cacheSnapshot();
       // The server settled a lamp link this write got wrong; its plan is the truth.
       if ((response as { light_models?: { changed?: number } })?.light_models?.changed) void this._reloadConfigOnly(true);
+    } catch (error) {
+      if ((error as { code?: string })?.code !== 'finish_appearance_recovery') throw error;
+      const { paintCopy } = await import('./finishes/strings');
+      throw Object.assign(new Error(paintCopy(langOf(this._presentation, this._config?.language)).recovery),
+        { code: 'finish_appearance_recovery', cause: error });
     } finally {finish();}
   }
 
@@ -15910,7 +15916,7 @@ export class HouseplanCard extends LitElement {
         return floor.geom ?? [[floor.floor]];
       }, this._finishImageSource, sessionScene ? (id, room) => sessionScene.finish({ kind: 'floor', id }, room.finish?.floor) : undefined);
       const paintedRoomInputs = rooms3d(roomFills);
-      sessionScene?.roomsRendered(paintedRoomInputs);
+      sessionScene?.roomsRendered(paintedRoomInputs, this._isoFirstFrame.paperColor);
       const sectionHeight = sceneWallSectionHeight(CANONICAL_VIEW_BASIS, this._curSpaceCfg);
       const authority = this.planHost.authorityKey;
       const profile = this._profileViewport;

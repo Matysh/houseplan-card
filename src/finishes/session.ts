@@ -3,6 +3,7 @@ import { saveEditorSpace } from '../editor-space-save';
 import type { HouseplanEditorHostPort, HouseplanEditorRuntime } from '../houseplan-editor-runtime';
 import { langOf } from '../i18n';
 import { sceneWallSectionHeight } from '../iso-projection';
+import { visibleFloorColor } from '../iso-materials';
 import { RENDER_UNITS_PER_CM } from '../physical-coordinates';
 import { STAIR_FINISHES, type Stair } from '../stairs';
 import { CANONICAL_VIEW_BASIS } from '../view-coordinate-basis';
@@ -18,6 +19,7 @@ const MAX_IMAGE_SIDE = 2048;
 export interface PaintSessionHost extends HouseplanEditorHostPort {
   readonly _editorRuntime: HouseplanEditorRuntime | null;
   readonly _haSurfaceFinishApi: number | null;
+  readonly _haFinishAppearanceRecovery: boolean;
   readonly _plan3dFailure?: { space: string } | null;
   readonly _plan3dHost?: { paintPick(x: number, y: number): PaintWorldHit | undefined | null } | null;
 }
@@ -26,7 +28,8 @@ class PaintSession implements EditorSession {
   readonly editor: PaintEditor;
   readonly scene: EditorScene;
   /** Room outlines of the presented scene: a floor is picked by them. */
-  rooms: ReadonlyArray<{ id: string; geometry: unknown }> = [];
+  rooms: Parameters<EditorScene['roomsRendered']>[0] = [];
+  private paper = '';
 
   constructor(private readonly host: PaintSessionHost, controls: EditorSessionControls) {
     const runtime = host._editorRuntime!;
@@ -39,6 +42,11 @@ class PaintSession implements EditorSession {
         return space && { scope, space: structuredClone(space), revision: host._cfgRev };
       },
       enabled: () => this.interactive,
+      recovering: () => host._haFinishAppearanceRecovery,
+      floorColor: id => {
+        const room = this.rooms.find(room => room.id === id);
+        return visibleFloorColor(room?.color, room?.opacity ?? 0, this.paper);
+      },
       failure: () => host._plan3dFailure?.space === host._space ? 'WebGL' : undefined,
       selectTarget: selection => this.target(selection),
       save: (scope, revision, edits) => saveEditorSpace(host, runtime, {
@@ -73,7 +81,7 @@ class PaintSession implements EditorSession {
         },
         paintSelection: editor.outline(reducedMotion),
       }),
-      roomsRendered: rooms => { this.rooms = rooms; },
+      roomsRendered: (rooms, paper) => { this.rooms = rooms; this.paper = paper; },
     };
   }
 

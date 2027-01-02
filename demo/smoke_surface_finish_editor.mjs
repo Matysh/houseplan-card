@@ -365,6 +365,11 @@ try {
 const finishToCopy = defaultFinish('paint', FINISH_MATERIALS.paint.colors[0]);
 const grouped = await startIsoPaintScene({
   editableFinishes: true,
+  initScript: () => {
+    localStorage.setItem('houseplan.paint.recent-materials', JSON.stringify(['wood']));
+    localStorage.setItem('houseplan.paint.recent-styles',
+      JSON.stringify({ wood: { material: 'wood', variant: 'board', gloss: 'satin', angle: 35, offset_cm: [1, 3] } }));
+  },
   configureFixture(fixture) {
     fixture.config = currentGraphFixture(fixture.config);
     const space = fixture.config.spaces[0];
@@ -376,6 +381,7 @@ const grouped = await startIsoPaintScene({
     });
     fixture.config.spaces[0] = projectGraphSpace(space, { ...space.plan_graph, edges }).space;
     const floor = fixture.config.spaces[0];
+    floor.rooms[0].settings = { fill_mode: 'custom', custom_fill: { c: '#346788', a: 1 } };
     floor.stairs = [{ id: 'paint-test', kind: 'straight',
       x: .145, y: .157, length: .115, width: .075, height_cm: 250, angle: 90, railing: 'left', direction: 'forward' }];
     floor.openings.filter(opening => opening.type === 'window').at(-1).opening_features = {
@@ -389,8 +395,11 @@ const grouped = await startIsoPaintScene({
     const graphRoom = neighbor.plan_graph.rooms.find(room => room.room === previousRoomId);
     if (graphRoom) graphRoom.room = floorId;
     fixture.config.spaces.push(neighbor);
-    floor.openings.find(opening => opening.type === 'door').finish = Object.fromEntries(
-      ['leaf_a', 'leaf_b', 'leaf_edge', 'frame', 'reveal'].map(part => [part, finishToCopy]));
+    const doors = floor.openings.filter(opening => opening.type === 'door');
+    const parts = ['leaf_a', 'leaf_b', 'leaf_edge', 'frame', 'reveal'];
+    const colors = ['#553355', '#446644', '#773322', '#455570', '#886545'];
+    doors[0].finish = Object.fromEntries(parts.map(part => [part, finishToCopy]));
+    doors[1].finish = Object.fromEntries(parts.map((part, index) => [part, { material: 'paint', color: colors[index] }]));
   },
 });
 try {
@@ -400,9 +409,36 @@ try {
   await panel.waitFor();
   await page.waitForFunction(() => window.__isoPaint._plan3dHost?.world.paintPick);
   await settleIsoPaint(page);
+  const currentEdits = () => page.evaluate(() => window.__isoPaint._editorSessions.session.editor.edits());
+  const changeRotation = async (scope, before = '35', after = '71') => {
+    const input = scope.getByRole('spinbutton', { name: 'Rotation', exact: true });
+    assert.equal(await input.inputValue(), before);
+    await input.fill(after);
+    await input.press('Tab');
+  };
+  const recentWood = scope => scope.getByRole('group', { name: 'Recent materials' })
+    .getByRole('button', { name: 'Wood', exact: true });
+  const clearDraft = async () => {
+    await panel.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await panel.locator('[data-empty]').waitFor();
+  };
+  const customId = await page.evaluate(() => window.__isoPaint._curSpaceCfg.rooms[0].id);
+  await page.evaluate(id => window.__isoPaint._editorSessions.session.pick({ kind: 'floor', id }), customId);
+  await recentWood(panel).click();
+  assert.equal((await currentEdits())[0]?.after.color, '#346788');
+  await clearDraft();
   const position = await visibleSurface(page, 'wall');
   await page.mouse.click(position.x, position.y);
   const checkbox = panel.getByRole('checkbox');
+  await checkbox.check();
+  await recentWood(panel).click();
+  await changeRotation(panel);
+  const variedWalls = await currentEdits();
+  assert.ok(new Set(variedWalls.map(edit => edit.after.color)).size > 1);
+  assert.ok(variedWalls.every(edit => edit.after.color === edit.before.color
+    && edit.after.angle === 71 && edit.after.gloss === 'satin'));
+  await clearDraft();
+  await page.mouse.click(position.x, position.y);
   const save = panel.getByRole('button', { name: 'Save', exact: true });
   assert.equal(await save.isDisabled(), true);
   await checkbox.check();
@@ -468,6 +504,17 @@ try {
   const edits = () => page.evaluate(() => window.__isoPaint._editorSessions.session.editor.edits());
   const writeCount = () => page.evaluate(() => window.__paintConfigWrites.length);
 
+  await pick(openings.door[1]);
+  await doorGroup.check();
+  await recentWood(common).click();
+  assert.equal(await common.locator('[data-hp-material="wood"]').getAttribute('aria-pressed'), 'true');
+  await changeRotation(common, '71', '96');
+  const variedDoors = (await edits()).filter(edit => openings.door.slice(0, 2).includes(edit.address.id));
+  assert.equal(variedDoors.length, 10);
+  assert.ok(new Set(variedDoors.map(edit => edit.after.color)).size >= 5);
+  assert.ok(variedDoors.every(edit => edit.after.color === edit.before.color
+    && edit.after.angle === 96 && edit.after.gloss === 'satin'));
+  await clearDraft();
   await pick(openings.door[0]);
   await common.getByRole('button', { name: 'Original finish', exact: true }).click();
   await common.getByRole('group', { name: 'Color', exact: true })

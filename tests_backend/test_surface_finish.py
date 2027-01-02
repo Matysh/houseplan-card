@@ -8,7 +8,7 @@ from custom_components.houseplan.core.content_index import ContentRef, content_r
 from custom_components.houseplan.core.decor_assets import asset_refs
 from custom_components.houseplan.core.surface_finish import (
     SurfaceFinishClientOutdated,
-    guard_surface_finish_write,
+    prepare_surface_finish_write,
     validate_finish,
 )
 
@@ -63,21 +63,21 @@ def test_legacy_client_may_change_unrelated_fields_without_losing_finish():
     previous = {"spaces": [{**finished_space(), "finish_appearance_version": 1}]}
     candidate = deepcopy(previous)
     candidate["spaces"][0]["rooms"][0]["name"] = "Updated name"
-    guard_surface_finish_write(candidate, previous, None)
+    prepare_surface_finish_write(candidate, previous, None)
 
     candidate["spaces"][0]["openings"][0]["angle"] = 90
     with pytest.raises(SurfaceFinishClientOutdated):
-        guard_surface_finish_write(candidate, previous, None)
-    guard_surface_finish_write(candidate, previous, 1)
+        prepare_surface_finish_write(candidate, previous, None)
+    prepare_surface_finish_write(candidate, previous, 1)
 
 
 def test_legacy_client_cannot_remove_or_introduce_finishes():
     painted = {"spaces": [{**finished_space(), "finish_appearance_version": 1}]}
     blank = {"spaces": [{"id": "floor"}]}
     with pytest.raises(SurfaceFinishClientOutdated):
-        guard_surface_finish_write(blank, painted, None)
+        prepare_surface_finish_write(blank, painted, None)
     with pytest.raises(SurfaceFinishClientOutdated):
-        guard_surface_finish_write(painted, blank, None)
+        prepare_surface_finish_write(painted, blank, None)
 
 
 @pytest.mark.parametrize("old_alpha, already_set, expected", [(0.35, None, 65), (0, None, 100), (0, 0, 0)])
@@ -93,14 +93,15 @@ def test_2161_migrates_glazing_and_transparency_without_mutating_sources(old_alp
                                             {"id": "b", "finish": {"top": alternative}}],
                           "openings": [{"id": "glass", "type": "door", "light_transparent": True,
                                         "finish": {"leaf_a": coat, "leaf_b": alternative}},
-                                       {"id": "solid", "type": "door", "finish": {"leaf_a": coat}}]},
+                                       {"id": "solid", "type": "door", "finish": {"leaf_a": coat}},
+                                       {"id": "open", "type": "passage"}]},
                          {"id": "other"}]}
     if already_set is not None:
         source["spaces"][0]["settings"]["wall_transparency_3d"] = already_set
     before = deepcopy(source)
     migrated = materialize_plan_finish_appearance(source)
     first, other = migrated["spaces"]
-    glass, solid = first["openings"]
+    glass, solid, passage = first["openings"]
     assert other == {"id": "other"}
     assert first["settings"] == {"wall_transparency_3d": expected}
     assert first["finish_appearance_version"] == 1
@@ -108,7 +109,8 @@ def test_2161_migrates_glazing_and_transparency_without_mutating_sources(old_alp
     assert first["wall_segments"] == before["spaces"][0]["wall_segments"]
     assert glass["legacy_leaf_edge_3d"] == {"leaf_a": coat, "leaf_b": alternative}
     assert "legacy_leaf_edge_3d" not in solid
-    assert [opening["legacy_tint_3d"] for opening in first["openings"]] == [tint, tint]
+    assert [opening["legacy_tint_3d"] for opening in first["openings"]] == [tint, tint, tint]
+    assert passage["type"] == "passage"
     assert source == before
     assert materialize_plan_finish_appearance(migrated) is migrated
 
@@ -139,12 +141,12 @@ def test_2161_api1_cannot_remove_new_edge_or_return_the_old_transparency_flag():
                                 "leaf_edge": {"material": "paint", "color": "#224455"}}}]}]}
     ordinary = deepcopy(previous)
     ordinary["spaces"][0]["title"] = "Updated"
-    guard_surface_finish_write(ordinary, previous, 1)
+    prepare_surface_finish_write(ordinary, previous, 1)
     removing_edge = deepcopy(previous)
     removing_edge["spaces"][0]["openings"][0].pop("finish")
     with pytest.raises(SurfaceFinishClientOutdated):
-        guard_surface_finish_write(removing_edge, previous, 1)
-    guard_surface_finish_write(removing_edge, previous, 2)
+        prepare_surface_finish_write(removing_edge, previous, 1)
+    prepare_surface_finish_write(removing_edge, previous, 2)
     ordinary["spaces"][0]["settings"]["transparent_walls_3d"] = True
     with pytest.raises(SurfaceFinishClientOutdated):
-        guard_surface_finish_write(ordinary, previous, 1)
+        prepare_surface_finish_write(ordinary, previous, 1)

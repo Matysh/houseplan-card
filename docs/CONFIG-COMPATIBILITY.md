@@ -2754,9 +2754,9 @@ edge `props.finish`, room `finish.floor`, column `finish`, and opening
 these values. Whole-house archives declare `surface_finish_api` when needed.
 The media references keep their content IDs and count as uses of gallery files.
 
-Clients advertise `surface_finish_api: 1` for authored config writes.
-The backend refuses a write without this capability if the accepted or
-candidate plan contains finishes. Opening a plan without finishes needs
-no migration. A well-formed unknown material is retained and displayed
+The first finish editor advertised `surface_finish_api: 1`. See [the
+#2161 migration](#independent-3d-finishes-2161) for the current API 2 write
+contract and the protection applied to writes from older clients.
+Opening a plan without finishes needs no migration. A well-formed unknown material is retained and displayed
 using the ordinary appearance. An unavailable image uses the same
 fallback and retains its media reference.

@@ -47,6 +47,11 @@ export function compositeFloor(fill: Rgb | null, opacity: number, paper: Rgb): R
   return [0, 1, 2].map((i) => fill[i] * a + paper[i] * (1 - a)) as unknown as Rgb;
 }
 
+export function visibleFloorColor(color: string | undefined, opacity: number, paperColor: string): string | undefined {
+  const paper = parseCssColor(paperColor);
+  return paper ? hex(compositeFloor(parseCssColor(color), opacity, paper)) : undefined;
+}
+
 export function isLightFloor(floor: Rgb): boolean {
   return colorLuma(floor) > ISO_LIGHT_FLOOR_LUMA;
 }

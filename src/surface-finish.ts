@@ -63,7 +63,6 @@ export function finishAssetIds(config: { spaces?: readonly Record<string, unknow
 
 export function retainOpeningFinish(opening: OpeningCfg): void {
   if (opening.type !== 'door' || !opening.light_transparent) delete opening.legacy_leaf_edge_3d;
-  if (opening.type === 'passage') delete opening.legacy_tint_3d;
   if (!opening.finish) return;
   const { frame, sill, leaf_a, leaf_b, leaf_edge, reveal } = opening.finish;
   const window = opening.type === 'window';
