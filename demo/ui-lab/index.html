@@ -22,12 +22,14 @@
       <button data-open="summary">Сводная панель</button><button data-open="pdf">Печать PDF</button>
     </div>
     <label><input type="checkbox" id="lab-styles" checked> Экспериментальные стили</label>
+    <label><input type="checkbox" id="lab-full-motion"> Полное разрешение 3D при движении</label>
     <div class="shortcuts"><button id="lab-export">Экспорт локальной сессии</button><button id="lab-import">Импорт локальной сессии</button><button id="lab-reset">Вернуть исходный снимок</button></div>
     <input id="lab-import-file" type="file" accept="application/json,.json" hidden>
     <p class="small">Запустите стенд с --overrides=&lt;папка&gt;: CSS из этой папки обновляется без закрытия форм. Без параметра экспериментальные стили пусты. Ctrl+Shift+L скрывает эту панель. Это не полная эмуляция backend: неподдерживаемые действия завершаются явной ошибкой.</p>
     <output id="lab-status">Подготовка…</output>
     <pre id="lab-provenance"></pre>
   </aside>
+  <output id="lab-frame-rate" hidden></output>
   <div id="lab-notice" role="status" hidden></div>
   <dialog id="lab-confirm">
     <h3 id="lab-confirm-title"></h3>

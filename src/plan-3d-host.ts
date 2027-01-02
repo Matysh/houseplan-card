@@ -675,6 +675,8 @@ export class Plan3dHost {
 
   get keepsFullPixels(): boolean { return this.viewport.keepsFullPixels; }
   get outputBlocked(): boolean { return this.viewport.blocked; }
+  get outputFacts() { return this.viewport.facts; }
+  set fullMotion(on: boolean) { this.viewport.fullMotion = on; }
   layoutSize() { return this.viewport.layoutSize(); }
 
   /** Replaying an unchanged, retained DOM scene can prove the new recovery
@@ -788,7 +790,7 @@ export class Plan3dHost {
       moved = true;
     }
     // The pending first frame of this floor draws the moved core itself.
-    if (moved && !this.viewport.awaitsFirstFrame) this.viewport.present({ ...this.frame }, true);
+    if (moved && !this.viewport.awaitsFirstFrame) this.viewport.present({ ...this.frame, animated: true }, true);
   }
 
   /** DOM hit ownership is live, not a Lit update. Refresh only the two
@@ -1111,7 +1113,7 @@ export class Plan3dHost {
       try {
         this.captions.update(height, width / (this.crop?.w ?? 1), time);
         const lighting = this.updateLights(time);
-        if (lighting || live) this.viewport.present({ ...this.frame });
+        if (lighting || live) this.viewport.present({ ...this.frame, animated: true });
         else if (!this.frame.motion && !this.navigationFrame && time - this.lastRingPaint >= 50) {
           this.lastRingPaint = time;
           // Present in this animation callback, rather than queueing a

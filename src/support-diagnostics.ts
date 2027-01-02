@@ -129,6 +129,20 @@ export function vacuumSupportReasons(device: DevItem, frame: VacuumFrame | undef
   return { reasons, plan };
 }
 
+/** The wire admits only a bounded line of GPU name characters. */
+export function supportGpuName(name: string): string {
+  return name.replace(/[^0-9A-Za-z ()[\],.;/_+@#&*®™-]+/g, ' ').replace(/ {2,}/g, ' ').trim().slice(0, 200);
+}
+
+function plan3dSupportFacts(host: Host): Row | undefined {
+  const facts = host.houseplan3dDiagnostics?.();
+  const renderer = supportGpuName(facts?.gpu ?? ''), output = facts?.output;
+  if (!renderer && !output) return undefined;
+  return { ...(renderer ? { renderer } : {}),
+    ...(output ? { width: output.width, height: output.height, pixel_ratio: output.pixelRatio } : {}),
+    ...(output?.motion ? { motion_scale: output.motion.scale } : {}) };
+}
+
 export function collectSupportDiagnostics(host: Host): SupportDiagnosticInput {
   const snapshot = host._renderDeviceSnapshot;
   const devices = [...(snapshot?.devices || [])].slice(0, 2000);
@@ -244,12 +258,14 @@ export function collectSupportDiagnostics(host: Host): SupportDiagnosticInput {
   const accepted = !!snapshot && snapshot.geometry === host._cfgEpoch && host._loadOk
     && contentFingerprint(host._serverCfg) === host._adoption.currentConfigFingerprint();
   const preparation = host.floorPreparationSupportFacts?.();
+  const plan3d = plan3dSupportFacts(host);
   const input: SupportDiagnosticInput = { schema: 1, config_rev: host._cfgRev, layout_rev: host._layoutRev,
     age_ms: snapshot ? Date.now() - snapshot.capturedAt : 0, devices: observations, vacuums,
     environment: { mode: host._mode, projection: host._effectiveProjection(), space: host._space || null,
       accepted, write_pending: host._writesPending > 0 || host._saveConfigDebounced.pending() || host._dirtyPos.size > 0 || host._sentPos.size > 0,
       recovery: preparation?.state === 'error' ? 'blocked' : accepted ? 'live' : 'holding', resources, rooms,
       ...(preparation ? { floor_preparation: preparation } : {}),
+      ...(plan3d ? { plan_3d: plan3d } : {}),
       panel: host._summary?.supportFacts() || { status: 'runtime_not_loaded' } }, limited };
   // Drop bounded observations, never slice JSON or silently lose whole config.
   while (new TextEncoder().encode(JSON.stringify(input)).byteLength > 512 * 1024) {

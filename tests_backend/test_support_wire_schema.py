@@ -52,6 +52,32 @@ def test_floor_preparation_diagnostics_are_optional_and_closed():
 
 
 
+def test_plan_3d_output_is_optional_bounded_and_closed():
+    payload = client()
+    facts = {
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "width": 3840,
+        "height": 2095,
+        "pixel_ratio": 1.5,
+        "motion_scale": 0.55,
+    }
+    payload["environment"]["plan_3d"] = facts
+    validate(payload, CLIENT_INPUT)
+    payload["environment"]["plan_3d"] = {"renderer": "Apple GPU"}
+    validate(payload, CLIENT_INPUT)
+    for bad in (
+        {**facts, "renderer": "https://private.example"},
+        {**facts, "renderer": "GPU\nsecond line"},
+        {**facts, "renderer": "x" * 201},
+        {**facts, "renderer": ""},
+        {**facts, "width": 1.5},
+        {**facts, "vendor": "private"},
+    ):
+        payload["environment"]["plan_3d"] = bad
+        with pytest.raises(WireRejected):
+            validate(payload, CLIENT_INPUT)
+
+
 @pytest.mark.parametrize("carrier", ["config", "client"])
 def test_issue1050_settings_action_has_closed_support_wire_parity(carrier):
     if carrier == "config":

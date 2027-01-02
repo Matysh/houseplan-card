@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2171,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "General settings and the version section show which GPU draws the 3D plan, and the support package carries the same facts.",
+  "summary": {
+    "ru": "В общих настройках и рядом с версией карточки видно, на какой видеокарте работает 3D. Имя видеокарты и размер картинки 3D входят в необязательный пакет для поддержки.",
+    "en": "See which GPU draws the 3D plan in General settings and next to the card version. The optional support package includes the GPU name and the 3D picture size."
+  }
+}

@@ -6,6 +6,10 @@
     "additionsAreCompatible": true
   },
   "hooks": {
+    "plan-3d-about": {
+      "elements": ["div", "p"], "since": "2.3.0-beta.9", "audience": ["test"],
+      "description": "The GPU that draws the 3D plan, or the reason of its 2D fallback. Shown next to the card version and below the 3D switch in General settings; absent before 3D starts."
+    },
     "live-tooltip": {
       "elements": ["div"], "since": "1.85.2-beta.2", "audience": ["test"],
       "description": "Existing shared device/room tooltip surface. Observe visible text, bounds, hidden/aria-hidden and native animations; internal hover state is not a test API."

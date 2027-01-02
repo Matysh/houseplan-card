@@ -1240,6 +1240,7 @@
   "release_notice.settings_3d": "3D settings",
   "release_notice.catalog": "Open furniture catalog",
   "gs.about_version": "Houseplan Card v{v}",
+  "gs.about_3d": "3D: {v}",
   "catalog.about.title": "Furniture catalog",
   "catalog.zip.download": "Download recommended catalog (ZIP)",
   "catalog.zip.instructions": "Download the ZIP on a device with internet access, transfer it to this device, and select it below.",

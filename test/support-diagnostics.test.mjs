@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { supportPathSample, supportValueShape, vacuumSupportReasons } from '../test-build/support-diagnostics.js';
+import { supportGpuName, supportPathSample, supportValueShape, vacuumSupportReasons } from '../test-build/support-diagnostics.js';
 import { parseSupportCoverage, parseSupportPreview, supportResponseToken, supportConsentVersion, supportPackageVersion, SUPPORT_COVERAGE_CATEGORIES } from '../test-build/support-feedback.js';
 
 test('#942 exact version negotiation and closed coverage reject future/malformed data', () => {
@@ -75,4 +75,12 @@ test('#942 prepared preview preserves exact bytes and rejects a misleading versi
     assert.equal(supportResponseToken({ ...payload, ...extra }), payload.token, 'allocated token remains discardable after malformed metadata');
   }
   assert.equal(supportResponseToken({ token: 'private' }), '');
+});
+
+test('#2171 the GPU name keeps its words and only the characters the closed schema admits', () => {
+  for (const name of ['ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'NVIDIA GeForce GTX 980/PCIe/SSE2', 'Apple GPU', 'Mali-G78', '']) assert.equal(supportGpuName(name), name);
+  assert.equal(supportGpuName('  GPU\n"x" <b> https://private.example  '), 'GPU x b https //private.example');
+  assert.equal(supportGpuName('x'.repeat(500)).length, 200);
 });

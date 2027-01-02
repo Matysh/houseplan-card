@@ -166,7 +166,20 @@ export class CardPlan3d {
   /** The plan is on screen and its exact shadows are still being prepared. */
   refining = false;
 
+  private fullMotion = false;
+
   constructor(private readonly port: CardPlan3dPort) {}
+
+  /** #2171: the GPU named by the browser, empty before 3D starts, and the
+   * current output. Observation only: reading it never starts or draws 3D. */
+  get diagnostics() {
+    return { gpu: this.runtime?.plan3dGpu() ?? '', output: this.host?.outputFacts };
+  }
+
+  setFullMotion(on: boolean): void {
+    this.fullMotion = on;
+    if (this.host) this.host.fullMotion = on;
+  }
 
   get recovering(): boolean { return !!this.recovery; }
   get holding(): boolean {
@@ -606,6 +619,7 @@ export class CardPlan3d {
           if (this.port.connected()) this.port.redraw();
         });
         this.host = host;
+        host.fullMotion = this.fullMotion;
         const stage = canvas.closest('.stage');
         if (stage) this.authored = new Plan3dDomChanges(stage, () => {
           if (this.host === host && this.port.connected()) this.sync();

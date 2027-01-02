@@ -560,6 +560,8 @@ export interface HouseplanEditorHostPort extends PlanEditorState, DevicesEditorS
   _syncDecorAssets: (config: ServerConfig | null) => Promise<void>;
   _rollbackOptimistic: (attempt: OptimisticAttempt<ServerConfig>) => boolean;
   readonly _adoption: ConfigAdoption; // #500: identity owner; _serverCfg/_cfgRev/_layout/_layoutRev delegate to it
+  houseplan3dDiagnostics?(): import('./card-plan-3d').CardPlan3d['diagnostics'];
+  readonly _plan3dAbout?: string;
   floorPreparationSupportFacts?(): import('./floor-cache-runtime').FloorCacheRuntime['supportFacts'] | undefined;
   _alignDialog: OptimizePlansDialogState | null;
   _alignPoint: number[] | null;
@@ -9894,6 +9896,7 @@ public _renderSupportDialog(): TemplateResult {
           <section class="supportsection" aria-labelledby="support-about-heading">
             <h3 class="hpf-heading" id="support-about-heading">${st('support.about_group')}</h3>
             <div class="aboutver">${this.host._t('gs.about_version', { v: displayVersion(CARD_VERSION) })}${runningBuild ? html` · dev <a class="aboutlink" href="https://github.com/Matysh/houseplan-card/commit/${runningBuild.source}" target="_blank" rel="noopener noreferrer">${runningBuild.source.slice(0, 8)}</a>` : nothing}</div>
+            ${this.host._plan3dAbout ? html`<div class="aboutver" data-hp="plan-3d-about">${this.host._t('gs.about_3d', { v: this.host._plan3dAbout })}</div>` : nothing}
             ${this.host._releaseNoticeAvailable ? html`<button type="button" class="btn ghost" data-hp="action" data-action="release-notice-open" @click=${this.host._openReleaseNotice}>
               ${this.host._t('release_notice.title')}</button>` : nothing}
             ${renderFurnitureCatalogAbout(this.host._furnitureCatalog, (key, vars) => this.host._t(key, vars),

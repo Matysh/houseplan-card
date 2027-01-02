@@ -13,6 +13,7 @@ export { computeIsoSunLights } from './iso-sun';
 export { Plan3dHost } from './plan-3d-host';
 export { reducedPointShadowIds } from './plan-3d-light-quality';
 export { precompilePlan3dStartup } from './plan-3d-viewport';
+export { plan3dGpu } from './plan-3d-gpu';
 export { readPlan3dMarkerFaces, readPlan3dVacuumFace } from './plan-3d-markers';
 export const ISO_SCENE_RUNTIME_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
 

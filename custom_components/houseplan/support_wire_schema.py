@@ -73,6 +73,8 @@ COLOR = re.compile(
     r"(?:#[0-9a-fA-F]{3,8}|(?:rgb|rgba)\([0-9.,% /]+\)|transparent|black|white)\Z"
 )
 VERSION = re.compile(r"[0-9A-Za-z._+-]{1,32}\Z")
+# The browser's own GPU name (#2171): one bounded line, no quotes, colons or URLs.
+GPU_NAME = re.compile(r"[0-9A-Za-z ()\[\],.;/_+@#&*®™-]{1,200}\Z")
 DISPLAY = enum(
     "badge", "ripple", "icon_ripple", "value", "static_icon", "value_static_icon"
 )
@@ -830,6 +832,13 @@ ENVIRONMENT = Object(
                 "failure": enum("unavailable", "invalid"),
             },
             frozenset({"state"}),
+        ),
+        "plan_3d": Object(
+            {
+                "renderer": GPU_NAME,
+                **fields("width height", COUNT),
+                **fields("pixel_ratio motion_scale", NUMBER),
+            }
         ),
         "resources": Array(RESOURCE, 2000),
         "rooms": Array(ROOM_FACT, 2000),

@@ -107,6 +107,7 @@ export function renderGeneralSettingsDialog(this: HouseplanEditorRuntime): Templ
             caption: st('gs.volumetric_view_development'),
             checked: d.volumetricView, onChange: (v) => set({ volumetricView: v }),
           })}
+          ${host._plan3dAbout ? html`<p class="hpf-hint" data-hp="plan-3d-about">${t('gs.about_3d', { v: host._plan3dAbout })}</p>` : nothing}
           ${c.summary ? toggleRow({
             id: 'gs-center-summary', icon: 'mdi:align-horizontal-center',
             title: st('gs.center_summary'), help: help(st('gs.center_summary_hint'), st('gs.center_summary')),

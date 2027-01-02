@@ -510,7 +510,7 @@ test('i18n: German values equal to English are explicitly reviewed', () => {
     'marker.value_badge_position',
     'marker.value_badge_attr_current_position',
     'gs.optimize_live_names',
-    'gs.optimize_details',
+    'gs.about_3d', 'gs.optimize_details',
     'vac.diag_platform',
     'vac.diag_status',
     'vac.diag_position',
@@ -534,7 +534,7 @@ const SAME_AS_ENGLISH = {
     'marker.state_a11y_alarm', 'marker.model_label', 'marker.link_label', 'marker.sub_helper',
     'rules.icon_ph', 'space.label_co2', 'roomcard.co2_label', 'gs.unit_m', 'gs.unit_ft',
     'wallthick.unit_cm', 'wallthick.unit_in', 'marker.value_badge_attr_volume_level',
-    'run.script', 'confirm.state_open', 'gs.optimize_live_names', 'gs.optimize_details',
+    'run.script', 'confirm.state_open', 'gs.about_3d', 'gs.optimize_live_names', 'gs.optimize_details',
     'vac.diag_status', 'opening.features.width_auto',
   ],
   es: [
@@ -542,7 +542,7 @@ const SAME_AS_ENGLISH = {
     'opening.info_named', 'opening.contact_named', 'confirm.delete_partition_openings_item',
     'toast.error', 'rules.icon_ph', 'space.label_co2', 'roomcard.co2_label', 'decor.color',
     'gs.unit_m', 'gs.unit_ft', 'wallthick.unit_cm', 'wallthick.unit_in', 'run.script',
-    'gs.about_version', 'gs.optimize_live_names', 'common.no', 'opening.features.width_auto',
+    'gs.about_version', 'gs.about_3d', 'gs.optimize_live_names', 'common.no', 'opening.features.width_auto',
     'opening.features.width_fixed', 'mode.decor_short', // Interior is the same noun in Spanish.
   ],
   tr: [
@@ -550,7 +550,7 @@ const SAME_AS_ENGLISH = {
     'confirm.delete_partition_openings_item', 'info.model', 'marker.pulse_a11y_alarm',
     'marker.state_a11y_alarm', 'marker.model_label', 'space.plan_alt', 'rules.icon_ph',
     'space.label_co2', 'roomcard.co2_label', 'decor.ellipse', 'gs.unit_m', 'gs.unit_ft',
-    'wallthick.unit_cm', 'wallthick.unit_in', 'gs.about_version', 'gs.optimize_live_names',
+    'wallthick.unit_cm', 'wallthick.unit_in', 'gs.about_version', 'gs.about_3d', 'gs.optimize_live_names',
   ],
 };
 test('i18n: nl/es/tr values equal to English are explicitly reviewed (#1989)', () => {

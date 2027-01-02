@@ -34,6 +34,8 @@ try {
     const { mountLampPanel } = await import('./lamps.mjs');
     mountLampPanel(card, mock);
   }
+  const { mountFrameRate } = await import('./frame-rate.mjs');
+  mountFrameRate(card, { badge: document.querySelector('#lab-frame-rate'), fullMotion: document.querySelector('#lab-full-motion') });
   window.__lab = { panel, card, mock, notify, safety: window.__labSafety };
   const provenance = await (await fetch('/provenance.json')).json();
   document.querySelector('#lab-provenance').textContent = `House Plan ${provenance.productVersion}\nCommit ${provenance.productCommit}\nFingerprint ${provenance.productFingerprint}\nHA Frontend ${provenance.frontendVersion}\nFurniture catalog ${provenance.furnitureCatalog?.version ?? 'unavailable'}\nDataset ${provenance.datasetId}\n${provenance.privateDataset ? 'Частный локальный снимок' : 'Синтетический демонстрационный план'}\nПодключение к HA отсутствует`;

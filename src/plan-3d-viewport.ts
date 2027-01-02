@@ -4,6 +4,7 @@ import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, MeshStandardM
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
 import { Plan3dFirstFrameShaders } from './plan-3d-first-frame-shaders';
+import { rememberPlan3dGpu } from './plan-3d-gpu';
 import { Plan3dShaderProbe } from './plan-3d-shader-probe';
 import { Plan3dShadowReveal } from './plan-3d-shadow-reveal';
 import { plan3dPointAtHeight } from './plan-3d-camera';
@@ -16,6 +17,8 @@ export interface Plan3dFrame {
   scene: Scene;
   camera: Camera;
   motion?: boolean;
+  /** A step of a continuous animation under a still camera. */
+  animated?: boolean;
   complete?: boolean;
   holdIncomplete?: boolean;
   stamp?: string;
@@ -113,6 +116,7 @@ class Plan3dOutput {
       this.shaderFailure = phase;
       console.warn('HOUSEPLAN 3D shader failure', { phase, ...diagnostic });
     };
+    rememberPlan3dGpu(context);
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.setClearColor(0, 0);
     canvas.addEventListener('webglcontextlost', this.contextLost);
@@ -268,6 +272,7 @@ class Plan3dOutput {
     // Existing scenes own the CPU objects used to refill GPU resources.
     renderer.setClearColor(0, 0);
     this.lost = false;
+    rememberPlan3dGpu(renderer.getContext() as WebGL2RenderingContext);
     for (const view of this.views) view.gpuRestored();
   };
 
@@ -627,6 +632,10 @@ export class Plan3dViewport {
   private disposed = false;
   private drawMs = 0;
   private readonly motionResolution = new Plan3dMotionResolution();
+  /** UI Lab compares GPUs at a constant raster. No product control sets it. */
+  fullMotion = false;
+  /** Paints of a moving camera or an animation: a settled plan has no rate. */
+  private readonly moved = { frames: 0, at: 0, width: 0, height: 0, scale: 1 };
   private displayLost = false;
   private recoveryPending = false;
   private fullCopy = false;
@@ -906,6 +915,13 @@ export class Plan3dViewport {
     return { width: Math.max(1, Math.floor(width * density)), height: Math.max(1, Math.floor(height * density)) };
   }
 
+  /** Passive facts for support and UI Lab. Reading them never draws. */
+  get facts() {
+    return { width: this.canvas.width, height: this.canvas.height,
+      pixelRatio: this.canvas.ownerDocument.defaultView?.devicePixelRatio || 1,
+      motion: this.moved.frames ? { ...this.moved } : undefined };
+  }
+
   /** Reuse the settled camera, picking and overlays. A pending scene update
    * always wins, and the next full paint invalidates the projected bounds. */
   paintPulse(frame: Plan3dFrame, rings: readonly Plan3dPulseRing[]): void {
@@ -954,14 +970,19 @@ export class Plan3dViewport {
       // The links of this frame are on their way; the previous floor stays.
       if (retained) return;
       const start = window?.performance.now() ?? 0;
-      if (!this.output.draw(frame, this.context, this.pixelSize(this.motionResolution.scale), !this.initialComplete || this.recoveryPending)) {
+      const scale = this.fullMotion ? 1 : this.motionResolution.scale, size = this.pixelSize(scale);
+      if (!this.output.draw(frame, this.context, size, !this.initialComplete || this.recoveryPending)) {
         if (this.context.isContextLost?.()) this.canvasLost();
         return;
       }
       this.drawMs = (window?.performance.now() ?? 0) - start;
-      if (frame.motion) {
+      if (frame.motion || frame.animated) {
         const tick = this.canvas.ownerDocument.timeline.currentTime;
-        this.motionResolution.painted(typeof tick === 'number' ? tick : start);
+        const now = typeof tick === 'number' ? tick : start;
+        if (frame.motion && !this.fullMotion) this.motionResolution.painted(now);
+        // Two paints in one browser frame are one picture for the viewer.
+        if (now !== this.moved.at) this.moved.frames++;
+        Object.assign(this.moved, size, { at: now, scale });
       }
       this.releaseLinks?.();
       this.releaseLinks = undefined;

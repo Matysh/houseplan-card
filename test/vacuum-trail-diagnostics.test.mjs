@@ -182,6 +182,11 @@ test('#942 collector separates unavailable picker A from the #918 rendered route
   f.host._vacSrvTrails = { robot: { current: { ...f.run, route_id: 'new-foreign-route' } } };
   f.host._vacRt = new Map([['robot', { moving: false, material: [] }]]);
   f.host._vacRuntimeSource = () => { throw new Error('collector re-resolved a newer source'); };
+  assert.equal('plan_3d' in collectSupportDiagnostics(f.host).environment, false, '3D has not started');
+  f.host.houseplan3dDiagnostics = () => ({ gpu: 'Generic GPU', output: { width: 1600, height: 900, pixelRatio: 1.5,
+    motion: { frames: 9, at: 5, width: 800, height: 450, scale: .5 } } });
+  assert.deepEqual(collectSupportDiagnostics(f.host).environment.plan_3d,
+    { renderer: 'Generic GPU', width: 1600, height: 900, pixel_ratio: 1.5, motion_scale: .5 });
   const info = collectSupportDiagnostics(f.host).vacuums[0];
   assert.equal(info.source, 'camera.a');
   assert.equal(info.source_status, 'unavailable');

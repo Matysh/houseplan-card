@@ -2015,6 +2015,8 @@ cycle: 30
 
 &emsp;&emsp;3D is designed for devices with hardware graphics acceleration and a browser that supports WebGL 2. Large plans with many 3D furniture models are more demanding. If 3D is slow, press the cube button again or turn off **Show the plan in 3D** under **General settings → Plan view**. The 2D plan still shows live states and lets you control devices.
 
+&emsp;&emsp;On a computer with two GPUs the browser may draw 3D on the slower integrated one. The GPU in use is shown in **General settings** below the 3D switch and in **Help & feedback** next to the version. To choose another one in Windows 11, open **Settings → System → Display → Graphics**, select the browser in the app list and choose **High performance**. Then restart the browser completely. The page itself cannot choose the GPU.
+
 &emsp;&emsp;If WebGL 2 is unavailable or the 3D scene cannot recover, House Plan shows the interactive 2D plan in the current session without reloading the page or changing your saved preference. Hiding wall borders also uses 2D. The shared 3D setting is off by default.
 
 <a id="paint-3d-surfaces"></a>

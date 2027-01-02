@@ -1240,6 +1240,7 @@
   "release_notice.settings_3d": "Ajustes 3D",
   "release_notice.catalog": "Abrir catálogo de muebles",
   "gs.about_version": "Houseplan Card v{v}",
+  "gs.about_3d": "3D: {v}",
   "catalog.about.title": "Catálogo de muebles",
   "catalog.zip.download": "Descargar catálogo recomendado (ZIP)",
   "catalog.zip.instructions": "Descarga el ZIP en un dispositivo con acceso a internet, pásalo a este dispositivo y selecciónalo abajo.",

@@ -1240,6 +1240,7 @@
   "release_notice.settings_3d": "3B ayarları",
   "release_notice.catalog": "Mobilya kataloğunu aç",
   "gs.about_version": "Houseplan Card v{v}",
+  "gs.about_3d": "3D: {v}",
   "catalog.about.title": "Mobilya kataloğu",
   "catalog.zip.download": "Önerilen kataloğu indir (ZIP)",
   "catalog.zip.instructions": "ZIP dosyasını internete erişebilen bir cihazda indirin, bu cihaza aktarın ve aşağıdan seçin.",

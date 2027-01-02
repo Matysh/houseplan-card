@@ -41,3 +41,7 @@
 #lamp-body .seg button[aria-pressed=true] { background:#e08a00; border-color:#e08a00; color:#111; }
 #lamp-panel[data-side=right] { left:auto; right:12px; }
 @media (max-width:870px) { #lamp-panel, #lamp-panel[data-side=right] { left:12px; right:12px; width:auto; bottom:auto; top:132px; pointer-events:none; } #lamp-panel[data-side=left] { top:auto; bottom:110px; right:auto; width:268px; } #lamp-panel[data-side=right] { top:auto; bottom:52px; } #lamp-body { max-height:38vh; } }
+/* #2171: 3D frame rate; never in the way of the plan's own gestures. */
+#lab-frame-rate { position:fixed; z-index:200; bottom:14px; left:92px; padding:4px 10px; border:1px solid #4c4e59; border-radius:8px; background:#17181ce8; color:#a7a8b1; font:600 11px Roboto,sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap; pointer-events:none; }
+#lab-frame-rate[data-moving=true] { border-color:#e08a00; color:#ffbb50; }
+#lab-frame-rate[hidden] { display:none; }

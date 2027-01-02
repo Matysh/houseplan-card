@@ -1240,6 +1240,7 @@
   "release_notice.settings_3d": "3D-Einstellungen",
   "release_notice.catalog": "Möbelkatalog öffnen",
   "gs.about_version": "House Plan Card v{v}",
+  "gs.about_3d": "3D: {v}",
   "catalog.about.title": "Möbelkatalog",
   "catalog.zip.download": "Empfohlenen Katalog herunterladen (ZIP)",
   "catalog.zip.instructions": "Laden Sie die ZIP-Datei auf einem Gerät mit Internetzugang herunter, übertragen Sie sie auf dieses Gerät und wählen Sie sie unten aus.",

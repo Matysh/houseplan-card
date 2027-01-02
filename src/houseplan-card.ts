@@ -3710,6 +3710,17 @@ export class HouseplanCard extends LitElement {
   private _floorPreparedRooms: { frame: FloorGeometryFrame; clean: Map<string, CleanFloorResult> } | null = null;
   private _floorPreviewDiagnostic: { shapes: number; invalid: string[] } | null = null;
   public houseplanFloorCacheDiagnostics() { return { cache: this._floorPreparation?.diagnostic, main: geometryWorkSnapshot(), preview: this._floorPreviewDiagnostic }; }
+  /** Supported observation point of the 3D output for support and UI Lab (#2171). */
+  public houseplan3dDiagnostics() { return this._spatial.diagnostics; }
+  /** UI Lab only: keep the full 3D raster while the camera moves. */
+  public houseplan3dFullMotion(on: boolean): void { this._spatial.setFullMotion(on); }
+  /** What 3D runs on, or why this plan fell back to 2D. Empty before 3D starts. */
+  public get _plan3dAbout(): string {
+    const { failure } = this._spatial;
+    if (failure && failure.space === this._space && this._desiredProjection === 'iso')
+      return this._t(failure.phase ? `plan.3d_reason_${failure.phase}` : 'plan.3d_fallback');
+    return this._spatial.diagnostics.gpu;
+  }
   public floorPreparationSupportFacts() { return this._floorPreparation?.supportFacts; }
   private _floorCacheSelection() {
     const env = this.planHost.environment;
@@ -16701,6 +16712,7 @@ export class HouseplanCard extends LitElement {
               @hp-close=${() => { this._catalogAboutOpen = false; }}>
             <div class="body">
               <div>${this._t('gs.about_version', { v: displayVersion(CARD_VERSION) })}</div>
+              ${this._plan3dAbout ? html`<div data-hp="plan-3d-about">${this._t('gs.about_3d', { v: this._plan3dAbout })}</div>` : nothing}
               ${this._releaseNoticeAvailable ? html`<button type="button" class="btn ghost" data-hp="action" data-action="release-notice-open" @click=${this._openReleaseNotice}>
                 ${this._t('release_notice.title')}</button>` : nothing}
               ${renderFurnitureCatalogAbout(this._furnitureCatalog, (key, vars) => this._t(key, vars),

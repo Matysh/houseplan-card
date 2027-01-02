@@ -35,6 +35,11 @@ reasons for incomplete data. A snapshot is not a history or proof of every
 transient problem. Older integrations produce explicitly limited **v1** reports
 without these additions; v1's policy remains unchanged.
 
+Since #2171 v2 also carries the GPU name reported by the browser, the size of the
+3D picture in pixels, the screen's pixel ratio and the last picture scale used
+during movement. They explain a slow 3D view and are present only after 3D has
+started on the page.
+
 Neither version includes original names or free text, HA installation/location,
 raw device/entity/area IDs, arbitrary sensor readings or raw attributes, IP
 addresses, hostnames, URLs, file paths/names/bytes, backup history, message or
