@@ -16454,9 +16454,9 @@ const MUTANT_DEFINITIONS = [
       + 'backdrop readiness gate as reloads; skipping it re-creates the transient blank plan of #490 M1 (#500 AC4)',
     patches: [{
       file: 'src/config-adoption.ts',
-      find: '  if (structuralChanged) {\n'
+      find: '  if (structuralChanged || recoveringBackdrop) {\n'
         + "    const firstView = input.profile === 'reload' && !adoption.config",
-      replace: "  if (structuralChanged && input.profile === 'reload') {\n"
+      replace: "  if ((structuralChanged || recoveringBackdrop) && input.profile === 'reload') {\n"
         + "    const firstView = input.profile === 'reload' && !adoption.config",
     }],
   },
