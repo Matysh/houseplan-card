@@ -95,7 +95,8 @@ export class Plan3dHost {
     if (this.disposed || this.outgoing === hold) return;
     this.outgoing = hold;
     if (hold) {
-      this.missedRedraw = !!(this.animate || this.animationTimer || this.navigationFrame);
+      const owed = this.viewport.suspend();
+      this.missedRedraw = owed || !!(this.animate || this.animationTimer || this.navigationFrame);
       this.cancelAnimation();
       this.cancelCameraDraw();
     } else if (this.missedRedraw) this.draw();
@@ -786,7 +787,8 @@ export class Plan3dHost {
       this.world.moveVacuumCore(marker.id, center);
       moved = true;
     }
-    if (moved) this.viewport.present({ ...this.frame }, true);
+    // The pending first frame of this floor draws the moved core itself.
+    if (moved && !this.viewport.awaitsFirstFrame) this.viewport.present({ ...this.frame }, true);
   }
 
   /** DOM hit ownership is live, not a Lit update. Refresh only the two
@@ -1079,7 +1081,7 @@ export class Plan3dHost {
       this.cancelAnimation();
       return;
     }
-    if (!this.viewport.keepsFullPixels && !this.canvas.hasAttribute('data-hp-plan-3d-ready')) {
+    if (this.viewport.awaitsFirstFrame) {
       // Do not supersede each pending startup frame with an invisible animation tick.
       // A real scene/asset update can still replace the candidate.
       this.deferredStartupAnimation = live;

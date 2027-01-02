@@ -306,13 +306,17 @@ class Plan3dOutput {
     }
   }
 
-  paintNow(view: Plan3dViewport): void {
-    if (this.unavailable || !this.views.has(view)) return;
+  unqueue(view: Plan3dViewport): void {
     this.pending.delete(view);
     if (!this.pending.size && this.request) {
       this.document.defaultView?.cancelAnimationFrame(this.request);
       this.request = 0;
     }
+  }
+
+  paintNow(view: Plan3dViewport): void {
+    if (this.unavailable || !this.views.has(view)) return;
+    this.unqueue(view);
     if (!this.document.hidden) view.paint();
   }
 
@@ -700,6 +704,22 @@ export class Plan3dViewport {
     this.initialBudget.finish();
     this.warmedUp = false;
     this.initialComplete = resident;
+  }
+
+  /** No complete frame of the current scene has been painted yet. Replacing
+   * the pending one with a repaint of itself would restart its preparation. */
+  get awaitsFirstFrame(): boolean { return !this.initialComplete; }
+
+  /** Stop this viewport's own paints of a scene that is about to be replaced.
+   * Returns whether a picture was still owed. */
+  suspend(): boolean {
+    const owed = !!this.refinement || this.reveal.active || this.frame !== this.painted;
+    this.output.unqueue(this);
+    this.pauseRefinement();
+    // A floor left before its first frame must neither wake up nor run out of time.
+    this.firstFrameShaders.reset();
+    this.initialBudget.finish();
+    return owed;
   }
 
   pauseRefinement(): void {
