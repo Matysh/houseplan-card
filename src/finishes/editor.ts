@@ -444,11 +444,13 @@ export class PaintEditor {
     return (address.kind === 'floor' ? this.host.floorColor(address.id) : undefined) ?? '#e8e4de';
   }
 
-  private updatePeerColors(peers: readonly FinishAddress[], mode: FinishEditMode): void {
+  private updatePeerColors(peers: readonly FinishAddress[], mode: FinishEditMode, replacement?: string): void {
     if (mode === 'adjust') return;
     for (const peer of peers) {
-      if (mode === 'recent') this.peerColors.set(addressKey(peer), this.surfaceColor(peer));
-      else this.peerColors.delete(addressKey(peer));
+      const key = addressKey(peer);
+      if (mode === 'recent') this.peerColors.set(key, this.surfaceColor(peer));
+      else if (replacement) this.peerColors.set(key, replacement);
+      else this.peerColors.delete(key);
     }
   }
 
@@ -483,7 +485,9 @@ export class PaintEditor {
     if (!this.host.enabled() || this.host.failure()) return;
     this.rememberStyle(finish);
     if (section === this.common) return this.paintAll(finish, undefined, mode);
-    this.updatePeerColors([section.address, ...section.same, ...section.group ?? []], mode);
+    // A common parameter edit must retain a newer color chosen for this part.
+    const replacement = mode === 'replace' && this.commonFinish?.keepColors ? resolveFinish(finish)?.color : undefined;
+    this.updatePeerColors([section.address, ...section.same, ...section.group ?? []], mode, replacement);
     const color = this.peerColors.get(addressKey(section.address));
     if (color && finish) finish = { ...finish, color };
     const mixed = this.baseline && this.related(section.address).some(peer =>

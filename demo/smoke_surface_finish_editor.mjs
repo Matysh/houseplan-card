@@ -514,6 +514,31 @@ try {
   assert.ok(new Set(variedDoors.map(edit => edit.after.color)).size >= 5);
   assert.ok(variedDoors.every(edit => edit.after.color === edit.before.color
     && edit.after.angle === 96 && edit.after.gloss === 'satin'));
+  const recoloredAddresses = await page.evaluate(() => {
+    const { target } = window.__isoPaint._editorSessions.session.editor;
+    const { address, group } = target.sections[1];
+    return [address, ...group ?? []];
+  });
+  const recolorOnePart = async color => {
+    await headings.nth(2).click();
+    await panel.locator('hp-color-opacity').first().evaluate((field, color) =>
+      field.dispatchEvent(new CustomEvent('hp-color-opacity-change', { bubbles: true, composed: true, detail: { color } })), color);
+    await headings.first().click();
+  };
+  const recolored = address => recoloredAddresses.some(peer => peer.id === address.id && peer.part === address.part);
+  await recolorOnePart('#6122aa');
+  await changeRotation(common, '96', '117');
+  const groupedOverrides = await edits();
+  assert.ok(groupedOverrides.filter(edit => recolored(edit.address)).length > 1);
+  assert.ok(groupedOverrides.every(edit => edit.after.angle === 117
+    && edit.after.color === (recolored(edit.address) ? '#6122aa' : edit.before?.color ?? edit.after.color)));
+  await doorGroup.uncheck();
+  await recolorOnePart('#873322');
+  await changeRotation(common, '117', '130');
+  const localOverrides = await edits();
+  assert.equal(localOverrides.length, 5);
+  assert.ok(localOverrides.every(edit => edit.address.id === openings.door[1] && edit.after.angle === 130
+    && edit.after.color === (recolored(edit.address) ? '#873322' : edit.before.color)));
   await clearDraft();
   await pick(openings.door[0]);
   await common.getByRole('button', { name: 'Original finish', exact: true }).click();
