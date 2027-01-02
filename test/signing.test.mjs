@@ -284,3 +284,47 @@ test('R5-1: a key we never asked for is ignored', async () => {
   await tick();
   assert.deepEqual(Object.keys(s.entries), [URL_A]);
 });
+
+test('#2164 a reconnect deduplicates fresh signing and rejects an old WebSocket answer', async () => {
+  const connection = new EventTarget();
+  connection.connected = true;
+  const { hass, calls } = makeHass();
+  const current = new HaPlanHost({ ...hass, connection });
+  const other = new HaPlanHost({ ...hass, connection });
+  const first = signer().s, second = signer().s;
+
+  assert.equal(first.display(current, URL_A), '');
+  await tick();
+  calls[0].res({ urls: { [URL_A]: URL_A + '?authSig=FIRST' } });
+  await tick();
+  assert.ok(first.display(current, URL_A).endsWith('FIRST'));
+  second.display(other, URL_B);
+  await tick();
+
+  connection.connected = false;
+  connection.dispatchEvent(new Event('disconnected'));
+  assert.equal(first.display(current, URL_A), '');
+  assert.equal(second.display(other, URL_B), '');
+  await tick();
+  assert.equal(calls.length, 2);
+
+  connection.connected = true;
+  connection.dispatchEvent(new Event('ready'));
+  for (const [signer, host] of [[first, current], [second, other]]) {
+    assert.equal(signer.display(host, URL_A), '');
+    assert.equal(signer.display(host, URL_B), '');
+  }
+  await tick();
+  assert.deepEqual(calls[2].paths.sort(), [URL_A, URL_B].sort());
+  calls[1].res({ urls: { [URL_B]: URL_B + '?authSig=LATE' } });
+  await tick();
+  assert.deepEqual(first.inFlightUrls.sort(), [URL_A, URL_B].sort());
+  assert.equal(first.display(current, URL_B), '');
+
+  calls[2].res({ urls: { [URL_A]: URL_A + '?authSig=NEW', [URL_B]: URL_B + '?authSig=NEW' } });
+  await tick();
+  assert.ok(first.display(current, URL_B).endsWith('NEW'));
+  assert.ok(second.display(other, URL_A).endsWith('NEW'));
+  assert.equal(calls.length, 3);
+  first.dispose(); second.dispose();
+});

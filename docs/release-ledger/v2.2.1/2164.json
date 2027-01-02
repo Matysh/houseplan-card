@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2164,
+  "baseStable": "v2.2.1",
+  "category": "stable-fix",
+  "userAffected": true,
+  "rationale": "An open plan could use expired content signatures after Home Assistant restarts and trigger IP banning.",
+  "summary": {
+    "en": "Protected plan images recover after Home Assistant restarts without sending stale signatures.",
+    "ru": "После перезапуска Home Assistant защищённые изображения плана восстанавливаются без запросов с устаревшими подписями."
+  }
+}

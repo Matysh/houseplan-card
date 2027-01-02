@@ -44,7 +44,7 @@ const res = await page.evaluate(async () => {
   c._cfgEpoch++;
 
   round = 1;
-  for (const p of pdfs) c._display(p.url);
+  for (const p of pdfs) c._signer.display(c.planHost, p.url);
   await new Promise((r) => setTimeout(r, 120));
   out.firstBatches = [...batchSizes];
   out.signedAfterFirst = Object.keys(c._signer.entries).length;
@@ -76,16 +76,16 @@ const res = await page.evaluate(async () => {
 
   // протухшая подпись не отдаётся: она вернула бы 401 и «попытку входа»
   const one = pdfs[0].url;
-  c._signer.shared.signed[one] = {
+  c._signer.shared.signed.set(one, {
     url: one + '?authSig=OLD', at: Date.now() - 25 * 3600 * 1000, loaded: true,
-  };
-  out.expiredNotServed = c._display(one) === '';
+  });
+  out.expiredNotServed = c._signer.display(c.planHost, one) === '';
   out.expiredDropped = c._signer.entries[one] === undefined;
   // а стареющая, но ещё живая — отдаётся, пока едет замена
-  c._signer.shared.signed[one] = {
+  c._signer.shared.signed.set(one, {
     url: one + '?authSig=AGING', at: Date.now() - 20 * 3600 * 1000, loaded: true,
-  };
-  out.agingStillServed = c._display(one) === one + '?authSig=AGING';
+  });
+  out.agingStillServed = c._signer.display(c.planHost, one) === one + '?authSig=AGING';
   return out;
 });
 // зафиксировано прогоном на v1.45.0 и сверено с кодом

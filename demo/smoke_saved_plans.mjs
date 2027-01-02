@@ -4,6 +4,12 @@
 // Заодно это единственный способ удалить план — явным действием.
 import { launch, checkAll, finish } from './serve.mjs';
 const { page, browser } = await launch({ width: 900, height: 1000 }, 1);
+const thumbnailRequests = [];
+await page.route('**/api/houseplan/content/plans/_/f*.png?authSig=X', route => {
+  thumbnailRequests.push(route.request().url());
+  return route.fulfill({ contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16"/></svg>' });
+});
 const res = await page.evaluate(async () => {
   const out = {};
   const c = window.__card;
@@ -51,7 +57,12 @@ const res = await page.evaluate(async () => {
   out.showsUsage = (rows[1]?.textContent || '').includes('2 этаж');
   out.deleteDisabledForUsed = !!rows[1]?.querySelector('.btn.danger[disabled]');
   out.deleteEnabledForFree = !rows[0]?.querySelector('.btn.danger[disabled]');
-  out.thumbnailSigned = (rows[0]?.querySelector('img')?.getAttribute('src') || '').includes('authSig=');
+  const paintDeadline = performance.now() + 3000;
+  while (!rows[0]?.querySelector('img')?.naturalWidth && performance.now() < paintDeadline) {
+    await new Promise(resolve => setTimeout(resolve, 20));
+    await c.updateComplete;
+  }
+  out.thumbnailPainted = rows[0]?.querySelector('img')?.naturalWidth === 16;
 
   // выбираем свободный план — он подставляется в диалог
   c._useServerPlan(serverPlans[0].url);
@@ -89,7 +100,7 @@ checkAll(res, {
   showsUsage: true,
   deleteDisabledForUsed: true,
   deleteEnabledForFree: true,
-  thumbnailSigned: true,
+  thumbnailPainted: true,
   picked: true,
   listClosed: true,
   saveEnabledAfterPick: true,
@@ -98,4 +109,5 @@ checkAll(res, {
   freeDeleted: true,
   rowGone: true,
 });
+checkAll({ thumbnailFetchedWithSignature: thumbnailRequests.some(url => url.endsWith('f1.aaa.png?authSig=X')) });
 await finish(browser);

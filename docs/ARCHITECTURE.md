@@ -126,6 +126,14 @@ port, not to optional asset-library editing. HA implements it through its
 existing assets/resolve and signer; local adapters resolve local bytes. No
 external URLs or HA credentials are introduced into the renderer.
 
+Protected image requests share the signing session across HA card placements.
+Disconnects retire pending signatures and requests. Visible image loads wait
+for fresh signatures and share a two-request queue. The renderer reuses decoded
+local bytes across a reconnect. A 401 or an image error without HTTP status
+allows one fresh signature; a 403, repeat failure or unchanged signature ends
+recovery for that path until the session changes. SVG images use opaque data
+URLs so they cannot become same-origin SVG documents outside the image view.
+
 `PLAN_ONLY_CAPABILITIES` enables transfer, printing, planImages, decorAssets and
 planMaintenance. Partial profiles can disable these independently. Zigbee,
 vacuum, radar and alarms require real devices; services require real OR virtual

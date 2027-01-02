@@ -1,480 +1,496 @@
 import { contentUrl, chunk, MAX_SIGN_PATHS, SIGN_TTL_MS, SIGN_REFRESH_MS } from './logic';
 import { PAINT_BARRIER_MAX_MS } from './visual-continuity';
 import { planHostFrom } from './ha-plan-host';
+import type { PlanHost } from './plan-host';
 
-/** A request older than this is presumed lost, and the url may be asked again. */
 export const SIGN_INFLIGHT_MS = 15000;
-/** After a failure, wait before retrying; doubles up to the cap. */
 export const SIGN_BACKOFF_MIN_MS = 2000;
 export const SIGN_BACKOFF_MAX_MS = 60000;
 
-type SharedSignedEntry = {
-  url: string;
-  at: number;
-  loaded: boolean;
-  /** A refresh is decoded off-DOM before it may replace the visible url. */
-  pending?: { url: string; at: number };
-  preload?: Promise<boolean>;
-};
-type SharedSignerRuntime = {
-  signed: Record<string, SharedSignedEntry>;
+const CACHE_LIMIT = 512;
+const IMAGE_BYTES_LIMIT = 64 * 1024 * 1024;
+const IMAGE_CONCURRENCY = 2;
+const IMAGE_LOAD_MAX_MS = 30_000;
+const RESUME_SIGN_WINDOW_MS = 20_000;
+const RASTER_MIME = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif', 'image/bmp']);
+const isProtected = (path: string) => path.startsWith('/api/houseplan/content/');
+
+type Session = object | number | null;
+type SignedEntry = { url: string; at: number; loaded: boolean; loading?: boolean };
+type DisplayImage = { url: string; owned: boolean; bytes: number };
+type ImageFailure = { url: string; terminal: boolean };
+type SignAttempt = { at: number };
+type SignRetry = { notBefore: number; delay: number; timer?: ReturnType<typeof setTimeout> };
+type SignerRuntime = {
+  session: Session | undefined;
+  transport: AbortController;
+  signed: Map<string, SignedEntry>;
+  images: Map<string, DisplayImage>;
+  failures: Map<string, ImageFailure>;
   queued: Set<string>;
-  inFlight: Map<string, number>;
-  retry: Map<string, { notBefore: number; delay: number }>;
+  inFlight: Map<string, SignAttempt>;
+  retry: Map<string, SignRetry>;
+  imageDemand: Set<string>;
+  imageQueue: Array<() => Promise<void>>;
+  activeImages: number;
+  resumeUntil: number;
+  refreshedAfterUnauthorized: boolean;
+  batchTimer?: ReturnType<typeof setTimeout>;
   listeners: Set<() => void>;
-  /** Internal terminal-attempt listeners used by prepareImage(). */
   settlers: Set<() => void>;
   references: Map<object, Set<string>>;
 };
 
-const sharedSignerRuntimes = new WeakMap<object, SharedSignerRuntime>();
-// A single marker may legitimately carry more than MAX_SIGN_PATHS attachments:
-// signing is chunked at the transport boundary, while the shared cache must
-// retain the complete referenced set. Keep it bounded, but comfortably above
-// the 201-item regression contract (and ordinary multi-card plans).
-const SHARED_SIGNED_MAX = 512;
-
-const signerRuntime = (authority: object): SharedSignerRuntime => {
-  let runtime = sharedSignerRuntimes.get(authority);
-  if (!runtime) {
-    runtime = {
-      signed: {}, queued: new Set(), inFlight: new Map(), retry: new Map(),
+const runtimes = new WeakMap<object, SignerRuntime>();
+function signerRuntime(key: object): SignerRuntime {
+  let state = runtimes.get(key);
+  if (!state) {
+    state = {
+      session: undefined, transport: new AbortController(), signed: new Map(), images: new Map(),
+      failures: new Map(), queued: new Set(), inFlight: new Map(), retry: new Map(), imageDemand: new Set(),
+      imageQueue: [], activeImages: 0, resumeUntil: 0, refreshedAfterUnauthorized: false,
       listeners: new Set(), settlers: new Set(), references: new Map(),
     };
-    sharedSignerRuntimes.set(authority, runtime);
+    runtimes.set(key, state);
   }
-  return runtime;
-};
+  return state;
+}
 
-/**
- * Signed urls for the authenticated content endpoint, shared by both cards.
- *
- * A browser cannot authenticate an `<image href>` or an `<a href>`: Home
- * Assistant takes a Bearer header or an `authSig` signed path, and an element
- * sends neither. So whatever is about to be displayed has to be signed first.
- *
- * This used to be implemented twice — and the second copy (houseplan-space-card)
- * signed correctly but never handed the result to its renderer, so the plan
- * background asked for the raw protected url and got a 401 on every render
- * (review R3-2). One implementation, one set of rules:
- *
- * - requests are chunked to MAX_SIGN_PATHS, the cap the backend silently
- *   applies (an oversized call comes back partial with no way to tell what was
- *   dropped, and those entries then expire for good);
- * - every entry carries the time it was issued: past SIGN_REFRESH_MS a
- *   replacement is fetched while the old url keeps rendering, past SIGN_TTL_MS
- *   the entry is dropped rather than served (it would 401 and raise a
- *   failed-login warning for the viewer's own IP);
- * - a url that is queued or already in flight is not asked for again: renders
- *   are frequent and a slow socket used to turn every one of them into another
- *   `content/sign` call (review R4-2). An in-flight entry expires after
- *   SIGN_INFLIGHT_MS so a promise that never settles cannot block retries
- *   forever, and a failure backs off instead of retrying on the next frame.
- */
+function signingSession(host: PlanHost): Session {
+  const session = host.content.session;
+  if (session !== undefined) return session;
+  return host.environment.connected ? host.environment.connectionRevision ?? host.authorityKey : null;
+}
+
+const canSign = (host: PlanHost) => host.environment.connected && host.environment.permissions.read;
+function notify(state: SignerRuntime): void {
+  for (const listener of [...state.listeners]) listener();
+  for (const settle of [...state.settlers]) settle();
+}
+
+function retireTransport(state: SignerRuntime): void {
+  state.transport.abort();
+  state.transport = new AbortController();
+  discardSignatures(state);
+  state.imageDemand.clear();
+  state.resumeUntil = 0;
+  state.failures.clear();
+  state.refreshedAfterUnauthorized = false;
+}
+
+function discardSignatures(state: SignerRuntime): void {
+  clearTimeout(state.batchTimer);
+  state.batchTimer = undefined;
+  state.queued.clear();
+  state.inFlight.clear();
+  state.signed.clear();
+  for (const [path, retry] of state.retry) {
+    clearTimeout(retry.timer);
+    state.retry.delete(path);
+  }
+  state.imageQueue.length = 0;
+}
+
+function forgetImage(state: SignerRuntime, path: string): void {
+  const entry = state.images.get(path);
+  if (entry?.owned) URL.revokeObjectURL(entry.url);
+  state.images.delete(path);
+}
+
+function pumpImages(state: SignerRuntime): void {
+  while (state.activeImages < IMAGE_CONCURRENCY && state.imageQueue.length) {
+    const load = state.imageQueue.shift()!;
+    state.activeImages++;
+    void load().finally(() => {
+      state.activeImages--;
+      pumpImages(state);
+    }).catch(() => {});
+  }
+}
+
+async function decodeImage(url: string, signal: AbortSignal): Promise<void> {
+  signal.throwIfAborted();
+  await new Promise<void>((resolve, reject) => {
+    const image = new Image();
+    const clean = () => {
+      signal.removeEventListener('abort', abort);
+      image.onload = image.onerror = null;
+    };
+    const abort = () => { clean(); image.removeAttribute('src'); reject(signal.reason); };
+    const fail = () => { clean(); reject(new Error('Invalid image')); };
+    image.onload = () => {
+      const decoded = typeof image.decode === 'function' ? image.decode() : Promise.resolve();
+      void decoded.then(() => { clean(); resolve(); }, fail);
+    };
+    image.onerror = fail;
+    signal.addEventListener('abort', abort, { once: true });
+    image.src = url;
+  });
+}
+
+function svgDataUrl(blob: Blob, signal: AbortSignal): Promise<string> {
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    const abort = () => reader.abort();
+    reader.onloadend = () => {
+      signal.removeEventListener('abort', abort);
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(signal.reason ?? reader.error ?? new Error('Unreadable SVG'));
+    };
+    signal.addEventListener('abort', abort, { once: true });
+    reader.readAsDataURL(blob);
+  });
+}
+
+class ImageHttpError extends Error {
+  constructor(readonly status: number) { super('Protected image request refused'); }
+}
+
+/** One cache and bounded loader for protected content across live placements. */
 export class ContentSigner {
   private readonly referenceOwner = {};
-  private shared?: SharedSignerRuntime;
+  private shared?: SignerRuntime;
   private authority?: object;
   private referenced = new Set<string>();
-  /** Waiting for the batch timer to fire. */
-  private queued = new Set<string>();
-  private batchTimer?: ReturnType<typeof setTimeout>;
   private resignTimer?: ReturnType<typeof setInterval>;
   private disposed = false;
   private readonly sharedUpdate = () => {
     if (!this.disposed) this.onUpdate();
   };
 
-  /**
-   * @param onUpdate schedule a re-render (a signature arriving changes the DOM)
-   * @param now      injectable clock — the tests need to age a signature
-   */
   constructor(private onUpdate: () => void, private now: () => number = () => Date.now()) {}
 
-  private bind(input: unknown): SharedSignerRuntime {
-    const authority = planHostFrom(input).authorityKey;
-    if (this.shared && this.authority === authority) return this.shared;
-    if (this.shared) {
-      clearTimeout(this.batchTimer);
-      for (const path of this.queued) this.shared.queued.delete(path);
-      this.queued.clear();
-      this.shared.listeners.delete(this.sharedUpdate);
-      this.shared.references.delete(this.referenceOwner);
+  private bind(host: PlanHost): SignerRuntime {
+    const key = host.authorityKey;
+    if (this.authority !== key || !this.shared) {
+      this.shared?.listeners.delete(this.sharedUpdate);
+      this.shared?.references.delete(this.referenceOwner);
+      this.authority = key;
+      this.shared = signerRuntime(key);
     }
-    this.authority = authority;
-    this.shared = signerRuntime(authority);
-    if (!this.disposed) {
-      this.shared.listeners.add(this.sharedUpdate);
-      this.shared.references.set(this.referenceOwner, new Set(this.referenced));
+    const state = this.shared;
+    if (!this.disposed && !state.listeners.has(this.sharedUpdate)) {
+      state.listeners.add(this.sharedUpdate);
+      state.references.set(this.referenceOwner, new Set(this.referenced));
     }
-    return this.shared;
+    const session = signingSession(host);
+    if (state.session !== session) {
+      const observed = state.session !== undefined;
+      state.session = session;
+      retireTransport(state);
+      if (observed && session !== null) state.resumeUntil = this.now() + RESUME_SIGN_WINDOW_MS;
+      // Re-render all placements, including the ones that did not observe a
+      // transport event themselves. Decoded local pixels are safe to retain.
+      if (observed) queueMicrotask(() => notify(state));
+    }
+    return state;
   }
 
-  /** Start the periodic re-sign. `referenced` prunes the cache on each tick. */
+  connectionChanged(input: unknown): void { this.bind(planHostFrom(input)); }
+
   start(input: () => unknown, referenced: () => Set<string>): void {
-    this.disposed = false; // an element can be reconnected after a disconnect
+    this.disposed = false;
     this.referenced = new Set(referenced());
-    const shared = this.bind(input());
-    shared.listeners.add(this.sharedUpdate);
-    shared.references.set(this.referenceOwner, new Set(this.referenced));
-    this.stopTimer();
+    this.bind(planHostFrom(input)).references.set(this.referenceOwner, new Set(this.referenced));
+    clearInterval(this.resignTimer);
     this.resignTimer = setInterval(() => this.resign(input(), referenced()), SIGN_REFRESH_MS / 2);
   }
 
-  /** Release every timer; the cache survives a reconnect, the timers must not. */
   dispose(): void {
     this.disposed = true;
-    this.stopTimer();
-    clearTimeout(this.batchTimer);
-    if (this.shared) {
-      this.shared.listeners.delete(this.sharedUpdate);
-      this.shared.references.delete(this.referenceOwner);
-      for (const url of this.queued) this.shared.queued.delete(url);
-    }
-    this.queued.clear();
+    clearInterval(this.resignTimer);
+    this.resignTimer = undefined;
+    this.shared?.listeners.delete(this.sharedUpdate);
+    this.shared?.references.delete(this.referenceOwner);
   }
 
   /** Drop signed/runtime state after a whole-model replacement. */
   invalidate(input: unknown): void {
-    const shared = this.bind(input);
-    clearTimeout(this.batchTimer);
-    this.queued.clear();
-    shared.queued.clear();
-    shared.inFlight.clear();
-    shared.retry.clear();
-    shared.signed = {};
+    const state = this.bind(planHostFrom(input));
+    retireTransport(state);
+    for (const path of state.images.keys()) forgetImage(state, path);
+    notify(state);
   }
 
-  private stopTimer(): void {
-    if (this.resignTimer !== undefined) clearInterval(this.resignTimer);
-    this.resignTimer = undefined;
+  private noteReference(state: SignerRuntime, path: string): void {
+    if (this.referenced.has(path)) return;
+    this.referenced.add(path);
+    state.references.get(this.referenceOwner)?.add(path);
   }
 
-  /** The url to put in the DOM: a signature we hold and still trust, else ''. */
+  /** Download links still require a fresh signature for the active session. */
   display(input: unknown, url: string | null | undefined): string {
-    const u = contentUrl(url);
-    if (!u.startsWith('/api/houseplan/content/')) return u;
-    const shared = this.bind(input);
-    this.referenced.add(u);
-    shared.references.set(this.referenceOwner, new Set(this.referenced));
-    const hit = shared.signed[u];
-    const age = hit ? this.now() - hit.at : Infinity;
-    if (age < SIGN_REFRESH_MS) return hit.url;
-    if (age < SIGN_TTL_MS) {
-      // aging but still valid: keep showing it while a fresh one is fetched
-      if (!hit.pending) this.request(input, u);
-      return hit.url;
-    }
-    if (hit) delete shared.signed[u];
-    this.request(input, u);
-    // Empty, NOT the plain path: an unsigned request to a `requires_auth` view
-    // returns 401 and Home Assistant raises a "failed login attempt".
+    const path = contentUrl(url);
+    if (!isProtected(path)) return path;
+    const host = planHostFrom(input), state = this.bind(host);
+    if (!host.environment.permissions.read) return '';
+    this.noteReference(state, path);
+    const entry = this.signed(host, state, path);
+    return entry?.url ?? '';
+  }
+
+  /** DOM, canvas and print consumers only receive locally verified image bytes. */
+  displayImage(input: unknown, url: string | null | undefined): string {
+    const path = contentUrl(url);
+    if (!isProtected(path)) return path;
+    const host = planHostFrom(input), state = this.bind(host);
+    if (!host.environment.permissions.read) return '';
+    this.noteReference(state, path);
+    const image = state.images.get(path);
+    if (image) return image.url;
+    state.imageDemand.add(path);
+    const entry = this.signed(host, state, path);
+    if (entry) this.loadImage(host, state, path, entry);
     return '';
   }
 
-  private request(input: unknown, url: string): void {
-    if (!planHostFrom(input).environment.connected || this.queued.has(url)) return;
-    const shared = this.bind(input);
-    const now = this.now();
-    const sent = shared.inFlight.get(url);
-    if (sent !== undefined && now - sent < SIGN_INFLIGHT_MS) return; // already asking
-    if (shared.queued.has(url)) return;
-    const back = shared.retry.get(url);
-    if (back && now < back.notBefore) return;                        // still backing off
-    this.queued.add(url);
-    shared.queued.add(url);
-    clearTimeout(this.batchTimer);
-    // batch: switching space asks for several urls in the same tick
-    this.batchTimer = setTimeout(() => {
-      const paths = [...this.queued];
-      this.queued.clear();
-      for (const path of paths) shared.queued.delete(path);
-      this.sign(input, paths);
+  private signed(host: PlanHost, state: SignerRuntime, path: string): SignedEntry | undefined {
+    if (!canSign(host) || state.session === null || state.failures.get(path)?.terminal) return;
+    const cached = state.signed.get(path);
+    const age = cached ? this.now() - cached.at : Infinity;
+    if (age >= SIGN_TTL_MS && !cached?.loading) state.signed.delete(path);
+    if (age >= SIGN_REFRESH_MS && !cached?.loading) this.request(host, state, path);
+    return age < SIGN_TTL_MS ? cached : undefined;
+  }
+
+  private request(host: PlanHost, state: SignerRuntime, path: string): void {
+    if (state.session === null || state.queued.has(path)) return;
+    const sent = state.inFlight.get(path);
+    if (sent && this.now() - sent.at < SIGN_INFLIGHT_MS) return;
+    const back = state.retry.get(path);
+    if (back && this.now() < back.notBefore) return;
+    state.queued.add(path);
+    if (state.batchTimer !== undefined) return;
+    const transport = state.transport;
+    state.batchTimer = setTimeout(() => {
+      state.batchTimer = undefined;
+      if (state.transport !== transport) return;
+      const paths = [...state.queued];
+      state.queued.clear();
+      this.sign(host, state, paths);
     }, 30);
   }
 
-  private sign(input: unknown, paths: string[]): void {
-    const host = planHostFrom(input);
-    if (!paths.length || !host.environment.connected) return;
+  private sign(host: PlanHost, state: SignerRuntime, paths: string[]): void {
     const key = host.authorityKey, revision = host.writeAuthorityRevision;
-    const shared = this.bind(host);
+    const session = state.session, transport = state.transport;
+    const current = () => canSign(host) && session != null && state.transport === transport && signingSession(host) === session
+      && host.authorityKey === key && host.writeAuthorityRevision === revision;
+    if (!current()) return;
     for (const batch of chunk(paths, MAX_SIGN_PATHS)) {
-      const sentAt = this.now();
-      const claimed = batch.filter((p) => {
-        const sent = shared.inFlight.get(p);
-        if (sent !== undefined && sentAt - sent < SIGN_INFLIGHT_MS) return false;
-        shared.inFlight.set(p, sentAt);
+      const attempt = { at: this.now() };
+      const claimed = batch.filter(path => {
+        const sent = state.inFlight.get(path);
+        if (sent && attempt.at - sent.at < SIGN_INFLIGHT_MS || state.failures.get(path)?.terminal) return false;
+        state.inFlight.set(path, attempt);
         return true;
       });
       if (!claimed.length) continue;
-      host.content.resolve(claimed)
-        .then((urls) => {
-          if (host.authorityKey !== key || host.writeAuthorityRevision !== revision) return;
-          // A successful call does NOT mean every path was signed: the backend
-          // skips a path it cannot sign, logs it and still answers `{urls: …}`
-          // with the rest. Treating the whole batch as done then cleared the
-          // backoff for the missing ones, so every later render asked again —
-          // the very amplification the backoff exists to stop (review R5-1).
-          const at = this.now();
-          let accepted = 0;
-          let notifyNow = false;
-          for (const p of claimed) {
-            const url = urls[p];              // only keys we asked for
-            if (typeof url === 'string' && url) {
-              const previous = shared.signed[p];
-              if (previous?.loaded && previous.url !== url) {
-                // Stale-while-decode: never swap an already painted backdrop
-                // for a network/decode candidate. The old signed URL remains
-                // in every card until the replacement is ready to paint.
-                previous.pending = { url, at };
-                this.preloadReplacement(shared, p, url, at);
-              } else {
-                shared.signed[p] = {
-                  url,
-                  at,
-                  loaded: previous?.url === url ? !!previous.loaded : false,
-                };
-                notifyNow = true;
-              }
-              shared.retry.delete(p);
-              accepted++;
-            } else {
-              this.backOff(shared, p);
-            }
+      const retire = (path: string) => {
+        if (state.inFlight.get(path) !== attempt) return false;
+        state.inFlight.delete(path);
+        return current();
+      };
+      let updated = false;
+      void host.content.resolve(claimed).then(urls => {
+        for (const path of claimed) {
+          if (!retire(path)) continue;
+          const url = urls[path], failed = state.failures.get(path);
+          if (!url || (failed && failed.url === url)) {
+            this.signFailed(host, state, path);
+            continue;
           }
-          if (!accepted) return;
-          this.trimShared(shared);
-          if (notifyNow) for (const listener of [...shared.listeners]) listener();
-        })
-        .catch(() => {
-          // back off rather than retry on the very next frame: a socket that
-          // is refusing sign requests would otherwise be hammered per render
-          for (const p of claimed) this.backOff(shared, p);
-        })
-        .finally(() => {
-          // release only our own attempt: a later one may have superseded it
-          for (const p of claimed) if (shared.inFlight.get(p) === sentAt) shared.inFlight.delete(p);
-          // `prepareImage()` also listens for terminal failures. Without this
-          // notification it waited for the full 15 s lost-request timeout even
-          // when the websocket had already rejected, delaying the card's
-          // bounded retry and keeping the previous frame far too long.
-          for (const settle of [...shared.settlers]) settle();
-        });
-    }
-  }
-
-  private preloadReplacement(
-    shared: SharedSignerRuntime,
-    path: string,
-    url: string,
-    at: number,
-  ): void {
-    const promote = (): void => {
-      const current = shared.signed[path];
-      if (current?.pending?.url !== url) return;
-      shared.signed[path] = { url, at, loaded: true };
-      shared.retry.delete(path);
-      this.trimShared(shared);
-      for (const listener of [...shared.listeners]) listener();
-    };
-    const reject = (): void => {
-      const current = shared.signed[path];
-      if (current?.pending?.url !== url) return;
-      delete current.pending;
-      this.backOff(shared, path);
-    };
-    // Unit/non-DOM runtimes cannot preload; accepting synchronously preserves
-    // the cache contract while browsers take the stricter decode path.
-    if (typeof Image === 'undefined') {
-      promote();
-      return;
-    }
-    const image = new Image();
-    image.onload = () => {
-      const decoded = typeof image.decode === 'function' ? image.decode() : Promise.resolve();
-      decoded.then(promote).catch(reject);
-    };
-    image.onerror = reject;
-    image.src = url;
-  }
-
-  private preloadCurrentImage(
-    shared: SharedSignerRuntime,
-    path: string,
-    entry: SharedSignedEntry,
-  ): Promise<boolean> {
-    if (entry.loaded) return Promise.resolve(true);
-    if (entry.preload) return entry.preload;
-    if (typeof Image === 'undefined') {
-      entry.loaded = true;
-      return Promise.resolve(true);
-    }
-    const url = entry.url;
-    entry.preload = new Promise<boolean>((resolve) => {
-      const image = new Image();
-      let settled = false;
-      const finish = (ready: boolean): void => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        const current = shared.signed[path];
-        if (current === entry) delete current.preload;
-        if (ready && current === entry && current.url === url) {
-          current.loaded = true;
-          for (const listener of [...shared.listeners]) listener();
-          resolve(true);
-          return;
+          const previous = state.signed.get(path);
+          state.signed.set(path, { url, at: this.now(), loaded: previous?.url === url && previous.loaded });
+          clearTimeout(state.retry.get(path)?.timer);
+          state.retry.delete(path);
+          updated = true;
         }
-        if (!ready && current === entry) this.backOff(shared, path);
-        resolve(false);
-      };
-      image.onload = () => {
-        const decoded = typeof image.decode === 'function' ? image.decode() : Promise.resolve();
-        decoded.then(() => finish(true)).catch(() => finish(false));
-      };
-      image.onerror = () => finish(false);
-      // A browser may leave an image request pending forever (sleep, dead
-      // service worker, stalled authenticated endpoint). Release the shared
-      // preload slot so Retry can start a genuinely new request.
-      const timer = setTimeout(() => finish(false), PAINT_BARRIER_MAX_MS);
-      image.src = url;
-    });
-    return entry.preload;
+        this.trim(state);
+      }, () => {
+        for (const path of claimed) if (retire(path)) this.signFailed(host, state, path);
+      }).finally(() => {
+        if (!current()) return;
+        if (updated) notify(state);
+        else for (const settle of [...state.settlers]) settle();
+      });
+    }
   }
 
-  /**
-   * Sign and decode a protected image before a structural candidate adopts it.
-   * The current frame can therefore keep its old backdrop for the whole wait.
-   */
+  private signFailed(host: PlanHost, state: SignerRuntime, path: string): void {
+    const failed = state.failures.get(path);
+    if (failed) { failed.terminal = true; return; }
+    const previous = state.retry.get(path);
+    clearTimeout(previous?.timer);
+    const previousDelay = previous?.delay ?? 0;
+    const delay = Math.min(SIGN_BACKOFF_MAX_MS, previousDelay ? previousDelay * 2 : SIGN_BACKOFF_MIN_MS);
+    const retry: SignRetry = { notBefore: this.now() + delay, delay };
+    state.retry.set(path, retry);
+    // HA can accept the socket before registering the integration's signing
+    // command. Give visible image demand two bounded WebSocket retries. An
+    // HTTP refusal has its own single recovery above and never reaches here.
+    if (retry.notBefore < state.resumeUntil && state.imageDemand.has(path) && delay <= SIGN_BACKOFF_MIN_MS * 2) {
+      retry.timer = setTimeout(() => {
+        if (state.retry.get(path) === retry && canSign(host) && signingSession(host) === state.session)
+          this.request(host, state, path);
+      }, delay);
+    }
+  }
+
+  private loadImage(host: PlanHost, state: SignerRuntime, path: string, entry: SignedEntry): void {
+    if (entry.loading) return;
+    entry.loading = true;
+    const signed = entry.url, transport = state.transport, session = state.session;
+    const key = host.authorityKey, revision = host.writeAuthorityRevision;
+    const current = () => state.signed.get(path) === entry && state.transport === transport
+      && canSign(host) && signingSession(host) === session && host.authorityKey === key && host.writeAuthorityRevision === revision;
+    state.imageQueue.push(async () => {
+      if (!current()) { entry.loading = false; return; }
+      let result: DisplayImage | undefined;
+      const controller = new AbortController();
+      const abort = () => controller.abort();
+      transport.signal.addEventListener('abort', abort, { once: true });
+      const deadline = setTimeout(abort, IMAGE_LOAD_MAX_MS);
+      try {
+        result = await this.decode(signed, controller.signal);
+        if (!current()) return;
+        state.images.set(path, result);
+        result = undefined;
+        entry.loaded = true;
+        state.imageDemand.delete(path);
+        state.failures.delete(path);
+        this.trim(state);
+      } catch (error) {
+        if (!current()) return;
+        state.signed.delete(path);
+        // A visible HTTP denial stops on 403 or other non-401 statuses.
+        // Image decoding and transport errors expose no usable status.
+        const status = error instanceof ImageHttpError ? error.status : undefined;
+        const terminal = state.failures.has(path) || (status !== undefined && status !== 401);
+        if (status === 401 && !state.refreshedAfterUnauthorized) {
+          // A restart can invalidate every queued signature before the browser
+          // delivers the socket event. Refresh the other unconsumed URLs too.
+          state.refreshedAfterUnauthorized = true;
+          discardSignatures(state);
+        }
+        state.failures.set(path, { url: signed, terminal });
+        if (!terminal) this.request(host, state, path);
+      } finally {
+        if (result?.owned) URL.revokeObjectURL(result.url);
+        clearTimeout(deadline);
+        transport.signal.removeEventListener('abort', abort);
+        entry.loading = false;
+        if (state.transport === transport) notify(state);
+      }
+    });
+    pumpImages(state);
+  }
+
+  private async decode(signed: string, signal: AbortSignal): Promise<DisplayImage> {
+    if (typeof Image === 'undefined') return { url: signed, owned: false, bytes: 0 };
+    const source = new URL(signed, document.baseURI);
+    if (source.protocol === 'blob:' || source.protocol === 'data:') {
+      await decodeImage(signed, signal);
+      return { url: signed, owned: false, bytes: 0 };
+    }
+    if (source.origin !== location.origin) throw new ImageHttpError(403);
+    const response = await fetch(source, { credentials: 'same-origin', mode: 'same-origin', redirect: 'error', signal });
+    if (!response.ok) throw new ImageHttpError(response.status);
+    const bytes = await response.blob();
+    if (bytes.type === 'image/svg+xml') {
+      // Reusing an SVG as an image must not make it an openable same-origin
+      // document without the server's CSP sandbox. Data documents are opaque.
+      const url = await svgDataUrl(bytes, signal);
+      await decodeImage(url, signal);
+      return { url, owned: false, bytes: url.length * 2 };
+    }
+    if (!RASTER_MIME.has(bytes.type)) throw new Error('Unsupported protected image type');
+    const url = URL.createObjectURL(bytes);
+    try { await decodeImage(url, signal); }
+    catch (error) { URL.revokeObjectURL(url); throw error; }
+    return { url, owned: true, bytes: bytes.size };
+  }
+
+  /** Wait until a protected structural image can actually paint. */
   prepareImage(input: unknown, url: string | null | undefined): Promise<boolean> {
     const path = contentUrl(url);
-    if (!path.startsWith('/api/houseplan/content/')) return Promise.resolve(true);
-    const shared = this.bind(input);
-    const attempt = (): Promise<boolean> | null => {
-      const entry = shared.signed[path];
-      if (entry && this.now() - entry.at < SIGN_TTL_MS) {
-        return this.preloadCurrentImage(shared, path, entry);
-      }
-      this.display(input, path);
-      const retry = shared.retry.get(path);
-      if (retry && retry.notBefore > this.now()
-          && !shared.inFlight.has(path) && !shared.queued.has(path)) {
-        return Promise.resolve(false);
-      }
-      return null;
-    };
-    const bounded = (promise: Promise<boolean>): Promise<boolean> => new Promise((resolve) => {
-      let done = false;
-      const finish = (ready: boolean): void => {
-        if (done) return;
-        done = true;
+    if (!isProtected(path)) return Promise.resolve(true);
+    const host = planHostFrom(input), state = this.bind(host), transport = state.transport;
+    return new Promise<boolean>(resolve => {
+      const finish = (ready: boolean) => {
         clearTimeout(timer);
+        state.settlers.delete(check);
         resolve(ready);
       };
-      const timer = setTimeout(() => finish(false), PAINT_BARRIER_MAX_MS);
-      promise.then(finish).catch(() => finish(false));
-    });
-    const immediate = attempt();
-    if (immediate) return bounded(immediate);
-    return new Promise<boolean>((resolve) => {
-      let done = false;
-      let active: Promise<boolean> | null = null;
-      const finish = (ready: boolean): void => {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        shared.settlers.delete(check);
-        resolve(ready);
-      };
-      const check = (): void => {
-        if (done || active) return;
-        active = attempt();
-        if (!active) return;
-        active.then(finish).catch(() => finish(false));
+      const check = () => {
+        if (state.transport !== transport || host.authorityKey !== this.authority) { finish(false); return; }
+        if (this.displayImage(host, path)) { finish(true); return; }
+        if (!canSign(host) || state.session === null || state.failures.get(path)?.terminal
+            || (state.retry.get(path)?.notBefore ?? 0) > this.now()) finish(false);
       };
       const timer = setTimeout(() => finish(false), PAINT_BARRIER_MAX_MS);
-      shared.settlers.add(check);
+      state.settlers.add(check);
       check();
     });
   }
 
-  /** Next attempt for this url waits, and each failure waits twice as long. */
-  private backOff(shared: SharedSignerRuntime, url: string): void {
-    const prev = shared.retry.get(url)?.delay || 0;
-    const delay = Math.min(SIGN_BACKOFF_MAX_MS, prev ? prev * 2 : SIGN_BACKOFF_MIN_MS);
-    shared.retry.set(url, { notBefore: this.now() + delay, delay });
+  private trim(state: SignerRuntime): void {
+    const required = new Set<string>();
+    for (const refs of state.references.values()) for (const path of refs) required.add(path);
+    for (const [path, entry] of state.signed) {
+      if (state.signed.size <= CACHE_LIMIT) break;
+      if (!required.has(path) && !entry.loading) state.signed.delete(path);
+    }
+    let bytes = 0;
+    for (const entry of state.images.values()) bytes += entry.bytes;
+    for (const [path, entry] of state.images) {
+      if (state.images.size <= CACHE_LIMIT && bytes <= IMAGE_BYTES_LIMIT) break;
+      if (required.has(path)) continue;
+      forgetImage(state, path);
+      bytes -= entry.bytes;
+    }
   }
 
-  private trimShared(shared: SharedSignerRuntime): void {
-    const entries = Object.entries(shared.signed);
-    if (entries.length <= SHARED_SIGNED_MAX) return;
-    const protectedPaths = new Set<string>(shared.inFlight.keys());
-    for (const refs of shared.references.values()) for (const path of refs) protectedPaths.add(path);
-    for (const [path, entry] of entries) {
-      if (entry.pending || entry.preload) protectedPaths.add(path);
-    }
-    entries.sort((left, right) => right[1].at - left[1].at);
-    const kept = entries.filter(([path]) => protectedPaths.has(path));
-    for (const entry of entries) {
-      if (kept.length >= SHARED_SIGNED_MAX) break;
-      if (!protectedPaths.has(entry[0])) kept.push(entry);
-    }
-    shared.signed = Object.fromEntries(kept);
-  }
-
-  /**
-   * Re-sign what is still in use. A wall tablet outlives a signature, and an
-   * entry for a plan replaced months ago must not consume a slot in the capped
-   * request — so prune to the urls the live config still references.
-   */
   resign(input: unknown, referenced: Set<string>): void {
-    const shared = this.bind(input);
+    const host = planHostFrom(input), state = this.bind(host);
     this.referenced = new Set(referenced);
-    shared.references.set(this.referenceOwner, new Set(this.referenced));
-    const now = this.now();
-    const allReferenced = new Set<string>();
-    for (const refs of shared.references.values()) for (const path of refs) allReferenced.add(path);
-    const kept: Record<string, SharedSignedEntry> = {};
-    for (const [k, v] of Object.entries(shared.signed)) {
-      if (allReferenced.has(k) && now - v.at < SIGN_TTL_MS) kept[k] = v;
+    state.references.set(this.referenceOwner, new Set(this.referenced));
+    const required = new Set<string>();
+    for (const refs of state.references.values()) for (const path of refs) required.add(path);
+    for (const [path, entry] of state.signed)
+      if (!entry.loading && (!required.has(path) || this.now() - entry.at >= SIGN_TTL_MS)) state.signed.delete(path);
+    for (const [path, retry] of state.retry) {
+      if (retry.timer && required.has(path)) continue;
+      clearTimeout(retry.timer);
+      state.retry.delete(path);
     }
-    shared.signed = kept;
-    shared.retry.clear(); // a scheduled refresh is a fresh chance for everything
-    this.sign(input, [...referenced].filter((path) => !!kept[path] && !kept[path].pending));
+    this.trim(state);
+    this.sign(host, state, [...referenced].filter(path => state.signed.has(path)
+      && !state.signed.get(path)?.loading && !state.images.has(path) && !state.failures.has(path)));
   }
 
-  /** Mark a protected image as decoded/paintable; shared warm mounts inherit it. */
   markLoaded(input: unknown, url: string | null | undefined, paintedUrl?: string): void {
     const path = contentUrl(url);
-    if (!path.startsWith('/api/houseplan/content/')) return;
-    const entry = this.bind(input).signed[path];
-    // A late load event from an expired/re-signed URL must not bless the newer
-    // entry that happens to share the same raw content path.
+    if (!isProtected(path)) return;
+    const state = this.bind(planHostFrom(input)), entry = state.signed.get(path);
     if (entry && (!paintedUrl || entry.url === paintedUrl) && !entry.loaded) {
       entry.loaded = true;
-      for (const listener of [...this.bind(input).listeners]) listener();
+      notify(state);
     }
   }
 
-  /** Required protected assets are ready only after signing and image load. */
   isReady(input: unknown, url: string | null | undefined): boolean {
     const path = contentUrl(url);
-    if (!path.startsWith('/api/houseplan/content/')) return true;
-    const entry = this.bind(input).signed[path];
-    return !!entry && this.now() - entry.at < SIGN_TTL_MS && entry.loaded;
+    if (!isProtected(path)) return true;
+    const host = planHostFrom(input), state = this.bind(host), entry = state.signed.get(path);
+    return host.environment.permissions.read
+      && (state.images.has(path) || (!!entry?.loaded && this.now() - entry.at < SIGN_TTL_MS));
   }
 
-  /** Test/debug view of the cache. */
   get entries(): Record<string, { url: string; at: number }> {
-    const entries: Record<string, { url: string; at: number }> = {};
-    for (const [path, entry] of Object.entries(this.shared?.signed || {})) {
-      entries[path] = { url: entry.url, at: entry.at };
-    }
-    return entries;
+    return Object.fromEntries([...this.shared?.signed ?? []].map(([path, { url, at }]) => [path, { url, at }]));
   }
 
-  /** Test/debug view of what is currently being asked for. */
-  get inFlightUrls(): string[] {
-    return [...(this.shared?.inFlight.keys() || [])];
-  }
+  get inFlightUrls(): string[] { return [...this.shared?.inFlight.keys() ?? []]; }
 }

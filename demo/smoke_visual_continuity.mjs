@@ -80,7 +80,7 @@ const result = await page.evaluate(async (visualFixture) => {
     && root().querySelector('ha-card')?.dataset.frameFingerprint
     && root().querySelector('.glow-pools')
     && root().querySelector('.sunlayer')
-    && root().querySelector('image[href*="authSig=continuity"]'));
+    && root().querySelector('image[href^="data:image/svg+xml;"]'));
 
   const stage = root().querySelector('.stage');
   const before = {
@@ -98,7 +98,7 @@ const result = await page.evaluate(async (visualFixture) => {
     glow: !!stage.querySelector('.glow-pools'),
     sun: !!stage.querySelector('.sunlayer'),
     decor: !!stage.querySelector('.decorlayer'),
-    backdrop: !!stage.querySelector('image[href*="authSig=continuity"]'),
+    backdrop: !!stage.querySelector('image[href^="data:image/svg+xml;"]'),
     devices: stage.querySelectorAll('.dev').length > 0,
   };
   out.fixtureCoversCriticalLayers = Object.values(fixtureLayers).every(Boolean);
@@ -151,7 +151,7 @@ const result = await page.evaluate(async (visualFixture) => {
   out.productionAttributesPresent = samples.every((sample) => !!sample.state);
   out.longResumeAdvancesToken = samples.some((sample) => sample.token > before.token);
   out.frameSamplerHasRequiredFacts = samples.every((sample) => sample.fingerprint
-    && sample.snapshot && sample.href.includes('authSig=continuity')
+    && sample.snapshot && sample.href.startsWith('data:image/svg+xml;')
     && ['screen', 'normal'].includes(sample.blend)
     && sample.stageBox.length === 4 && sample.svgBox.length === 4);
 

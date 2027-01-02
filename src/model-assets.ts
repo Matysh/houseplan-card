@@ -268,16 +268,34 @@ export function rememberModelAsset(host: ModelAssetHost, row: ModelAssetRow): vo
 }
 
 async function fetchSignedAsset(host: ModelAssetHost, row: ModelAssetRow, signal: AbortSignal): Promise<Response> {
-  const content = await host.planHost.content.resolve([row.url]).catch(() => {
-    throw new ModelLoadError('prepare-error', true);
-  });
-  const source = content[row.url];
-  if (!source) throw new ModelLoadError('missing');
-  const url = new URL(source, document.baseURI);
-  if (url.protocol !== 'blob:' && url.origin !== location.origin) throw new ModelLoadError('missing');
-  return fetch(url, { credentials: 'same-origin', redirect: 'error', signal }).catch(() => {
-    throw new ModelLoadError('missing', true);
-  });
+  const plan = host.planHost, authority = plan.authorityKey, revision = plan.writeAuthorityRevision;
+  const session = () => plan.content.session ?? plan.environment.connectionRevision;
+  const started = session();
+  const assertCurrent = () => {
+    if (signal.aborted || plan.environment.connected === false || plan.content.session === null
+        || plan.authorityKey !== authority || plan.writeAuthorityRevision !== revision || session() !== started)
+      throw new ModelLoadError('prepare-error', true);
+  };
+  let previous: string | undefined;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    assertCurrent();
+    const content = await plan.content.resolve([row.url]).catch(() => {
+      throw new ModelLoadError('prepare-error', true);
+    });
+    assertCurrent();
+    const source = content[row.url];
+    if (!source || source === previous) throw new ModelLoadError('missing');
+    previous = source;
+    const url = new URL(source, document.baseURI);
+    if (url.protocol !== 'blob:' && url.origin !== location.origin) throw new ModelLoadError('missing');
+    const response = await fetch(url, { credentials: 'same-origin', redirect: 'error', signal }).catch(() => {
+      throw new ModelLoadError('missing', true);
+    });
+    if (response.status !== 401 && response.status !== 403) return response;
+    await response.body?.cancel();
+    if (response.status === 403) break;
+  }
+  throw new ModelLoadError('missing');
 }
 
 const hostRefused = (error: unknown, code: string): boolean =>

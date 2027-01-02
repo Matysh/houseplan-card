@@ -39,6 +39,23 @@ interface HaConnection {
   addEventListener?: (event: string, receive: () => void) => void;
   removeEventListener?: (event: string, receive: () => void) => void;
 }
+// The session belongs to the HA connection, not a particular card. A card
+// remounted after a long absence cannot inherit signatures from its old socket.
+const contentSessions = new WeakMap<HaConnection, { session: object | null }>();
+function contentSession(connection: HaConnection): object | null {
+  let state = contentSessions.get(connection);
+  if (!state) {
+    const tracked: { session: object | null } = { session: connection.connected === false ? null : {} };
+    contentSessions.set(connection, tracked);
+    connection.addEventListener?.('disconnected', () => { tracked.session = null; });
+    connection.addEventListener?.('reconnect-error', () => { tracked.session = null; });
+    connection.addEventListener?.('ready', () => { tracked.session = {}; });
+    state = tracked;
+  }
+  if (connection.connected === false) state.session = null;
+  else if (!connection.addEventListener && state.session === null) state.session = {};
+  return state.session;
+}
 interface HaSource {
   connection?: HaConnection;
   callWS?: (command: object) => Promise<unknown>;
@@ -482,14 +499,25 @@ export class HaPlanHost implements PlanHost {
       }
     },
   };
-  readonly content: HostContentPort = {
-    resolveAssets: ids => this.request({ type: 'houseplan/assets/resolve', asset_ids: [...ids] }),
-    resolve: async paths => {
-      const result = await this.request<{ urls?: unknown }>({ type: 'houseplan/content/sign', paths: [...paths] });
-      const urls: Readonly<Record<string, unknown>> = row(result?.urls) ? result.urls : EMPTY;
-      return Object.fromEntries(paths.flatMap(path => typeof urls[path] === 'string' && urls[path] ? [[path, urls[path] as string]] : []));
-    },
-  };
+  private signingSession(): object | null {
+    return this.source.connection ? contentSession(this.source.connection) : this.identity();
+  }
+  private createContentPort(): HostContentPort {
+    const adapter = this;
+    return {
+      get session() { return adapter.signingSession(); },
+      resolveAssets: ids => this.request({ type: 'houseplan/assets/resolve', asset_ids: [...ids] }),
+      resolve: async paths => {
+        const session = this.signingSession();
+        if (!session || !this.connected()) throw hostError('not_ready');
+        const result = await this.request<{ urls?: unknown }>({ type: 'houseplan/content/sign', paths: [...paths] });
+        if (this.signingSession() !== session || !this.connected()) throw hostError('context-changed');
+        const urls: Readonly<Record<string, unknown>> = row(result?.urls) ? result.urls : EMPTY;
+        return Object.fromEntries(paths.flatMap(path => typeof urls[path] === 'string' && urls[path] ? [[path, urls[path] as string]] : []));
+      },
+    };
+  }
+  readonly content = this.createContentPort();
   refreshRegistry(timeoutMs: number): Promise<boolean> {
     if (!this.connected()) return Promise.resolve(false);
     return reloadHaRegistriesBounded(this.source, timeoutMs);

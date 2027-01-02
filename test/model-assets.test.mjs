@@ -490,7 +490,12 @@ test('#2136 an uploaded model has one stable authenticated address, with the sig
   const { row, bytes } = modelGlbFixture();
   const shapes = [{ id: 'm', asset_id: row.asset_id }];
   const requests = [], signed = [];
-  t.mock.method(globalThis, 'fetch', async url => { signed.push(String(url)); return new Response(bytes); });
+  let statuses = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    signed.push(String(url));
+    const status = statuses.shift() ?? 200;
+    return new Response(status === 200 ? bytes : undefined, { status });
+  });
   const saved = ['document', 'location'].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   Object.defineProperty(globalThis, 'document', { configurable: true, value: { baseURI: 'http://lab/' } });
   Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin: 'http://lab' } });
@@ -498,10 +503,11 @@ test('#2136 an uploaded model has one stable authenticated address, with the sig
     if (value) Object.defineProperty(globalThis, name, value); else delete globalThis[name]; });
   const load = async request => {
     const ready = Promise.withResolvers();
+    let attempts = 0;
     const host = { planHost: { authorityKey: 'uploads',
-      environment: { ready: true, permissions: { read: true } }, http: { request },
+      environment: { ready: true, connected: true, permissions: { read: true } }, http: { request },
       content: { resolveAssets: async () => ({ assets: [row] }),
-        resolve: async () => ({ [row.url]: row.url + '?authSig=once' }) },
+        resolve: async () => ({ [row.url]: row.url + '?authSig=' + ++attempts }) },
     }, requestUpdate: ready.resolve };
     t.after(() => clearModelViews(host));
     ensureModelViews(host, shapes);
@@ -510,8 +516,18 @@ test('#2136 an uploaded model has one stable authenticated address, with the sig
   };
   assert.equal(await load(async path => { requests.push(path); return new Response(bytes); }), 'visible');
   assert.deepEqual([requests, signed], [[row.url], []], 'the browser cache sees the same URL on every open');
-  assert.equal(await load(async () => { throw Object.assign(new Error('not_ready'), { code: 'not_ready' }); }), 'visible');
-  assert.deepEqual(signed, ['http://lab' + row.url + '?authSig=once']);
+  const signedFallback = async () => { throw Object.assign(new Error('not_ready'), { code: 'not_ready' }); };
+  assert.equal(await load(signedFallback), 'visible');
+  assert.deepEqual(signed.splice(0), ['http://lab' + row.url + '?authSig=1']);
+  statuses = [401, 200];
+  assert.equal(await load(signedFallback), 'visible');
+  assert.deepEqual(signed.splice(0), [1, 2].map(n => 'http://lab' + row.url + '?authSig=' + n));
+  statuses = [401, 401];
+  assert.equal(await load(signedFallback), 'missing');
+  assert.deepEqual(signed.splice(0), [1, 2].map(n => 'http://lab' + row.url + '?authSig=' + n));
+  statuses = [403];
+  assert.equal(await load(signedFallback), 'missing');
+  assert.deepEqual(signed.splice(0), ['http://lab' + row.url + '?authSig=1']);
 
   // Rights may change while the bytes are on their way: the next resume asks again.
   let attempts = 0, settled = Promise.withResolvers();

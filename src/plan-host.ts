@@ -120,6 +120,8 @@ export interface HostHttpPort {
   postJson(path: HouseplanHttpPath, value: Readonly<Record<string, unknown>>, signal?: AbortSignal): Promise<unknown>;
 }
 export interface HostContentPort {
+  /** Signing session identity shared by placements. Null while its transport is down. */
+  readonly session?: object | null;
   /** Local hosts can resolve to a local/blob URL; HA uses its existing signer. */
   resolve(paths: readonly string[]): Promise<Readonly<Record<string, string>>>;
   /** Saved decor is readable even when asset-library editing is unavailable. */

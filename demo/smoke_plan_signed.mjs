@@ -7,12 +7,18 @@
 // с собственного IP пользователя.
 import { launch, checkAll, finish } from './serve.mjs';
 const { page, browser } = await launch();
-const unsignedRequests = [];
+const unsignedRequests = [], signatures = [];
 page.on('request', request => {
   const url = new URL(request.url());
-  if (url.pathname === '/api/houseplan/content/plans/_/f1.svg' && !url.searchParams.has('authSig'))
-    unsignedRequests.push(request.url());
+  if (url.pathname !== '/api/houseplan/content/plans/_/f1.svg') return;
+  const signature = url.searchParams.get('authSig');
+  if (signature) signatures.push(signature);
+  else unsignedRequests.push(request.url());
 });
+await page.route('**/api/houseplan/content/plans/_/f1.svg?authSig=*', route => route.fulfill({
+  contentType: 'image/svg+xml',
+  body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16"/></svg>',
+}));
 const res = await page.evaluate(async () => {
   const out = {};
   const c = window.__card;
@@ -55,11 +61,18 @@ const res = await page.evaluate(async () => {
 
   // подпись доехала до атрибута, а не осела в кэше модели
   out.signRequested = signCalls;
-  out.hrefSigned = bgHref();
+  const deadline = performance.now() + 4500;
+  while (!bgHref()?.startsWith('data:image/svg+xml;')) {
+    if (performance.now() > deadline) throw Error('Signed background did not paint');
+    await new Promise(resolve => setTimeout(resolve, 20));
+    await c.updateComplete;
+  }
+  const loaded = bgHref();
+  out.hrefSigned = loaded.startsWith('data:image/svg+xml;');
 
   // перерисовка по состоянию HA не теряет подпись и не просит её заново
   c.requestUpdate(); await c.updateComplete;
-  out.hrefAfterRerender = bgHref();
+  out.hrefAfterRerender = bgHref() === loaded;
   out.signRequestedAfterRerender = signCalls;
 
   // ре-подпись на долгоживущем экране: старый url держится до нового ответа
@@ -68,18 +81,18 @@ const res = await page.evaluate(async () => {
   out.resignKeepsPlan = bgHref() === before;
   await new Promise((r) => setTimeout(r, 80));
   await c.updateComplete;
-  out.hrefAfterResign = bgHref();
+  out.hrefAfterResign = bgHref() === loaded;
   return out;
 });
 // зафиксировано прогоном на v1.44.7 и сверено с кодом
 checkAll(res, {
   noUnsignedHrefBeforeSign: true,
   signRequested: 1,
-  hrefSigned: '/api/houseplan/content/plans/_/f1.svg?authSig=SIG1',
-  hrefAfterRerender: '/api/houseplan/content/plans/_/f1.svg?authSig=SIG1',
+  hrefSigned: true,
+  hrefAfterRerender: true,
   signRequestedAfterRerender: 1,
   resignKeepsPlan: true,
-  hrefAfterResign: '/api/houseplan/content/plans/_/f1.svg?authSig=SIG2',
+  hrefAfterResign: true,
 });
-checkAll({ noUnsignedHttpRequests: unsignedRequests.length === 0 });
+checkAll({ noUnsignedHttpRequests: unsignedRequests.length === 0, downloads: signatures }, { downloads: ['SIG1'] });
 await finish(browser);

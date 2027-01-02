@@ -7,7 +7,8 @@ const { page, browser } = await launch({ width: 900, height: 900 }, 1);
 await page.route('**/api/houseplan/content/plans/_/*.tok.svg?authSig=*', (route) => route.fulfill({
   status: 200,
   contentType: 'image/svg+xml',
-  body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="#789"/></svg>',
+  body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="'
+    + (route.request().url().includes('baseline') ? '#789' : '#987') + '"/></svg>',
 }));
 const res = await page.evaluate(async () => {
   const out = {};
@@ -75,11 +76,13 @@ const res = await page.evaluate(async () => {
 
   const waitForProtectedFrame = async (path, signature) => {
     const deadline = performance.now() + 6000;
-    const signedUrl = path + '?authSig=SIG' + signature;
+    const imageHref = () => card.renderRoot.querySelector('.hp-static-stage svg image')?.getAttribute('href');
+    const dataUrl = () => imageHref()?.startsWith('data:image/svg+xml;base64,') &&
+      atob(imageHref().split(',')[1]).includes(path === baselineRaw ? '#789' : '#987');
     const painted = () => signCalls === signature && !card._loading && !card._read.busy
       && card._continuity.state === 'steady'
       && card._snap?.config?.spaces?.find(space => space.id === 'f1')?.plan_url === path
-      && card.renderRoot.querySelector('.hp-static-stage svg image')?.getAttribute('href') === signedUrl;
+      && dataUrl();
     while (!painted()) {
       if (performance.now() > deadline) throw Error('Protected static frame did not settle: ' + JSON.stringify({
         path, signCalls, loading: card._loading, busy: card._read.busy, continuity: card._continuity.state,
@@ -89,7 +92,7 @@ const res = await page.evaluate(async () => {
       await new Promise(resolve => setTimeout(resolve, 20));
       await card.updateComplete;
     }
-    return signedUrl;
+    return imageHref();
   };
 
   // Establish a decoded protected baseline first. A failed replacement must
@@ -101,9 +104,7 @@ const res = await page.evaluate(async () => {
   // 1) первая подпись упала → сырой URL в DOM не попадает (иначе 401)
   await stage();
   await new Promise((r) => setTimeout(r, 120));
-  out.hrefAfterFailedSign = await href();
-  out.failedSignKeptProtectedBaseline = baselineHref?.includes('f1-baseline.tok.svg?authSig=SIG1')
-    && out.hrefAfterFailedSign === baselineHref;
+  out.failedSignKeptProtectedBaseline = baselineHref === await href();
 
   // 2) сразу повтора нет: после ошибки подпись уходит в backoff (ревью R4-2),
   //    иначе нестабильный сокет получал бы по запросу на каждый рендер
@@ -112,23 +113,20 @@ const res = await page.evaluate(async () => {
   out.noRetryStorm = signCalls === 2;
 
   // 3) The static card retries its retained candidate after signer backoff.
-  out.hrefAfterRetry = await waitForProtectedFrame(raw, 3);
+  const retriedHref = await waitForProtectedFrame(raw, 3);
+  out.newImageAfterRetry = retriedHref !== baselineHref;
   out.retried = signCalls === 3;
 
   // 4) повторный рендер не теряет подпись и не просит её заново
   const before = signCalls;
   card.requestUpdate(); await card.updateComplete;
-  out.hrefStable = await href();
+  out.hrefStable = await href() === retriedHref;
   out.noExtraSignOnRerender = signCalls === before;
 
-  // 5) протухшая подпись не отдаётся, стареющая — отдаётся, пока едет замена
-  const ent = card._signer.shared.signed;
-  ent[raw] = { url: raw + '?authSig=OLD', at: Date.now() - 25 * 3600 * 1000, loaded: true };
+  // Once decoded, the image survives expiry of the URL used to download it.
+  card._signer.shared.signed.get(raw).at = Date.now() - 25 * 3600 * 1000;
   card.requestUpdate(); await card.updateComplete;
-  out.hrefWhenExpired = await href();
-  ent[raw] = { url: raw + '?authSig=AGING', at: Date.now() - 20 * 3600 * 1000, loaded: true };
-  card.requestUpdate(); await card.updateComplete;
-  out.hrefWhenAging = await href();
+  out.expiredSignatureKeepsLocalImage = await href() === retriedHref && signCalls === before;
 
   // ни один сырой (неподписанный) путь не должен уходить в сеть
   for (const im of card.renderRoot.querySelectorAll('image')) requestedHrefs.push(im.getAttribute('href'));
@@ -139,15 +137,13 @@ const res = await page.evaluate(async () => {
 checkAll(res, {
   // #73 keeps the last complete frame until the replacement is signed and
   // decoded, so a transient signing failure must not blank the background.
-  hrefAfterFailedSign: '/api/houseplan/content/plans/_/f1-baseline.tok.svg?authSig=SIG1',
   failedSignKeptProtectedBaseline: true,
   noRetryStorm: true,
-  hrefAfterRetry: '/api/houseplan/content/plans/_/f1.tok.svg?authSig=SIG3',
+  newImageAfterRetry: true,
   retried: true,
-  hrefStable: '/api/houseplan/content/plans/_/f1.tok.svg?authSig=SIG3',
+  hrefStable: true,
   noExtraSignOnRerender: true,
-  hrefWhenExpired: null,
-  hrefWhenAging: '/api/houseplan/content/plans/_/f1.tok.svg?authSig=AGING',
+  expiredSignatureKeepsLocalImage: true,
   noRawHrefEver: true,
 });
 await finish(browser);

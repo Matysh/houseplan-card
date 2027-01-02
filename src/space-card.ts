@@ -320,13 +320,19 @@ class HouseplanSpaceCard extends LitElement {
     void this._load(true);
   };
 
+  private _syncContentSession = (): void => {
+    queueMicrotask(() => { if (this.isConnected) this._signer.connectionChanged(this.hass); });
+  };
+
   private _onConnLost = (): void => {
+    this._syncContentSession();
     this._connectionWasLost = true;
     this._continuityDataReady = false;
     this._continuity.connectionLost();
   };
 
   private _onConnReady = (): void => {
+    this._syncContentSession();
     // `ready` also fires for a healthy initial connection. Only a preceding
     // confirmed loss is allowed to put the card into offline-stale semantics.
     if (!this._connectionWasLost && this._continuity.hasCompleteFrame) {
@@ -1038,9 +1044,9 @@ class HouseplanSpaceCard extends LitElement {
       stageWidth: this._stageWidth,
       lang: this._lang,
       // resolved at render time: a url baked in earlier would be the unsigned one
-      displayUrl: (raw) => this._signer.display(this.hass, raw),
+      displayUrl: (raw) => this._signer.displayImage(this.hass, raw),
       furniturePreview: shape => {
-        const href = this._signer.display(this.hass, this._furnitureCatalog.preview(shape));
+        const href = this._signer.displayImage(this.hass, this._furnitureCatalog.preview(shape));
         return this._furnitureCatalog.previewAvailable(href) ? href : '';
       },
       furniturePreviewFailed: href => this._furnitureCatalog.failedPreview(href),

@@ -1316,6 +1316,9 @@ export class HouseplanCard extends LitElement {
     this._restoreScopedFloorHint();
     if (before && before.permissions.admin !== environment.permissions.admin) this._read.defer();
     if (!this.isConnected) return;
+    if (before?.connected !== environment.connected
+        || before?.connectionRevision !== environment.connectionRevision || authorityChanged)
+      queueMicrotask(() => { if (this.isConnected) this._signer.connectionChanged(this.planHost); });
     if (before?.connected && !environment.connected) {
       this._retireStartupFloor();
       // A transport gap retires reads, not the same owner's accepted writes.
@@ -7975,9 +7978,9 @@ export class HouseplanCard extends LitElement {
 
   private _signer = new ContentSigner(() => this.requestUpdate());
 
-  /** Display url: a signature we hold and still trust, else nothing. */
+  /** A verified local image, or no URL while it is being prepared. */
   private _display(url: string | null | undefined): string {
-    return this._signer.display(this.planHost, url);
+    return this._signer.displayImage(this.planHost, url);
   }
 
   private _referencedContentUrls(): Set<string> {
@@ -18431,7 +18434,7 @@ export class HouseplanCard extends LitElement {
           ${d.pdfs && d.pdfs.length
             ? html`<div class="inforow hpf-row"><span class="k hpf-label">${this._t('info.manuals')}</span><span class="pdflist">
                 ${d.pdfs.map(
-                  (p) => html`<a class="pdf hpf-link" href="${safeUrl(this._display(p.url)) || '#'}" target="_blank" rel="noreferrer noopener">
+                  (p) => html`<a class="pdf hpf-link" href="${safeUrl(this._signer.display(this.planHost, p.url)) || '#'}" target="_blank" rel="noreferrer noopener">
                     <ha-icon icon="mdi:file-pdf-box"></ha-icon>${p.name}</a>`,
                 )}</span></div>`
             : nothing}
