@@ -175,6 +175,7 @@ const ADDRESS = [
     [/^src\/plan-3d-runtime\.ts$/, ['demo/smoke_plan_3d_gpu.mjs']],
     [/^src\/plan-3d-(?:dom-changes|captions|contact-shadow)\.ts$/,
         ['demo/smoke_plan_3d_addressed_updates.mjs'], ['test/plan-3d-contact-shadow.test.mjs']],
+    [/^src\/plan-3d-ground-shadow\.ts$/, ['test/plan-3d-ground-shadow.test.mjs', 'demo/smoke_plan_3d_ground_shadow.mjs']],
     [/^src\/plan-3d-furniture-batches\.ts$/, ['test/plan-3d-transparency.test.mjs'],
         ['demo/smoke_plan_3d_furniture_batches.mjs']],
     [/^src\/(?:iso-sun|plan-3d-light-field|plan-3d-physical-shadows|plan-3d-markers)\.ts$/,

@@ -46,13 +46,13 @@ export interface Plan3dPresentation {
   navigation?: Plan3dNavigation;
 }
 
-function* snapshotBoxes(scene: Scene, transient?: Object3D): Iterable<Box3> {
+function* snapshotBoxes(scene: Scene, transient?: Object3D, underlay?: Object3D): Iterable<Box3> {
   scene.updateMatrixWorld(true);
   const children: Mesh[] = [];
   scene.traverseVisible(object => {
     // Draw-only batches may store local vertices for several poses. The
     // original meshes, still visible to traversal, own physical bounds.
-    if (object instanceof Mesh && !object.userData.plan3dDerivedPaint &&
+    if (object instanceof Mesh && !object.userData.plan3dDerivedPaint && (!underlay || object.parent !== underlay) &&
         (!transient || object.parent?.parent !== transient)) children.push(object);
   });
   const box = new Box3();
@@ -835,14 +835,16 @@ export class Plan3dHost {
         // Geometry bounds are retained through navigation; only eight box
         // corners are transformed per camera frame, never the model vertices.
         this.depthBounds.makeEmpty();
-        for(const bounds of snapshotBoxes(this.world.scene, this.zigbeeRoutes?.group))this.depthBounds.union(bounds);
+        // The shadow on the background is not part of the house: it must not hold
+        // back the home arrow or the near plane.
+        for(const bounds of snapshotBoxes(this.world.scene, this.zigbeeRoutes?.group, this.world.ground))this.depthBounds.union(bounds);
         // Keep the full height in the frustum, even on the first frame
         // before the camera has chosen the visible part of each wall.
         if(this.world.cut)for(const w of this.world.cut.walls.values()){
           this.depthBounds.max.y=Math.max(this.depthBounds.max.y,w.full);
         }
       }
-      const camera = this.free?.update(box.width/box.height,this.depthBounds) ?? plan3dCamera(preset, bounds, content, cameraHeight, crop);
+      const camera = this.free?.update(box.width/box.height,this.depthBounds,this.world.groundBounds) ?? plan3dCamera(preset, bounds, content, cameraHeight, crop);
       if(this.world.cut){
         const moving=cameraOnly||this.orbiting||this.held||this.zooming||this.coasting||!!this.returning||!!this.returnPending;
         const reduced=this.canvas.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches??false;

@@ -8,6 +8,7 @@ export * from './iso-scene-geometry';
 export { lampEmissionHeight } from './marker-height';
 export { isoOpeningSectionApertures } from './iso-openings';
 export { planSky } from './plan-3d-sky';
+export { exteriorSunOf } from './plan-3d-ground-shadow';
 export { computeIsoSunLights } from './iso-sun';
 export { Plan3dHost } from './plan-3d-host';
 export { reducedPointShadowIds } from './plan-3d-light-quality';

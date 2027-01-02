@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "issue": 2166,
+  "baseStable": "v2.2.1",
+  "category": "major",
+  "userAffected": true,
+  "rationale": "Adds soft contact and sunlight shadows on the background of the 3D View around the house and the models that stand outside.",
+  "summary": {
+    "ru": "Дом и наружные модели в 3D отбрасывают мягкую тень на фон. Днём к ней добавляется тень по направлению солнца, ночью остаётся только контактная.",
+    "en": "The house and outdoor models cast a soft shadow on the background in 3D. In daylight a second shadow follows the sun, at night only the contact shadow remains."
+  }
+}

@@ -16,6 +16,8 @@ import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import type { DecorModel3d } from './editors/decor/types';
 import { MAX_MODEL_BYTES, modelSize, ownModelAsset, type LoadedModelAsset, type ModelAssetRow } from './model-assets';
 
+/** Scale per axis, signed by reflection. */
+export interface PlacedModel { shape: DecorModel3d; asset: LoadedModelAsset; scale: readonly [number, number, number] }
 export type LabModelFloorShadow={x:number;y:number;w:number;h:number;angle:number;elevation:number;unit:number;flip_h:boolean;flip_v:boolean;mask:HTMLCanvasElement;contact:HTMLCanvasElement};
 function shadowMask(source: HTMLCanvasElement) {
   const canvas = document.createElement('canvas');
@@ -423,6 +425,8 @@ export class LabModelWorld {
   private lit: Parameters<LabModelWorld['setGlow']>[0] = [];
   private key = '';
   shadows:LabModelFloorShadow[]=[];
+  /** Visible bodies with the exact scale they are drawn at, for the shadow outside the house. */
+  placed: PlacedModel[] = [];
   private assetOwners: (() => void)[] = [];
   private ambient: LabModelAmbient[] = [];
   prepareAmbient(renderer: WebGLRenderer): void { for (const ao of this.ambient) ao.prepare(renderer); }
@@ -492,6 +496,7 @@ export class LabModelWorld {
         angle:(sh.angle??0)*Math.PI/180,elevation:Math.max(0,sh.elevation_cm),unit,
         flip_h: !!sh.flip_h, flip_v: !!sh.flip_v, mask:a.shadowMask,contact:a.contactMask});
       const mx = sh.flip_h ? -sx : sx, mz = sh.flip_v ? -sz : sz;
+      if (spiral !== 'down' && !(stock && stock.opacity <= 0)) this.placed.push({ shape: sh, asset: a, scale: [mx, sy, mz] });
       root.scale.set(mx, sy, mz);
       root.position.set(-(min[0] + s[0] / 2) * mx, -min[1] * sy, -(min[2] + s[2] / 2) * mz);
       root.traverse(object => {
@@ -701,6 +706,7 @@ export class LabModelWorld {
     this.group.clear();
     this.key = '';
     this.shadows = [];
+    this.placed = [];
     for (const release of this.assetOwners) release();
     this.assetOwners = [];
   }

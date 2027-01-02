@@ -2784,7 +2784,7 @@ export class HouseplanCard extends LitElement {
         await gate();
         const stockIds = new Set(catalog.shapes.map(shape => shape.id));
         const latestLamps = lampModule?.plan3dLampScene({ ...lampInput, loaded: id => catalog.assets.has(id) });
-        const { lights, ribbons, sky, aperturesEnabled } = await this._prepareFloorLights(
+        const { lights, ribbons, sky, aperturesEnabled, exterior } = await this._prepareFloorLights(
           iso, space, raw, openings, physical, display, lighting, palette, lightScene, latestLamps?.fixtures,
           lampModule?.plan3dFixtureLight, gate,
         );
@@ -2814,7 +2814,7 @@ export class HouseplanCard extends LitElement {
           preset: isoCameraFor(0), bounds: iso.isoWorldBounds(scene, content), content, sectionHeight: section,
           cameraHeight: scene.cameraHeight, lightScope: [authority, scene.key, space.id].join('|'), aperturesEnabled,
           world: {
-            sky, physical, display, visualScale: 5 * CANONICAL_VIEW_BASIS.canonicalToScene,
+            sky, exterior, physical, display, visualScale: 5 * CANONICAL_VIEW_BASIS.canonicalToScene,
             paper: this._isoFirstFrame.paperColor, contrastColors: this._planContrastColors,
             backdrop: space.bg ? { url: this._display(space.bg.href), x: space.bg.x, y: space.bg.y,
               w: space.bg.w, h: space.bg.h, angle: space.bg.angle ?? 0, opacity: space.bg.opacity ?? 1 } : undefined,
@@ -2911,7 +2911,7 @@ export class HouseplanCard extends LitElement {
       });
       lights.push(...projectPlan3dSun(sun, beams, false));
     }
-    return { lights, ribbons, sky: sky.ambient, aperturesEnabled };
+    return { lights, ribbons, sky: sky.ambient, aperturesEnabled, exterior: { sun: iso.exteriorSunOf(sun, north) } };
   }
 
   private _syncFloorSwitch(): void {
@@ -15975,6 +15975,7 @@ export class HouseplanCard extends LitElement {
         }) : [],
         world: {
           sky: sky3d?.ambient,
+          exterior: this._mode === 'view' ? { sun: isoRuntime.exteriorSunOf(windowSource, this._effNorth()) } : undefined,
           physical: isoScene.physical, display: disp, visualScale: scale,
           paper: this._isoFirstFrame.paperColor,
           contrastColors: this._planContrastColors,

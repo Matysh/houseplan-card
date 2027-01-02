@@ -2090,6 +2090,8 @@ Open **Space settings → Lighting**. **Realistic** lighting in 3D follows the S
 
 Turn on **Light from windows and transparent doors** and point the compass arrow toward true north (0° is straight up). With no north or no reliable position for a luminary, it cannot cast directed light. An opening on the far side of the house, a closed shade or a solid wall can block it. Lowering walls for a better view does not change those shadows. **2D ray origin** selects the inner or outer edge of the opening; weather and Moon rays do not affect Flat or Static.
 
+In 3D the house and the models standing outside, such as a car, cast a soft contact shadow on the background. With the north set, daylight adds a longer shadow that follows the sun. It does not depend on the rays switch and disappears at night, even under a bright Moon.
+
 Select the weather station in **Summary panel settings**. The source still works if you hide the weather widget. With just one station and no selection House Plan uses it; with more than one, select one. If the selected station is absent or unavailable, lighting still follows the sky without weather adjustments.
 
 A lamp or LED strip softens the moonlight where its light actually reaches. A wall's shadow or a nearby dark room can still show moonlight. Device icons and readings stay legible. You can adjust the space's default lamp colour, intensity and radius without changing device states.

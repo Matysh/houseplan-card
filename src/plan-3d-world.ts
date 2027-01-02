@@ -10,9 +10,10 @@ import { columnFinishOf, type OpeningFinish, type OpeningPart, type SurfaceFinis
 import { ForegroundCut } from './plan-3d-cutaway';
 import { RoofWindowWorld } from './roof-window-world';
 import { LabModelWorld } from './lab-models';
+import { houseBodies, outdoorModels, paintGroundShadow, type ExteriorLight } from './plan-3d-ground-shadow';
 import type { LoadedModelAsset } from './model-assets';
 import { ICON_DEPTH_RATIO } from './marker-height';
-import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, DoubleSide, EdgesGeometry, Float32BufferAttribute,
+import { type Box3, BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, DoubleSide, EdgesGeometry, Float32BufferAttribute,
   FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor,
   PlaneGeometry, Quaternion, Vector3, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Material, type Object3D, type WebGLRenderer } from 'three';
 import { difference, intersection, union, type Geom } from 'polyclip-ts';
@@ -156,6 +157,7 @@ export interface Plan3dWorldInput {
   paintSelection?: PaintVisualSelection;
   paintSources?: Omit<Plan3dArchitectureFinish, 'openings' | 'images' | 'scope'>;
   sky?: import('./plan-3d-sky').SkyRGB;
+  exterior?: ExteriorLight;
   cameraCut?: SpaceDisplay['lowerWalls3d'];
   physical: IsoRenderScene['physical'];
   display: SpaceDisplay;
@@ -625,7 +627,7 @@ export class Plan3dWorld {
   private readonly markers: Plan3dMarkerLayer;
   private readonly structure = new Group();
   private readonly architecture = new Group();
-  private readonly ground = new Group();
+  readonly ground = new Group();
   private groundTexture?: CanvasTexture;
   private groundKey: readonly unknown[] = [];
   private readonly contacts = new Group();
@@ -736,6 +738,12 @@ export class Plan3dWorld {
   private cutMoving = false;
   private snapshot = false;
   private gatesMoving = false;
+  /** Reach of the shadow on the background, which extends past the house. */
+  get groundBounds(): Box3 | undefined {
+    const geometry = (this.ground.children[0] as Mesh | undefined)?.geometry;
+    if (geometry && !geometry.boundingBox) geometry.computeBoundingBox();
+    return geometry?.boundingBox ?? undefined;
+  }
   get hasModels(): boolean { return this.labModels.group.children.length !== 0; }
   private modelGlass: Mesh<BufferGeometry, MeshBasicMaterial | MeshStandardMaterial>[] = [];
   private structureKey: readonly unknown[] = [];
@@ -1348,48 +1356,41 @@ export class Plan3dWorld {
     return meshes;
   }
 
-  private groundShadow(floor: readonly Polygon[], scale: number): void {
-    const key = [floor, scale];
+  /** Painted again only when the outline, the models or the sunlight change, never by the camera. */
+  private groundShadow(input: Plan3dWorldInput, wallHeight: number): void {
+    const { physical, visualScale: scale } = input;
+    const light = input.contrastColors ? undefined : input.exterior, sun = light?.sun;
+    // An image of the plan lies on the same ground and would cover a shadow painted below it.
+    const overImage = !!light && !!input.backdrop && input.backdrop.opacity > 0;
+    const key = [physical, scale, wallHeight, overImage, !!light, light && this.labModels.shadowKey,
+      ...(sun ? [...sun.direction, sun.elevation, sun.power, sun.haze] : [])];
     if (same(this.groundKey, key)) return;
     this.groundKey = key;
     this.replace(this.ground, []);
     this.groundTexture?.dispose();
     this.groundTexture = undefined;
+    const floor = polygons(physical.floor);
     if (!floor.length) return;
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    const path = new Path2D();
-    for (const polygon of floor) for (const ring of polygon) {
-      ring.forEach(([x, y], index) => {
-        if (index) path.lineTo(x, y); else path.moveTo(x, y);
-        minX = Math.min(minX, x); minY = Math.min(minY, y);
-        maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
-      });
-      path.closePath();
-    }
-    const margin = scale * 20;
-    const x = minX - margin, y = minY - margin, w = maxX - minX + margin * 2, h = maxY - minY + margin * 2;
-    if (!(w > 0 && h > 0 && Number.isFinite(w + h))) return;
-    const density = Math.min(2, 1024 / Math.max(w, h));
-    const canvas = this.document.createElement('canvas');
-    canvas.width = Math.ceil(w * density); canvas.height = Math.ceil(h * density);
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    context.setTransform(canvas.width / w, 0, 0, canvas.height / h, -x * canvas.width / w, -y * canvas.height / h);
-    context.filter = `blur(${Math.max(1, 5 * scale * density)}px)`;
-    context.fillStyle = 'rgba(25,40,51,.24)';
-    context.fill(path, 'evenodd');
+    const painted = paintGroundShadow(this.document, { floor, scale, light, outside: overImage,
+      house: light?.sun ? houseBodies(physical, wallHeight) : [],
+      models: light ? outdoorModels(this.labModels.placed, floor, input.decorWidth, input.decorHeight) : [] });
+    if (!painted) return;
+    const { canvas, bounds: { x, y, w, h } } = painted;
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     const geometry = new PlaneGeometry(w, h);
     geometry.rotateX(-Math.PI / 2);
-    geometry.translate(x + w / 2, -scale * .3, y + h / 2);
+    geometry.translate(x + w / 2, overImage ? 0 : -scale * .3, y + h / 2);
     // Blend in the opaque draw list before the floor, without writing depth.
     // An underlay must not depend on the separation of two almost-flat depths.
-    const mesh = new Mesh(geometry, new MeshBasicMaterial({ map: texture, depthWrite: false, toneMapped: false,
+    // Over an image it joins the floor overlays instead, and is empty inside the outline.
+    const mesh = new Mesh(geometry, new MeshBasicMaterial(overImage
+      ? { map: texture, transparent: true, depthWrite: false, toneMapped: false, ...FLOOR_OVERLAY_DEPTH }
+      : { map: texture, depthWrite: false, toneMapped: false,
       blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor,
       blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor }));
     mesh.userData.plan3dPick = { occludes: false };
-    mesh.renderOrder = -4;
+    mesh.renderOrder = overImage ? -2.5 : -4;
     this.groundTexture = texture;
     this.replace(this.ground, [mesh]);
   }
@@ -2398,10 +2399,10 @@ export class Plan3dWorld {
     const structureKey = [physical, this.wells, paper, !!contrastColors, this.paintPick, this.architecturalFinishes?.key, ...styleKey];
     const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
     this.updateStairs(input.stairs ?? [], authoredScale, contrastColors ? [] : input.rooms, floor, side);
+    this.groundShadow(input, sectionHeight);
     if (!same(this.structureKey, structureKey)) {
       const wallHeight = sectionHeight;
       const base = this.wells.cut(physical.floor);
-      this.groundShadow(polygons(physical.floor), visualScale);
       const walls = polygons(physical.walls);
       const authoredMasonry = new Set(physical.openingSurfaces.filter(surface =>
         surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top').map(surface => surface.id));

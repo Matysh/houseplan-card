@@ -190,6 +190,22 @@ Device icons do not cast contact shadows. Old plans may still carry
 `device_shadows_3d`; the 3D View ignores it and saving the space's display
 settings drops the field. Models retain physical shadows.
 
+In View the house and the models outside it also shade the background (#2166).
+`plan-3d-ground-shadow.ts` paints one plan-space texture of at most 1536 px:
+a narrow contact shadow along the floor outline and under every model that
+crosses it, plus a directional shadow while the scene sky has a real sun and
+the plan has a north. The Moon, the sun-rays switch and the constant 3D light
+do not affect it. Walls and closed openings cast at their authored height; a
+terrace without walls and an open passage do not. The length is eased to 2.4
+times the height near the horizon. The mask is repainted when the outline,
+the placed models or the sunlight change, never by the camera, and a
+neighbouring floor prepares its own. Without a plan image the layer stays below
+the floor in the opaque list. With an image it is drawn over the image and
+below the room fills, cut out inside the floor outline. It is excluded from
+picking, fitting and the near plane; it only extends the far plane. Browsers
+without a canvas filter blur the coverage in script. Editors and contrast
+colours keep the plain halo of the floor.
+
 The 3D controller parks the last complete floor scenes by geometry, authority
 and connection. A view keeps at most one inactive scene when memory is unknown
 or at most 4 GB, and up to three otherwise. The visible canvas keeps its last

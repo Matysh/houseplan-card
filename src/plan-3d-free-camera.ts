@@ -14,7 +14,7 @@ export interface Plan3dNavigation {
 
 /** Reserve depth precision for the visible scene. A centimetre near plane is
  * useful inside a room, but loses thin surfaces when the eye is above a house. */
-export function freeCameraClipRange(camera:Camera,bounds:Box3,cm:number,focusDistance=Infinity): {near:number;far:number} | undefined {
+export function freeCameraClipRange(camera:Camera,bounds:Box3,cm:number,focusDistance=Infinity,underlay?:Box3): {near:number;far:number} | undefined {
   if(bounds.isEmpty())return;
   const point=new Vector3();let closest=Infinity,farthest=-Infinity;
   for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])
@@ -26,6 +26,10 @@ export function freeCameraClipRange(camera:Camera,bounds:Box3,cm:number,focusDis
   // Keep the near cut inside both the clear approach to the architecture and
   // the current optical focus budget. Inside the scene retain the 1 cm cut.
   const near=Math.max(cm,Math.min(closest*.5,focusDistance/16));
+  // A ground shadow reaches past the house. It may only push the far plane away:
+  // a nearer near plane would cost the walls their depth precision.
+  if(underlay)for(const x of [underlay.min.x,underlay.max.x])for(const z of [underlay.min.z,underlay.max.z])
+    farthest=Math.max(farthest,-point.set(x,underlay.min.y,z).applyMatrix4(camera.matrixWorldInverse).z);
   return {near,far:Math.max(near*2,farthest+cm*50)};
 }
 
@@ -39,6 +43,7 @@ export class Plan3dFreeCamera {
   private aspect = 1;
   private minimum = 0;
   private clipBounds?: Box3;
+  private underlay?: Box3;
 
   constructor(seed: Camera, private readonly cm: number, private readonly bounds: ViewRect,
     aspect: number, pose?: FreeCameraState) {
@@ -215,14 +220,14 @@ export class Plan3dFreeCamera {
     place(high);
   }
 
-  update(aspect:number,clipBounds?:Box3): PerspectiveCamera {
+  update(aspect:number,clipBounds?:Box3,underlay?:Box3): PerspectiveCamera {
     const camera=this.camera;
-    if(clipBounds)this.clipBounds=clipBounds;
+    if(clipBounds){this.clipBounds=clipBounds;this.underlay=underlay;}
     // Explicit up vector remains stable at the pole, including its azimuth.
     camera.up.set(-Math.sin(this.yaw)*Math.sin(this.elevation),Math.cos(this.elevation),-Math.cos(this.yaw)*Math.sin(this.elevation));
     camera.lookAt(this.focus);camera.updateMatrixWorld(true);
     const distance=camera.position.distanceTo(this.focus);
-    const clip=this.clipBounds&&freeCameraClipRange(camera,this.clipBounds,this.cm,distance);
+    const clip=this.clipBounds&&freeCameraClipRange(camera,this.clipBounds,this.cm,distance,this.underlay);
     const near=clip?.near??this.cm;
     const far=clip?.far??Math.max(near*100,distance*4+Math.hypot(this.bounds.w,this.bounds.h)*4);
     camera.near=near;camera.far=far;
