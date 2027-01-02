@@ -78,6 +78,10 @@ try {
       const gone = probe(await show({ exterior: { sun } }));
       const low = await show({ exterior: {}, modelShapes: [car(0, 400, { elevation_cm: 200 })], modelAssets: shapes.modelAssets });
       const lifted = low.at(58, 400);
+      // A fence 280 cm towards the sun, apart from the floor. Its shadow starts at its foot.
+      const fence = { ...physical, walls: [...physical.walls, [rect(480, -300, 490, 300)]] };
+      const apart = await show({ physical: fence, exterior: { sun } });
+      const fenced = [470, 440, 400].map(x => apart.at(x, 0)), behind = [500, 510, 520, 530, 540, 550, 560].map(x => apart.at(x, 0));
       const sheet = document.createElement('canvas'); sheet.width = sheet.height = 8;
       const paint = sheet.getContext('2d'); paint.fillStyle = '#80c080'; paint.fillRect(0, 0, 8, 8);
       const backdrop = { url: sheet.toDataURL(), x: -500 * cm, y: -500 * cm, w: 1000 * cm, h: 1000 * cm, angle: 0, opacity: 1 };
@@ -89,8 +93,14 @@ try {
         const started = performance.now(); paintMask.apply(this, args); heavyMs = Math.round(performance.now() - started);
       };
       await show({ ...shapes, modelAssetRevision: 2, exterior: { sun } });
+      const oneMs = heavyMs;
+      // Diagnostic only: twelve light models around a large plot.
+      heavy.removeFromParent();
+      const many = Array.from({ length: 12 }, (_, i) => car(-1500 + i * 270, 400 + i % 3 * 400));
+      await show({ ...shapes, modelShapes: many, modelAssetRevision: 3, exterior: { sun } });
+      const manyMs = heavyMs;
       world.dispose(); renderer.dispose();
-      return { plain, night, day, moved, turned, again, contrast, gone, lifted, image, imageDay, disposed, heavyMs };
+      return { plain, night, day, moved, turned, again, contrast, gone, lifted, image, imageDay, disposed, fenced, behind, heavyMs: oneMs, manyMs };
     }, RENDER_UNITS_PER_CM);
     await page.close();
     return evidence;
@@ -115,6 +125,8 @@ try {
     assert.ok(e.lifted > 250, 'a model high above the ground has no contact');
     assert.ok(imageDay.cast < image.cast - 40 && imageDay.edge < image.edge - 25, 'the shadow lies over a plan image');
     assert.ok(Math.abs(imageDay.inside - image.inside) <= 1, 'the image indoors is not darkened');
+    assert.ok(e.fenced.every(value => value < 215), 'a fence apart from the house is shaded from its foot');
+    e.behind.reduce((a, b) => (assert.ok(Math.abs(a - b) < 40, 'its penumbra has no hard edge'), b));
     assert.ok(e.disposed >= 8, 'replaced masks are released');
   }
   await finish(browser, 'PASS ground shadow');

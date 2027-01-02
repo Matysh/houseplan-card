@@ -104,10 +104,14 @@ export function groundShadowBounds({ floor, scale, house, light, models }: Groun
   };
   const near = Math.max(scale * 20, light ? CONTACT_MARGIN : 0);
   for (const polygon of floor) for (const ring of polygon) for (const [x, y] of ring) include(x, y, near, near);
-  if (sun) for (const { polygons, height } of house) {
-    const blur = 3 * houseBlur(sun, slope, height);
-    for (const polygon of polygons) for (const ring of polygon) for (const [x, y] of ring)
+  if (sun) {
+    // A fence or a column stands apart from the floor, so the foot of a wall counts as well as
+    // the end of its shadow. All walls are softened together, by the blur of the highest.
+    const blur = 3 * houseBlur(sun, slope, highest(house));
+    for (const { polygons, height } of house) for (const polygon of polygons) for (const ring of polygon) for (const [x, y] of ring) {
+      include(x, y, blur, blur);
       include(x + slope[0] * height, y + slope[1] * height, blur, blur);
+    }
   }
   for (const model of models) {
     include(model.x, model.y, model.rx + near, model.ry + near);
@@ -119,6 +123,7 @@ export function groundShadowBounds({ floor, scale, house, light, models }: Groun
   return bounds.w > 0 && bounds.h > 0 && Number.isFinite(bounds.w + bounds.h) ? bounds : undefined;
 }
 
+const highest = (house: readonly HouseBody[]) => house.reduce((top, { height }) => Math.max(top, height), 0);
 const houseBlur = (sun: ExteriorSun, slope: Point, height: number) =>
   height * (.07 + .075 * sun.haze + .048 * Math.hypot(slope[0], slope[1]));
 
@@ -142,7 +147,8 @@ export function blurAlpha(data: Uint8ClampedArray, width: number, height: number
   }
 }
 
-type Brush = (sigma: number, alpha: number, ink: string, draw: (context: CanvasRenderingContext2D) => void) => void;
+/** `area` is where the unblurred shape lies. Without it the shape may be anywhere. */
+type Brush = (sigma: number, alpha: number, ink: string, draw: (context: CanvasRenderingContext2D) => void, area?: GroundBounds) => void;
 
 /** `sigma` is in plan units. WebKit has no canvas filter: there the shape is drawn on a coarse
  * layer, blurred by hand and enlarged, which costs little because a wide blur has no detail. */
@@ -157,15 +163,22 @@ function softBrush(context: CanvasRenderingContext2D, density: number): Brush {
     context.restore();
   };
   const target = context as CanvasRenderingContext2D;
-  return (sigma, alpha, ink, draw) => {
-    const pixels = Math.max(.85, sigma * density), reduce = Math.min(1, 2 / pixels);
+  return (sigma, alpha, ink, draw, area) => {
+    const pixels = Math.max(.85, sigma * density), reduce = Math.min(1, 2 / pixels), m = target.getTransform();
+    // A model needs only its own surroundings, however large the plot is.
+    const reach = 3 * pixels + 3;
+    const x = area ? Math.max(0, Math.floor(area.x * m.a + m.e - reach)) : 0;
+    const y = area ? Math.max(0, Math.floor(area.y * m.d + m.f - reach)) : 0;
+    const w = (area ? Math.min(canvas.width, Math.ceil((area.x + area.w) * m.a + m.e + reach)) : canvas.width) - x;
+    const h = (area ? Math.min(canvas.height, Math.ceil((area.y + area.h) * m.d + m.f + reach)) : canvas.height) - y;
+    if (w <= 0 || h <= 0) return;
     const layer = canvas.ownerDocument.createElement('canvas');
-    layer.width = Math.max(1, Math.ceil(canvas.width * reduce));
-    layer.height = Math.max(1, Math.ceil(canvas.height * reduce));
+    layer.width = Math.max(1, Math.ceil(w * reduce));
+    layer.height = Math.max(1, Math.ceil(h * reduce));
     const paint = layer.getContext('2d', { willReadFrequently: true });
     if (!paint) return;
-    const kx = layer.width / canvas.width, ky = layer.height / canvas.height, m = target.getTransform();
-    paint.setTransform(m.a * kx, m.b * ky, m.c * kx, m.d * ky, m.e * kx, m.f * ky);
+    const kx = layer.width / w, ky = layer.height / h;
+    paint.setTransform(m.a * kx, 0, 0, m.d * ky, (m.e - x) * kx, (m.f - y) * ky);
     draw(paint);
     paint.setTransform(1, 0, 0, 1, 0, 0);
     // Only coverage is blurred. The ink is laid over it afterwards, also where the layer was empty.
@@ -178,8 +191,10 @@ function softBrush(context: CanvasRenderingContext2D, density: number): Brush {
     target.save();
     target.setTransform(1, 0, 0, 1, 0, 0);
     target.globalAlpha = alpha;
-    target.drawImage(layer, 0, 0, canvas.width, canvas.height);
+    target.drawImage(layer, x, y, w, h);
     target.restore();
+    // WebKit keeps the memory of a dropped canvas until it is collected.
+    layer.width = layer.height = 0;
   };
 }
 
@@ -208,13 +223,18 @@ export function stampTriangle(cover: Uint8Array, width: number, height: number, 
   if (x >= 0 && y >= 0 && x < width && y < height) cover[y * width + x] = 1;
 }
 
+/** The footprint of a model together with its shadow along `slope`, before softening. */
+function modelArea(model: OutdoorModel, slope: Point): GroundBounds {
+  const dx = slope[0] * model.top, dy = slope[1] * model.top;
+  return { x: model.x - model.rx + Math.min(0, dx), y: model.y - model.ry + Math.min(0, dy),
+    w: 2 * model.rx + Math.abs(dx), h: 2 * model.ry + Math.abs(dy) };
+}
+
 /** Flatten the turned triangles along the light into a small local mask. They overlap
  * there as plain coverage; the mask is softened once, so nothing darkens twice. Stamping
  * keeps a heavy imported model cheap, where a canvas path of its triangles would stall. */
 function projectModel(document: Document, model: OutdoorModel, slope: Point, density: number) {
-  const dx = slope[0] * model.top, dy = slope[1] * model.top;
-  const left = model.x - model.rx + Math.min(0, dx), top = model.y - model.ry + Math.min(0, dy);
-  const w = 2 * model.rx + Math.abs(dx), h = 2 * model.ry + Math.abs(dy);
+  const { x: left, y: top, w, h } = modelArea(model, slope);
   const k = Math.min(384 / Math.max(w, h), density * 1.5);
   const mask = document.createElement('canvas');
   mask.width = Math.max(1, Math.ceil(w * k));
@@ -254,10 +274,10 @@ function projectModel(document: Document, model: OutdoorModel, slope: Point, den
 }
 
 function paintModel(document: Document, brush: Brush, model: OutdoorModel, slope: Point, density: number, strength: number): void {
-  const ink = '#141c2b', { shadowMask, contactMask } = model.asset;
+  const ink = '#141c2b', { shadowMask, contactMask } = model.asset, foot = modelArea(model, [0, 0]);
   if (strength > 0) {
     const cast = projectModel(document, model, slope, density);
-    if (cast) brush(castBlur(model, slope), .44 * strength, ink, cast);
+    if (cast) brush(castBlur(model, slope), .44 * strength, ink, cast, modelArea(model, slope));
   }
   if (model.bottom >= CONTACT_REACH) return;
   const lift = model.bottom / CONTACT_REACH;
@@ -268,12 +288,12 @@ function paintModel(document: Document, brush: Brush, model: OutdoorModel, slope
     context.scale(Math.sign(model.width), Math.sign(model.depth));
     context.drawImage(mask, -w / 2, -h / 2, w, h);
   };
-  if (shadowMask?.width) brush((14 + lift * 16) * cm, .43 * (1 - lift), 'rgb(28,32,38)', under(shadowMask));
+  if (shadowMask?.width) brush((14 + lift * 16) * cm, .43 * (1 - lift), 'rgb(28,32,38)', under(shadowMask), foot);
   else {
     const body = projectModel(document, model, [0, 0], density);
-    if (body) brush(castBlur(model, [0, 0]), .45 * (1 - lift), ink, body);
+    if (body) brush(castBlur(model, [0, 0]), .45 * (1 - lift), ink, body, foot);
   }
-  if (contactMask?.width && lift < .25) brush((2.4 + lift * 12) * cm, .85 * (1 - lift * 4), 'rgb(28,32,38)', under(contactMask));
+  if (contactMask?.width && lift < .25) brush((2.4 + lift * 12) * cm, .85 * (1 - lift * 4), 'rgb(28,32,38)', under(contactMask), foot);
 }
 
 export function paintGroundShadow(document: Document, input: GroundShadowInput): { canvas: HTMLCanvasElement; bounds: GroundBounds } | undefined {
@@ -297,7 +317,7 @@ export function paintGroundShadow(document: Document, input: GroundShadowInput):
   const fill = (path: Path2D, rule?: CanvasFillRule) => (target: CanvasRenderingContext2D) => target.fill(path, rule);
   const strength = sun ? Math.min(1, Math.sqrt(sun.power) * 1.18) * (1 - .3 * sun.haze) : 0;
   if (sun && house.length) {
-    const blur = houseBlur(sun, slope, Math.max(...house.map(body => body.height)));
+    const blur = houseBlur(sun, slope, highest(house));
     // Extrude each wall edge along the light. Equal winding unites the strips,
     // so corners are not darkened twice.
     const extrude = (share: number) => {

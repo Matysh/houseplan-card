@@ -91,12 +91,26 @@ test('#2166 every soft edge ends inside the texture', () => {
   const contact = groundShadowBounds({ ...plain, light: {} });
   near(contact.x, -65 * cm, 'contact halo');
   const house = groundShadowBounds({ ...plain, light: { sun }, house: [{ polygons: floor, height: 250 }] });
-  assert.ok(house.x < 250 * shadowSlope(sun)[0] && house.x + house.w <= contact.x + contact.w, 'grows only along the shadow');
+  assert.ok(house.x < 250 * shadowSlope(sun)[0], 'grows along the shadow');
+  assert.ok(house.x + house.w - 1000 < (-house.x) / 2, 'towards the sun only the penumbra is added');
   const tree = outdoorModels([place({ x: 1.2 }, [100, 2000, 100])], floor, 1000, 1000);
   const tall = groundShadowBounds({ ...plain, light: { sun }, models: tree });
   const tip = tree[0].x - tree[0].rx + 2000 * shadowSlope(sun)[0];
   assert.ok(tall.x < tip - 3 * .046 * 2000, 'a model taller than the house keeps its penumbra');
   assert.equal(groundShadowBounds({ ...plain, floor: [] }), undefined);
+});
+
+test('#2166 a wall apart from the floor keeps its whole shadow inside the texture', () => {
+  const floor = [square(0, 0, 1000)], sun = exteriorSunOf({ ...source, elevation: 45 }, 0);
+  const bounds = house => groundShadowBounds({ floor, scale: 1, outside: false, models: [], light: { sun }, house });
+  const house = { polygons: floor, height: 250 };
+  // The sun is in the east: a fence there throws its shadow back towards the house.
+  const fence = bounds([house, { polygons: [[[[1600, 200], [1610, 200], [1610, 800], [1600, 800], [1600, 200]]]], height: 140 }]);
+  assert.ok(fence.x + fence.w > 1610 + 20, 'the foot of the fence and its penumbra');
+  // Every wall is softened by the blur of the highest, so a low one needs the same margin.
+  const penumbra = shadowSlope(sun)[0] * 250 - bounds([house]).x;
+  const parapet = bounds([house, { polygons: [square(1000, 0, 400)], height: 1 }]);
+  near(parapet.x + parapet.w, 1400 + penumbra, 'a low wall beyond the high one');
 });
 
 test('#2166 stamping ignores winding, clips, and never loses a tiny triangle', () => {
