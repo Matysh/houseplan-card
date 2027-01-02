@@ -4048,7 +4048,7 @@ function transportOpeningOrientations(before, after, rotations = new Map()) {
         const swingPosition = source.type === 'door' ? source.swing_position : undefined;
         const manualSide = swingPosition === 'negative' || swingPosition === 'positive';
         const extended = features?.version === 1 || (source.type === 'window' && features?.version === 2);
-        if (!extended && !manualSide && !source.finish)
+        if (!extended && !manualSide && !source.finish && !opening.legacy_leaf_edge_3d)
             continue;
         // Malformed imported extensions belong to schema validation.
         if (extended && source.type === 'window' && (!('leaves' in features)
@@ -4066,10 +4066,11 @@ function transportOpeningOrientations(before, after, rotations = new Map()) {
             opening.angle = transformed.angle;
             opening.opening_features = transformed.opening_features;
         }
-        if (source.finish) {
-            const reversed = Math.cos((opening.angle - intended) * Math.PI / 180) < 0;
+        const reversed = Math.cos((opening.angle - intended) * Math.PI / 180) < 0;
+        if (source.finish)
             opening.finish = reversed ? reverseOpeningFinish(source.finish) : source.finish;
-        }
+        if (reversed && opening.legacy_leaf_edge_3d)
+            opening.legacy_leaf_edge_3d = reverseOpeningFinish(opening.legacy_leaf_edge_3d);
         if (manualSide)
             opening.swing_position = swingDoorPositionInBasis(swingPosition, intended, opening.angle);
         if (!extended || motionOpeningFeatures(source)?.mechanism !== 'slide')
@@ -4617,7 +4618,8 @@ function storedWallContact(point, a, b, coordinateScale = 1, allowExistingIncide
 
 /** #1779. Finish belongs to a named graph edge and to its
  * physical face relative to from -> to. No coordinates or room IDs are stored. */
-const LONG = ['left', 'right', 'top'];
+// Per-edge top finishes are archives for downgrade and do not constrain geometry.
+const LONG = ['left', 'right'];
 const compact = (finish) => {
     const entries = Object.entries(finish).filter(([, value]) => value !== undefined);
     return entries.length ? Object.fromEntries(entries) : undefined;
@@ -4656,7 +4658,7 @@ function splitFinish(first, second) {
  * two different assignments are reported, never overwritten silently. */
 function mergeFinish(target, source, reverse) {
     const a = finishOf(target), b = oriented(source, reverse), finish = { ...a }, conflicts = [];
-    for (const face of ['left', 'right', 'top', 'start', 'end']) {
+    for (const face of ['left', 'right', 'start', 'end']) {
         if (b[face] === undefined)
             continue;
         if (a[face] === undefined)

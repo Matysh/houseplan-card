@@ -1,4 +1,5 @@
-/** Paint, picking and the shell agree on every visible face of a joint of two or three walls. */
+/** Paint, picking and the shell agree on every visible face of a joint of two or three walls.
+ * Separate wall tops exist only in plans saved before #2161, so the joints use that model by default. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { encodePoint, readSourcePoint } from '../test-build/plan-exact.js';
@@ -14,7 +15,7 @@ import { directWallHeightFootprints } from '../test-build/direct-wall-geometry.j
 const FACES = ['left', 'right', 'top', 'start', 'end'];
 const paint = tag => ({ material: 'paint', color: '#a82019', tag });
 
-function joint(walls, { section = 140, finish = wall => Object.fromEntries(FACES.map(face => [face, paint(wall.id + ':' + face)])) } = {}) {
+function joint(walls, { section = 140, legacy = true, finish = wall => Object.fromEntries(FACES.map(face => [face, paint(wall.id + ':' + face)])) } = {}) {
   const partitions = walls.map(wall => ({ ...wall, finish: finish(wall) }));
   const key = p => p.join(',');
   const points = new Map(walls.flatMap(wall => [wall.a, wall.b]).map(p => [key(p), p]));
@@ -33,7 +34,7 @@ function joint(walls, { section = 140, finish = wall => Object.fromEntries(FACES
   const caps = plan3dWallCaps(shell.bands, shell.varied)
     .flatMap(row => row.polygons.map(polygon => polygon.map(ring => ring.map(([x, y]) => [x, y, row.high]))));
   const sides = plan3dWallSideFaces(shell.bands).map(ring => [ring]);
-  const scene = architectureFinishScene(space, [], () => undefined);
+  const scene = architectureFinishScene(space, [], () => undefined, undefined, undefined, legacy);
   const masonry = new MasonryFinishFaces(scene.walls, [], 1, section, scene.graph, scene.allWalls);
   const pick = (point, normal) => {
     const hit = resolveSurfaceSelection({ kind: 'wall', point: [point[0], point[2], point[1]],
@@ -90,6 +91,18 @@ test('#2067/#2069/#2070 every visible face of a joint is painted by a wall and p
     for (const projection of side.painted) for (const [ring] of projection.faces) {
       if (width(ring) <= .01) continue;
       assert.equal(pick(middle(ring), facing(ring)), projection.finish.tag, `${title}: side at ${middle(ring)}`);
+    }
+  }
+});
+
+test('#2161 with one cut for the whole space the sides of a joint keep their walls and no wall paints its own top', () => {
+  for (const [title, walls] of cases) {
+    const { top, side, pick } = joint(walls, { legacy: false });
+    assert.deepEqual(top.painted, [], `${title}: retired tops are not painted`);
+    assert.ok(top.plain.length, `${title}: the common cut covers the caps`);
+    assert.deepEqual(side.plain.filter(([ring]) => width(ring) > .01), [], `${title}: no bare side`);
+    for (const projection of side.painted) for (const [ring] of projection.faces) {
+      if (width(ring) > .01) assert.equal(pick(middle(ring), facing(ring)), projection.finish.tag, `${title}: side at ${middle(ring)}`);
     }
   }
 });
