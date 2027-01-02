@@ -3,6 +3,12 @@ import { launchColdView, checkAll, finish } from './serve.mjs';
 
 const { page, browser } = await launchColdView();
 const image = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#498"/></svg>';
+const png = Buffer.from(await page.evaluate(() => {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 16;
+  canvas.getContext('2d').fillRect(0, 0, 16, 16);
+  return canvas.toDataURL().split(',')[1];
+}), 'base64');
 const fixture = ['a', 'b', 'c', 'd', 'e'].map((suffix, index) => {
   const asset_id = suffix.repeat(64);
   return {
@@ -43,8 +49,9 @@ await page.route('**/api/houseplan/content/**', async route => {
   try {
     await new Promise(resolve => setTimeout(resolve, 55));
     await route.fulfill({ status: typeof code === 'number' ? code : 200,
-      contentType: 'image/svg+xml', headers: { 'cache-control': 'no-store' },
-      body: code === 200 ? image : code === 'garbled-image' ? 'Not an image' : '' });
+      contentType: purpose === 'raster' ? 'image/png' : 'image/svg+xml',
+      headers: { 'cache-control': 'no-store' },
+      body: code === 200 ? purpose === 'raster' ? png : image : code === 'garbled-image' ? 'Not an image' : '' });
   } finally { active--; }
 });
 
@@ -136,6 +143,24 @@ try {
     assert.equal(counts.get(name), responses.length, name + ' downloads');
     assert.equal(lengths, name === 'forbidden' ? 1 : 2, name + ' signature calls');
   }
+  const raster = '/api/houseplan/content/plans/_/raster.png';
+  const remount = await page.evaluate(async path => {
+    const card = window.__card, parent = card.parentElement;
+    await card._signer.prepareImage(card.planHost, path);
+    const first = card._display(path);
+    if (!first.startsWith('blob:')) throw Error('The raster fixture did not load');
+    card.remove();
+    const released = await fetch(first).then(() => false, () => true);
+    parent.append(card);
+    const next = card._display(path);
+    const image = new Image();
+    image.src = next;
+    await image.decode();
+    return { released, remounted: next.startsWith('blob:') && next !== first && image.naturalWidth === 16 };
+  }, raster);
+  assert.deepEqual(remount, { released: true, remounted: true });
+  assert.equal(counts.get('raster'), 1, 'a remount reuses verified bytes after releasing the old URL');
+
   checkAll({ assetsPaintAfterReconnect: true, downloadLimit: true, neverRequestsOldSignatures: true,
     singleUnauthorizedRecovery: true, singleOpaqueRecovery: true, terminalRefusals: true });
 } finally {

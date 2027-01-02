@@ -652,7 +652,8 @@ try {
     await mount(false, stalledPlan);
     await wait(() => {
       const card = window.__tabResume.card(), stage = card?.renderRoot.querySelector('.stage');
-      return card?._plan3dHost?.world.backdropLoading && stage?.inert;
+      const path = card?._spaceModel()?.bg?.href;
+      return path && card._signer.shared?.signed.get(path)?.loading && stage?.inert;
     });
     await wait(() => {
       const card = window.__tabResume.card(), stage = card?.renderRoot.querySelector('.stage');

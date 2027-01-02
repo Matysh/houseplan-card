@@ -17,7 +17,7 @@ const isProtected = (path: string) => path.startsWith('/api/houseplan/content/')
 
 type Session = object | number | null;
 type SignedEntry = { url: string; at: number; loaded: boolean; loading?: boolean };
-type DisplayImage = { url: string; owned: boolean; bytes: number };
+type DisplayImage = { url: string; blob?: Blob; bytes: number };
 type ImageFailure = { url: string; terminal: boolean };
 type SignAttempt = { at: number };
 type SignRetry = { notBefore: number; delay: number; timer?: ReturnType<typeof setTimeout> };
@@ -91,9 +91,15 @@ function discardSignatures(state: SignerRuntime): void {
   state.imageQueue.length = 0;
 }
 
+function releaseImageUrl(image: DisplayImage | undefined): void {
+  if (image?.blob && image.url) {
+    URL.revokeObjectURL(image.url);
+    image.url = '';
+  }
+}
+
 function forgetImage(state: SignerRuntime, path: string): void {
-  const entry = state.images.get(path);
-  if (entry?.owned) URL.revokeObjectURL(entry.url);
+  releaseImageUrl(state.images.get(path));
   state.images.delete(path);
 }
 
@@ -164,8 +170,7 @@ export class ContentSigner {
   private bind(host: PlanHost): SignerRuntime {
     const key = host.authorityKey;
     if (this.authority !== key || !this.shared) {
-      this.shared?.listeners.delete(this.sharedUpdate);
-      this.shared?.references.delete(this.referenceOwner);
+      this.unbind();
       this.authority = key;
       this.shared = signerRuntime(key);
     }
@@ -197,12 +202,21 @@ export class ContentSigner {
     this.resignTimer = setInterval(() => this.resign(input(), referenced()), SIGN_REFRESH_MS / 2);
   }
 
+  private unbind(): void {
+    const state = this.shared;
+    if (!state) return;
+    state.listeners.delete(this.sharedUpdate);
+    state.references.delete(this.referenceOwner);
+    // Keep verified bytes for fast remounts without leaving window-owned blob
+    // URLs alive after the last placement for this authority is detached.
+    if (!state.listeners.size) for (const image of state.images.values()) releaseImageUrl(image);
+  }
+
   dispose(): void {
     this.disposed = true;
     clearInterval(this.resignTimer);
     this.resignTimer = undefined;
-    this.shared?.listeners.delete(this.sharedUpdate);
-    this.shared?.references.delete(this.referenceOwner);
+    this.unbind();
   }
 
   /** Drop signed/runtime state after a whole-model replacement. */
@@ -238,7 +252,10 @@ export class ContentSigner {
     if (!host.environment.permissions.read) return '';
     this.noteReference(state, path);
     const image = state.images.get(path);
-    if (image) return image.url;
+    if (image) {
+      if (image.blob && !image.url) image.url = URL.createObjectURL(image.blob);
+      return image.url;
+    }
     state.imageDemand.add(path);
     const entry = this.signed(host, state, path);
     if (entry) this.loadImage(host, state, path, entry);
@@ -355,6 +372,7 @@ export class ContentSigner {
       try {
         result = await this.decode(signed, controller.signal);
         if (!current()) return;
+        if (!state.listeners.size) releaseImageUrl(result);
         state.images.set(path, result);
         result = undefined;
         entry.loaded = true;
@@ -377,7 +395,7 @@ export class ContentSigner {
         state.failures.set(path, { url: signed, terminal });
         if (!terminal) this.request(host, state, path);
       } finally {
-        if (result?.owned) URL.revokeObjectURL(result.url);
+        releaseImageUrl(result);
         clearTimeout(deadline);
         transport.signal.removeEventListener('abort', abort);
         entry.loading = false;
@@ -388,11 +406,11 @@ export class ContentSigner {
   }
 
   private async decode(signed: string, signal: AbortSignal): Promise<DisplayImage> {
-    if (typeof Image === 'undefined') return { url: signed, owned: false, bytes: 0 };
+    if (typeof Image === 'undefined') return { url: signed, bytes: 0 };
     const source = new URL(signed, document.baseURI);
     if (source.protocol === 'blob:' || source.protocol === 'data:') {
       await decodeImage(signed, signal);
-      return { url: signed, owned: false, bytes: 0 };
+      return { url: signed, bytes: 0 };
     }
     if (source.origin !== location.origin) throw new ImageHttpError(403);
     const response = await fetch(source, { credentials: 'same-origin', mode: 'same-origin', redirect: 'error', signal });
@@ -403,13 +421,13 @@ export class ContentSigner {
       // document without the server's CSP sandbox. Data documents are opaque.
       const url = await svgDataUrl(bytes, signal);
       await decodeImage(url, signal);
-      return { url, owned: false, bytes: url.length * 2 };
+      return { url, bytes: url.length * 2 };
     }
     if (!RASTER_MIME.has(bytes.type)) throw new Error('Unsupported protected image type');
     const url = URL.createObjectURL(bytes);
     try { await decodeImage(url, signal); }
     catch (error) { URL.revokeObjectURL(url); throw error; }
-    return { url, owned: true, bytes: bytes.size };
+    return { url, blob: bytes, bytes: bytes.size };
   }
 
   /** Wait until a protected structural image can actually paint. */
