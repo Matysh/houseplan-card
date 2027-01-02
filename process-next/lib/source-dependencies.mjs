@@ -69,6 +69,8 @@ const DECLARED_SOURCE_SCOPES = new Map([
     'src/plan-3d-viewport.ts', 'src/plan-3d-failure.ts', 'src/plan-3d-startup-guard.ts', 'src/plan-3d-recovery-budget.ts']],
   ['demo/smoke_plan_3d_model_first_open.mjs', ['src/plan-3d-world.ts', 'src/plan-3d-viewport.ts',
     'src/plan-3d-first-frame-shaders.ts', 'src/startup-status.ts', 'src/card-plan-3d.ts', 'src/model-assets.ts']],
+  ['demo/smoke_plan_3d_floor_first_open.mjs', ['src/plan-3d-host.ts', 'src/plan-3d-viewport.ts',
+    'src/plan-3d-first-frame-shaders.ts']],
   ['demo/smoke_plan_3d_cold_shadows.mjs', ['src/plan-3d-shader-probe.ts', 'src/plan-3d-shadow-reveal.ts',
     'src/plan-3d-viewport.ts', 'src/plan-3d-light-field.ts', 'src/card-plan-3d.ts', 'src/finishes/room-probes.ts']],
   ['demo/smoke_plan_3d_reflection_contents.mjs', ['src/plan-3d-world.ts', 'src/plan-3d-light-field.ts', 'src/finishes/room-probes.ts']],

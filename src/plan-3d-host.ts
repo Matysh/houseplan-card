@@ -86,6 +86,21 @@ export class Plan3dHost {
   private readonly inputs = new WeakMap<Plan3dWorld, Plan3dPresentation>();
   private readonly redrawWorld = () => { if (!this.disposed) this.draw(); };
 
+  private outgoing = false;
+  private missedRedraw = false;
+
+  /** While another floor is being prepared, this one is a still picture.
+   * Painting it again only takes the main thread and GPU from the new floor. */
+  holdOutgoing(hold: boolean): void {
+    if (this.disposed || this.outgoing === hold) return;
+    this.outgoing = hold;
+    if (hold) {
+      this.missedRedraw = !!(this.animate || this.animationTimer || this.navigationFrame);
+      this.cancelAnimation();
+      this.cancelCameraDraw();
+    } else if (this.missedRedraw) this.draw();
+  }
+
   private allocateWorld(): Plan3dWorld {
     const world: Plan3dWorld = new Plan3dWorld(this.canvas.ownerDocument, this.normalOffset, () => {
       if (this.world === world) this.redrawWorld();
@@ -186,6 +201,7 @@ export class Plan3dHost {
       resident?.dispose();
       this.world = this.allocateWorld();
     }
+    this.viewport.enterScene(this.world === resident);
     this.world.addViewOverlay(this.captions.group);
     if (this.zigbeeRoutes) this.world.addViewOverlay(this.zigbeeRoutes.group);
     if (valid && prev.floorId && prev.floorGeometry && next.floorId && prev.floorId !== next.floorId
@@ -633,6 +649,8 @@ export class Plan3dHost {
       }, () => {
         this.captionsDirty = true;
         this.dirtyProjection = true;
+        // A new size or a visible tab needs the picture even during a switch.
+        this.outgoing = false;
         this.draw();
       }, (event) => {
         if (event === 'webgl-lost') this.world.invalidatePhysicalShadows();
@@ -684,6 +702,7 @@ export class Plan3dHost {
   private presentNow(presentation: Plan3dPresentation, crop: ViewRect, markers: readonly Plan3dMarker[],
     outlines: readonly Plan3dOutline[], stamp: string | undefined, changed: true | ReadonlySet<HTMLElement>,
     sceneChanged: boolean, deferDraw = false): void {
+    this.outgoing = this.missedRedraw = false;
     try {
       if (this.switchWorld(presentation)) sceneChanged = changed = true;
       if (sceneChanged || !this.presentation) {
@@ -757,6 +776,7 @@ export class Plan3dHost {
   /** Move existing prisms (and their pick geometry), without rebuilding the atlas or the floor. */
   moveVacuumPucks(centers: ReadonlyMap<string, PlanPoint>): void {
     if (!this.frame || this.disposed || this.viewport.blocked) return;
+    if (this.outgoing) { this.missedRedraw = true; return; }
     let moved = false;
     for (const marker of this.markers) {
       const center = centers.get(marker.id);
@@ -794,6 +814,7 @@ export class Plan3dHost {
     const started=this.now();
     const { presentation, crop } = this;
     if (this.disposed || !presentation || !crop) return;
+    if (this.outgoing) { this.missedRedraw = true; return; }
     // Hover and asynchronous asset callbacks can arrive between input and
     // the queued camera paint. They must not move visible fallback/SVG
     // ink to the future pose while the canvas still shows the old one.

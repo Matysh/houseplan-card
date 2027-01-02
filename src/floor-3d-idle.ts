@@ -52,7 +52,6 @@ export class Floor3dIdle {
             if (now - this.initialQuiet >= INITIAL_QUIET) {
               await gate();
               await prepare(gate, current);
-              if (current()) this.attempted = key;
               break;
             }
           }
@@ -60,6 +59,9 @@ export class Floor3dIdle {
         }
       } catch { /* Optional preparation never owns an error in the visible view. */ }
       finally {
+        // One attempt per floor and configuration. A failure would only repeat
+        // itself. Retired work has not had its attempt and may start again.
+        if (current()) this.attempted = key;
         if (this.work === work) {
           this.work = undefined;
           this.initialQuiet = undefined;

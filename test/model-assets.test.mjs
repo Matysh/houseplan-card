@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Matrix4, OrthographicCamera, MeshBasicMaterial, ShaderLib, Texture } from 'three';
 import { Plan3dLightField } from '../test-build/plan-3d-light-field.js';
 import { modelBudget, readModelAssets, ensureModelViews, modelViewsReady, loadedModelAssets, modelStatus,
-  clearModelViews, modelViewFailures, ownModelAsset, resumeModelViews } from '../test-build/model-assets.js';
+  clearModelViews, modelViewFailures, ownModelAsset, resumeModelViews, prepareFloorModels } from '../test-build/model-assets.js';
 import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
 import { RENDER_UNITS_PER_CM } from '../test-build/physical-coordinates.js';
 import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
@@ -105,6 +105,29 @@ test('returning to a floor reuses decoded models synchronously and clears them w
   ensureModelViews(host, recent);
   assert.equal(modelViewsReady(host, recent), true);
   assert.equal(fetches, 4, 'recent model does not fetch again');
+});
+
+test('#2162 a neighbour floor is prepared without the one model that does not load', async t => {
+  const { row, bytes } = modelGlbFixture();
+  const broken = { ...row, asset_id: 'b'.repeat(64), url: row.url.replace(row.asset_id, 'b'.repeat(64)) };
+  t.mock.method(globalThis, 'fetch', async url =>
+    String(url).includes(broken.asset_id) ? new Response(null, { status: 404 }) : new Response(bytes));
+  const before = ['document', 'location'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]);
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { baseURI: 'http://lab/' } });
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin: 'http://lab' } });
+  t.after(() => { for (const [key, value] of before) if (value) Object.defineProperty(globalThis, key, value); else delete globalThis[key]; });
+  const host = { planHost: { authorityKey: 'session-a',
+    environment: { ready: true, permissions: { read: true } },
+    content: { resolveAssets: async () => ({ assets: [row, broken] }),
+      resolve: async () => ({ [row.url]: row.url, [broken.url]: broken.url }) },
+  }, requestUpdate() {} };
+  t.after(() => clearModelViews(host));
+  const shapes = [{ id: 'bad', asset_id: broken.asset_id }, { id: 'good', asset_id: row.asset_id }];
+  const ready = await prepareFloorModels(host, shapes, async () => {}, () => true);
+  assert.deepEqual(ready.shapes.map(shape => shape.id), ['good']);
+  assert.deepEqual([...ready.assets.keys()], [row.asset_id]);
+  ready.release();
+  await assert.rejects(prepareFloorModels(host, shapes, async () => {}, () => false), { name: 'AbortError' });
 });
 
 test('#1644 a stalled asset catalog finishes the current model frame and discards a late result', async t => {

@@ -88,6 +88,19 @@ test('#2160 cancelling an in-flight floor on opening an editor allows the same f
   assert.equal(phases.length, 3, 'a successful job is not repeated for the same selection');
 });
 
+test('#2162 a failed preparation is not repeated for the same floor and configuration', async () => {
+  const { phases, start, advance } = setup();
+  const fail = () => { throw new Error('model missing'); };
+  start('ground|1', fail);
+  await advance(5400);
+  for (let render = 0; render < 20; render++) { start('ground|1', fail); await advance(6000); }
+  assert.equal(phases.length, 1);
+  start('ground|2');
+  await advance(5400);
+  assert.deepEqual(phases.map(phase => phase.slice(0, 2)),
+    [['ground|1', 'start'], ['ground|2', 'start'], ['ground|2', 'done']], 'a new configuration is a new attempt');
+});
+
 test('#2160 a retired input record can be replaced without changing floor or epoch', async () => {
   const { phases, active, start, advance } = setup();
   start('ground');

@@ -577,7 +577,6 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 |---|---|---|
 | Plan | Name and source | Draw manually or choose an image. Changing source does not delete uploaded files |
 | Plan | Decorative layer | Hides decor in View; Interior still shows it for editing |
-| 3D settings | Device icon shadows | On by default; turn this off to hide shadows below device icons and opening-lock icons in this space only. Furniture, room labels, 2D and lighting are unchanged. |
 | Walls and fill | Show room borders, including doors and windows | Controls outlines and opening symbols together; sensors, physical bodies and light calculations remain |
 | Walls and fill | Zero-thickness walls | Dashed passes artificial light and sunlight; Solid blocks them even if its outline is hidden |
 | Walls and fill | Wall color | Wall lines, outlines and hatching, with opacity |
@@ -1411,7 +1410,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;Only every own row explicitly reporting `unavailable` fades the whole ordinary marker; a mixture with missing/unknown is not confirmed offline. A virtual controller has no physical offline evidence. Off/idle/standby/ paused remain real available samples, including media players. Explicit own Power Off dims only the inner MDI icon.
 
-&emsp;&emsp;Own unavailable dims the ordinary frame, contact ink, LQI and battery together; its floor shadow in 3D keeps its usual appearance. An LED strip keeps its ordinary inactive shape and fades only badge text when a badge is present. This remains true when the same target was separately removed from the plan: the removed marker is not restored, but it cannot make the controller look offline or make its editor preview disagree with the plan.
+&emsp;&emsp;Own unavailable dims the ordinary frame, contact ink, LQI and battery together. An LED strip keeps its ordinary inactive shape and fades only badge text when a badge is present. This remains true when the same target was separately removed from the plan: the removed marker is not restored, but it cannot make the controller look offline or make its editor preview disagree with the plan.
 
 &emsp;&emsp;For a composite appliance with a dedicated Power switch, Power=`on` alone remains neutral. If Home Assistant also exposes a dedicated work-state entity such as Status/Run state/Job state, active values (`start`, `running`, `washing`, `rinse`, and similar work states) make the marker yellow; idle, paused and terminal values remove it.
 

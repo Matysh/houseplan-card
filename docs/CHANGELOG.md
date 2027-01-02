@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Open a floor for the first time in 3D without losing time to the previous one, and prepare the next floor only once when one of its models cannot load. [#2162](https://github.com/Matysh/houseplan-card/issues/2162)
 - Finish all wall cuts and column tops together, paint door leaf edges, and reuse materials without changing surface colors. Set 3D wall transparency separately. Unfinished 3D walls now start white with a neutral cut. [#2161](https://github.com/Matysh/houseplan-card/issues/2161)
 - Reuse 3D floors for faster switching, keep camera movement responsive and smooth reflections across open room boundaries. Device icons no longer cast contact shadows. [#2160](https://github.com/Matysh/houseplan-card/issues/2160)
 

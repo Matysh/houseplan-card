@@ -692,6 +692,16 @@ export class Plan3dViewport {
     return this.keepsFullPixels && !this.blocked && !this.recoveryPending && this.painted?.scene === scene;
   }
 
+  /** A new floor owes the same first frame as a new viewport: link its
+   * programs off the main thread and let exact shadows follow. A parked floor
+   * has them already. Retained pixels stay on the canvas in both cases. */
+  enterScene(resident: boolean): void {
+    this.firstFrameShaders.reset();
+    this.initialBudget.finish();
+    this.warmedUp = false;
+    this.initialComplete = resident;
+  }
+
   pauseRefinement(): void {
     this.stopRefinement();
     this.releaseLinks?.();
@@ -898,7 +908,9 @@ export class Plan3dViewport {
     const { width, height } = this.cssSize;
     if (!frame || frame === this.painted || !this.visible || width <= 0 || height <= 0 || this.disposed) return;
     if (this.context.isContextLost?.()) this.canvasLost();
-    if (this.blocked || (this.recoveryPending || frame.holdIncomplete && this.fullCopy) && frame.complete === false) return;
+    if (this.blocked || this.recoveryPending && frame.complete === false) return;
+    const retained = frame.holdIncomplete && this.fullCopy && frame.complete === false;
+    if (retained && this.initialComplete) return;
     // Nobody sees a frame before the first complete one. Drawing the scene
     // again for every texture and model that arrives only delays that one.
     if (!this.initialComplete && this.warmedUp && frame.complete === false) return;
@@ -919,6 +931,8 @@ export class Plan3dViewport {
         this.initialBudget.workInProgress(false);
         this.output.queue(this);
       })) return;
+      // The links of this frame are on their way; the previous floor stays.
+      if (retained) return;
       const start = window?.performance.now() ?? 0;
       if (!this.output.draw(frame, this.context, this.pixelSize(this.motionResolution.scale), !this.initialComplete || this.recoveryPending)) {
         if (this.context.isContextLost?.()) this.canvasLost();

@@ -383,13 +383,15 @@ export async function prepareFloorModels(host: ModelAssetHost, shapes: readonly 
   try {
     for (const id of new Set(selected.map(shape => shape.asset_id))) {
       await gate();
-      const asset = await loadModelAsset(host, records.get(id)!, !stock);
+      // One broken model is left out, as in the visible floor.
+      const asset = await loadModelAsset(host, records.get(id)!, !stock).catch(() => undefined);
       if (!current() || !ownsFloor(host, state)) throw new DOMException('Floor retired', 'AbortError');
+      if (!asset) continue;
       owners.push(ownModelAsset(asset));
       assets.set(id, asset);
       if (stock) state.resolve.set(id, records.get(id)!);
     }
-    return { shapes: selected, assets, release };
+    return { shapes: selected.filter(shape => assets.has(shape.asset_id)), assets, release };
   } catch (error) { release(); throw error; }
 }
 

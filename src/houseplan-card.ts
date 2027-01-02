@@ -2635,6 +2635,7 @@ export class HouseplanCard extends LitElement {
       // while the requested floor gets geometry, models and its first copy.
       const stage = this._stageEl;
       if (stage) stage.inert = true;
+      this._plan3dHost?.holdOutgoing(true);
     } else if (node?.animate) {
       cancelHouseplanViewportPaint(this);
       const animation = node.animate([{ opacity }, { opacity: 0 }], { ...controlMotion.leave, fill: 'forwards' });
@@ -2664,6 +2665,7 @@ export class HouseplanCard extends LitElement {
     const floor = this._floorSwitch;
     if (!floor) return;
     this._floorSwitch = null;
+    this._plan3dHost?.holdOutgoing(false);
     this._releaseLeavingFloor(floor);
     if (floor.statusFrame !== undefined) cancelAnimationFrame(floor.statusFrame);
   }
