@@ -3717,7 +3717,8 @@ export class HouseplanCard extends LitElement {
   /** What 3D runs on, or why this plan fell back to 2D. Empty before 3D starts. */
   public get _plan3dAbout(): string {
     const { failure } = this._spatial;
-    if (failure && failure.space === this._space && this._desiredProjection === 'iso')
+    // The editors are flat by design; the reason still describes the View.
+    if (failure && failure.space === this._space && this._isoEnabled)
       return this._t(failure.phase ? `plan.3d_reason_${failure.phase}` : 'plan.3d_fallback');
     return this._spatial.diagnostics.gpu;
   }

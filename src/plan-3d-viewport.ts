@@ -634,8 +634,12 @@ export class Plan3dViewport {
   private readonly motionResolution = new Plan3dMotionResolution();
   /** UI Lab compares GPUs at a constant raster. No product control sets it. */
   fullMotion = false;
-  /** Paints of a moving camera or an animation: a settled plan has no rate. */
-  private readonly moved = { frames: 0, at: 0, width: 0, height: 0, scale: 1 };
+  /** Paints of a moving camera and of an animation under a still one. Only the
+   * camera reduces its raster, so an animation must not replace its scale. */
+  private readonly moved = {
+    camera: { frames: 0, at: 0, width: 0, height: 0, scale: 1 },
+    animation: { frames: 0, at: 0, width: 0, height: 0, scale: 1 },
+  };
   private displayLost = false;
   private recoveryPending = false;
   private fullCopy = false;
@@ -919,7 +923,8 @@ export class Plan3dViewport {
   get facts() {
     return { width: this.canvas.width, height: this.canvas.height,
       pixelRatio: this.canvas.ownerDocument.defaultView?.devicePixelRatio || 1,
-      motion: this.moved.frames ? { ...this.moved } : undefined };
+      motion: this.moved.camera.frames ? { ...this.moved.camera } : undefined,
+      animation: this.moved.animation.frames ? { ...this.moved.animation } : undefined };
   }
 
   /** Reuse the settled camera, picking and overlays. A pending scene update
@@ -981,8 +986,9 @@ export class Plan3dViewport {
         const now = typeof tick === 'number' ? tick : start;
         if (frame.motion && !this.fullMotion) this.motionResolution.painted(now);
         // Two paints in one browser frame are one picture for the viewer.
-        if (now !== this.moved.at) this.moved.frames++;
-        Object.assign(this.moved, size, { at: now, scale });
+        const moved = frame.motion ? this.moved.camera : this.moved.animation;
+        if (now !== moved.at) moved.frames++;
+        Object.assign(moved, size, { at: now, scale });
       }
       this.releaseLinks?.();
       this.releaseLinks = undefined;

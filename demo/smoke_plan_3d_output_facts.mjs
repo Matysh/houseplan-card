@@ -83,7 +83,16 @@ try {
   const full = await move({ full: true });
   assert.equal(full.scale, 1);
   assert.deepEqual([full.width, full.height], [settled.output.width, settled.output.height], 'the stand keeps the full raster');
-  await move({ full: false });
+  const last = await move({ full: false });
+  // An animation under the still camera uses the full raster and keeps the camera's facts.
+  const animated = await page.evaluate(async () => {
+    const card = window.__isoPaint, host = card._plan3dHost;
+    host.viewport.present({ ...host.frame, motion: false, animated: true }, true);
+    return card.houseplan3dDiagnostics().output;
+  });
+  assert.equal(animated.animation.scale, 1);
+  assert.equal(animated.motion.scale, .5, 'support still gets the scale of the last movement');
+  assert.equal(animated.motion.at, last.at);
 
   await page.waitForFunction(() => window.__isoPaint._plan3dHost.settledForPreparation);
   const idle = await page.evaluate(async () => {
@@ -111,6 +120,10 @@ try {
   const fallback = await shown(page);
   assert.equal(fallback.about, '3D: The WebGL context could not recover.');
   assert.equal(fallback.settings, fallback.about);
+  // The editors are flat, but the reason of the View's fallback stays.
+  await page.evaluate(async () => { window.__isoPaint._setMode('plan'); });
+  await page.waitForFunction(() => window.__isoPaint._mode === 'plan' && !window.__isoPaint._modeTransitionBusy);
+  assert.equal((await shown(page)).about, fallback.about);
   assert.equal(await reportPageErrors(), false);
   console.log(JSON.stringify({ gpu: settled.gpu, reduced, full }));
 } finally { await browser.close(); }
