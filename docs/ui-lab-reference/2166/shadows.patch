@@ -1,0 +1,434 @@
+diff --git a/demo/ui-lab/app.mjs b/demo/ui-lab/app.mjs
+index d61664f9f8c88845bd5db6aa4fd58549e2ac990d..ee168fe68558a8d1289cbef16e450dd1b520425a 100644
+--- a/demo/ui-lab/app.mjs
++++ b/demo/ui-lab/app.mjs
+@@ -100,6 +100,23 @@ try {
+   await import('/ha-bootstrap.mjs');
+   const { createMockHa } = await import('/mock-ha.mjs');
+   const mock = await createMockHa(notify);
++  const skyBar = document.querySelector('#lab-sky');
++  const periods = { morning:[87, 5, true], day:[148, 48, true], evening:[270, 4, false], night:[325, -24, false] };
++  const options = new URLSearchParams(location.search);
++  let period = Object.hasOwn(periods, options.get('time')) ? options.get('time') : 'day';
++  const effects = new Set(options.has('original') ? [] : ['contact', 'shadow']);
++  const applySky = () => {
++    const active = new Set(effects);
++    if (period === 'night') active.delete('shadow');
++    document.documentElement.dataset.labEnvironment = [...active].join(' ');
++    for (const button of skyBar.querySelectorAll('button')) {
++      const { period: choice, effect } = button.dataset;
++      button.disabled = effect === 'shadow' && period === 'night';
++      button.setAttribute('aria-pressed', String(choice ? choice === period : active.has(effect)));
++    }
++    mock.previewSun(...periods[period]);
++  };
++  applySky();
+   mock.setDarkMode(document.documentElement.dataset.theme !== 'light');
+   await import('/assets/houseplan-panel.js');
+   const panel = document.createElement('houseplan-panel');
+@@ -112,6 +129,15 @@ try {
+     mountLampPanel(card, mock);
+   }
+   window.__lab = { panel, card, mock, notify, safety: window.__labSafety };
++  skyBar.addEventListener('click', event => {
++    const button = event.target.closest('button');
++    if (!button) return;
++    const { period: choice, effect } = button.dataset;
++    if (choice) period = choice;
++    if (effect) effects.has(effect) ? effects.delete(effect) : effects.add(effect);
++    applySky();
++    card.requestUpdate();
++  });
+   // Ground floor: the lamp body is already in WebGL. Empty keyboard targets
+   // only need a fresh DOM projection at rest, or while keyboard-focused.
+   const tunedHosts = new WeakSet();
+@@ -233,6 +259,7 @@ try {
+   const overrides = new Map(), roots = new Map();
+   const enabled = document.querySelector('#lab-styles');
+   const apply = () => {
++    skyBar.hidden = card._mode !== 'view' || card._renderProjection !== 'iso' || !!card._kiosk || !!card._booting;
+     // Keep the lab shortcut out of the product's floating touch controls.
+     const side = card.shadowRoot?.querySelector('.hp-properties[data-compact]')?.dataset.compact;
+     const dock = side || (card.shadowRoot?.querySelector('.decor-quick, .editor-quick') ? 'tools' : '');
+diff --git a/demo/ui-lab/index.html b/demo/ui-lab/index.html
+index 31ef027f8cc49c17e23e0fc907f19f4e15289fca..2a10dfdf5086709b596b77c9feb3e51b9bc9b654 100644
+--- a/demo/ui-lab/index.html
++++ b/demo/ui-lab/index.html
+@@ -11,6 +11,18 @@
+ <body>
+   <main id="product"><div id="loading">Загружаем интерфейс House Plan…</div></main>
+   <button id="lab-launcher" title="Панель стенда · Ctrl+Shift+L">UI LAB</button>
++  <div id="lab-sky" hidden role="group" aria-label="Освещение в UI Lab">
++    <div role="group" aria-label="Время суток">
++      <button data-period="morning"><ha-icon icon="mdi:weather-sunset-up"></ha-icon>Утро</button>
++      <button data-period="day"><ha-icon icon="mdi:white-balance-sunny"></ha-icon>День</button>
++      <button data-period="evening"><ha-icon icon="mdi:weather-sunset-down"></ha-icon>Вечер</button>
++      <button data-period="night"><ha-icon icon="mdi:weather-night"></ha-icon>Ночь</button>
++    </div>
++    <div role="group" aria-label="Внешнее освещение">
++      <button data-effect="contact" title="Узкая тень вдоль основания дома и под моделями">Контактная</button>
++      <button data-effect="shadow" title="Направленная тень от дома и наружных моделей">Направленная</button>
++    </div>
++  </div>
+   <aside id="lab-tools" hidden aria-label="Панель локального стенда">
+     <header><strong>House Plan · UI Lab</strong><button id="lab-close" aria-label="Закрыть панель стенда">×</button></header>
+     <p>Локальные демонстрационные данные. Сохранение и управление не затрагивают Home Assistant.</p>
+diff --git a/demo/ui-lab/lab.css b/demo/ui-lab/lab.css
+index 66a9cf107140cb8736e3ce425ca3ca94d684b777..af509b90b46f7e80c56e0eb286dde82a59fecfca 100644
+--- a/demo/ui-lab/lab.css
++++ b/demo/ui-lab/lab.css
+@@ -1,4 +1,23 @@
+ #loading { padding:32px; }
++#lab-sky:not([hidden]) { display:flex; flex-wrap:wrap; gap:5px 10px; align-items:center; justify-content:center;
++  position:fixed; z-index:180; left:50%; transform:translateX(-50%); bottom:calc(14px + env(safe-area-inset-bottom,0px));
++  width:max-content; max-width:calc(100vw - 150px); padding:5px; background:#1b1c21f5; color:#ececf1;
++  box-shadow:0 3px 14px #0003; border:1px solid #ffffff24; border-radius:13px; font:500 13px/1 Roboto,sans-serif; }
++#lab-sky div { display:flex; align-items:center; gap:2px; }
++#lab-sky div + div { border-left:1px solid #ffffff26; padding-left:9px; }
++#lab-sky button { display:flex; align-items:center; gap:6px; justify-content:center; padding:0 11px; height:34px;
++  border:1px solid transparent; border-radius:8px; background:transparent; color:inherit; font:inherit; cursor:pointer;
++  transition:background .16s, color .16s, border-color .16s; }
++#lab-sky button[aria-pressed=true] { color:#ffc16a; background:#ffad3221; border-color:#ffb13b66; }
++#lab-sky button:enabled:hover, #lab-sky button:focus-visible { border-color:#ffc16a; outline:0; }
++#lab-sky button:disabled { opacity:.42; cursor:not-allowed; }
++#lab-sky ha-icon { --mdc-icon-size:18px; width:18px; height:18px; }
++@media(max-width:730px) {
++  #lab-sky:not([hidden]) { max-width:calc(100vw - 30px); bottom:52px; }
++  #lab-sky div + div { border:0; padding:0; }
++  #lab-sky button { padding:0 8px; }
++}
++@media(max-width:425px) { #lab-sky ha-icon { display:none; } }
+ #lab-launcher[data-dock=left] { right:12px; left:auto; }
+ #lab-launcher[data-dock=bottom] { bottom:calc(16px + clamp(244px,48vh,460px)); }
+ @media (max-width:1023px) {
+diff --git a/demo/ui-lab/mock-ha.mjs b/demo/ui-lab/mock-ha.mjs
+index be0ffdcd5c913afbecd6d5bc88b25996d196d410..a2ce77139da66bba74fc124b10171fb71c9861f2 100644
+--- a/demo/ui-lab/mock-ha.mjs
++++ b/demo/ui-lab/mock-ha.mjs
+@@ -4,6 +4,16 @@ export async function createMockHa(notify) {
+   const provenance = await (await fetch('/provenance.json')).json();
+   const fixture = await (await fetch('/fixture.json')).json();
+   const identity = sessionIdentity(provenance);
++  // Isolate the optional comparison house and its virtual chandelier controls.
++  if (new URLSearchParams(location.search).has('lights')) {
++    identity.datasetId += '-2166-lights';
++    const chandeliers = ['lab_marker_101','lab_marker_102','lab_marker_187'];
++    for (const marker of fixture.config.markers) {
++      if (chandeliers.includes(marker.id)) marker.tap_action = 'toggle';
++      if (marker.id === 'lab_marker_113') marker.controls = null;
++    }
++    fixture.virtualLightsOff = (fixture.virtualLightsOff ?? []).filter(id => !chandeliers.includes(id));
++  }
+   // Never overwrite sessions for other datasets, product builds or old labs.
+   const KEY = sessionKey(identity);
+   let saved;
+@@ -43,6 +53,9 @@ export async function createMockHa(notify) {
+   const store = createFixtureStore(startingPlan, saved?.layout || fixture.layout, emit,
+     { externalScreens: true, coordinateApi });
+   const runtime = { ...fixture, states: saved?.states || fixture.states };
++  // Preview only. Preserve the solar entity in session exports and normal saves.
++  let skyPreview;
++  const viewStates = () => skyPreview ? { ...runtime.states, 'sun.sun': skyPreview } : runtime.states;
+   const virtualOff = new Set(saved?.virtualLightsOff || fixture.virtualLightsOff || []);
+   let virtualRev = 0;
+   const recorder = window.__labSafety;
+@@ -158,7 +171,7 @@ export async function createMockHa(notify) {
+         for (const key of ['temperature', 'brightness', 'rgb_color', 'hs_color', 'color_temp_kelvin', 'percentage', 'preset_mode']) if (data[key] !== undefined) attributes[key] = data[key];
+         runtime.states = { ...runtime.states, [id]: { ...old, state, attributes, last_updated: new Date().toISOString() } };
+       }
+-      hass.states = runtime.states; if (panel) panel.hass = { ...hass };
++      hass.states = viewStates(); if (panel) panel.hass = { ...hass };
+       if (!await persist()) throw Error('Локальная сессия не сохранена');
+       notify('Демо: изменено только локальное состояние');
+       return { response: null };
+@@ -166,12 +179,19 @@ export async function createMockHa(notify) {
+   };
+   return { hass, snapshot, identity, sessionKey: KEY, datasetId: identity.datasetId, capturedAt: fixture.capturedAt,
+     attach(p) { panel = p; },
++    previewSun(azimuth, elevation, rising) {
++      const original = runtime.states['sun.sun'];
++      skyPreview = { ...original, entity_id: 'sun.sun', state: elevation > 0 ? 'above_horizon' : 'below_horizon',
++        attributes: { ...original?.attributes, azimuth, elevation, rising }, last_updated: new Date().toISOString() };
++      hass.states = viewStates();
++      if (panel) panel.hass = { ...hass };
++    },
+     /** #1778: the lamp panel changes local states only. */
+     patchStates(patches) {
+       const next = { ...runtime.states };
+       for (const [id, { state, attributes }] of Object.entries(patches)) if (next[id])
+         next[id] = { ...next[id], ...(state ? { state } : {}), attributes: { ...next[id].attributes, ...attributes }, last_updated: new Date().toISOString() };
+-      runtime.states = next; hass.states = next; if (panel) panel.hass = { ...hass };
++      runtime.states = next; hass.states = viewStates(); if (panel) panel.hass = { ...hass };
+       return persist();
+     },
+     setDarkMode(value) { hass.themes = { ...hass.themes, darkMode: value }; if (panel) panel.hass = { ...hass }; }, persist };
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index c4c3ae7b2f7ad1ae52d12e3a86def296775d1c3d..45a5b69a1ce535dbbca4f1a06fd9b813b4e127c5 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -132,7 +132,7 @@ import { formatArea } from './area-format';
+ import { type ResizeAreaPlacement } from './resize-labels';
+ import {
+   computeSunRays, solarWindowOpenings, dayPhase, northDegOf, bgModeOf, sunRaysOn, sunRayOriginOf,
+-  sunStateOf, rayPeakAlpha, raysVisible, rayColor, RAY_FADE_MS, type SunRay,
++  sunStateOf, sunDirOnPlan, rayPeakAlpha, raysVisible, rayColor, RAY_FADE_MS, type SunRay,
+   rayStops, resolveDayCycle, type DayCycleState,
+   rayRimEdges, rimStops, rimPeakAlpha, RIM_COLOR, type SunRayOrigin,
+ } from './sun';
+@@ -15677,6 +15677,8 @@ export class HouseplanCard extends LitElement {
+       const pointShadowIds = this._mode === 'view' && this._externalScreen.reduced_shadows === true
+         ? isoRuntime.reducedPointShadowIds(lights, lightRooms.map(({ poly }) => poly))
+         : undefined;
++      const environmentSun = this._mode === 'view' ? sunStateOf(this._renderPlanHass) : null;
++      const preview = this.ownerDocument.documentElement.dataset.labEnvironment;
+       this._spatial.presentation = {
+         floorId: space.id, floorEpoch: this._cfgEpoch, navigation,
+         preset: isoCameraFor(this._rotationForProjection('iso')),
+@@ -15695,6 +15697,12 @@ export class HouseplanCard extends LitElement {
+         }) : [],
+         world: {
+           sky: sky3d?.ambient,
++          environment: preview && environmentSun ? {
++            direction: sunDirOnPlan(environmentSun.azimuth, this._effNorth() ?? 0),
++            elevation: environmentSun.elevation,
++            power: windowSource?.intensity ?? 0, haze: windowSource?.haze ?? 0,
++            shadow: environmentSun.elevation > 0 && preview.includes('shadow'), contact: preview.includes('contact'),
++          } : undefined,
+           physical: isoScene.physical, display: disp, visualScale: scale,
+           paper: this._isoFirstFrame.paperColor,
+           contrastColors: this._planContrastColors,
+diff --git a/src/plan-3d-exterior-shadows.ts b/src/plan-3d-exterior-shadows.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7482e0f0a088f89bd64c6c93903bd3d1364e0a5c
+--- /dev/null
++++ b/src/plan-3d-exterior-shadows.ts
+@@ -0,0 +1,97 @@
++import { Mesh, Vector3 } from 'three';
++import { pointInPhysicalGeometry } from './physical-geometry';
++import { RENDER_UNITS_PER_CM as cm } from './physical-coordinates';
++import type { Plan3dWorldInput } from './plan-3d-world';
++import type { LoadedModelAsset } from './model-assets';
++
++type Outdoor = {
++  asset: LoadedModelAsset; x: number; y: number; rx: number; ry: number;
++  angle: number; width: number; depth: number; bottom: number; top: number;
++};
++
++// Use the original placement, independent of instancing and camera-dependent batching.
++export function exteriorModels(input: Plan3dWorldInput): Outdoor[] {
++  const result: Outdoor[] = [];
++  for (const shape of input.modelShapes ?? []) {
++    const asset = input.modelAssets?.get(shape.asset_id);
++    if (!asset || shape.elevation_cm < 0 || !asset.size.every(n => n > 0)) continue;
++    const x = (shape.x + shape.w/2)*input.decorWidth, y = (shape.y + shape.h/2)*input.decorHeight;
++    const width = shape.w * input.decorWidth, depth = shape.h * input.decorHeight;
++    const angle = (shape.angle ?? 0)*Math.PI/180, c = Math.cos(angle), s = Math.sin(angle);
++    const inside = (a: number,b: number) => pointInPhysicalGeometry(
++      [x + a*width*c - b*depth*s, y + a*width*s + b*depth*c], input.physical.floor);
++    if (inside(0,0) && inside(.5,.5) && inside(.5,-.5) && inside(-.5,.5) && inside(-.5,-.5)) continue;
++    result.push({ asset, x, y, angle, width: shape.flip_h ? -width : width, depth: shape.flip_v ? -depth : depth,
++      rx: (Math.abs(width*c)+Math.abs(depth*s))/2, ry: (Math.abs(width*s)+Math.abs(depth*c))/2,
++      bottom: shape.elevation_cm*cm, top: (shape.elevation_cm + shape.height_cm)*cm });
++  }
++  return result;
++}
++
++// Project transformed triangles onto the same plane as the building. Rasterise a
++// small local mask, then soften once, so overlapping triangles never darken twice.
++function project(ctx: CanvasRenderingContext2D, m: Outdoor, dx: number, dy: number, density: number, alpha: number) {
++  const left = m.x-m.rx + Math.min(0,dx*m.top), top = m.y-m.ry + Math.min(0,dy*m.top);
++  const w = 2*m.rx + Math.abs(dx*m.top), h = 2*m.ry + Math.abs(dy*m.top);
++  const k = Math.min(384/Math.max(w,h), density*1.5);
++  const mask = ctx.canvas.ownerDocument.createElement('canvas');
++  mask.width = Math.max(1,Math.ceil(w*k)); mask.height = Math.max(1,Math.ceil(h*k));
++  const ink = mask.getContext('2d');
++  if (!ink) return;
++  const [ox,oy,oz] = m.asset.min, [sx,sy,sz] = m.asset.size;
++  const c = Math.cos(m.angle), s = Math.sin(m.angle);
++  const v = new Vector3();
++  ink.fillStyle = '#141c2b';
++  m.asset.scene.updateMatrixWorld(true);
++  m.asset.scene.traverseVisible(mesh => {
++    if (!(mesh instanceof Mesh)) return;
++    const p = mesh.geometry.getAttribute('position'), index = mesh.geometry.index;
++    if (!p) return;
++    const xy = new Float32Array(p.count*2);
++    for (let i=0; i<p.count; i++) {
++      v.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld);
++      const a = ((v.x-ox)/sx-.5)*m.width, b = ((v.z-oz)/sz-.5)*m.depth;
++      const height = m.bottom + (v.y-oy)/sy*(m.top-m.bottom);
++      xy[i*2] = (m.x-left+a*c-b*s+dx*height)*k;
++      xy[i*2+1] = (m.y-top+a*s+b*c+dy*height)*k;
++    }
++    const count = index?.count ?? p.count;
++    ink.beginPath();
++    for (let i=0; i+2<count; i+=3) {
++      const a=2*(index ? index.getX(i) : i);
++      let b=2*(index ? index.getX(i+1) : i+1), d=2*(index ? index.getX(i+2) : i+2);
++      if ((xy[b]-xy[a])*(xy[d+1]-xy[a+1]) < (xy[d]-xy[a])*(xy[b+1]-xy[a+1])) [b,d]=[d,b];
++      ink.moveTo(xy[a],xy[a+1]); ink.lineTo(xy[b],xy[b+1]); ink.lineTo(xy[d],xy[d+1]); ink.closePath();
++      if (i%1536===1533) { ink.fill(); ink.beginPath(); }
++    }
++    ink.fill();
++  });
++  ctx.globalAlpha = alpha;
++  ctx.filter = 'blur('+Math.max(1,density*(cm*2+m.top*(.046+.023*Math.hypot(dx,dy))))+'px)';
++  ctx.drawImage(mask,left,top,mask.width/k,mask.height/k);
++}
++
++export function paintExteriorModels(ctx: CanvasRenderingContext2D, models: Outdoor[], density: number,
++  contact: boolean, dx: number, dy: number, strength: number) {
++  for (const m of models) {
++    ctx.save();
++    if (strength > 0) project(ctx,m,dx,dy,density,.44*strength);
++    if (contact && m.bottom < cm*60) {
++      const lift = m.bottom/(cm*60);
++      if (!m.asset.shadowMask) project(ctx,m,0,0,density,.45*(1-lift));
++      ctx.translate(m.x,m.y);
++      ctx.rotate(m.angle);
++      ctx.scale(Math.sign(m.width),Math.sign(m.depth));
++      const paint = (mask: HTMLCanvasElement | undefined, radius: number, opacity: number) => {
++        if (!mask || opacity <= 0) return;
++        ctx.filter = 'blur('+Math.max(.85,radius*density*cm)+'px)';
++        ctx.globalAlpha = opacity;
++        const w=Math.abs(m.width), h=Math.abs(m.depth);
++        ctx.drawImage(mask,-w/2,-h/2,w,h);
++      };
++      paint(m.asset.shadowMask,14+lift*16,.43*(1-lift));
++      paint(m.asset.contactMask,2.4+lift*12,.85*Math.max(0,1-lift*4));
++    }
++    ctx.restore();
++  }
++}
+diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
+index eded3047ed61ec02a4ae53e72c90c716d1df2154..85bce094d98364bebcd7e73055c8a5a366c58de8 100644
+--- a/src/plan-3d-world.ts
++++ b/src/plan-3d-world.ts
+@@ -10,6 +10,7 @@ import { columnFinishOf, type OpeningFinish, type OpeningPart, type SurfaceFinis
+ import { ForegroundCut } from './plan-3d-cutaway';
+ import { RoofWindowWorld } from './roof-window-world';
+ import { LabModelWorld } from './lab-models';
++import { exteriorModels, paintExteriorModels } from './plan-3d-exterior-shadows';
+ import type { LoadedModelAsset } from './model-assets';
+ import { ICON_DEPTH_RATIO } from './marker-height';
+ import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, DoubleSide, EdgesGeometry, Float32BufferAttribute,
+@@ -155,6 +156,10 @@ export interface Plan3dWorldInput {
+   paintSelection?: PaintVisualSelection;
+   paintSources?: Omit<Plan3dArchitectureFinish, 'openings' | 'images' | 'scope'>;
+   sky?: import('./plan-3d-sky').SkyRGB;
++  environment?: {
++    direction: PlanPoint; elevation: number; power: number; haze: number;
++    shadow: boolean; contact: boolean;
++  };
+   cameraCut?: SpaceDisplay['lowerWalls3d'];
+   physical: IsoRenderScene['physical'];
+   display: SpaceDisplay;
+@@ -1343,8 +1348,13 @@ export class Plan3dWorld {
+     return meshes;
+   }
+ 
+-  private groundShadow(floor: readonly Polygon[], scale: number): void {
+-    const key = [floor, scale];
++  private groundShadow(input: Plan3dWorldInput, height: number): void {
++    const { physical, visualScale: scale } = input;
++    const floor = polygons(physical.floor);
++    const env = input.contrastColors ? undefined : input.environment;
++    const key = [floor, scale, height, env?.contact, env?.shadow, env?.elevation, env?.power, env?.haze,
++      env?.contact || env?.shadow ? this.labModels.shadowKey : undefined,
++      env?.direction[0], env?.direction[1]];
+     if (same(this.groundKey, key)) return;
+     this.groundKey = key;
+     this.replace(this.ground, []);
+@@ -1361,18 +1371,78 @@ export class Plan3dWorld {
+       });
+       path.closePath();
+     }
+-    const margin = scale * 20;
++    // Drop the silhouette on the floor plane, opposite the scene light. Compress
++    // the length near the horizon so it fades into the sky within the model's scale.
++    const cast = env?.shadow && env.power > 0 && env.elevation > 0 ? env : undefined;
++    const altitude = (cast?.elevation ?? 90) * Math.PI / 180;
++    const length = cast ? 2.4 * height * Math.tanh(1 / (2.4 * Math.tan(altitude))) : 0;
++    const dx = -(cast?.direction[0] ?? 0) * length, dy = -(cast?.direction[1] ?? 0) * length;
++    const soft = cast ? height * (.07 + .075 * cast.haze) + length * .048 : 0;
++    const strength = cast ? Math.min(1, Math.sqrt(cast.power) * 1.18) * (1 - .30 * cast.haze) : 0;
++    const models = env?.contact || cast ? exteriorModels(input) : [];
++    for (const model of models) {
++      const rx = dx * model.top / height, ry = dy * model.top / height;
++      minX = Math.min(minX, model.x - model.rx + Math.min(0,rx));
++      minY = Math.min(minY, model.y - model.ry + Math.min(0,ry));
++      maxX = Math.max(maxX, model.x + model.rx + Math.max(0,rx));
++      maxY = Math.max(maxY, model.y + model.ry + Math.max(0,ry));
++    }
++    const margin = Math.max(scale * 20, env?.contact ? 65 * RENDER_UNITS_PER_CM : 0, length + 4 * soft);
+     const x = minX - margin, y = minY - margin, w = maxX - minX + margin * 2, h = maxY - minY + margin * 2;
+     if (!(w > 0 && h > 0 && Number.isFinite(w + h))) return;
+-    const density = Math.min(2, 1024 / Math.max(w, h));
++    const density = Math.min(2, (cast || env?.contact ? 1536 : 1024) / Math.max(w, h));
+     const canvas = this.document.createElement('canvas');
+     canvas.width = Math.ceil(w * density); canvas.height = Math.ceil(h * density);
+     const context = canvas.getContext('2d');
+     if (!context) return;
+     context.setTransform(canvas.width / w, 0, 0, canvas.height / h, -x * canvas.width / w, -y * canvas.height / h);
++    if (cast) {
++      // Consistent winding unites the extruded edges without darkening corners
++      // twice. Use a single world-space texture, independent of the camera.
++      const sweep = (distance: number, blur: number, alpha: number) => {
++        const silhouette = new Path2D();
++        for (const [ring] of floor) {
++          if (!ring?.length) continue;
++          for (let i = 0; i < ring.length; i++) {
++            let a = ring[i], b = ring[(i + 1) % ring.length];
++            if ((b[0]-a[0])*dy < (b[1]-a[1])*dx) [a,b] = [b,a];
++            silhouette.moveTo(a[0],a[1]); silhouette.lineTo(b[0],b[1]);
++            silhouette.lineTo(b[0]+dx*distance,b[1]+dy*distance);
++            silhouette.lineTo(a[0]+dx*distance,a[1]+dy*distance);
++            silhouette.closePath();
++          }
++        }
++        context.filter = `blur(${Math.max(1, blur*density)}px)`;
++        context.fillStyle = `rgba(27,35,54,${alpha})`;
++        context.fill(silhouette);
++      };
++      sweep(1, soft, strength * .38);
++      sweep(.47, soft * .67, strength * .12);
++      context.filter = 'none';
++      context.globalCompositeOperation = 'destination-out';
++      context.fillStyle = '#000';
++      context.fill(path, 'evenodd');
++      context.globalCompositeOperation = 'source-over';
++    }
+     context.filter = `blur(${Math.max(1, 5 * scale * density)}px)`;
+     context.fillStyle = 'rgba(25,40,51,.24)';
+     context.fill(path, 'evenodd');
++    if (env?.contact || models.length) {
++      context.save();
++      const exterior = new Path2D(path);
++      exterior.rect(x, y, w, h);
++      context.clip(exterior, 'evenodd');
++      if (env?.contact) {
++        // Two world-space falloffs: a tight seam at the foundation, then a soft halo.
++        for (const [cm, alpha] of [[15, .34], [4, .58]]) {
++          context.filter = `blur(${Math.max(1, cm * RENDER_UNITS_PER_CM * density)}px)`;
++          context.fillStyle = `rgba(14,20,30,${alpha})`;
++          context.fill(path, 'evenodd');
++        }
++      }
++      paintExteriorModels(context, models, density, !!env?.contact, dx / height, dy / height, strength);
++      context.restore();
++    }
+     const texture = new CanvasTexture(canvas);
+     texture.colorSpace = SRGBColorSpace;
+     const geometry = new PlaneGeometry(w, h);
+@@ -2391,10 +2461,10 @@ export class Plan3dWorld {
+     const structureKey = [physical, this.wells, paper, !!contrastColors, this.paintPick, this.architecturalFinishes?.key, ...styleKey];
+     const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
+     this.updateStairs(input.stairs ?? [], authoredScale, contrastColors ? [] : input.rooms, floor, side);
++    this.groundShadow(input, sectionHeight);
+     if (!same(this.structureKey, structureKey)) {
+       const wallHeight = sectionHeight;
+       const base = this.wells.cut(physical.floor);
+-      this.groundShadow(polygons(physical.floor), visualScale);
+       const walls = polygons(physical.walls);
+       const authoredMasonry = new Set(physical.openingSurfaces.filter(surface =>
+         surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top').map(surface => surface.id));
